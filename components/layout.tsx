@@ -56,11 +56,9 @@ const FOOTER_NAV = {
   ],
   community: [
     { name: 'Biscuits IA',  href: 'https://biscuits-ia.com/' },
-    { name: 'GitHub',  href: 'https://github.com/Biscuits-Dev/Anti_pepins/' }
   ],
 } as const;
 
-const GITHUB_REPO_URL = 'https://github.com/Biscuits-Dev/Anti_pepins/';
 const BISCUITS_IA_URL = 'https://biscuits-ia.com/';
 
 export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Element {
@@ -174,15 +172,6 @@ export function Footer({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
               Vos signalements aident toute la communauté à rester en sécurité en ligne. Ce collectif est une initiative de l&apos;association Biscuits IA
             </p>
             <div className="flex gap-2 items-center">
-              <a
-                href={GITHUB_REPO_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-slate-400 hover:text-emerald-600 transition-colors"
-                aria-label="GitHub Repository"
-              >
-                <Image src="/GitHub-Logo.svg" alt="GitHub" width={62} height={62} />
-              </a>
               <a
                 href={BISCUITS_IA_URL}
                 target="_blank"

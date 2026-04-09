@@ -417,38 +417,6 @@
   margin-bottom: 2rem;
 }
 
-.githubButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  background: #333;
-  color: white;
-  padding: 0.75rem 1.5rem;
-  text-decoration: none;
-  font-weight: 700;
-  transition: all 0.1s ease;
-  border: 3px solid #444;
-  box-shadow: 4px 4px 0 0 var(--neo-shadow-color);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-}
-
-.githubButton:hover {
-  background: #fff;
-  color: #333;
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 0 var(--neo-shadow-color);
-}
-
-.githubButton:active {
-  transform: translate(2px, 2px);
-  box-shadow: 0 0 0 0 var(--neo-shadow-color);
-}
-
-.githubIcon {
-  font-size: 1.2rem;
-}
-
 .codePreview {
   background: #0f172a;
   padding: 2rem;

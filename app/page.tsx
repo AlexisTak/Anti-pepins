@@ -177,7 +177,6 @@ export default function HomePage(): React.JSX.Element {
           { value: '100 %',    label: 'Anonyme' },
           { value: '100 %',   label: 'Gratuit' },
           { value: 'BISCUIT IA',      label: 'Analyse intelligente' },
-          { value: 'Open Source', label: 'Projet communautaire' },
         ]}
       />
 
@@ -241,45 +240,6 @@ export default function HomePage(): React.JSX.Element {
             <LinkButton href="/temoignage" variant="outline" size="lg">
               Voir tous les témoignages
             </LinkButton>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-16 bg-white" aria-labelledby="oss-heading">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            <div>
-              <h2 id="oss-heading" className="text-3xl font-bold text-slate-900 mb-4">
-                Projet open source
-              </h2>
-              <p className="text-lg text-slate-600 mb-6 leading-relaxed">
-                Anti-Pépins est un projet open source développé par notre collectif pour le bien commun.
-                Votre engagement peut faire la différence.
-              </p>
-              <a
-                href="https://github.com/biscuits-ia/anti-pepins"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-slate-900 text-white px-6 py-3  -xl hover:bg-slate-700 transition-colors"
-              >
-                <span aria-hidden="true">Contribuer sur GitHub</span> 
-              </a>
-            </div>
-            <div className="bg-slate-900  -2xl p-8 font-mono text-sm text-slate-300 overflow-x-auto">
-              <div className="flex gap-2 mb-4" aria-hidden="true">
-                <div className="w-3 h-3  -full bg-rose-500" />
-                <div className="w-3 h-3  -full bg-amber-500" />
-                <div className="w-3 h-3  -full bg-emerald-500" />
-              </div>
-              <pre className="whitespace-pre-wrap">{`const reportScam = async (scamData) => {
-  const response = await fetch('/api/reports', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(scamData),
-  });
-  return response.json();
-};`}</pre>
-            </div>
           </div>
         </div>
       </section>

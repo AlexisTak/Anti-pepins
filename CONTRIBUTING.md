@@ -1,6 +1,6 @@
 # Contribuer à Anti-Pépins
 
-Merci de vouloir contribuer à ce projet associatif open-source ! 🛡️
+Merci de vouloir contribuer à ce projet associatif ! 🛡️
 
 Anti-Pépins est une plateforme française d'aide aux victimes d'arnaques en ligne,
 développée et maintenue par un collectif bénévole.

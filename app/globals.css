@@ -223,14 +223,3 @@ body {
   border-top: var(--neo-border-width) solid var(--neo-border-color);
   box-shadow: 0 4px 0 0 var(--neo-shadow-color);
 }
-
-.neo-github {
-  border: var(--neo-border-width) solid #444 !important;
-  box-shadow: var(--neo-shadow-offset) var(--neo-shadow-offset) 0 0 var(--neo-shadow-color) !important;
-  transition: all 0.1s ease !important;
-}
-
-.neo-github:hover {
-  transform: translate(-2px, -2px) !important;
-  box-shadow: calc(var(--neo-shadow-offset) + 2px) calc(var(--neo-shadow-offset) + 2px) 0 0 var(--neo-shadow-color) !important;
-}

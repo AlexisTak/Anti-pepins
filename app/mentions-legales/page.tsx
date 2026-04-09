@@ -79,20 +79,6 @@ export default function MentionsLegalesPage() {
           </div>
 
           <div>
-            <h2 className="text-2xl font-bold text-slate-900 mb-4">Code source open-source</h2>
-            <p className="text-slate-700">
-              Le code source du projet Anti Pepins est disponible sur{' '}
-              <a
-                href="https://github.com/Biscuits-Dev/Anti_pepins/"
-                className="text-emerald-600 hover:underline"
-              >
-                GitHub
-              </a>{' '}
-              sous licence open-source.
-            </p>
-          </div>
-
-          <div>
             <h2 className="text-2xl font-bold text-slate-900 mb-4">Limitation de responsabilité</h2>
             <p className="text-slate-700">
               Anti Pepins s&apos;efforce de fournir des informations fiable et à jour. Toutefois,

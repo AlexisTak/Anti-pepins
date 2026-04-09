@@ -77,7 +77,7 @@ export default function CGUPage() {
           <div>
             <h2 className="text-2xl font-bold text-slate-900 mb-4">7. Propriété intellectuelle</h2>
             <p className="text-slate-700">
-              Le contenu du Site (textes, images, code source, design) est la propriété de l&apos;association Biscuits IA ou est utilisé avec autorisation. Le code source est disponible sous licence open-source sur GitHub.
+              Le contenu du Site (textes, images, code source, design) est la propriété de l&apos;association Biscuits IA ou est utilisé avec autorisation.
             </p>
           </div>
 
