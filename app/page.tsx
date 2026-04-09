@@ -177,6 +177,7 @@ export default function HomePage(): React.JSX.Element {
           { value: '100 %',    label: 'Anonyme' },
           { value: '100 %',   label: 'Gratuit' },
           { value: 'BISCUIT IA',      label: 'Analyse intelligente' },
+          { value: 'Collaboratif',      label: 'Association Biscuits IA' },
         ]}
       />
 
