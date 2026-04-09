@@ -1,0 +1,16 @@
+import type { MetadataRoute } from "next";
+
+export default function robots(): MetadataRoute.Robots {
+  return {
+    rules: [
+      {
+        userAgent: "*",
+        allow: "/",
+        disallow: ["/admin/", "/api/", "/admin/login"],
+        crawlDelay: 5,
+      },
+    ],
+    sitemap: "https://anti-pepins.biscuits-ia.com/sitemap.xml",
+    host: "https://anti-pepins.biscuits-ia.com",
+  };
+}

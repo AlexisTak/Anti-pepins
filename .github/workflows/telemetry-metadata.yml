@@ -1,0 +1,109 @@
+name: Telemetry Metadata
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+env:
+  NODE_VERSION: 20
+
+jobs:
+  generate-telemetry:
+    name: Generate Telemetry Metadata
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 8
+
+      - name: Get pnpm store directory
+        id: pnpm-cache
+        run: echo "STORE_PATH=$(pnpm store path)" >> $GITHUB_OUTPUT
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Cache pnpm store
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
+
+      - name: Generate telemetry metadata
+        id: telemetry
+        run: |
+          TELEMETRY_FILE="telemetry.json"
+          VERSION=$(node -p "require('./package.json').version")
+          BUILD_ID="build-$(date +%s)-${{ github.sha }}"
+
+          cat > $TELEMETRY_FILE << JSON_EOF
+          {
+            "version": "$VERSION",
+            "buildId": "$BUILD_ID",
+            "commitSha": "${{ github.sha }}",
+            "buildDate": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "repository": "${{ github.repository }}",
+            "branch": "${{ github.ref_name }}",
+            "workflow": "${{ github.workflow }}",
+            "runId": "${{ github.run_id }}",
+            "runNumber": "${{ github.run_number }}",
+            "nodeVersion": "${{ env.NODE_VERSION }}",
+            "timestamp": $(date +%s),
+            "license": "AGPL-3.0",
+            "metadata": {
+              "generatedBy": "GitHub Actions",
+              "environment": "CI/CD",
+              "qualityChecks": {
+                "licenseCheck": "required",
+                "securityScan": "recommended",
+                "codeReview": "required"
+              }
+            }
+          }
+          JSON_EOF
+
+          echo "Telemetry file created: $TELEMETRY_FILE"
+          cat $TELEMETRY_FILE
+          echo "BUILD_ID=$BUILD_ID" >> $GITHUB_OUTPUT
+
+      - name: Upload telemetry artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: telemetry-data
+          path: telemetry.json
+          retention-days: 30
+
+      - name: Set environment variables for Next.js
+        run: |
+          echo "NEXT_PUBLIC_VERSION=$(node -p "require('./package.json').version")" >> $GITHUB_ENV
+          echo "NEXT_PUBLIC_BUILD_ID=${{ steps.telemetry.outputs.BUILD_ID }}" >> $GITHUB_ENV
+          echo "NEXT_PUBLIC_BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> $GITHUB_ENV
+          echo "NEXT_PUBLIC_COMMIT_SHA=${{ github.sha }}" >> $GITHUB_ENV
+
+      - name: Verify telemetry data
+        run: |
+          echo "Telemetry metadata verification:"
+          echo "Version: $(node -p "require('./package.json').version")"
+          echo "Build ID: ${{ steps.telemetry.outputs.BUILD_ID }}"
+          echo "Commit SHA: ${{ github.sha }}"
+          echo "Build Date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "Repository: ${{ github.repository }}"
+
+      - name: Output summary
+        run: |
+          echo "Telemetry generation completed successfully!"
+          echo "Artifact: telemetry-data"
+          echo "File: telemetry.json"
+          echo "Environment variables set for Next.js application"

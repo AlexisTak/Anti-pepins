@@ -1,0 +1,7 @@
+1:"$Sreact.fragment"
+2:I[91794,["/_next/static/chunks/06xesnwy~lp8..js","/_next/static/chunks/0d3shmwh5_nmn.js","/_next/static/chunks/04pks3zda88ve.js"],"MainLayout"]
+3:I[45910,["/_next/static/chunks/06xesnwy~lp8..js","/_next/static/chunks/0d3shmwh5_nmn.js","/_next/static/chunks/04pks3zda88ve.js"],"LinkButton"]
+4:I[97367,["/_next/static/chunks/06xesnwy~lp8..js","/_next/static/chunks/0d3shmwh5_nmn.js"],"OutletBoundary"]
+5:"$Sreact.suspense"
+0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{"children":["$","div",null,{"className":"flex items-center justify-center py-20","children":["$","div",null,{"className":"text-center","children":[["$","p",null,{"className":"text-4xl mb-4","aria-hidden":"true","children":"⚠️"}],["$","h2",null,{"className":"text-xl font-bold text-slate-900 mb-2","children":"Erreur"}],["$","p",null,{"className":"text-slate-600","children":"Impossible de charger les détails de cette arnaque."}],["$","$L3",null,{"href":"/database","variant":"primary","size":"md","className":"mt-6","children":"Retour à la liste"}]]}]}]}],[["$","script","script-0",{"src":"/_next/static/chunks/04pks3zda88ve.js","async":true}]],["$","$L4",null,{"children":["$","$5",null,{"name":"Next.MetadataOutlet","children":"$@6"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"Qe00uoq4Mmz7Mt2HDklWq"}
+6:null

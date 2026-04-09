@@ -1,0 +1,88 @@
+name: Release License Key
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+env:
+  NODE_VERSION: 20
+
+jobs:
+  generate-license-key:
+    name: Generate License Key
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 8
+
+      - name: Get pnpm store directory
+        id: pnpm-cache
+        run: echo "STORE_PATH=$(pnpm store path)" >> $GITHUB_OUTPUT
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Cache pnpm store
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
+
+      - name: Generate unique LICENSE_KEY
+        id: license_key
+        run: |
+          TIMESTAMP=$(date +%s)
+          RELEASE_VERSION=${{ github.event.release.tag_name }}
+          COMMIT_SHA=${{ github.sha }}
+          RANDOM_SECRET=$(openssl rand -hex 16)
+
+          LICENSE_KEY="LIC-${TIMESTAMP}-${RELEASE_VERSION//./-}-${COMMIT_SHA:0:7}-${RANDOM_SECRET}"
+          echo "Generated LICENSE_KEY: $LICENSE_KEY"
+
+          echo "$LICENSE_KEY" > license_key.txt
+          echo "LICENSE_KEY=$LICENSE_KEY" >> $GITHUB_OUTPUT
+
+      - name: Create license artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: license-key-${{ github.event.release.tag_name }}
+          path: license_key.txt
+          retention-days: 30
+
+      - name: Add license key to release notes
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const licenseKey = fs.readFileSync('license_key.txt', 'utf8').trim();
+
+            const releaseId = context.payload.release.id;
+            const currentNotes = context.payload.release.body || '';
+
+            const updatedNotes = currentNotes + `\n\n## License Information\n\n**License Key:** \`${licenseKey}\`\n\n**Usage:** This license key is required for production deployments.\n\n**Build Info:**\n- Version: ${{ github.event.release.tag_name }}\n- Commit: ${{ github.sha }}\n- Timestamp: ${new Date().toISOString()}`;
+
+            await github.rest.repos.updateRelease({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              release_id: releaseId,
+              body: updatedNotes
+            });
+
+      - name: Output license information
+        run: |
+          echo "License key generation completed!"
+          echo "License Key: ${{ steps.license_key.outputs.LICENSE_KEY }}"
+          echo "Release Version: ${{ github.event.release.tag_name }}"
+          echo "Commit: ${{ github.sha }}"
+          echo "Artifact created: license-key-${{ github.event.release.tag_name }}"

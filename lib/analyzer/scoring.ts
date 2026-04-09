@@ -1,0 +1,503 @@
+/**
+ * @file src/lib/analyzer/scoring.ts
+ *
+ * Fusion intelligente des scores regex + IA pour produire un verdict final.
+ *
+ * Stratégie de scoring (v2) :
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  1. L'IA est le signal principal. Quand elle est confiante (≥ 70 %),
+ *     son verdict est quasi-définitif et les regex ne servent qu'à enrichir
+ *     les détails (triggers, types d'arnaque).
+ *
+ *  2. Quand l'IA est incertaine (confiance 30–69 %), les regex entrent en jeu
+ *     comme renfort : leur score peut faire monter ou descendre le verdict final.
+ *
+ *  3. Quand l'IA est absente ou très peu confiante (< 30 %), les regex prennent
+ *     le relais seuls, avec le score structural comme correcteur de diversité.
+ *
+ *  4. Des bonus contextuels sont appliqués pour certains signaux forts
+ *     (homoglyphes, menace explicite, usurpation d'identité confirmée…).
+ * ─────────────────────────────────────────────────────────────────────────────
+ *
+ * Conformité SonarCloud :
+ *  - TypeGuards stricts, zéro `as` non vérifié
+ *  - Complexité cyclomatique ≤ 10 par fonction
+ *  - Immutabilité via `as const` et `ReadonlyArray`
+ *  - Zéro `any` implicite
+ */
+
+import type {
+  RiskLevel,
+  ScamType,
+  RegexResult,
+  AIResult,
+  AnalysisResult,
+  AnalyzableType,
+} from "./types";
+import {
+  scoreToRisk,
+  SCAM_TYPE_DESCRIPTIONS,
+  RECOMMENDATIONS,
+} from "./constants";
+
+// ─── Seuils de confiance IA ───────────────────────────────────────────────────
+
+/**
+ * L'IA est considérée "confiante" au-dessus de ce seuil.
+ * En-dessous, les regex renforcent ou corrigent son verdict.
+ */
+const AI_HIGH_CONFIDENCE_THRESHOLD = 70;
+
+/**
+ * En-dessous de ce seuil, l'IA est jugée trop incertaine pour guider seule.
+ * On bascule en mode "regex principal".
+ */
+const AI_LOW_CONFIDENCE_THRESHOLD = 30;
+
+// ─── Poids de fusion ──────────────────────────────────────────────────────────
+
+/**
+ * Mode IA confiante (≥ 70 %) : l'IA domine, les regex affinent uniquement.
+ */
+const WEIGHTS_AI_HIGH = {
+  ai:         0.75,
+  regex:      0.15,
+  structural: 0.10,
+} as const;
+
+/**
+ * Mode IA incertaine (30–69 %) : équilibre IA / regex, structural comme arbitre.
+ */
+const WEIGHTS_AI_MID = {
+  ai:         0.50,
+  regex:      0.35,
+  structural: 0.15,
+} as const;
+
+/**
+ * Mode sans IA (< 30 % ou absente) : regex + structural prennent le relais.
+ */
+const WEIGHTS_NO_AI = {
+  regex:      0.65,
+  structural: 0.35,
+} as const;
+
+// ─── Correspondances trigger → type d'arnaque ─────────────────────────────────
+
+const TRIGGER_TO_SCAM: Readonly<Record<string, ScamType>> = {
+  "domain-spoofing":          "phishing",
+  "suspicious-keyword":       "phishing",
+  "homoglyph":                "phishing",
+  "url-credentials":          "phishing",
+  "execution-param":          "phishing",
+  "account-alert":            "phishing",
+  "call-to-action":           "phishing",
+  "email-spoofing":           "impersonation",
+  "disposable-email":         "social-engineering",
+  "fraud-keyword":            "social-engineering",
+  "urgency":                  "social-engineering",
+  "banking-payment":          "social-engineering",
+  "threat":                   "social-engineering",
+  "personal-info-request":    "social-engineering",
+  "external-messaging":       "social-engineering",
+  "siret-trust-manipulation": "social-engineering",
+  "financial-promise":        "investment",
+  "crypto-investment":        "crypto-scam",
+  "delivery-scam":            "fake-delivery",
+  "romance-scam":             "romance",
+  "suspicious-international": "romance",
+  "tech-support":             "tech-support",
+  "brouteur":                 "brouteur",
+  "premium-rate":             "scam-call",
+  "invalid-siret-luhn":       "impersonation",
+  "siret-legitimacy-claim":   "impersonation",
+} as const;
+
+/**
+ * Triggers qui valent un bonus de score contextuel,
+ * car ils signalent à eux seuls un risque élevé très fiable.
+ */
+const HIGH_CONFIDENCE_TRIGGERS = new Set([
+  "homoglyph",
+  "threat",
+  "invalid-siret-luhn",
+  "email-spoofing",
+  "url-credentials",
+]);
+
+/** Bonus de score par trigger "haute confiance" (plafonné à 1 occurrence) */
+const HIGH_CONFIDENCE_BONUS = 15;
+
+/** Bonus de score structural selon la sévérité maximale détectée */
+const SEVERITY_STRUCT_BONUS: Readonly<
+  Record<RegexResult["triggers"][number]["severity"], number>
+> = {
+  critical: 25,
+  high:     15,
+  medium:    7,
+  low:       0,
+} as const;
+
+/** Ordre de sévérité pour la comparaison */
+const SEVERITY_ORDER: Readonly<
+  Record<RegexResult["triggers"][number]["severity"], number>
+> = {
+  low:      1,
+  medium:   2,
+  high:     3,
+  critical: 4,
+} as const;
+
+// ─── Calcul du score structural ───────────────────────────────────────────────
+
+function getMaxSeverity(
+  triggers: RegexResult["triggers"],
+): RegexResult["triggers"][number]["severity"] {
+  return triggers.reduce<RegexResult["triggers"][number]["severity"]>(
+    (best, t) =>
+      SEVERITY_ORDER[t.severity] > SEVERITY_ORDER[best] ? t.severity : best,
+    "low",
+  );
+}
+
+/**
+ * Calcule un score structural basé sur :
+ * - la diversité des types de triggers (indicateur de richesse du signal)
+ * - la sévérité maximale détectée
+ * - un bonus pour les triggers "haute confiance" indépendants
+ */
+function computeStructuralScore(regexResult: RegexResult): number {
+  const { triggers } = regexResult;
+  if (triggers.length === 0) return 0;
+
+  const uniqueTypes   = new Set(triggers.map((t) => t.type)).size;
+  const maxSeverity   = getMaxSeverity(triggers);
+
+  // Bonus pour les triggers à forte valeur probante (un seul suffit)
+  const hasHighConfTrigger = triggers.some((t) => HIGH_CONFIDENCE_TRIGGERS.has(t.type));
+  const bonus = hasHighConfTrigger ? HIGH_CONFIDENCE_BONUS : 0;
+
+  const score = uniqueTypes * 6 + SEVERITY_STRUCT_BONUS[maxSeverity] + bonus;
+  return Math.min(100, score);
+}
+
+// ─── Calcul du score final selon le mode ─────────────────────────────────────
+
+/**
+ * Mode IA confiante : l'IA domine.
+ * Les regex gonflent légèrement le score si elles détectent aussi un problème,
+ * mais ne peuvent pas contredire un verdict IA très sûr.
+ */
+function computeScoreAiHigh(
+  regexScore: number,
+  aiResult: AIResult,
+  structuralScore: number,
+): number {
+  // Facteur de confiance réelle (ex : 85 % → 0,85)
+  const cf = aiResult.confidence / 100;
+
+  return (
+    aiResult.score  * WEIGHTS_AI_HIGH.ai         * cf +
+    aiResult.score  * WEIGHTS_AI_HIGH.ai         * (1 - cf) * 0.5 + // résidu IA même si peu sûr
+    regexScore      * WEIGHTS_AI_HIGH.regex      +
+    structuralScore * WEIGHTS_AI_HIGH.structural
+  );
+}
+
+/**
+ * Mode IA incertaine : l'IA et les regex collaborent.
+ * Le score IA est pondéré par la confiance réelle.
+ */
+function computeScoreAiMid(
+  regexScore: number,
+  aiResult: AIResult,
+  structuralScore: number,
+): number {
+  const cf                 = aiResult.confidence / 100;
+  const effectiveAiWeight  = WEIGHTS_AI_MID.ai * cf;
+  // Le poids regex récupère la fraction "manquante" de l'IA
+  const effectiveRxWeight  = WEIGHTS_AI_MID.regex + (WEIGHTS_AI_MID.ai - effectiveAiWeight);
+
+  return (
+    aiResult.score  * effectiveAiWeight          +
+    regexScore      * effectiveRxWeight          +
+    structuralScore * WEIGHTS_AI_MID.structural
+  );
+}
+
+/** Mode sans IA : regex + structural. */
+function computeScoreNoAi(
+  regexScore: number,
+  structuralScore: number,
+): number {
+  return (
+    regexScore      * WEIGHTS_NO_AI.regex +
+    structuralScore * WEIGHTS_NO_AI.structural
+  );
+}
+
+/**
+ * Sélectionne le mode de calcul selon la disponibilité et la confiance de l'IA,
+ * puis calcule le score brut.
+ */
+function computeRawScore(
+  regexScore: number,
+  aiResult: AIResult | null,
+  structuralScore: number,
+): number {
+  if (aiResult === null || aiResult.confidence < AI_LOW_CONFIDENCE_THRESHOLD) {
+    return computeScoreNoAi(regexScore, structuralScore);
+  }
+
+  if (aiResult.confidence >= AI_HIGH_CONFIDENCE_THRESHOLD) {
+    return computeScoreAiHigh(regexScore, aiResult, structuralScore);
+  }
+
+  // Zone intermédiaire : 30–69 %
+  return computeScoreAiMid(regexScore, aiResult, structuralScore);
+}
+
+// ─── Fusion des types d'arnaque ───────────────────────────────────────────────
+
+function mergeScamTypes(
+  triggers: RegexResult["triggers"],
+  aiResult: AIResult | null,
+  extra: readonly ScamType[],
+): ScamType[] {
+  const set = new Set<ScamType>(extra);
+
+  for (const trigger of triggers) {
+    const mapped = TRIGGER_TO_SCAM[trigger.type];
+    if (mapped !== undefined) {
+      set.add(mapped);
+    }
+  }
+
+  if (aiResult?.type !== undefined && aiResult.type !== "unknown") {
+    set.add(aiResult.type);
+  }
+
+  return Array.from(set);
+}
+
+// ─── Construction de la liste de triggers textuels ───────────────────────────
+
+/**
+ * Avertissement affiché quand IA et regex sont fortement discordants.
+ * Désactivé quand l'IA est très confiante (elle prend le dessus).
+ */
+function buildDisagreementWarning(
+  regexScore: number,
+  aiResult: AIResult,
+): string | null {
+  // Si l'IA est confiante, pas besoin d'avertir : son verdict est fiable
+  if (aiResult.confidence >= AI_HIGH_CONFIDENCE_THRESHOLD) return null;
+
+  const gap = Math.abs(regexScore - aiResult.score);
+  if (gap < 35) return null;
+
+  const higher = regexScore > aiResult.score ? "regex" : "IA";
+  const lower  = higher === "regex" ? "IA" : "regex";
+
+  return (
+    `⚠️ Signaux contradictoires : ${higher} détecte un risque élevé mais ${lower} non ` +
+    `— vérification manuelle recommandée`
+  );
+}
+
+function buildTriggersList(
+  regexTriggers: RegexResult["triggers"],
+  aiResult: AIResult | null,
+  regexScore: number,
+): string[] {
+  const list: string[] = regexTriggers.map(
+    (t) => `${t.type} [${t.severity}]: ${t.description}`,
+  );
+
+  for (const indicator of aiResult?.indicators ?? []) {
+    list.push(`ia: ${indicator}`);
+  }
+
+  if (aiResult !== null) {
+    const warning = buildDisagreementWarning(regexScore, aiResult);
+    if (warning !== null) {
+      list.push(warning);
+    }
+  }
+
+  return list;
+}
+
+// ─── Masquage des données sensibles ──────────────────────────────────────────
+
+function maskPhone(value: string): string {
+  const digits = value.replaceAll(/\D/g, "");
+  if (digits.length <= 4) return value;
+  return "*".repeat(digits.length - 4) + digits.slice(-4);
+}
+
+function maskEmail(value: string): string {
+  const [local, domain] = value.split("@");
+  if (local === undefined || domain === undefined || local.length <= 3) {
+    return value;
+  }
+  return `${local[0]}${"*".repeat(local.length - 2)}${local.slice(-1)}@${domain}`;
+}
+
+function maskUrl(value: string): string {
+  try {
+    const url = new URL(value.startsWith("http") ? value : `https://${value}`);
+    url.search = "";
+    url.hash   = "";
+    return url.toString();
+  } catch {
+    return value;
+  }
+}
+
+function maskSiret(value: string): string {
+  const cleaned = value.replaceAll(/\D/g, "");
+  if (cleaned.length < 9) return value;
+  return "*".repeat(cleaned.length - 4) + cleaned.slice(-4);
+}
+
+function maskSensitiveData(value: string, type: AnalyzableType): string {
+  switch (type) {
+    case "phone":  return maskPhone(value);
+    case "email":  return maskEmail(value);
+    case "url":    return maskUrl(value);
+    case "siret":  return maskSiret(value);
+    default:       return value;
+  }
+}
+
+// ─── Identifiant d'analyse ────────────────────────────────────────────────────
+
+function generateAnalysisId(): string {
+  return `analysis_${Date.now().toString(36)}_${Math.random()
+    .toString(36)
+    .substring(2, 8)}`;
+}
+
+// ─── Verdict IA ───────────────────────────────────────────────────────────────
+
+/**
+ * Construit l'avis explicite de l'IA (champ `aiVerdict`).
+ *
+ * Seuil abaissé à 20 (vs 30 précédemment) pour que l'IA s'exprime
+ * même quand son score est modéré, offrant plus de transparence.
+ */
+function buildAiVerdict(
+  aiResult: AIResult | null,
+): AnalysisResult["aiVerdict"] {
+  if (aiResult === null) return undefined;
+
+  if (aiResult.type !== "unknown" && aiResult.score >= 20) {
+    const scamDesc = SCAM_TYPE_DESCRIPTIONS[aiResult.type] ?? "type inconnu";
+    return {
+      isScam:     true,
+      scamType:   aiResult.type,
+      confidence: aiResult.confidence,
+      text:
+        `L'IA estime à ${aiResult.confidence}% de confiance que ce contenu correspond à ` +
+        `une arnaque de type "${scamDesc}".`,
+    } satisfies AnalysisResult["aiVerdict"];
+  }
+
+  if (aiResult.type === "unknown" && aiResult.score < 20) {
+    return {
+      isScam:     false,
+      scamType:   "unknown",
+      confidence: aiResult.confidence,
+      text:
+        `L'IA ne détecte pas d'arnaque spécifique ` +
+        `(${aiResult.confidence}% de confiance).`,
+    } satisfies AnalysisResult["aiVerdict"];
+  }
+
+  // Zone grise : l'IA est indécise, on renvoie undefined pour laisser
+  // le score regex trancher — le frontend affichera "Analyse IA en cours…"
+  return undefined;
+}
+
+// ─── Fonction principale ──────────────────────────────────────────────────────
+
+/**
+ * Calcule le score final et produit le résultat complet de l'analyse.
+ *
+ * Ordre de priorité :
+ *  1. IA confiante (≥ 70 %)  → verdict IA quasi-définitif, regex en complément
+ *  2. IA incertaine (30–69 %) → IA et regex en équilibre
+ *  3. IA absente / (< 30 %)  → regex + structural
+ *
+ * @param regexResult    Résultat de l'analyse regex (obligatoire)
+ * @param aiResult       Résultat IA, ou null si non disponible
+ * @param inputType      Type de contenu analysé
+ * @param inputValue     Valeur brute (sera masquée selon le type)
+ * @param extraScamTypes Types d'arnaque issus d'analyses spécialisées
+ */
+export function calculateFinalScore(
+  regexResult: RegexResult,
+  aiResult: AIResult | null,
+  inputType: AnalyzableType,
+  inputValue: string,
+  extraScamTypes: readonly ScamType[] = [],
+): AnalysisResult {
+  const structuralScore = computeStructuralScore(regexResult);
+
+  const rawScore = computeRawScore(regexResult.score, aiResult, structuralScore);
+  const finalScore = Math.round(Math.max(0, Math.min(100, rawScore)));
+
+  const risk      = scoreToRisk(finalScore);
+  const scamTypes = mergeScamTypes(regexResult.triggers, aiResult, extraScamTypes);
+  const triggers  = buildTriggersList(regexResult.triggers, aiResult, regexResult.score);
+
+  const { text: recommendation, actions } = RECOMMENDATIONS[risk];
+
+  const aiVerdict = buildAiVerdict(aiResult);
+
+  return {
+    inputType,
+    inputValue: maskSensitiveData(inputValue, inputType),
+    score:      finalScore,
+    risk,
+    regex:      regexResult,
+    ai:         aiResult,
+    triggers,
+    scamTypes,
+    timestamp:  new Date().toISOString(),
+    analysisId: generateAnalysisId(),
+    cached:     false,
+    recommendation,
+    actions,
+    aiVerdict,
+  };
+}
+
+// ─── Exports utilitaires ──────────────────────────────────────────────────────
+
+export function getScamTypeDescription(type: ScamType): string {
+  return SCAM_TYPE_DESCRIPTIONS[type] ?? "Type d'arnaque non documenté";
+}
+
+export function getRecommendations(
+  risk: RiskLevel,
+): { text: string; actions: readonly string[] } {
+  return RECOMMENDATIONS[risk];
+}
+
+/**
+ * Calcule un score de confiance global combinant les signaux regex et IA.
+ *
+ * v2 : l'IA contribue à 70 % de sa propre confiance (vs 50 % avant)
+ * pour refléter sa priorité dans le scoring.
+ */
+export function calculateConfidence(
+  regexResult: RegexResult,
+  aiResult: AIResult | null,
+): number {
+  const fromRegex = Math.min(30, regexResult.triggers.length * 8);
+  const fromAI    = aiResult === null ? 10 : aiResult.confidence * 0.7;
+
+  return Math.min(100, Math.round(fromRegex + fromAI));
+}
