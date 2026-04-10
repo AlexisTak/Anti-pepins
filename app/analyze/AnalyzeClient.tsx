@@ -991,7 +991,7 @@ function SmsScamReportNotice({ inputType }: Readonly<{ inputType: string }>) {
             <li className="flex items-start gap-3">
               <span className="shrink-0 w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-black flex items-center justify-center mt-0.5">2</span>
               <p className="text-sm text-blue-900 leading-relaxed">
-                <strong>Répondez au SMS de confirmation</strong> que le 33700 vous enverra,
+                <strong>Répondez au SMS de confirmation </strong> que le 33700 vous enverra,
                 en indiquant le numéro de l&apos;expéditeur suspect.
               </p>
             </li>
