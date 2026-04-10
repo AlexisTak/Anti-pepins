@@ -311,7 +311,7 @@ export default function HomePage(): React.JSX.Element {
           </p>
           <Link
             href="/report"
-            className="inline-flex items-center justify-center gap-1   font-medium transition-colors bg-emerald-500 text-white hover:bg-emerald-700 border-[3px] border-slate-900 shadow-[4px_4px_0_0_#171717] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#171717] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none font-bold uppercase tracking-wide px-6 py-3 text-lg"
+            className="inline-flex items-center justify-center gap-1 font-medium transition-colors bg-emerald-500 text-white hover:bg-emerald-700 border-[3px] border-slate-900 shadow-[4px_4px_0_0_#171717] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#171717] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none font-bold uppercase tracking-wide px-6 py-3 text-lg"
           >
             Signaler une arnaque
           </Link>
