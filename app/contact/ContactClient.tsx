@@ -108,10 +108,58 @@ export default function ContactClient(): React.JSX.Element {
     }
   };
 
+  // Données structurées Organization schema.org
+  const organizationSchema = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Anti Pepins",
+    "url": "https://anti-pepins.fr",
+    "logo": "https://anti-pepins.fr/logo.webp",
+    "description": "Collectif de lutte contre les arnaques et escroqueries en ligne",
+    "email": "contact@anti-pepins.fr",
+    "address": {
+      "@type": "PostalAddress",
+      "addressCountry": "FR"
+    },
+    "sameAs": [
+      "https://twitter.com/antipepins",
+      "https://facebook.com/antipepins"
+    ]
+  };
+
+  // Données structurées FAQ schema.org
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": FAQS.map((faq, index) => ({
+      "@type": "Question",
+      "name": faq.question,
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": faq.answer
+      }
+    }))
+  };
+
   return (
     <MainLayout>
-      <section className="py-12 bg-slate-50" aria-labelledby="form-heading">
+      {/* Données structurées JSON-LD */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
+
+      <section className="py-12 bg-slate-50" aria-labelledby="main-heading">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h1 id="main-heading" className="text-4xl font-black text-slate-900 mb-6 text-center uppercase tracking-tight">
+            Contactez-nous
+            <span className="block w-[80px] h-[4px] bg-emerald-600 mx-auto mt-2 shadow-[2px_2px_0_0_#d1d5db]"></span>
+          </h1>
+
           <SectionHeader
             id="form-heading"
             title="Formulaire de contact"

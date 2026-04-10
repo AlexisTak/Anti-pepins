@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { MainLayout, SectionHeader, StatsSection } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
+import Script from 'next/script';
 
 export const metadata: Metadata = {
   title:       'Anti-Pépins — Collectif contre les arnaques en ligne | Protection anti-arnaque',
@@ -16,8 +17,8 @@ export const metadata: Metadata = {
     siteName:    'Anti-Pépins',
     images: [{
       url: 'https://anti-pepins.biscuits-ia.com/logo.webp',
-      width: 250,
-      height: 250,
+      width: 1200,
+      height: 630,
       alt: 'Logo Anti-Pépins - Collectif contre les arnaques',
     }],
   },
@@ -137,8 +138,62 @@ function StepCard({ num, icon, title, body }: StepCardProps): React.JSX.Element 
 }
 
 export default function HomePage(): React.JSX.Element {
+  const organizationJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Anti-Pépins",
+    "url": "https://anti-pepins.biscuits-ia.com",
+    "logo": "https://anti-pepins.biscuits-ia.com/logo.webp",
+    "description": "Collectif contre les arnaques en ligne. Signalez les escroqueries, analysez les messages suspects et protégez-vous avec nos outils gratuits.",
+    "sameAs": [
+      "https://twitter.com/antipepins",
+      "https://github.com/AlexisTak/Anti-pepins"
+    ]
+  };
+
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Comment signaler une arnaque ?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Vous pouvez signaler une arnaque en utilisant notre formulaire de signalement. Il vous suffit de décrire l'arnaque et de fournir autant de détails que possible."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Est-ce que le signalement est anonyme ?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Oui, tous les signalements sont 100% anonymes. Nous ne collectons aucune information personnelle."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Comment puis-je me protéger des arnaques ?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Consultez nos guides et articles dans la section blog, utilisez notre outil d'analyse de messages suspects, et restez informé des dernières arnaques."
+        }
+      }
+    ]
+  };
+
   return (
     <MainLayout>
+      <Script
+        id="organization-jsonld"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+      />
+      <Script
+        id="faq-jsonld"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
 
       <section className="bg-slate-50 py-16 lg:py-24" aria-labelledby="hero-heading">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { MainLayout, SectionHeader } from '@/components/layout';
-import { LinkButton } from '@/components/ui';
+import Script from 'next/script';
 
 interface Value {
   readonly title: string;
@@ -17,6 +17,28 @@ const VALUES: readonly Value[] = [
 export const metadata: Metadata = {
   title:       'À propos - Anti Pepins',
   description: 'Une équipe passionnée qui lutte contre les arnaques en ligne pour protéger chaque membre de notre communauté.',
+  keywords: ['à propos anti arnaque', 'collectif anti arnaque', 'association anti arnaque', 'équipe anti arnaque', 'mission anti arnaque'],
+  openGraph: {
+    title: 'À propos - Anti Pepins',
+    description: 'Une équipe passionnée qui lutte contre les arnaques en ligne pour protéger chaque membre de notre communauté.',
+    type: 'website',
+    url: 'https://anti-pepins.biscuits-ia.com/about',
+    images: [{
+      url: 'https://anti-pepins.biscuits-ia.com/logo.webp',
+      width: 1200,
+      height: 630,
+      alt: 'À propos Anti Pepins - Collectif contre les arnaques',
+    }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'À propos - Anti Pepins',
+    description: 'Une équipe passionnée qui lutte contre les arnaques en ligne pour protéger chaque membre de notre communauté.',
+    images: ['https://anti-pepins.biscuits-ia.com/logo.webp'],
+  },
+  alternates: {
+    canonical: 'https://anti-pepins.biscuits-ia.com/about',
+  },
 };
 
 
@@ -37,8 +59,26 @@ function ValuesGrid(): React.JSX.Element {
 }
 
 export default function AboutPage(): React.JSX.Element {
+  const organizationJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Anti-Pépins",
+    "url": "https://anti-pepins.biscuits-ia.com/about",
+    "logo": "https://anti-pepins.biscuits-ia.com/logo.webp",
+    "description": "Une équipe passionnée qui lutte contre les arnaques en ligne pour protéger chaque membre de notre communauté.",
+    "sameAs": [
+      "https://twitter.com/antipepins",
+      "https://github.com/AlexisTak/Anti-pepins"
+    ]
+  };
+
   return (
     <MainLayout>
+      <Script
+        id="about-organization-jsonld"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+      />
 
       <section className="bg-slate-50 py-16" aria-labelledby="about-heading">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

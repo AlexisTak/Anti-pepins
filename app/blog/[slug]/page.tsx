@@ -9,6 +9,7 @@ import { PortableText } from '@portabletext/react';
 import type { Post } from '@/sanity/queries';
 import { POSTS_QUERY } from '@/sanity/queries';
 import { PortableTextBlock } from '@sanity/types';
+import Script from 'next/script';
 
 // ─── Query ────────────────────────────────────────────────────────────────────
 
@@ -299,8 +300,43 @@ export default async function BlogPostPage({ params }: Readonly<BlogPostPageProp
             year: 'numeric',
           });
 
+    // Generate Article Schema.org structured data
+    const articleSchema = {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": post.title,
+      "description": post.title, // Using title as description for now
+      "image": post.mainImage ? urlFor(post.mainImage).width(1200).height(630).url() : 'https://anti-pepins.biscuits-ia.com/logo.webp',
+      "author": {
+        "@type": "Person",
+        "name": post.author?.name ?? 'Équipe Anti Pépins'
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Anti-Pépins",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://anti-pepins.biscuits-ia.com/logo.webp"
+        }
+      },
+      "datePublished": post.publishedAt ?? new Date().toISOString(),
+      "dateModified": post.publishedAt ?? new Date().toISOString(),
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": `https://anti-pepins.biscuits-ia.com/blog/${slug}`
+      }
+    };
+
     return (
       <MainLayout>
+        {/* Article Schema.org structured data */}
+        <Script
+          id="article-schema"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(articleSchema)
+          }}
+        />
         {/* Hero article */}
         <section
           className="relative bg-emerald-600 from-slate-500 via-slate-800 pt-16 pb-32 overflow-hidden"
@@ -398,26 +434,26 @@ export default async function BlogPostPage({ params }: Readonly<BlogPostPageProp
               </Link>
             </div>
 
-            {/* Share / report CTA */}
-            <div className="mt-10 bg-gradient-to-br from-slate-900 to-slate-800 p-8 text-center">
-              <span className="text-3xl" aria-hidden="true">🚨</span>
-              <h2 className="text-xl font-bold text-white mt-3 mb-2">
-                Vous avez été victime d&#39;une arnaque&nbsp;?
-              </h2>
-              <p className="text-slate-400 text-sm mb-5">
-                Signalez-la sur notre plateforme pour alerter la communauté et aider d&#39;autres personnes.
-              </p>
-              <Link
-                href="/signalement"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm transition-colors shadow-lg shadow-emerald-900/30"
-              >
-                Signaler une arnaque →
-              </Link>
-            </div>
-          </div>
-        </section>
-      </MainLayout>
-    );
+        {/* Share / report CTA */}
+        <div className="mt-10 bg-gradient-to-br from-slate-900 to-slate-800 p-8 text-center">
+          <span className="text-3xl" aria-hidden="true">🚨</span>
+          <h2 className="text-xl font-bold text-white mt-3 mb-2">
+            Vous avez été victime d&#39;une arnaque&nbsp;?
+          </h2>
+          <p className="text-slate-400 text-sm mb-5">
+            Signalez-la sur notre plateforme pour alerter la communauté et aider d&#39;autres personnes.
+          </p>
+          <Link
+            href="/signalement"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm transition-colors shadow-lg shadow-emerald-900/30"
+          >
+            Signaler une arnaque →
+          </Link>
+        </div>
+      </div>
+    </section>
+  </MainLayout>
+);
   } catch (error) {
     console.error("Erreur lors du chargement de l'article :", error);
     return <EmptyState />;

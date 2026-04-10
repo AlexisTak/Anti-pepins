@@ -6,6 +6,7 @@ import { previewClient } from '@/sanity/client';
 import { urlFor } from '@/sanity/image';
 import { POSTS_QUERY, type Post } from '@/sanity/queries';
 import { NewsletterForm } from '@/components/NewsletterForm';
+import Script from 'next/script';
 
 export const metadata: Metadata = {
   title: 'Blog Anti-Arnaques | Actualités et Conseils de Protection - Anti-Pépins',
@@ -19,8 +20,8 @@ export const metadata: Metadata = {
     url: 'https://anti-pepins.biscuits-ia.com/blog',
     images: [{
       url: 'https://anti-pepins.biscuits-ia.com/logo.webp',
-      width: 250,
-      height: 250,
+      width: 1200,
+      height: 630,
       alt: 'Blog Anti-Pépins - Actualités contre les arnaques',
     }],
   },
@@ -225,8 +226,27 @@ export default async function BlogPage(): Promise<React.JSX.Element> {
 
   const [featuredPost, ...restPosts] = posts;
 
+  const blogJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "name": "Blog Anti-Arnaques - Anti-Pépins",
+    "description": "Actualités, conseils et alertes pour vous protéger des arnaques en ligne. Découvrez nos articles sur les dernières escroqueries, les techniques de protection et les témoignages de victimes.",
+    "url": "https://anti-pepins.biscuits-ia.com/blog",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Anti-Pépins",
+      "url": "https://anti-pepins.biscuits-ia.com",
+      "logo": "https://anti-pepins.biscuits-ia.com/logo.webp"
+    }
+  };
+
   return (
     <MainLayout>
+      <Script
+        id="blog-jsonld"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogJsonLd) }}
+      />
       {/* Hero */}
       <section className="relative bg-emerald-600 0 from-slate-900 via-slate-800 to-emerald-900 py-20 overflow-hidden" aria-labelledby="blog-heading">
         {/* Decorative background */}
