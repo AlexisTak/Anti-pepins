@@ -41,6 +41,13 @@ const nextConfig: NextConfig = {
     formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 60 * 60 * 24 * 30, // 30 jours
   },
+  // Optimisation pour la production
+  productionBrowserSourceMaps: false,
+  // Configuration pour améliorer les performances
+  // Note: Pour optimiser le CSS, assurez-vous que:
+  // 1. tailwind.config.js est correctement configuré avec les chemins 'content'
+  // 2. Le build est exécuté en mode production: npm run build
+  // 3. Les classes Tailwind non utilisées seront automatiquement purgées
 }
 
 export default nextConfig
