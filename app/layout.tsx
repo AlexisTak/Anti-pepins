@@ -119,7 +119,7 @@ export const metadata: Metadata = {
 
   // ── Vérification Search Console / Bing ───────────────────────────────────────
     verification: {
-    google: "VOTRE_TOKEN_GSC",
+    google: "RgBuILYHQpTI3BBydduFxtS11wi6UOeC7VTzwr33w6k",
     other: { "msvalidate.01": "VOTRE_TOKEN_BING" },
     },
 
