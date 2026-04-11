@@ -339,7 +339,7 @@ export function buildHowToJsonLd(
     description: buildMetaDescription(post),
     inLanguage: 'fr-FR',
     image: { '@type': 'ImageObject', url: buildOgImageUrl(post), width: 1200, height: 630 },
-    step: howToSteps.map((step, index) => ({
+    step: howToSteps.map((step: HowToStep, index) => ({
       '@type': 'HowToStep',
       position: index + 1,
       name: step.name,
