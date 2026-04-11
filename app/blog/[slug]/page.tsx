@@ -7,8 +7,7 @@ import { PortableText } from '@portabletext/react'
 import type { PortableTextBlock } from '@sanity/types'
 
 import { MainLayout } from '@/components/layout'
-import { previewClient } from '@/sanity/client'
-import { client } from '@/sanity/client'
+import { previewClient, client } from '@/sanity/client'
 import { urlFor } from '@/sanity/image'
 import { POST_BY_SLUG_QUERY, POST_SLUGS_QUERY } from '@/sanity/queries'
 
@@ -378,39 +377,6 @@ export default async function BlogPostPage({ params }: Readonly<PageProps>) {
         />
       ))}
 
-      {/* ── Fil d'Ariane (HTML + microdata) ─────────────────────────────── */}
-      <nav aria-label="Fil d'Ariane" className="max-w-3xl mx-auto px-4 sm:px-6 pt-4">
-        <ol className="flex items-center gap-1.5 text-xs text-slate-400 flex-wrap" itemScope itemType="https://schema.org/BreadcrumbList">
-          <li itemScope itemType="https://schema.org/ListItem" itemProp="itemListElement">
-            <Link href="/" className="hover:text-emerald-600 transition-colors" itemProp="item">
-              <span itemProp="name">Accueil</span>
-            </Link>
-            <meta itemProp="position" content="1" />
-          </li>
-          <li aria-hidden="true">/</li>
-          <li itemScope itemType="https://schema.org/ListItem" itemProp="itemListElement">
-            <Link href="/blog" className="hover:text-emerald-600 transition-colors" itemProp="item">
-              <span itemProp="name">Blog</span>
-            </Link>
-            <meta itemProp="position" content="2" />
-          </li>
-          {post.categories?.[0] && (
-            <>
-              <li aria-hidden="true">/</li>
-              <li itemScope itemType="https://schema.org/ListItem" itemProp="itemListElement">
-                <Link href={`/blog/categorie/${post.categories[0].slug?.current ?? ''}`} className="hover:text-emerald-600 transition-colors" itemProp="item">
-                  <span itemProp="name">{post.categories[0].title}</span>
-                </Link>
-                <meta itemProp="position" content="3" />
-              </li>
-            </>
-          )}
-          <li aria-hidden="true">/</li>
-          <li className="text-slate-600 font-medium truncate max-w-[200px]" aria-current="page">
-            {post.title}
-          </li>
-        </ol>
-      </nav>
 
       {/* ── Hero ────────────────────────────────────────────────────────── */}
       <section className="relative bg-emerald-600 pt-12 pb-32 overflow-hidden" aria-labelledby="post-heading">
