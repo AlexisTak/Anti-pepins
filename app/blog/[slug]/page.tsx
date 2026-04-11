@@ -458,7 +458,6 @@ export default async function BlogPostPage({ params }: Readonly<PageProps>) {
               </span>
             )}
             <span>⏱ {minutes} min de lecture</span>
-            {words > 0 && <span>📝 {words.toLocaleString('fr-FR')} mots</span>}
           </div>
         </div>
       </section>
