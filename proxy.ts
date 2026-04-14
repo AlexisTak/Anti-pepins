@@ -9,14 +9,24 @@ const LOGIN_PATH = '/admin/login';
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  const isProtected = pathname.startsWith(PROTECTED_PREFIX) && pathname !== LOGIN_PATH;
+  const isProtected =
+    pathname.startsWith(PROTECTED_PREFIX) && pathname !== LOGIN_PATH;
+
   if (!isProtected) return NextResponse.next();
+
+  // 🛡️ 1. BOT PROTECTION (Vercel BotID)
+  const botScore = request.headers.get('x-vercel-bot-score');
+  const isBot = request.headers.get('x-vercel-bot') === '1';
+
+  // seuil simple (tu peux ajuster)
+  if (isBot || (botScore && Number(botScore) < 30)) {
+    return new NextResponse('Bot detected', { status: 403 });
+  }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!supabaseUrl || !supabaseAnonKey) {
-    console.error('Missing Supabase env variables');
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = LOGIN_PATH;
     return NextResponse.redirect(loginUrl);
@@ -38,7 +48,10 @@ export async function proxy(request: NextRequest) {
   });
 
   try {
-    const { data: { user }, error } = await supabase.auth.getUser();
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
 
     if (error || !user) {
       const loginUrl = request.nextUrl.clone();
@@ -47,8 +60,8 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(loginUrl);
     }
 
-    // app_metadata is server-controlled and not user-editable (unlike user_metadata)
     const role = user.app_metadata?.role;
+
     if (role !== 'admin') {
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = LOGIN_PATH;
@@ -56,7 +69,6 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(loginUrl);
     }
   } catch (err) {
-    // Supabase network error, etc. → rediriger plutôt que crasher
     console.error('Proxy auth error:', err);
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = LOGIN_PATH;
