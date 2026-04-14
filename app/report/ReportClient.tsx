@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { MainLayout, SectionHeader } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
 import ScamTypesSection from '@/components/ScamTypesSection';
+import { CloudflareTurnstile } from '@/components/CloudflareTurnstile';
 import { reportTypes } from '@/lib/scam-types';
 
 interface FormData {
@@ -38,6 +39,7 @@ export default function ReportClient(): React.JSX.Element {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'success' | 'error' | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
@@ -74,11 +76,21 @@ export default function ReportClient(): React.JSX.Element {
       return;
     }
 
+    if (!turnstileToken) {
+      setSubmitStatus('error');
+      setErrorMessage('Veuillez valider le captcha anti-robot avant d\'envoyer votre signalement.');
+      setIsSubmitting(false);
+      return;
+    }
+
     try {
       const response = await fetch('/api/report', {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify(formData),
+        body:    JSON.stringify({
+        ...formData,
+        turnstileToken,
+      }),
       });
 
       const data = await response.json();
@@ -289,6 +301,16 @@ export default function ReportClient(): React.JSX.Element {
                   </label>
                   <p className="text-xs text-slate-500 mt-1 ml-8">Notre équipe vous contactera pour vous guider</p>
                 </div>
+              </div>
+
+              <div className="space-y-4">
+                <CloudflareTurnstile
+                  onSuccess={(token) => setTurnstileToken(token)}
+                  onExpire={() => setTurnstileToken('')}
+                />
+                {errorMessage && errorMessage.includes('captcha') && (
+                  <p className="text-sm text-red-600">{errorMessage}</p>
+                )}
               </div>
 
               <button

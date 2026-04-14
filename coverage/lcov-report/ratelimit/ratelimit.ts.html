@@ -25,14 +25,14 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">0% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>0/8</span>
+                <span class='fraction'>0/10</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">0% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/4</span>
+                <span class='fraction'>0/14</span>
             </div>
         
             
@@ -46,7 +46,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">0% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>0/8</span>
+                <span class='fraction'>0/9</span>
             </div>
         
             
@@ -90,7 +90,25 @@
 <a name='L25'></a><a href='#L25'>25</a>
 <a name='L26'></a><a href='#L26'>26</a>
 <a name='L27'></a><a href='#L27'>27</a>
-<a name='L28'></a><a href='#L28'>28</a></td><td class="line-coverage quiet"><span class="cline-any cline-no">&nbsp;</span>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -98,52 +116,46 @@
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js"><span class="cstat-no" title="statement not covered" >import { Ratelimit } from '@upstash/ratelimit';</span>
-<span class="cstat-no" title="statement not covered" >import { Redis }     from '@upstash/redis';</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">/**
+ * @file src/lib/ratelimit.ts (extrait — fonction getClientIp)
+ *
+ * Priorité de résolution de l'IP :
+ *  1. CF-Connecting-IP  → injecté par Cloudflare, non forgeable par le client
+ *  2. X-Forwarded-For   → fallback si Cloudflare n'est pas en frontal
+ *  3. 127.0.0.1         → valeur par défaut en développement local
+ *
+ * Important : CF-Connecting-IP n'est fiable que si tout le trafic
+ * transite réellement par Cloudflare (nuage orange activé dans le DNS).
+ * En dev local, le fallback sur X-Forwarded-For ou 127.0.0.1 s'applique.
+ */
 &nbsp;
-function <span class="fstat-no" title="function not covered" >getRequiredEnv(</span>key: string): string {
-  const value = <span class="cstat-no" title="statement not covered" >process.env[key];</span>
-<span class="cstat-no" title="statement not covered" >  if (!value || value.trim() === '') {</span>
-<span class="cstat-no" title="statement not covered" >    throw new Error(`[Config] Variable d'environnement manquante : ${key}`);</span>
+import { NextRequest } from 'next/server';
+&nbsp;
+<span class="cstat-no" title="statement not covered" >export function <span class="fstat-no" title="function not covered" >g</span>etClientIp(</span>request: NextRequest): string {
+  // CF-Connecting-IP est l'IP réelle du visiteur, injectée par Cloudflare
+  // et non modifiable par le client → prioritaire sur X-Forwarded-For
+  const cfIp = <span class="cstat-no" title="statement not covered" >request.headers.get('cf-connecting-ip');</span>
+<span class="cstat-no" title="statement not covered" >  if (cfIp &amp;&amp; cfIp.trim().length &gt; 0) {</span>
+<span class="cstat-no" title="statement not covered" >    return cfIp.trim();</span>
   }
-<span class="cstat-no" title="statement not covered" >  return value.trim();</span>
-}
 &nbsp;
-const redis = <span class="cstat-no" title="statement not covered" >new Redis({</span>
-  url:   getRequiredEnv('UPSTASH_REDIS_REST_URL'),
-  token: getRequiredEnv('UPSTASH_REDIS_REST_TOKEN'),
-});
+  // Fallback : X-Forwarded-For (peut être forgé si pas de Cloudflare)
+  const forwarded = <span class="cstat-no" title="statement not covered" >request.headers.get('x-forwarded-for');</span>
+<span class="cstat-no" title="statement not covered" >  if (forwarded) {</span>
+    const first = <span class="cstat-no" title="statement not covered" >forwarded.split(',')[0]?.trim();</span>
+<span class="cstat-no" title="statement not covered" >    if (first &amp;&amp; first.length &gt; 0) <span class="cstat-no" title="statement not covered" >return first;</span></span>
+  }
 &nbsp;
-export const <span class="cstat-no" title="statement not covered" >contactRatelimit = new Ratelimit({</span>
-  redis,
-  limiter:   Ratelimit.slidingWindow(5, '1 m'),
-  analytics: true,
-  prefix:    'rl:contact',
-});
-&nbsp;
-export interface RateLimitResult {
-  allowed:   boolean;
-  remaining: number;
-  reset:     number;
+<span class="cstat-no" title="statement not covered" >  return '127.0.0.1';</span>
 }</pre></td></tr></table></pre>
 
                 <div class='push'></div><!-- for sticky footer -->
@@ -151,7 +163,7 @@ export interface RateLimitResult {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-04-07T10:00:21.760Z
+                at 2026-04-14T21:17:01.327Z
             </div>
         <script src="../prettify.js"></script>
         <script>

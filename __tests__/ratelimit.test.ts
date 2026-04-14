@@ -15,6 +15,16 @@ describe('getClientIp', () => {
     expect(getClientIp(req)).toBe('9.9.9.9');
   });
 
+  it('privilégie cf-connecting-ip sur x-forwarded-for', () => {
+    const req = new Request('http://localhost', {
+      headers: {
+        'cf-connecting-ip': '203.0.113.10',
+        'x-forwarded-for': '1.2.3.4, 5.6.7.8',
+      },
+    });
+    expect(getClientIp(req)).toBe('203.0.113.10');
+  });
+
   it("retourne 'unknown' si aucun header présent", () => {
     const req = new Request('http://localhost');
     expect(getClientIp(req)).toBe('unknown');

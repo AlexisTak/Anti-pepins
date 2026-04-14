@@ -1,4 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
+export const runtime = 'edge';
+
+import { NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { isChatMessage, SENDER_ROLE } from '@/types/chat';
 import { checkRateLimit, getClientIp } from '@/lib/ratelimit';
@@ -6,8 +8,9 @@ import { jsonResponse as json } from '@/lib/api-helpers';
 
 const MESSAGE_MAX_LEN = 2_000;
 const ID_RE = /^[\w-]{1,100}$/;
+const SESSION_ID_RE = /^[\w-]{8,80}$/;
 
-export async function POST(request: NextRequest): Promise<NextResponse> {
+export async function POST(request: Request): Promise<NextResponse> {
   const ip = getClientIp(request);
   const rl = await checkRateLimit(`chat:${ip}`, { max: 30, windowMs: 60_000 });
   if (!rl.allowed) {
@@ -42,6 +45,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   if (!ID_RE.test(rawBody.id)) {
     return json({ error: 'ID invalide.' }, 400);
   }
+  if (!SESSION_ID_RE.test(rawBody.sessionId)) {
+    return json({ error: 'Identifiant de session invalide.' }, 400);
+  }
+
   if (rawBody.text.trim().length === 0 || rawBody.text.length > MESSAGE_MAX_LEN) {
     return json({ error: 'Message invalide.' }, 400);
   }

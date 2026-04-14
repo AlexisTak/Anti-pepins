@@ -1,4 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
+export const runtime = 'edge';
+
+import { NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { checkRateLimit, getClientIp } from '@/lib/ratelimit';
 import { jsonResponse as json } from '@/lib/api-helpers';
@@ -7,7 +9,7 @@ import { jsonResponse as json } from '@/lib/api-helpers';
 const SESSION_ID_RE = /^[\w-]{8,80}$/;
 
 export async function GET(
-  request: NextRequest,
+  request: Request,
   { params }: { params: Promise<{ sessionId: string }> }
 ): Promise<NextResponse> {
   const { sessionId } = await params;

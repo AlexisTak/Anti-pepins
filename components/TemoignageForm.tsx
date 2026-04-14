@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { z } from 'zod';
 import { Button, Input, TextArea, Select } from '@/components/ui';
+import { CloudflareTurnstile } from '@/components/CloudflareTurnstile';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -61,6 +62,7 @@ export function TemoignageForm({ onSuccess }: TemoignageFormProps): React.JSX.El
   const [globalError,  setGlobalError]  = useState<string | null>(null);
   const [fieldErrors,  setFieldErrors]  = useState<FieldErrors>({});
   const [success,      setSuccess]      = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
 
   const contentRemaining = 5000 - content.length;
 
@@ -90,6 +92,11 @@ export function TemoignageForm({ onSuccess }: TemoignageFormProps): React.JSX.El
       return;
     }
 
+    if (!turnstileToken) {
+      setGlobalError('Veuillez valider le captcha anti-robot avant de soumettre votre témoignage.');
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -97,11 +104,12 @@ export function TemoignageForm({ onSuccess }: TemoignageFormProps): React.JSX.El
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          prenom:       result.data.prenom,
-          age:          result.data.age,
-          scamType:     result.data.scamType,
-          incidentDate: result.data.incidentDate,
-          content:      result.data.content,
+          prenom:        result.data.prenom,
+          age:           result.data.age,
+          scamType:      result.data.scamType,
+          incidentDate:  result.data.incidentDate,
+          content:       result.data.content,
+          turnstileToken,
         }),
       });
 
@@ -254,6 +262,16 @@ export function TemoignageForm({ onSuccess }: TemoignageFormProps): React.JSX.El
           {fieldError('content') && (
             <p className="mt-1 text-xs text-red-600">{fieldError('content')}</p>
           )}
+        </div>
+
+        <div className="space-y-4">
+          <CloudflareTurnstile
+            onSuccess={(token) => {
+              setTurnstileToken(token);
+              setGlobalError(null);
+            }}
+            onExpire={() => setTurnstileToken('')}
+          />
         </div>
 
         <div className="flex flex-col sm:flex-row gap-4 pt-4">

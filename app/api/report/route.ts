@@ -1,7 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
+export const runtime = 'edge';
+
+import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { checkRateLimit, getClientIp } from '@/lib/ratelimit';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { verifyTurnstileToken, isTurnstileToken } from '@/lib/turnstile';
 import { sanitizeInput as sanitizeString } from '@/lib/api-helpers';
 
 const SCAM_TYPES = [
@@ -46,6 +49,10 @@ const TemoignageSchema = z.object({
 
 type TemoignageInput = z.infer<typeof TemoignageSchema>;
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 /**
  * Nettoie le user-agent : conserve uniquement les caractères ASCII imprimables.
  */
@@ -58,7 +65,7 @@ function errorResponse(message: string, status: number, extra?: Record<string, u
   return NextResponse.json({ error: message, ...extra }, { status });
 }
 
-export async function POST(request: NextRequest): Promise<NextResponse> {
+export async function POST(request: Request): Promise<NextResponse> {
   try {
     const contentType = request.headers.get('content-type') ?? '';
     if (!contentType.includes('application/json')) {
@@ -86,6 +93,16 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       rawBody = await request.json();
     } catch {
       return errorResponse('Corps de la requête invalide.', 400);
+    }
+
+    const turnstileToken = isRecord(rawBody) ? rawBody['turnstileToken'] : undefined;
+    if (!isTurnstileToken(turnstileToken)) {
+      return errorResponse('Captcha Turnstile requis.', 400);
+    }
+
+    const turnstileVerification = await verifyTurnstileToken(turnstileToken, ip);
+    if (!turnstileVerification.success) {
+      return errorResponse('Captcha invalide ou expiré.', 403, { details: turnstileVerification.errorCodes });
     }
 
     const parsed = TemoignageSchema.safeParse(rawBody);

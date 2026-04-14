@@ -73,6 +73,8 @@ npm run dev                   # http://localhost:3000
 | `SUPABASE_SERVICE_ROLE_KEY` | Oui | Clé service role — **jamais exposée côté client** |
 | `UPSTASH_REDIS_REST_URL` | Non | Rate limiting distribué (désactivé si absent) |
 | `UPSTASH_REDIS_REST_TOKEN` | Non | Rate limiting distribué |
+| `TURNSTILE_SECRET_KEY` | Oui | Clé secrète Cloudflare Turnstile, côté serveur |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Oui | Clé publique Cloudflare Turnstile, côté client |
 | `MISTRAL_API_KEY` | Non | Analyse IA (fallback heuristique si absent) |
 | `NEXT_PUBLIC_SANITY_PROJECT_ID` | Non | Blog (section `/blog` désactivée si absent) |
 | `NEXT_PUBLIC_SANITY_DATASET` | Non | Dataset Sanity — généralement `production` |

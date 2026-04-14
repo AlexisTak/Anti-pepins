@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from './ui';
 import Notification from './Notification';
+import { CloudflareTurnstile } from '@/components/CloudflareTurnstile';
 
 const newsletterSchema = z.object({
   email: z.string().email('Adresse e-mail invalide').max(254, 'Adresse e-mail trop longue'),
@@ -20,6 +21,7 @@ export function NewsletterForm() {
     message?: string;
     error?: string;
   } | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState('');
 
   const {
     register,
@@ -34,13 +36,25 @@ export function NewsletterForm() {
     setIsSubmitting(true);
     setSubmitStatus(null);
 
+    if (!turnstileToken) {
+      setSubmitStatus({
+        success: false,
+        error: 'Veuillez valider le captcha anti-robot avant de vous abonner.',
+      });
+      setIsSubmitting(false);
+      return;
+    }
+
     try {
       const response = await fetch('/api/newsletter', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+          ...data,
+          turnstileToken,
+        }),
       });
 
       const result = await response.json();
@@ -88,6 +102,16 @@ export function NewsletterForm() {
           />
           {errors.email && (
             <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
+          )}
+        </div>
+
+        <div className="space-y-4">
+          <CloudflareTurnstile
+            onSuccess={(token) => setTurnstileToken(token)}
+            onExpire={() => setTurnstileToken('')}
+          />
+          {submitStatus?.error && submitStatus.success === false && (
+            <p className="text-sm text-red-600">{submitStatus.error}</p>
           )}
         </div>
 

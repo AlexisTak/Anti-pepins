@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { MainLayout, SectionHeader } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
+import { CloudflareTurnstile } from '@/components/CloudflareTurnstile';
 
 interface FormData {
   fullname:    string;
@@ -53,6 +54,7 @@ export default function ContactClient(): React.JSX.Element {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'success' | 'error' | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
@@ -77,15 +79,23 @@ export default function ContactClient(): React.JSX.Element {
       return;
     }
 
+    if (!turnstileToken) {
+      setSubmitStatus('error');
+      setErrorMessage('Veuillez valider le captcha anti-robot avant d\'envoyer.');
+      setIsSubmitting(false);
+      return;
+    }
+
     try {
       const response = await fetch('/api/contact', {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify({
-          fullname: formData.fullname,
-          email:    formData.email,
-          subject:  formData.subject,
-          message:  formData.message,
+          fullname:      formData.fullname,
+          email:         formData.email,
+          subject:       formData.subject,
+          message:       formData.message,
+          turnstileToken,
         }),
       });
 
@@ -262,6 +272,16 @@ export default function ContactClient(): React.JSX.Element {
                   J&apos;accepte que mes informations soient utilisées pour répondre à ma demande.
                 </span>
               </label>
+
+              <div className="space-y-4">
+                <CloudflareTurnstile
+                  onSuccess={(token) => setTurnstileToken(token)}
+                  onExpire={() => setTurnstileToken('')}
+                />
+                {errorMessage && errorMessage.includes('captcha') && (
+                  <p className="text-sm text-red-600">{errorMessage}</p>
+                )}
+              </div>
 
               <div className="flex gap-4 pt-2">
                 <button

@@ -65,10 +65,22 @@ export async function checkRateLimit(
   }
 }
 
+interface CloudflareRequestHeaders {
+  readonly 'cf-connecting-ip'?: string;
+  readonly 'x-forwarded-for'?: string;
+  readonly 'x-real-ip'?: string;
+}
+
 export function getClientIp(request: Request): string {
-  return (
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
-    request.headers.get('x-real-ip') ??
-    'unknown'
-  );
+  const headers = Object.fromEntries(request.headers.entries()) as CloudflareRequestHeaders;
+  const cfConnectingIp = headers['cf-connecting-ip']?.trim();
+  if (cfConnectingIp) return cfConnectingIp;
+
+  const forwarded = headers['x-forwarded-for'];
+  if (forwarded) {
+    const firstIp = forwarded.split(',')[0]?.trim();
+    if (firstIp) return firstIp;
+  }
+
+  return headers['x-real-ip']?.trim() ?? 'unknown';
 }

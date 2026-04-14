@@ -1,7 +1,10 @@
+export const runtime = 'edge';
+
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { checkRateLimit, getClientIp } from '@/lib/ratelimit';
+import { verifyTurnstileToken, isTurnstileToken } from '@/lib/turnstile';
 
 const newsletterSchema = z.object({
   email: z.string().email('Adresse e-mail invalide').max(254, 'Adresse e-mail trop longue'),
@@ -24,6 +27,19 @@ export async function POST(request: Request): Promise<NextResponse> {
     }
 
     const body = await request.json();
+    const turnstileToken = body?.turnstileToken;
+    if (!isTurnstileToken(turnstileToken)) {
+      return NextResponse.json({ error: 'Captcha Turnstile requis.' }, { status: 400 });
+    }
+
+    const turnstileVerification = await verifyTurnstileToken(turnstileToken, clientIp);
+    if (!turnstileVerification.success) {
+      return NextResponse.json(
+        { error: 'Captcha invalide ou expiré.', details: turnstileVerification.errorCodes },
+        { status: 403 },
+      );
+    }
+
     const result = newsletterSchema.safeParse(body);
 
     if (!result.success) {

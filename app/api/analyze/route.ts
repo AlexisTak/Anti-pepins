@@ -1,15 +1,22 @@
 /**
  * @file src/app/api/analyze/route.ts
  *
- * Sécurité v2 :
- *  - contextFields validés (clés allowlistées + longueur par champ)
- *  - emailLinks validés (format URL strict)
- *  - context limité à 5 000 caractères
- *  - getClientIp préfère CF-Connecting-IP
- *  - sanitizeContextFields isole les clés autorisées
+ * v3 — Cloudflare Workers / Edge Runtime
+ *
+ * Changements clés vs v2 :
+ *  - `export const runtime = 'edge'` → compatible Cloudflare Pages Functions
+ *  - getClientIp priorise CF-Connecting-IP (en-tête Cloudflare natif)
+ *    puis X-Forwarded-For, puis fallback '127.0.0.1'
+ *  - Corps de requête parsé une seule fois via parseRequestBody()
+ *  - Type guards exhaustifs pour chaque action POST/GET
+ *  - Aucun import Node.js (process, fs, path, etc.)
+ *  - Constantes Cloudflare typées (CloudflareRequestMeta)
  */
 
-import { NextRequest, NextResponse } from "next/server";
+// ✅ Edge Runtime — compatible Cloudflare Pages & Workers
+export const runtime = 'edge';
+
+import { NextRequest, NextResponse } from 'next/server';
 import {
   analyze,
   detectType,
@@ -31,93 +38,119 @@ import {
   isAIConfigured,
   SanitizationError,
   addToHistory,
-} from "@/lib/analyzer";
+} from '@/lib/analyzer';
 import {
   verifyWithInsee,
   isValidLuhn,
   extractSiretOrSiren,
   formatSiret,
   generateWarningMessage,
-} from "@/lib/analyzer/siret";
+} from '@/lib/analyzer/siret';
 import type {
   AnalyzableType,
   AnalysisContextFields,
   AnalysisResult,
   ScamType,
-} from "@/lib/analyzer";
-import { checkRateLimit, getClientIp } from "@/lib/ratelimit";
-import { isAdminRequest } from "@/lib/supabase/auth";
-import { logAdminAction } from "@/lib/admin-audit";
+} from '@/lib/analyzer';
+import { checkRateLimit } from '@/lib/ratelimit';
+import { verifyTurnstileToken, isTurnstileToken } from '@/lib/turnstile';
+import { isAdminRequest } from '@/lib/supabase/auth';
+import { logAdminAction } from '@/lib/admin-audit';
+
+// ─── Cloudflare — types d'en-têtes natifs ────────────────────────────────────
+
+/**
+ * En-têtes injectés par Cloudflare sur chaque requête.
+ * Référence : https://developers.cloudflare.com/fundamentals/reference/http-request-headers/
+ */
+interface CloudflareRequestHeaders {
+  /** IP réelle du visiteur, injectée par Cloudflare (plus fiable que X-Forwarded-For) */
+  readonly 'cf-connecting-ip'?: string;
+  /** Code pays ISO 3166-1 alpha-2 du visiteur */
+  readonly 'cf-ipcountry'?: string;
+  /** Ray ID unique de la requête — utile pour les logs */
+  readonly 'cf-ray'?: string;
+}
+
+/**
+ * Extrait l'IP réelle du visiteur depuis les en-têtes HTTP.
+ *
+ * Priorité (Cloudflare recommandé) :
+ *  1. CF-Connecting-IP  — toujours présent sur Cloudflare
+ *  2. X-Forwarded-For   — premier élément (avant un éventuel proxy interne)
+ *  3. Fallback '127.0.0.1'
+ */
+function getClientIp(request: NextRequest): string {
+  const cfHeaders = Object.fromEntries(request.headers.entries()) as CloudflareRequestHeaders;
+
+  const cfConnectingIp = cfHeaders['cf-connecting-ip'];
+  if (cfConnectingIp?.trim()) return cfConnectingIp.trim();
+
+  const forwarded = request.headers.get('x-forwarded-for');
+  if (forwarded) {
+    const first = forwarded.split(',')[0]?.trim();
+    if (first) return first;
+  }
+
+  return '127.0.0.1';
+}
 
 // ─── Constantes ───────────────────────────────────────────────────────────────
 
-const VALID_TYPES: ReadonlyArray<AnalyzableType> = [
-  "url",
-  "email",
-  "message",
-  "phone",
-  "text",
-  "siret",
-];
+const VALID_TYPES = new Set<AnalyzableType>(['url', 'email', 'message', 'phone', 'text', 'siret']);
 
 const MAX_ANALYZED_LINKS   = 10;
 const MAX_VALUE_LENGTH     = 10_000;
-const MAX_CONTEXT_LENGTH   = 5_000;   // réduit de 50 000 → 5 000 (mitigation injection prompt)
-const MAX_FIELD_LENGTH     = 500;     // longueur max par champ contextFields
+const MAX_CONTEXT_LENGTH   = 5_000;
+const MAX_FIELD_LENGTH     = 500;
 const MAX_COMPANY_NAME_LEN = 200;
 
-/**
- * Clés autorisées pour contextFields.
- * Toute clé absente de cette liste est silencieusement ignorée.
- */
+/** Clés allowlistées pour contextFields */
 const ALLOWED_CONTEXT_KEYS = new Set<keyof AnalysisContextFields>([
-  "senderName",
-  "senderEmail",
-  "recipientEmail",
-  "senderPhone",
-  "platform",
-  "subject",
+  'senderName',
+  'senderEmail',
+  'recipientEmail',
+  'senderPhone',
+  'platform',
+  'subject',
 ]);
 
-/** Regex stricte pour valider les URLs des emailLinks */
+/** Regex URL stricte pour emailLinks */
 const URL_REGEX = /^https?:\/\/.{1,2000}$/;
 
-const RISK_SCORE_MAP: ReadonlyArray<{
-  readonly threshold: number;
-  readonly risk: AnalysisResult["risk"];
-}> = [
-  { threshold: 20,  risk: "safe" },
-  { threshold: 30,  risk: "low" },
-  { threshold: 50,  risk: "suspicious" },
-  { threshold: 70,  risk: "dangerous" },
-  { threshold: 100, risk: "critical" },
-];
+const RISK_SCORE_MAP = [
+  { threshold: 20,  risk: 'safe'       as const },
+  { threshold: 30,  risk: 'low'        as const },
+  { threshold: 50,  risk: 'suspicious' as const },
+  { threshold: 70,  risk: 'dangerous'  as const },
+  { threshold: 100, risk: 'critical'   as const },
+] as const satisfies ReadonlyArray<{
+  threshold: number;
+  risk: AnalysisResult['risk'];
+}>;
 
-const ADMIN_POST_ACTIONS = new Set<PostAction>(["manage-list", "import"]);
+/** Actions POST qui nécessitent un rôle admin */
+const ADMIN_POST_ACTIONS = new Set<PostAction>(['manage-list', 'import']);
 
-const ADMIN_GET_ACTIONS = new Set([
-  "history",
-  "reported",
-  "blacklist",
-  "whitelist",
-  "export",
-]);
+/** Actions GET qui nécessitent un rôle admin */
+const ADMIN_GET_ACTIONS = new Set<GetAction>(['history', 'reported', 'blacklist', 'whitelist', 'export']);
 
-// ─── Types des corps de requête ───────────────────────────────────────────────
+// ─── Types discriminés des corps de requête ───────────────────────────────────
 
-type PostAction = "analyze" | "report" | "manage-list" | "import";
+type PostAction = 'analyze' | 'report' | 'manage-list' | 'import';
+
 type GetAction =
-  | "stats"
-  | "history"
-  | "reported"
-  | "blacklist"
-  | "whitelist"
-  | "export"
-  | "detect-type"
-  | "verify-siret";
+  | 'stats'
+  | 'history'
+  | 'reported'
+  | 'blacklist'
+  | 'whitelist'
+  | 'export'
+  | 'detect-type'
+  | 'verify-siret';
 
 interface AnalyzeBody {
-  readonly action?: PostAction;
+  readonly action?: 'analyze';
   readonly type?: AnalyzableType;
   readonly value: string;
   readonly context?: string;
@@ -125,63 +158,100 @@ interface AnalyzeBody {
   readonly contextFields?: AnalysisContextFields;
   readonly emailLinks?: string[];
   readonly claimedCompanyName?: string;
+  readonly turnstileToken?: string;
 }
 
 interface ReportBody {
-  readonly action: "report";
+  readonly action: 'report';
   readonly analysisId: string;
   readonly details?: string;
+  readonly turnstileToken?: string;
 }
 
 interface ManageListBody {
-  readonly action: "manage-list";
-  readonly list: "blacklist" | "whitelist";
+  readonly action: 'manage-list';
+  readonly list: 'blacklist' | 'whitelist';
   readonly value: string;
   readonly type?: AnalyzableType;
   readonly reason?: string;
-  readonly manageAction: "add" | "remove";
+  readonly manageAction: 'add' | 'remove';
 }
 
 interface ImportBody {
-  readonly action: "import";
+  readonly action: 'import';
   readonly data: string;
 }
 
 type PostBody = AnalyzeBody | ReportBody | ManageListBody | ImportBody;
 
-// ─── TypeGuards ───────────────────────────────────────────────────────────────
+// ─── Type Guards exhaustifs ───────────────────────────────────────────────────
 
+/** Vérifie qu'une valeur est un objet non-null non-array */
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isAnalyzeBody(body: PostBody): body is AnalyzeBody {
-  if (!isRecord(body)) return false;
-  return "value" in body && typeof body["value"] === "string";
+/** Vérifie qu'un string est un AnalyzableType valide */
+function isAnalyzableType(value: unknown): value is AnalyzableType {
+  return typeof value === 'string' && VALID_TYPES.has(value as AnalyzableType);
 }
 
-function isReportBody(body: PostBody): body is ReportBody {
-  if (!isRecord(body)) return false;
+/** Vérifie qu'un corps est un AnalyzeBody (champ 'value' string requis) */
+function isAnalyzeBody(body: unknown): body is AnalyzeBody {
+  return isRecord(body) && typeof body['value'] === 'string';
+}
+
+/** Vérifie qu'un corps est un ReportBody */
+function isReportBody(body: unknown): body is ReportBody {
   return (
-    body["action"] === "report" &&
-    "analysisId" in body &&
-    typeof body["analysisId"] === "string"
+    isRecord(body) &&
+    body['action'] === 'report' &&
+    typeof body['analysisId'] === 'string'
   );
 }
 
-function isManageListBody(body: PostBody): body is ManageListBody {
-  if (!isRecord(body)) return false;
+/** Vérifie qu'un corps est un ManageListBody */
+function isManageListBody(body: unknown): body is ManageListBody {
   return (
-    body["action"] === "manage-list" &&
-    typeof body["list"] === "string" &&
-    typeof body["value"] === "string" &&
-    typeof body["manageAction"] === "string"
+    isRecord(body) &&
+    body['action'] === 'manage-list' &&
+    typeof body['list'] === 'string' &&
+    typeof body['value'] === 'string' &&
+    typeof body['manageAction'] === 'string'
   );
 }
 
-function isImportBody(body: PostBody): body is ImportBody {
-  if (!isRecord(body)) return false;
-  return body["action"] === "import" && typeof body["data"] === "string";
+/** Vérifie qu'un corps est un ImportBody */
+function isImportBody(body: unknown): body is ImportBody {
+  return (
+    isRecord(body) &&
+    body['action'] === 'import' &&
+    typeof body['data'] === 'string'
+  );
+}
+
+/** Vérifie qu'un string est une GetAction valide */
+function isGetAction(value: unknown): value is GetAction {
+  return (
+    value === 'stats' ||
+    value === 'history' ||
+    value === 'reported' ||
+    value === 'blacklist' ||
+    value === 'whitelist' ||
+    value === 'export' ||
+    value === 'detect-type' ||
+    value === 'verify-siret'
+  );
+}
+
+/** Vérifie qu'un string est une PostAction valide */
+function isPostAction(value: unknown): value is PostAction {
+  return (
+    value === 'analyze' ||
+    value === 'report' ||
+    value === 'manage-list' ||
+    value === 'import'
+  );
 }
 
 // ─── Helpers de réponse ───────────────────────────────────────────────────────
@@ -194,24 +264,44 @@ function err(message: string, status = 400): NextResponse {
   return NextResponse.json({ error: message }, { status });
 }
 
+// ─── Rate limiting — helpers communs ─────────────────────────────────────────
+
+interface RateLimitConfig {
+  readonly key:      string;
+  readonly max:      number;
+  readonly windowMs: number;
+}
+
+async function applyRateLimit(config: RateLimitConfig): Promise<NextResponse | null> {
+  const rl = await checkRateLimit(config.key, {
+    max:      config.max,
+    windowMs: config.windowMs,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: 'Trop de requêtes. Veuillez réessayer dans une minute.' },
+      { status: 429 },
+    );
+  }
+  return null;
+}
+
 // ─── Sanitisation des contextFields ──────────────────────────────────────────
 
 /**
- * Filtre les contextFields reçus du client :
- *  - Seules les clés de ALLOWED_CONTEXT_KEYS sont conservées
+ * Filtre les contextFields côté serveur :
+ *  - Seules les clés d'ALLOWED_CONTEXT_KEYS sont conservées
  *  - Chaque valeur est tronquée à MAX_FIELD_LENGTH
  *  - Les valeurs non-string sont ignorées
  */
-function sanitizeContextFields(
-  raw: unknown,
-): AnalysisContextFields {
+function sanitizeContextFields(raw: unknown): AnalysisContextFields {
   if (!isRecord(raw)) return {};
 
   const entries: Array<[keyof AnalysisContextFields, string]> = [];
 
   for (const key of ALLOWED_CONTEXT_KEYS) {
     const value = raw[key];
-    if (typeof value === "string" && value.trim().length > 0) {
+    if (typeof value === 'string' && value.trim().length > 0) {
       entries.push([key, value.slice(0, MAX_FIELD_LENGTH)]);
     }
   }
@@ -219,77 +309,64 @@ function sanitizeContextFields(
   return Object.fromEntries(entries) as AnalysisContextFields;
 }
 
-// ─── Utilitaires ──────────────────────────────────────────────────────────────
+// ─── Utilitaires métier ───────────────────────────────────────────────────────
 
-function scoreToRisk(
-  score: number,
-): "safe" | "low" | "suspicious" | "dangerous" | "critical" {
+function scoreToRisk(score: number): AnalysisResult['risk'] {
   for (const { threshold, risk } of RISK_SCORE_MAP) {
     if (score <= threshold) return risk;
   }
-  return "critical";
+  return 'critical';
 }
 
 function extractLinksFromContext(context: string): string[] {
   const urlRegex = /https?:\/\/[^\s<>"{}|\\^`[\]]+/g;
   return (context.match(urlRegex) ?? [])
-    .map((link) => link.replace(/[.,;:!?)]+$/, ""))
+    .map((link) => link.replace(/[.,;:!?)]+$/, ''))
     .filter((link) => link.length > 0);
 }
 
-async function analyzeContextLinks(
-  links: string[],
-): Promise<AnalysisResult[]> {
+async function analyzeContextLinks(links: string[]): Promise<AnalysisResult[]> {
   const settled = await Promise.allSettled(
-    links.map((link) => analyze({ type: "url", value: link })),
+    links.map((link) => analyze({ type: 'url', value: link })),
   );
-
   return settled
-    .filter(
-      (r): r is PromiseFulfilledResult<AnalysisResult> =>
-        r.status === "fulfilled",
-    )
+    .filter((r): r is PromiseFulfilledResult<AnalysisResult> => r.status === 'fulfilled')
     .map((r) => r.value);
+}
+
+interface LinkSummary {
+  readonly url: string;
+  readonly risk: string;
+  readonly scamTypes: readonly string[];
+  readonly recommendation: string;
 }
 
 function mergeWithSuspiciousLinks(
   result: AnalysisResult,
   suspiciousLinks: AnalysisResult[],
   allLinkResults: AnalysisResult[],
-): AnalysisResult & {
-  linkAnalysis: {
-    url: string;
-    risk: string;
-    scamTypes: readonly string[];
-    recommendation: string;
-  }[];
-} {
+): AnalysisResult & { linkAnalysis: LinkSummary[] } {
   const allScamTypes = new Set([
     ...result.scamTypes,
     ...suspiciousLinks.flatMap((r) => r.scamTypes),
   ]);
 
-  const maxLinkScore = Math.max(
-    ...suspiciousLinks.map((r) => r.score),
-    0,
-  );
+  const maxLinkScore  = Math.max(...suspiciousLinks.map((r) => r.score), 0);
   const adjustedScore = Math.max(result.score, maxLinkScore);
 
   return {
     ...result,
-    score: adjustedScore,
-    risk: scoreToRisk(adjustedScore),
+    score:     adjustedScore,
+    risk:      scoreToRisk(adjustedScore),
     scamTypes: [...allScamTypes],
     triggers: [
       ...result.triggers,
-      ...suspiciousLinks.map(
-        (r) => `⚠️ Lien suspect détecté : ${r.inputValue}`,
-      ),
+      ...suspiciousLinks.map((r) => `⚠️ Lien suspect détecté : ${r.inputValue}`),
     ],
     linkAnalysis: allLinkResults.map((r) => ({
-      url: r.inputValue,
-      risk: r.risk,
-      scamTypes: r.scamTypes,
+      url:            r.inputValue,
+      risk:           r.risk,
+      scamTypes:      r.scamTypes,
       recommendation: r.recommendation,
     })),
   };
@@ -319,22 +396,13 @@ export async function enrichSiretResult(
 
   const inseeResult = await verifyWithInsee(extracted, claimedCompanyName);
 
-  if (inseeResult.error !== undefined) {
-    return buildInseeErrorResult(result, inseeResult.error);
-  }
-  if (!inseeResult.exists) {
-    return buildInseeNotFoundResult(result, extracted);
-  }
-  if (!inseeResult.isActive) {
-    return buildInseeInactiveResult(result, inseeResult, extracted);
-  }
+  if (inseeResult.error !== undefined) return buildInseeErrorResult(result, inseeResult.error);
+  if (!inseeResult.exists)             return buildInseeNotFoundResult(result, extracted);
+  if (!inseeResult.isActive)           return buildInseeInactiveResult(result, inseeResult, extracted);
   return buildInseeActiveResult(result, inseeResult);
 }
 
-function buildInseeErrorResult(
-  result: AnalysisResult,
-  errorMsg: string,
-): AnalysisResult {
+function buildInseeErrorResult(result: AnalysisResult, errorMsg: string): AnalysisResult {
   return {
     ...result,
     triggers: [
@@ -343,35 +411,25 @@ function buildInseeErrorResult(
     ],
     regex: {
       ...result.regex,
-      details: {
-        ...result.regex.details,
-        inseeChecked: false,
-        inseeError: errorMsg,
-      },
+      details: { ...result.regex.details, inseeChecked: false, inseeError: errorMsg },
     },
   };
 }
 
-function buildInseeNotFoundResult(
-  result: AnalysisResult,
-  extracted: string,
-): AnalysisResult {
+function buildInseeNotFoundResult(result: AnalysisResult, extracted: string): AnalysisResult {
   const updatedScamTypes: ScamType[] = [
-    ...new Set([...result.scamTypes, "impersonation" as ScamType]),
+    ...new Set([...result.scamTypes, 'impersonation' as ScamType]),
   ];
-
   return {
     ...result,
-    score: Math.max(result.score, 75),
-    risk: "dangerous",
-    recommendation:
-      "Ce numéro SIRET/SIREN n'existe pas dans le registre officiel. " +
-      "Ne faites aucun paiement et ne communiquez aucune information personnelle.",
+    score:          Math.max(result.score, 75),
+    risk:           'dangerous',
+    recommendation: "Ce numéro SIRET/SIREN n'existe pas dans le registre officiel. Ne faites aucun paiement et ne communiquez aucune information personnelle.",
     actions: [
-      "Ne payez rien et ne transmettez aucun document",
+      'Ne payez rien et ne transmettez aucun document',
       "Signalez l'arnaque sur signal-arnaques.com",
-      "Vérifiez sur annuaire-entreprises.data.gouv.fr",
-      "Contactez la DGCCRF si vous avez déjà payé",
+      'Vérifiez sur annuaire-entreprises.data.gouv.fr',
+      'Contactez la DGCCRF si vous avez déjà payé',
     ],
     scamTypes: updatedScamTypes,
     triggers: [
@@ -380,12 +438,7 @@ function buildInseeNotFoundResult(
     ],
     regex: {
       ...result.regex,
-      details: {
-        ...result.regex.details,
-        inseeChecked: true,
-        inseeExists: false,
-        inseeActive: false,
-      },
+      details: { ...result.regex.details, inseeChecked: true, inseeExists: false, inseeActive: false },
     },
   };
 }
@@ -396,22 +449,19 @@ function buildInseeInactiveResult(
   extracted: string,
 ): AnalysisResult {
   const updatedScamTypes: ScamType[] = [
-    ...new Set([...result.scamTypes, "impersonation" as ScamType]),
+    ...new Set([...result.scamTypes, 'impersonation' as ScamType]),
   ];
-  const companyLabel = inseeResult.companyName ?? extracted;
-  const adjustedRisk: AnalysisResult["risk"] =
-    result.score < 50 ? "suspicious" : result.risk;
+  const companyLabel  = inseeResult.companyName ?? extracted;
+  const adjustedRisk: AnalysisResult['risk'] = result.score < 50 ? 'suspicious' : result.risk;
 
   return {
     ...result,
-    score: Math.max(result.score, 50),
-    risk: adjustedRisk,
-    recommendation:
-      "Cette entreprise est inactive (fermée ou radiée du registre). " +
-      "Un escroc pourrait utiliser ce numéro pour paraître légitime.",
+    score:          Math.max(result.score, 50),
+    risk:           adjustedRisk,
+    recommendation: 'Cette entreprise est inactive (fermée ou radiée du registre). Un escroc pourrait utiliser ce numéro pour paraître légitime.',
     actions: [
       "Vérifiez l'identité réelle de votre interlocuteur",
-      "Consultez annuaire-entreprises.data.gouv.fr pour les détails",
+      'Consultez annuaire-entreprises.data.gouv.fr pour les détails',
       "Ne payez pas avant confirmation de l'existence réelle de l'entreprise",
     ],
     scamTypes: updatedScamTypes,
@@ -424,9 +474,9 @@ function buildInseeInactiveResult(
       details: {
         ...result.regex.details,
         inseeChecked: true,
-        inseeExists: true,
-        inseeActive: false,
-        companyName: inseeResult.companyName,
+        inseeExists:  true,
+        inseeActive:  false,
+        companyName:  inseeResult.companyName,
       },
     },
   };
@@ -436,51 +486,49 @@ function buildInseeActiveResult(
   result: AnalysisResult,
   inseeResult: Awaited<ReturnType<typeof verifyWithInsee>>,
 ): AnalysisResult {
-  const companyLabel   = inseeResult.companyName ?? "inconnue";
-  const nameMatch      = inseeResult.nameMatch;
-  const hasMismatch    = nameMatch?.level === "mismatch";
-  const hasPartialMatch = nameMatch?.level === "partial";
+  const companyLabel    = inseeResult.companyName ?? 'inconnue';
+  const nameMatch       = inseeResult.nameMatch;
+  const hasMismatch     = nameMatch?.level === 'mismatch';
+  const hasPartialMatch = nameMatch?.level === 'partial';
 
-  let adjustedScore: number;
-  if (hasMismatch)      { adjustedScore = Math.max(result.score, 70); }
-  else if (hasPartialMatch) { adjustedScore = Math.max(result.score, 40); }
-  else                  { adjustedScore = result.score; }
+  const adjustedScore =
+    hasMismatch      ? Math.max(result.score, 70) :
+    hasPartialMatch  ? Math.max(result.score, 40) :
+    result.score;
 
-  let adjustedRisk: AnalysisResult["risk"];
-  if (hasMismatch)                          { adjustedRisk = "dangerous"; }
-  else if (hasPartialMatch && result.score < 40) { adjustedRisk = "suspicious"; }
-  else                                       { adjustedRisk = result.risk; }
+  const adjustedRisk: AnalysisResult['risk'] =
+    hasMismatch                               ? 'dangerous' :
+    hasPartialMatch && result.score < 40      ? 'suspicious' :
+    result.risk;
 
   const adjustedScamTypes: ScamType[] = hasMismatch
-    ? [...new Set([...result.scamTypes, "impersonation" as ScamType])] as ScamType[]
+    ? [...new Set([...result.scamTypes, 'impersonation' as ScamType])] as ScamType[]
     : [...result.scamTypes];
 
   const baseRecommendation =
-    result.risk === "safe" && !hasMismatch && !hasPartialMatch
+    result.risk === 'safe' && !hasMismatch && !hasPartialMatch
       ? `Numéro valide — entreprise "${companyLabel}" active dans le registre SIRENE.`
       : result.recommendation;
 
   const nameTrigger =
-    nameMatch !== undefined && nameMatch.level !== "unchecked"
+    nameMatch !== undefined && nameMatch.level !== 'unchecked'
       ? [nameMatch.message]
       : [];
 
   return {
     ...result,
-    score: adjustedScore,
-    risk: adjustedRisk,
-    scamTypes: adjustedScamTypes,
+    score:          adjustedScore,
+    risk:           adjustedRisk,
+    scamTypes:      adjustedScamTypes,
     recommendation: hasMismatch
-      ? `Le nom d'entreprise fourni ne correspond pas au registre SIRENE. ` +
-        `Ce numéro SIRET pourrait être utilisé pour usurper l'identité de "${companyLabel}". ` +
-        `Ne faites aucun paiement et vérifiez l'identité de votre interlocuteur.`
+      ? `Le nom d'entreprise fourni ne correspond pas au registre SIRENE. Ce numéro SIRET pourrait être utilisé pour usurper l'identité de "${companyLabel}". Ne faites aucun paiement et vérifiez l'identité de votre interlocuteur.`
       : baseRecommendation,
     actions: hasMismatch
       ? [
           `Vérifiez le vrai nom de l'entreprise sur annuaire-entreprises.data.gouv.fr`,
-          "Ne payez rien et ne communiquez aucune information personnelle",
-          "Signalez cette arnaque sur signal-arnaques.com",
-          "Contactez la DGCCRF si vous avez déjà payé",
+          'Ne payez rien et ne communiquez aucune information personnelle',
+          'Signalez cette arnaque sur signal-arnaques.com',
+          'Contactez la DGCCRF si vous avez déjà payé',
         ]
       : result.actions,
     triggers: [...result.triggers, ...nameTrigger],
@@ -488,13 +536,13 @@ function buildInseeActiveResult(
       ...result.regex,
       details: {
         ...result.regex.details,
-        inseeChecked: true,
-        inseeExists: true,
-        inseeActive: true,
-        companyName: inseeResult.companyName,
+        inseeChecked:   true,
+        inseeExists:    true,
+        inseeActive:    true,
+        companyName:    inseeResult.companyName,
         companyAddress: inseeResult.companyAddress,
-        creationDate: inseeResult.creationDate,
-        nameMatch: nameMatch ?? null,
+        creationDate:   inseeResult.creationDate,
+        nameMatch:      nameMatch ?? null,
       },
     },
   };
@@ -502,7 +550,7 @@ function buildInseeActiveResult(
 
 // ─── Handlers POST ────────────────────────────────────────────────────────────
 
-async function handleAnalyze(body: PostBody): Promise<NextResponse> {
+async function handleAnalyze(body: unknown): Promise<NextResponse> {
   if (!isAnalyzeBody(body)) {
     return err("Le champ 'value' est requis et doit être une chaîne");
   }
@@ -510,47 +558,43 @@ async function handleAnalyze(body: PostBody): Promise<NextResponse> {
   if (body.value.length > MAX_VALUE_LENGTH) {
     return err(`Le contenu ne doit pas dépasser ${MAX_VALUE_LENGTH} caractères`);
   }
-
-  // Limite réduite à 5 000 pour mitiger les injections de prompt
   if (body.context && body.context.length > MAX_CONTEXT_LENGTH) {
     return err(`Le contexte ne doit pas dépasser ${MAX_CONTEXT_LENGTH} caractères`);
   }
 
-  const type = body.type ?? detectType(body.value);
+  const type: AnalyzableType = isAnalyzableType(body.type)
+    ? body.type
+    : detectType(body.value);
 
-  if (!VALID_TYPES.includes(type)) {
-    return err(`Type invalide. Types acceptés : ${VALID_TYPES.join(", ")}`);
+  if (!VALID_TYPES.has(type)) {
+    return err(`Type invalide. Types acceptés : ${[...VALID_TYPES].join(', ')}`);
   }
 
   if (body.quick === true) {
     return ok(analyzeQuick(body.value, type), { quick: true });
   }
 
-  // Sanitisation stricte des contextFields (clés allowlistées + troncature)
-  const safeContextFields =
-    body.contextFields !== undefined
-      ? sanitizeContextFields(body.contextFields)
-      : undefined;
+  const safeContextFields = body.contextFields !== undefined
+    ? sanitizeContextFields(body.contextFields)
+    : undefined;
 
   const hasContextFields =
     safeContextFields !== undefined &&
-    Object.values(safeContextFields).some((v) => (v as string)?.trim());
+    Object.values(safeContextFields).some((v) => typeof v === 'string' && v.trim().length > 0);
 
-  // Validation stricte des emailLinks (format URL requis)
   const safeEmailLinks = (body.emailLinks ?? [])
-    .filter((l): l is string => typeof l === "string" && URL_REGEX.test(l.trim()))
+    .filter((l): l is string => typeof l === 'string' && URL_REGEX.test(l.trim()))
     .map((l) => l.trim())
     .slice(0, MAX_ANALYZED_LINKS);
 
-  // Troncature du claimedCompanyName
   const safeCompanyName = body.claimedCompanyName?.trim().slice(0, MAX_COMPANY_NAME_LEN);
 
   let result: AnalysisResult;
   try {
     result = await analyze({
       type,
-      value: body.value,
-      context: body.context,
+      value:         body.value,
+      context:       body.context,
       contextFields: hasContextFields ? safeContextFields : undefined,
     });
   } catch (error: unknown) {
@@ -558,15 +602,15 @@ async function handleAnalyze(body: PostBody): Promise<NextResponse> {
     throw error;
   }
 
-  if (type === "siret") {
+  if (type === 'siret') {
     result = await enrichSiretResult(result, body.value, safeCompanyName);
     await saveToHistory(result);
     return ok(result, { quick: false, aiConfigured: isAIConfigured() });
   }
 
-  const explicitSet    = new Set(safeEmailLinks);
-  const contextLinks   = body.context ? extractLinksFromContext(body.context) : [];
-  const allLinks       = [
+  const explicitSet  = new Set(safeEmailLinks);
+  const contextLinks = body.context ? extractLinksFromContext(body.context) : [];
+  const allLinks     = [
     ...safeEmailLinks,
     ...contextLinks.filter((l) => !explicitSet.has(l)),
   ].slice(0, MAX_ANALYZED_LINKS);
@@ -576,23 +620,18 @@ async function handleAnalyze(body: PostBody): Promise<NextResponse> {
     return ok(result, { quick: false, aiConfigured: isAIConfigured() });
   }
 
-  const linkResults      = await analyzeContextLinks(allLinks);
-  const suspiciousLinks  = linkResults.filter(
-    (r) => r.risk !== "safe" && r.risk !== "low",
-  );
+  const linkResults     = await analyzeContextLinks(allLinks);
+  const suspiciousLinks = linkResults.filter((r) => r.risk !== 'safe' && r.risk !== 'low');
 
   if (suspiciousLinks.length === 0) {
-    const safeLinks = linkResults.map((r) => ({
-      url: r.inputValue,
-      risk: r.risk,
-      scamTypes: r.scamTypes,
+    const safeLinks: LinkSummary[] = linkResults.map((r) => ({
+      url:            r.inputValue,
+      risk:           r.risk,
+      scamTypes:      r.scamTypes,
       recommendation: r.recommendation,
     }));
     await saveToHistory(result);
-    return ok(
-      { ...result, linkAnalysis: safeLinks },
-      { quick: false, aiConfigured: isAIConfigured() },
-    );
+    return ok({ ...result, linkAnalysis: safeLinks }, { quick: false, aiConfigured: isAIConfigured() });
   }
 
   const mergedResult = mergeWithSuspiciousLinks(result, suspiciousLinks, linkResults);
@@ -600,7 +639,7 @@ async function handleAnalyze(body: PostBody): Promise<NextResponse> {
   return ok(mergedResult, { quick: false, aiConfigured: isAIConfigured() });
 }
 
-async function handleReport(body: PostBody): Promise<NextResponse> {
+async function handleReport(body: unknown): Promise<NextResponse> {
   if (!isReportBody(body)) {
     return err("Le champ 'analysisId' est requis");
   }
@@ -616,55 +655,47 @@ async function handleReport(body: PostBody): Promise<NextResponse> {
       analysis.inputType,
       analysis.score,
       analysis.scamTypes,
-      body.details ?? "Signalement utilisateur",
+      body.details ?? 'Signalement utilisateur',
     );
   }
 
-  return ok(null, { message: "Signalement enregistré avec succès" });
+  return ok(null, { message: 'Signalement enregistré avec succès' });
 }
 
-async function handleManageList(
-  body: PostBody,
-  ip: string,
-): Promise<NextResponse> {
+async function handleManageList(body: unknown, ip: string): Promise<NextResponse> {
   if (!isManageListBody(body)) {
     return err("Les champs 'manageAction', 'list' et 'value' sont requis");
   }
 
-  const { manageAction, list, value, reason = "Ajout manuel" } = body;
-  const type = body.type ?? detectType(value);
+  const { manageAction, list, value, reason = 'Ajout manuel' } = body;
+  const type = isAnalyzableType(body.type) ? body.type : detectType(value);
 
-  if (manageAction === "add") {
-    const entry =
-      list === "blacklist"
-        ? await addToBlacklist(value, type, reason)
-        : await addToWhitelist(value, type, reason);
-    await logAdminAction("manage-list:add", value, { list, type, reason }, ip);
+  if (manageAction === 'add') {
+    const entry = list === 'blacklist'
+      ? await addToBlacklist(value, type, reason)
+      : await addToWhitelist(value, type, reason);
+    await logAdminAction('manage-list:add', value, { list, type, reason }, ip);
     return ok(entry, { message: `Ajouté à la ${list}` });
   }
 
-  if (manageAction === "remove") {
-    const removed =
-      list === "blacklist"
-        ? await removeFromBlacklist(value)
-        : await removeFromWhitelist(value);
-    await logAdminAction("manage-list:remove", value, { list, removed }, ip);
-    return ok(null, {
-      message: removed ? `Retiré de la ${list}` : "Élément non trouvé",
-    });
+  if (manageAction === 'remove') {
+    const removed = list === 'blacklist'
+      ? await removeFromBlacklist(value)
+      : await removeFromWhitelist(value);
+    await logAdminAction('manage-list:remove', value, { list, removed }, ip);
+    return ok(null, { message: removed ? `Retiré de la ${list}` : 'Élément non trouvé' });
   }
 
   return err(`Action non supportée : ${manageAction}`);
 }
 
-function handleImport(body: PostBody): NextResponse {
+function handleImport(body: unknown): NextResponse {
   if (!isImportBody(body)) {
     return err("Le champ 'data' est requis");
   }
-
   try {
     importDatabase(body.data);
-    return ok(null, { message: "Base de données importée avec succès" });
+    return ok(null, { message: 'Base de données importée avec succès' });
   } catch {
     return err("Erreur lors de l'import de la base de données");
   }
@@ -672,44 +703,36 @@ function handleImport(body: PostBody): NextResponse {
 
 // ─── Handlers GET ─────────────────────────────────────────────────────────────
 
-async function handleVerifySiret(
-  params: URLSearchParams,
-): Promise<NextResponse> {
-  const siretParam = params.get("siret");
-
-  if (siretParam === null || siretParam.trim().length === 0) {
-    return err("Paramètre 'siret' requis");
-  }
+async function handleVerifySiret(params: URLSearchParams): Promise<NextResponse> {
+  const siretParam = params.get('siret');
+  if (!siretParam?.trim()) return err("Paramètre 'siret' requis");
 
   const extracted = extractSiretOrSiren(siretParam);
-
   if (extracted === null) {
-    return err(
-      "Format SIREN/SIRET invalide (doit contenir exactement 9 ou 14 chiffres)",
-    );
+    return err('Format SIREN/SIRET invalide (doit contenir exactement 9 ou 14 chiffres)');
   }
 
   const formatted   = formatSiret(extracted);
   const luhnValid   = isValidLuhn(extracted);
-  const label       = extracted.length === 14 ? "SIRET" : "SIREN";
-  const claimedName = params.get("companyName")?.slice(0, MAX_COMPANY_NAME_LEN) ?? undefined;
+  const label       = extracted.length === 14 ? 'SIRET' : 'SIREN';
+  const claimedName = params.get('companyName')?.slice(0, MAX_COMPANY_NAME_LEN) ?? undefined;
 
   if (!luhnValid) {
     return ok({
-      siret: extracted,
-      siretFormatted: formatted,
+      siret:           extracted,
+      siretFormatted:  formatted,
       label,
-      luhnValid: false,
-      inseeVerified: false,
-      exists: false,
-      isActive: false,
-      companyName: null,
-      companyAddress: null,
-      creationDate: null,
-      nameMatch: null,
-      risk: "dangerous",
-      message: `❌ ${formatted} : numéro mathématiquement invalide (Luhn échoué). Faux ${label} très probable.`,
-      warning: generateWarningMessage(extracted),
+      luhnValid:       false,
+      inseeVerified:   false,
+      exists:          false,
+      isActive:        false,
+      companyName:     null,
+      companyAddress:  null,
+      creationDate:    null,
+      nameMatch:       null,
+      risk:            'dangerous',
+      message:         `❌ ${formatted} : numéro mathématiquement invalide (Luhn échoué). Faux ${label} très probable.`,
+      warning:         generateWarningMessage(extracted),
     });
   }
 
@@ -717,23 +740,23 @@ async function handleVerifySiret(
   const { risk, message } = buildInseeVerdict(formatted, label, inseeResult);
 
   return ok({
-    siret: extracted,
+    siret:          extracted,
     siretFormatted: formatted,
     label,
-    luhnValid: true,
-    inseeVerified: inseeResult.exists && inseeResult.error === undefined,
-    exists: inseeResult.exists,
-    isActive: inseeResult.isActive,
-    companyName: inseeResult.companyName ?? null,
+    luhnValid:      true,
+    inseeVerified:  inseeResult.exists && inseeResult.error === undefined,
+    exists:         inseeResult.exists,
+    isActive:       inseeResult.isActive,
+    companyName:    inseeResult.companyName    ?? null,
     companyAddress: inseeResult.companyAddress ?? null,
-    creationDate: inseeResult.creationDate ?? null,
-    legalForm: inseeResult.legalForm ?? null,
-    siren: inseeResult.siren ?? null,
-    nameMatch: inseeResult.nameMatch ?? null,
+    creationDate:   inseeResult.creationDate   ?? null,
+    legalForm:      inseeResult.legalForm      ?? null,
+    siren:          inseeResult.siren          ?? null,
+    nameMatch:      inseeResult.nameMatch      ?? null,
     risk,
     message,
     warning: generateWarningMessage(extracted, inseeResult),
-    error: inseeResult.error ?? null,
+    error:   inseeResult.error ?? null,
   });
 }
 
@@ -741,38 +764,29 @@ function buildInseeVerdict(
   formatted: string,
   label: string,
   inseeResult: Awaited<ReturnType<typeof verifyWithInsee>>,
-): { risk: "safe" | "low" | "suspicious" | "dangerous"; message: string } {
+): { risk: 'safe' | 'low' | 'suspicious' | 'dangerous'; message: string } {
   if (inseeResult.error !== undefined) {
     return {
-      risk: "low",
-      message:
-        `⚠️ ${formatted} : format ${label} valide, mais la vérification auprès du registre a échoué ` +
-        `(${inseeResult.error}). Vérifiez manuellement sur annuaire-entreprises.data.gouv.fr.`,
+      risk:    'low',
+      message: `⚠️ ${formatted} : format ${label} valide, mais la vérification auprès du registre a échoué (${inseeResult.error}). Vérifiez manuellement sur annuaire-entreprises.data.gouv.fr.`,
     };
   }
-
   if (!inseeResult.exists) {
     return {
-      risk: "dangerous",
-      message:
-        `❌ ${formatted} : numéro ${label} valide mathématiquement mais ABSENT du répertoire SIRENE. ` +
-        `Il s'agit très probablement d'un faux numéro ou d'une usurpation d'identité.`,
+      risk:    'dangerous',
+      message: `❌ ${formatted} : numéro ${label} valide mathématiquement mais ABSENT du répertoire SIRENE. Il s'agit très probablement d'un faux numéro ou d'une usurpation d'identité.`,
     };
   }
-
   if (!inseeResult.isActive) {
     const company = inseeResult.companyName ?? formatted;
     return {
-      risk: "suspicious",
-      message:
-        `⚠️ ${formatted} (${company}) : entreprise trouvée dans le registre mais INACTIVE ` +
-        `(fermée ou radiée). Un escroc pourrait usurper son identité.`,
+      risk:    'suspicious',
+      message: `⚠️ ${formatted} (${company}) : entreprise trouvée dans le registre mais INACTIVE (fermée ou radiée). Un escroc pourrait usurper son identité.`,
     };
   }
-
-  const company = inseeResult.companyName ?? "inconnue";
+  const company = inseeResult.companyName ?? 'inconnue';
   return {
-    risk: "safe",
+    risk:    'safe',
     message: `✅ ${formatted} : numéro ${label} valide — entreprise "${company}" active dans le registre SIRENE.`,
   };
 }
@@ -784,47 +798,40 @@ type GetHandler = (params: URLSearchParams) => NextResponse | Promise<NextRespon
 const GET_HANDLERS: Readonly<Record<GetAction, GetHandler>> = {
   stats: () =>
     NextResponse.json({
-      success: true,
-      data: getDatabaseStats(),
+      success:     true,
+      data:        getDatabaseStats(),
       aiConfigured: isAIConfigured(),
     }),
 
-  history: async (p) =>
-    ok(await getHistory(Number.parseInt(p.get("limit") ?? "50", 10))),
+  history:   async (p) => ok(await getHistory(Number.parseInt(p.get('limit') ?? '50', 10))),
+  reported:  (p)       => ok(getReportedScams(Number.parseInt(p.get('limit') ?? '50', 10))),
+  blacklist: ()        => ok(getBlacklist()),
+  whitelist: ()        => ok(getWhitelist()),
+  export:    async ()  => ok(await exportDatabase()),
 
-  reported: (p) =>
-    ok(getReportedScams(Number.parseInt(p.get("limit") ?? "50", 10))),
-
-  blacklist: () => ok(getBlacklist()),
-  whitelist: () => ok(getWhitelist()),
-  export: async () => ok(await exportDatabase()),
-
-  "detect-type": (p) => {
-    const value = p.get("value");
-    if (value === null || value.trim().length === 0) {
-      return err("Paramètre 'value' requis");
-    }
+  'detect-type': (p) => {
+    const value = p.get('value');
+    if (!value?.trim()) return err("Paramètre 'value' requis");
     return ok({ type: detectType(value) });
   },
 
-  "verify-siret": (p) => handleVerifySiret(p),
+  'verify-siret': (p) => handleVerifySiret(p),
 };
 
 // ─── Table des handlers POST ──────────────────────────────────────────────────
 
-type PostHandler = (
-  body: PostBody,
-  ip: string,
-) => NextResponse | Promise<NextResponse>;
+type PostHandler = (body: unknown, ip: string) => NextResponse | Promise<NextResponse>;
 
-function buildPostHandlers(ip: string): Readonly<Record<PostAction, PostHandler>> {
-  return {
-    analyze:       (body) => handleAnalyze(body),
-    report:        (body) => handleReport(body),
-    "manage-list": (body) => handleManageList(body, ip),
-    import:        (body) => handleImport(body),
-  };
-}
+/**
+ * Construit la table des handlers POST.
+ * Séparée de la fonction pour éviter de recréer des closures à chaque requête.
+ */
+const POST_HANDLERS: Readonly<Record<PostAction, PostHandler>> = {
+  analyze:       (body)       => handleAnalyze(body),
+  report:        (body)       => handleReport(body),
+  'manage-list': (body, ip)   => handleManageList(body, ip),
+  import:        (body)       => handleImport(body),
+};
 
 // ─── Points d'entrée HTTP ─────────────────────────────────────────────────────
 
@@ -833,47 +840,55 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     await loadListsFromSupabase();
 
     const ip = getClientIp(request);
-    const rl = await checkRateLimit(`analyze:${ip}`, {
-      max: 20,
+
+    const rateLimitResponse = await applyRateLimit({
+      key:      `analyze:${ip}`,
+      max:      20,
       windowMs: 60_000,
     });
+    if (rateLimitResponse) return rateLimitResponse;
 
-    if (!rl.allowed) {
-      return NextResponse.json(
-        { error: "Trop de requêtes. Veuillez réessayer dans une minute." },
-        { status: 429 },
-      );
+    // Parsing du corps — une seule fois
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return err('Corps de requête JSON invalide');
     }
 
-    const body     = (await request.json()) as PostBody;
-    const action: PostAction = (body as AnalyzeBody).action ?? "analyze";
-    const handlers = buildPostHandlers(ip);
-    const handler  = handlers[action];
+    if (!isRecord(body)) return err('Corps de requête invalide');
 
-    if (handler === undefined) {
-      return err(`Action non supportée : ${action}`);
+    const token = body['turnstileToken'];
+    const requiresCaptcha = isAnalyzeBody(body) || isReportBody(body);
+    if (requiresCaptcha) {
+      if (!isTurnstileToken(token)) {
+        return err('Captcha Turnstile requis.', 400);
+      }
+
+      const verification = await verifyTurnstileToken(token, ip);
+      if (!verification.success) {
+        return err('Captcha Turnstile invalide ou expiré.', 403);
+      }
     }
 
+    // Détermination de l'action — PostAction uniquement
+    const rawAction = body['action'] ?? 'analyze';
+    const action = isPostAction(rawAction) ? rawAction : 'analyze';
+
+    // Vérification admin avant d'appeler le handler
     if (ADMIN_POST_ACTIONS.has(action)) {
-      if (!(await isAdminRequest())) {
-        return err("Non autorisé.", 401);
-      }
-      const adminRl = await checkRateLimit(`admin:${ip}`, {
-        max: 5,
-        windowMs: 60_000,
-      });
-      if (!adminRl.allowed) {
-        return NextResponse.json(
-          { error: "Trop de requêtes admin." },
-          { status: 429 },
-        );
-      }
+      if (!(await isAdminRequest())) return err('Non autorisé.', 401);
+
+      const adminRL = await applyRateLimit({ key: `admin:${ip}`, max: 5, windowMs: 60_000 });
+      if (adminRL) return adminRL;
     }
 
+    const handler = POST_HANDLERS[action];
     return await handler(body, ip);
+
   } catch (error: unknown) {
-    console.error("Erreur API POST /analyze :", error);
-    return err("Erreur interne du serveur", 500);
+    console.error('Erreur API POST /analyze :', error);
+    return err('Erreur interne du serveur', 500);
   }
 }
 
@@ -882,35 +897,30 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     await loadListsFromSupabase();
 
     const ip = getClientIp(request);
-    const rl = await checkRateLimit(`analyze:${ip}`, {
-      max: 20,
+
+    const rateLimitResponse = await applyRateLimit({
+      key:      `analyze:${ip}`,
+      max:      20,
       windowMs: 60_000,
     });
+    if (rateLimitResponse) return rateLimitResponse;
 
-    if (!rl.allowed) {
-      return NextResponse.json(
-        { error: "Trop de requêtes. Veuillez réessayer dans une minute." },
-        { status: 429 },
-      );
+    const params    = new URL(request.url).searchParams;
+    const rawAction = params.get('action') ?? 'stats';
+
+    if (!isGetAction(rawAction)) {
+      return err(`Action non supportée : ${rawAction}`);
     }
 
-    const params   = new URL(request.url).searchParams;
-    const action   = (params.get("action") ?? "stats") as GetAction;
-    const handler  = GET_HANDLERS[action];
-
-    if (handler === undefined) {
-      return err(`Action non supportée : ${action}`);
+    if (ADMIN_GET_ACTIONS.has(rawAction)) {
+      if (!(await isAdminRequest())) return err('Non autorisé.', 401);
     }
 
-    if (ADMIN_GET_ACTIONS.has(action)) {
-      if (!(await isAdminRequest())) {
-        return err("Non autorisé.", 401);
-      }
-    }
-
+    const handler = GET_HANDLERS[rawAction];
     return await handler(params);
+
   } catch (error: unknown) {
-    console.error("Erreur API GET /analyze :", error);
-    return err("Erreur interne du serveur", 500);
+    console.error('Erreur API GET /analyze :', error);
+    return err('Erreur interne du serveur', 500);
   }
 }
