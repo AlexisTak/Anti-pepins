@@ -21,7 +21,7 @@ export default function AccessibilitePage(): React.JSX.Element {
             s&rsquo;engage à rendre son site accessible conformément à l&rsquo;article 47 de la loi n°2005-102 du 11 février 2005.
           </p>
           <p className="mt-4 text-slate-600 leading-relaxed">
-            À ce jour, le site est en <strong>conformité partielle</strong> avec le référentiel
+            À ce jour, le site est en conformité partielle avec le référentiel
             général d&rsquo;amélioration de l&rsquo;accessibilité (RGAA 4.1).
           </p>
         </section>
@@ -42,6 +42,24 @@ export default function AccessibilitePage(): React.JSX.Element {
             <li>Audit RGAA complet des pages interactives (analyse, FAQ) non encore réalisé</li>
             <li>Widget de chat non audité</li>
           </ul>
+        </section>
+
+
+        <section className="mb-10">
+          <h2 className="text-xl font-semibold text-slate-800 mb-4">Sécurité et protection</h2>
+          <p className="text-slate-600 leading-relaxed">
+            Le site Anti-Pépins utilise <strong>Cloudflare</strong> pour assurer la protection contre les attaques DDoS,
+            les menaces en ligne et pour améliorer la sécurité globale du service. Cette protection permet de&nbsp;:
+          </p>
+          <ul className="list-disc pl-6 text-slate-600 space-y-2 mt-4">
+            <li>Filtrer le trafic malveillant avant qu&rsquo;il n&rsquo;atteigne nos serveurs</li>
+            <li>Protéger les données des utilisateurs contre les intrusions</li>
+            <li>Maintenir la disponibilité du service même en cas d&rsquo;attaques</li>
+            <li>Améliorer les performances grâce à un réseau de distribution de contenu (CDN)</li>
+          </ul>
+          <p className="mt-4 text-slate-600 leading-relaxed">
+            Cette protection s&rsquo;applique à l&rsquo;ensemble du site, y compris cette page de déclaration d&rsquo;accessibilité.
+          </p>
         </section>
 
         <section className="mb-10">
@@ -65,6 +83,7 @@ export default function AccessibilitePage(): React.JSX.Element {
             </a>
           </p>
         </section>
+
       </main>
     </MainLayout>
   );
