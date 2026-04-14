@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next'
+import { withBotId } from 'botid/next/config';
 
 const nextConfig: NextConfig = {
   //output: 'export',
@@ -50,4 +51,4 @@ const nextConfig: NextConfig = {
   // 3. Les classes Tailwind non utilisées seront automatiquement purgées
 }
 
-export default nextConfig
+export default withBotId(nextConfig);
