@@ -88,7 +88,6 @@ const ANALYSIS_TYPES: ReadonlyArray<{
   icon: string;
   description: string;
 }> = [
-  { value: 'auto',    icon: '🔍', label: 'Je ne sais pas',   description: 'Type détecté automatiquement' },
   { value: 'url',     icon: '🔗', label: 'Un lien internet', description: 'http://, https://…' },
   { value: 'email',   icon: '📧', label: 'Un email',         description: 'Message reçu par email' },
   { value: 'message', icon: '💬', label: 'Un message',       description: 'Facebook, WhatsApp, SMS…' },
