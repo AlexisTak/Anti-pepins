@@ -714,8 +714,8 @@ function SiretForm({ value, onChange, hasError, companyName, onCompanyNameChange
       <div className="p-5 bg-blue-50 border-2 border-blue-200 rounded-xl">
         <h4 className="text-base font-bold text-blue-900 mb-2">ℹ️ Comment ça marche ?</h4>
         <ul className="text-sm text-blue-800 space-y-1.5">
-          <li>• <strong>Format :</strong> vérification du numéro (algorithme de Luhn)</li>
-          <li>• <strong>Existence :</strong> contrôle dans l&apos;Annuaire des entreprises (INSEE)</li>
+          <li>• <strong>Format :</strong> vérification du numéro</li>
+          <li>• <strong>Existence :</strong> contrôle dans l&apos;Annuaire des entreprises</li>
           <li>• <strong>Statut :</strong> l&apos;entreprise est-elle active ou fermée ?</li>
           <li>• <strong>Correspondance :</strong> si vous fournissez un nom, on vérifie qu&apos;il correspond bien au numéro</li>
         </ul>
