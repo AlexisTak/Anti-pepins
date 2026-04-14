@@ -1560,6 +1560,10 @@ export default function AnalyzeClient(): React.JSX.Element {
                   </Button>
                 </div>
               </div>
+              <p className="p-4 text-sm text-slate-500 border-t text-center border-slate-200 bg-slate-50">
+                Toutes les recherches sont anonymes et confidentielles. Nous ne stockons aucune donnée personnelle identifiable.
+Les analyses utilisent également des données publiques fournies par le gouvernement (ex. : données SIREN / SIRET) ainsi que des listes de menaces connues (ex. : URL de phishing référencées par les autorités).
+</p>
             </div>
 
             {status === 'success' && result !== null && (
