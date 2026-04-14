@@ -1,5 +1,12 @@
 /**
  * @file src/app/api/analyze/route.ts
+ *
+ * Sécurité v2 :
+ *  - contextFields validés (clés allowlistées + longueur par champ)
+ *  - emailLinks validés (format URL strict)
+ *  - context limité à 5 000 caractères
+ *  - getClientIp préfère CF-Connecting-IP
+ *  - sanitizeContextFields isole les clés autorisées
  */
 
 import { NextRequest, NextResponse } from "next/server";
@@ -53,18 +60,36 @@ const VALID_TYPES: ReadonlyArray<AnalyzableType> = [
   "siret",
 ];
 
-const MAX_ANALYZED_LINKS = 10;
-const MAX_VALUE_LENGTH = 10_000;
-const MAX_CONTEXT_LENGTH = 50_000;
+const MAX_ANALYZED_LINKS   = 10;
+const MAX_VALUE_LENGTH     = 10_000;
+const MAX_CONTEXT_LENGTH   = 5_000;   // réduit de 50 000 → 5 000 (mitigation injection prompt)
+const MAX_FIELD_LENGTH     = 500;     // longueur max par champ contextFields
+const MAX_COMPANY_NAME_LEN = 200;
+
+/**
+ * Clés autorisées pour contextFields.
+ * Toute clé absente de cette liste est silencieusement ignorée.
+ */
+const ALLOWED_CONTEXT_KEYS = new Set<keyof AnalysisContextFields>([
+  "senderName",
+  "senderEmail",
+  "recipientEmail",
+  "senderPhone",
+  "platform",
+  "subject",
+]);
+
+/** Regex stricte pour valider les URLs des emailLinks */
+const URL_REGEX = /^https?:\/\/.{1,2000}$/;
 
 const RISK_SCORE_MAP: ReadonlyArray<{
   readonly threshold: number;
   readonly risk: AnalysisResult["risk"];
 }> = [
-  { threshold: 20, risk: "safe" },
-  { threshold: 30, risk: "low" },
-  { threshold: 50, risk: "suspicious" },
-  { threshold: 70, risk: "dangerous" },
+  { threshold: 20,  risk: "safe" },
+  { threshold: 30,  risk: "low" },
+  { threshold: 50,  risk: "suspicious" },
+  { threshold: 70,  risk: "dangerous" },
   { threshold: 100, risk: "critical" },
 ];
 
@@ -124,7 +149,7 @@ interface ImportBody {
 
 type PostBody = AnalyzeBody | ReportBody | ManageListBody | ImportBody;
 
-// ─── TypeGuards sur les corps de requête ─────────────────────────────────────
+// ─── TypeGuards ───────────────────────────────────────────────────────────────
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -167,6 +192,31 @@ function ok<T>(data: T, extra?: Record<string, unknown>): NextResponse {
 
 function err(message: string, status = 400): NextResponse {
   return NextResponse.json({ error: message }, { status });
+}
+
+// ─── Sanitisation des contextFields ──────────────────────────────────────────
+
+/**
+ * Filtre les contextFields reçus du client :
+ *  - Seules les clés de ALLOWED_CONTEXT_KEYS sont conservées
+ *  - Chaque valeur est tronquée à MAX_FIELD_LENGTH
+ *  - Les valeurs non-string sont ignorées
+ */
+function sanitizeContextFields(
+  raw: unknown,
+): AnalysisContextFields {
+  if (!isRecord(raw)) return {};
+
+  const entries: Array<[keyof AnalysisContextFields, string]> = [];
+
+  for (const key of ALLOWED_CONTEXT_KEYS) {
+    const value = raw[key];
+    if (typeof value === "string" && value.trim().length > 0) {
+      entries.push([key, value.slice(0, MAX_FIELD_LENGTH)]);
+    }
+  }
+
+  return Object.fromEntries(entries) as AnalysisContextFields;
 }
 
 // ─── Utilitaires ──────────────────────────────────────────────────────────────
@@ -264,9 +314,7 @@ export async function enrichSiretResult(
   claimedCompanyName?: string,
 ): Promise<AnalysisResult> {
   const extracted = extractSiretOrSiren(rawValue);
-
   if (extracted === null) return result;
-
   if (!isValidLuhn(extracted)) return result;
 
   const inseeResult = await verifyWithInsee(extracted, claimedCompanyName);
@@ -274,15 +322,12 @@ export async function enrichSiretResult(
   if (inseeResult.error !== undefined) {
     return buildInseeErrorResult(result, inseeResult.error);
   }
-
   if (!inseeResult.exists) {
     return buildInseeNotFoundResult(result, extracted);
   }
-
   if (!inseeResult.isActive) {
     return buildInseeInactiveResult(result, inseeResult, extracted);
   }
-
   return buildInseeActiveResult(result, inseeResult);
 }
 
@@ -353,13 +398,9 @@ function buildInseeInactiveResult(
   const updatedScamTypes: ScamType[] = [
     ...new Set([...result.scamTypes, "impersonation" as ScamType]),
   ];
-
   const companyLabel = inseeResult.companyName ?? extracted;
-
-  // Extraction des variables pour éviter le ternaire imbriqué (S3358)
-  const riskWhenLow: AnalysisResult["risk"] = "suspicious";
-  const adjustedRisk =
-    result.score < 50 ? riskWhenLow : result.risk;
+  const adjustedRisk: AnalysisResult["risk"] =
+    result.score < 50 ? "suspicious" : result.risk;
 
   return {
     ...result,
@@ -395,31 +436,20 @@ function buildInseeActiveResult(
   result: AnalysisResult,
   inseeResult: Awaited<ReturnType<typeof verifyWithInsee>>,
 ): AnalysisResult {
-  const companyLabel = inseeResult.companyName ?? "inconnue";
-  const nameMatch = inseeResult.nameMatch;
-
+  const companyLabel   = inseeResult.companyName ?? "inconnue";
+  const nameMatch      = inseeResult.nameMatch;
   const hasMismatch    = nameMatch?.level === "mismatch";
   const hasPartialMatch = nameMatch?.level === "partial";
 
-  // Calcul du score ajusté — ternaires imbriqués extraits (S3358)
   let adjustedScore: number;
-  if (hasMismatch) {
-    adjustedScore = Math.max(result.score, 70);
-  } else if (hasPartialMatch) {
-    adjustedScore = Math.max(result.score, 40);
-  } else {
-    adjustedScore = result.score;
-  }
+  if (hasMismatch)      { adjustedScore = Math.max(result.score, 70); }
+  else if (hasPartialMatch) { adjustedScore = Math.max(result.score, 40); }
+  else                  { adjustedScore = result.score; }
 
-  // Calcul du risque ajusté — ternaires imbriqués extraits (S3358)
   let adjustedRisk: AnalysisResult["risk"];
-  if (hasMismatch) {
-    adjustedRisk = "dangerous";
-  } else if (hasPartialMatch && result.score < 40) {
-    adjustedRisk = "suspicious";
-  } else {
-    adjustedRisk = result.risk;
-  }
+  if (hasMismatch)                          { adjustedRisk = "dangerous"; }
+  else if (hasPartialMatch && result.score < 40) { adjustedRisk = "suspicious"; }
+  else                                       { adjustedRisk = result.risk; }
 
   const adjustedScamTypes: ScamType[] = hasMismatch
     ? [...new Set([...result.scamTypes, "impersonation" as ScamType])] as ScamType[]
@@ -481,6 +511,7 @@ async function handleAnalyze(body: PostBody): Promise<NextResponse> {
     return err(`Le contenu ne doit pas dépasser ${MAX_VALUE_LENGTH} caractères`);
   }
 
+  // Limite réduite à 5 000 pour mitiger les injections de prompt
   if (body.context && body.context.length > MAX_CONTEXT_LENGTH) {
     return err(`Le contexte ne doit pas dépasser ${MAX_CONTEXT_LENGTH} caractères`);
   }
@@ -495,18 +526,32 @@ async function handleAnalyze(body: PostBody): Promise<NextResponse> {
     return ok(analyzeQuick(body.value, type), { quick: true });
   }
 
+  // Sanitisation stricte des contextFields (clés allowlistées + troncature)
+  const safeContextFields =
+    body.contextFields !== undefined
+      ? sanitizeContextFields(body.contextFields)
+      : undefined;
+
   const hasContextFields =
-    body.contextFields !== undefined &&
-    Object.values(body.contextFields).some((v) => (v as string)?.trim());
+    safeContextFields !== undefined &&
+    Object.values(safeContextFields).some((v) => (v as string)?.trim());
+
+  // Validation stricte des emailLinks (format URL requis)
+  const safeEmailLinks = (body.emailLinks ?? [])
+    .filter((l): l is string => typeof l === "string" && URL_REGEX.test(l.trim()))
+    .map((l) => l.trim())
+    .slice(0, MAX_ANALYZED_LINKS);
+
+  // Troncature du claimedCompanyName
+  const safeCompanyName = body.claimedCompanyName?.trim().slice(0, MAX_COMPANY_NAME_LEN);
 
   let result: AnalysisResult;
-
   try {
     result = await analyze({
       type,
       value: body.value,
       context: body.context,
-      contextFields: hasContextFields ? body.contextFields : undefined,
+      contextFields: hasContextFields ? safeContextFields : undefined,
     });
   } catch (error: unknown) {
     if (error instanceof SanitizationError) return err(error.message);
@@ -514,19 +559,15 @@ async function handleAnalyze(body: PostBody): Promise<NextResponse> {
   }
 
   if (type === "siret") {
-    result = await enrichSiretResult(result, body.value, body.claimedCompanyName);
+    result = await enrichSiretResult(result, body.value, safeCompanyName);
     await saveToHistory(result);
     return ok(result, { quick: false, aiConfigured: isAIConfigured() });
   }
 
-  const explicitLinks: string[] = (body.emailLinks ?? []).filter(Boolean);
-  const contextLinks: string[] = body.context
-    ? extractLinksFromContext(body.context)
-    : [];
-
-  const explicitSet = new Set(explicitLinks);
-  const allLinks = [
-    ...explicitLinks,
+  const explicitSet    = new Set(safeEmailLinks);
+  const contextLinks   = body.context ? extractLinksFromContext(body.context) : [];
+  const allLinks       = [
+    ...safeEmailLinks,
     ...contextLinks.filter((l) => !explicitSet.has(l)),
   ].slice(0, MAX_ANALYZED_LINKS);
 
@@ -535,8 +576,8 @@ async function handleAnalyze(body: PostBody): Promise<NextResponse> {
     return ok(result, { quick: false, aiConfigured: isAIConfigured() });
   }
 
-  const linkResults = await analyzeContextLinks(allLinks);
-  const suspiciousLinks = linkResults.filter(
+  const linkResults      = await analyzeContextLinks(allLinks);
+  const suspiciousLinks  = linkResults.filter(
     (r) => r.risk !== "safe" && r.risk !== "low",
   );
 
@@ -566,7 +607,7 @@ async function handleReport(body: PostBody): Promise<NextResponse> {
 
   await markAsReported(body.analysisId);
 
-  const history = await getHistory(100);
+  const history  = await getHistory(100);
   const analysis = history.find((h) => h.id === body.analysisId);
 
   if (analysis !== undefined) {
@@ -648,10 +689,10 @@ async function handleVerifySiret(
     );
   }
 
-  const formatted  = formatSiret(extracted);
-  const luhnValid  = isValidLuhn(extracted);
-  const label      = extracted.length === 14 ? "SIRET" : "SIREN";
-  const claimedName = params.get("companyName") ?? undefined;
+  const formatted   = formatSiret(extracted);
+  const luhnValid   = isValidLuhn(extracted);
+  const label       = extracted.length === 14 ? "SIRET" : "SIREN";
+  const claimedName = params.get("companyName")?.slice(0, MAX_COMPANY_NAME_LEN) ?? undefined;
 
   if (!luhnValid) {
     return ok({
@@ -673,7 +714,6 @@ async function handleVerifySiret(
   }
 
   const inseeResult = await verifyWithInsee(extracted, claimedName);
-
   const { risk, message } = buildInseeVerdict(formatted, label, inseeResult);
 
   return ok({
@@ -697,10 +737,6 @@ async function handleVerifySiret(
   });
 }
 
-/**
- * Construit le verdict (risk + message) à partir du résultat INSEE.
- * Ternaires imbriqués extraits en if/else pour respecter S3358.
- */
 function buildInseeVerdict(
   formatted: string,
   label: string,
@@ -783,10 +819,10 @@ type PostHandler = (
 
 function buildPostHandlers(ip: string): Readonly<Record<PostAction, PostHandler>> {
   return {
-    analyze: (body) => handleAnalyze(body),
-    report: (body) => handleReport(body),
+    analyze:       (body) => handleAnalyze(body),
+    report:        (body) => handleReport(body),
     "manage-list": (body) => handleManageList(body, ip),
-    import: (body) => handleImport(body),
+    import:        (body) => handleImport(body),
   };
 }
 
@@ -809,10 +845,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       );
     }
 
-    const body = (await request.json()) as PostBody;
+    const body     = (await request.json()) as PostBody;
     const action: PostAction = (body as AnalyzeBody).action ?? "analyze";
     const handlers = buildPostHandlers(ip);
-    const handler = handlers[action];
+    const handler  = handlers[action];
 
     if (handler === undefined) {
       return err(`Action non supportée : ${action}`);
@@ -858,9 +894,9 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       );
     }
 
-    const params = new URL(request.url).searchParams;
-    const action = (params.get("action") ?? "stats") as GetAction;
-    const handler = GET_HANDLERS[action];
+    const params   = new URL(request.url).searchParams;
+    const action   = (params.get("action") ?? "stats") as GetAction;
+    const handler  = GET_HANDLERS[action];
 
     if (handler === undefined) {
       return err(`Action non supportée : ${action}`);

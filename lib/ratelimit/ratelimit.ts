@@ -1,28 +1,32 @@
-import { Ratelimit } from '@upstash/ratelimit';
-import { Redis }     from '@upstash/redis';
+/**
+ * @file src/lib/ratelimit.ts (extrait — fonction getClientIp)
+ *
+ * Priorité de résolution de l'IP :
+ *  1. CF-Connecting-IP  → injecté par Cloudflare, non forgeable par le client
+ *  2. X-Forwarded-For   → fallback si Cloudflare n'est pas en frontal
+ *  3. 127.0.0.1         → valeur par défaut en développement local
+ *
+ * Important : CF-Connecting-IP n'est fiable que si tout le trafic
+ * transite réellement par Cloudflare (nuage orange activé dans le DNS).
+ * En dev local, le fallback sur X-Forwarded-For ou 127.0.0.1 s'applique.
+ */
 
-function getRequiredEnv(key: string): string {
-  const value = process.env[key];
-  if (!value || value.trim() === '') {
-    throw new Error(`[Config] Variable d'environnement manquante : ${key}`);
+import { NextRequest } from 'next/server';
+
+export function getClientIp(request: NextRequest): string {
+  // CF-Connecting-IP est l'IP réelle du visiteur, injectée par Cloudflare
+  // et non modifiable par le client → prioritaire sur X-Forwarded-For
+  const cfIp = request.headers.get('cf-connecting-ip');
+  if (cfIp && cfIp.trim().length > 0) {
+    return cfIp.trim();
   }
-  return value.trim();
-}
 
-const redis = new Redis({
-  url:   getRequiredEnv('UPSTASH_REDIS_REST_URL'),
-  token: getRequiredEnv('UPSTASH_REDIS_REST_TOKEN'),
-});
+  // Fallback : X-Forwarded-For (peut être forgé si pas de Cloudflare)
+  const forwarded = request.headers.get('x-forwarded-for');
+  if (forwarded) {
+    const first = forwarded.split(',')[0]?.trim();
+    if (first && first.length > 0) return first;
+  }
 
-export const contactRatelimit = new Ratelimit({
-  redis,
-  limiter:   Ratelimit.slidingWindow(5, '1 m'),
-  analytics: true,
-  prefix:    'rl:contact',
-});
-
-export interface RateLimitResult {
-  allowed:   boolean;
-  remaining: number;
-  reset:     number;
+  return '127.0.0.1';
 }

@@ -1,42 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { isRawReportInput, validateReportInput } from '@/lib/validation/report';
 import { checkRateLimit, getClientIp } from '@/lib/ratelimit';
-import { sanitizeInput, jsonResponse as json } from '@/lib/api-helpers';
+import { jsonResponse as json } from '@/lib/api-helpers';
 
-const SUBJECTS = ['question', 'suggestion', 'partenariat', 'media', 'autre'] as const;
-
-const ContactSchema = z.object({
-  fullname: z
-    .string()
-    .min(1,  'Le nom est requis.')
-    .max(100, 'Le nom ne peut pas dépasser 100 caractères.')
-    .transform(sanitizeInput)
-    .refine((v) => v.length >= 1, 'Le nom ne peut pas être vide après nettoyage.'),
-
-  email: z
-    .string()
-    .max(254, "L'adresse e-mail est trop longue.")
-    .pipe(z.email('Adresse e-mail invalide.'))
-    .transform((v) => v.toLowerCase().trim()),
-
-  subject: z.enum(SUBJECTS, {
-    error: `Le sujet doit être l'une des valeurs : ${SUBJECTS.join(', ')}.`,
-  }),
-
-  message: z
-    .string()
-    .min(10,   'Le message doit contenir au moins 10 caractères.')
-    .max(5000, 'Le message ne peut pas dépasser 5000 caractères.')
-    .transform(sanitizeInput)
-    .refine((v) => v.length >= 10, 'Le message est trop court après nettoyage.'),
-});
-
-type ContactInput = z.infer<typeof ContactSchema>;
+/**
+ * Nettoie le user-agent : conserve uniquement les caractères ASCII imprimables.
+ */
+function sanitizeUserAgent(raw: string | null): string | null {
+  if (raw === null) return null;
+  return raw.replace(/[^\x20-\x7E]/g, '').slice(0, 512) || null;
+}
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   const ip = getClientIp(request);
-  const rl = await checkRateLimit(`contact:${ip}`, { max: 5, windowMs: 60_000 });
+  const rl = await checkRateLimit(`report:${ip}`, { max: 5, windowMs: 60_000 });
   if (!rl.allowed) {
     return json(
       { error: 'Trop de requêtes. Veuillez patienter avant de réessayer.' },
@@ -46,12 +24,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   }
 
   if (!request.headers.get('content-type')?.includes('application/json')) {
-    return json({ error: 'Content-Type invalide. Attendu : application/json.' }, 415);
-  }
-
-  const contentLength = request.headers.get('content-length');
-  if (contentLength && Number.parseInt(contentLength, 10) > 32_768) {
-    return json({ error: 'Payload trop volumineux.' }, 413);
+    return json({ error: 'Content-Type invalide. Attendu : application/json' }, 415);
   }
 
   let rawBody: unknown;
@@ -61,44 +34,47 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return json({ error: 'Corps de la requête invalide ou malformé.' }, 400);
   }
 
-  const parsed = ContactSchema.safeParse(rawBody);
-  if (!parsed.success) {
-    const fieldErrors = z.flattenError(parsed.error).fieldErrors;
-    console.warn('[ContactAPI] Validation échouée :', fieldErrors);
-    return json({ error: 'Données invalides.', fieldErrors }, 422);
+  if (!isRawReportInput(rawBody)) {
+    return json({ error: 'Structure de données invalide.' }, 400);
   }
 
-  const data: ContactInput = parsed.data;
+  const validation = validateReportInput(rawBody);
+  if (!validation.ok) {
+    return json({ error: 'Données invalides.', details: validation.errors }, 422);
+  }
+
+  const { data } = validation;
 
   try {
     const supabase = createServerSupabaseClient();
 
     const { error: dbError } = await supabase
-      .from('contacts')
+      .from('reports')
       .insert({
-        fullname:   data.fullname,
-        email:      data.email,
-        subject:    data.subject,
-        message:    data.message,
-        ip_address: ip,
-        user_agent: request.headers.get('user-agent')?.slice(0, 512) ?? null,
+        scam_type:     data.scamType,
+        incident_date: data.incidentDate,
+        description:   data.description,
+        amount:        data.amount,
+        contact_email: data.contactEmail,
+        receive_copy:  data.receiveCopy,
+        need_help:     data.needHelp,
+        ip_address:    ip,
+        user_agent:    sanitizeUserAgent(request.headers.get('user-agent')),
       });
 
     if (dbError) {
-      console.error('[ContactAPI] Supabase error :', JSON.stringify(dbError));
+      console.error('[ReportAPI] Supabase error:', JSON.stringify(dbError));
       return json({ error: "Erreur lors de l'enregistrement. Veuillez réessayer." }, 500);
     }
 
-    return json({ success: true, message: 'Votre message a bien été envoyé.' }, 201);
+    return json({ success: true, message: 'Votre signalement a bien été envoyé.' }, 201);
   } catch (err) {
-    console.error('[ContactAPI] Unexpected error :', err);
+    console.error('[ReportAPI] Unexpected error:', err);
     return json({ error: 'Erreur interne. Veuillez réessayer ultérieurement.' }, 500);
   }
 }
 
-const METHOD_NOT_ALLOWED = () => json({ error: 'Méthode non autorisée.' }, 405, { Allow: 'POST' });
-
-export const GET    = METHOD_NOT_ALLOWED;
-export const PUT    = METHOD_NOT_ALLOWED;
-export const DELETE = METHOD_NOT_ALLOWED;
-export const PATCH  = METHOD_NOT_ALLOWED;
+export async function GET():    Promise<NextResponse> { return json({ error: 'Méthode non autorisée.' }, 405, { Allow: 'POST' }); }
+export async function PUT():    Promise<NextResponse> { return json({ error: 'Méthode non autorisée.' }, 405, { Allow: 'POST' }); }
+export async function DELETE(): Promise<NextResponse> { return json({ error: 'Méthode non autorisée.' }, 405, { Allow: 'POST' }); }
+export async function PATCH():  Promise<NextResponse> { return json({ error: 'Méthode non autorisée.' }, 405, { Allow: 'POST' }); }
