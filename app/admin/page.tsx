@@ -1202,8 +1202,7 @@ export default function AdminPage() {
                         <tr className="border-b border-slate-200 text-slate-500">
                           <th className="px-4 py-3">Type</th>
                           <th className="px-4 py-3">Valeur</th>
-                          <th className="px-4 py-3">Risque</th>
-                          <th className="px-4 py-3">Score</th>
+                          <th className="px-4 py-3">Types d&apos;arnaque</th>
                           <th className="px-4 py-3">Signalé</th>
                           <th className="px-4 py-3">Date</th>
                         </tr>
@@ -1213,8 +1212,7 @@ export default function AdminPage() {
                           <tr key={item.id} className="border-b border-slate-100 hover:bg-slate-50">
                             <td className="px-4 py-3">{item.input_type}</td>
                             <td className="px-4 py-3 break-all">{truncateText(item.input_value, 60)}</td>
-                            <td className="px-4 py-3">{item.risk}</td>
-                            <td className="px-4 py-3">{item.score.toFixed(2)}</td>
+                            <td className="px-4 py-3">{item.scam_types?.length ? item.scam_types.join(', ') : '—'}</td>
                             <td className="px-4 py-3">{item.reported ? 'Oui' : 'Non'}</td>
                             <td className="px-4 py-3">{formatAdminDate(item.created_at)}</td>
                           </tr>
