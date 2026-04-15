@@ -193,6 +193,7 @@ export async function addToHistory(
       risk,
       scam_types:  [...scamTypes],
       reported:    false,
+      is_scam:     score >= 60,
     });
     if (error) console.error('[database] Erreur persistance history:', error);
   } catch (err) {
