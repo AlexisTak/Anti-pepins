@@ -33,32 +33,7 @@ begin
   end if;
 end $$;
 
--- 3. Extend admin_audit_log table with new columns (already created in migration 0)
--- Ensure all necessary columns exist (migration 0 creates: id, action, target, details, ip_address, created_at)
--- Add missing columns that migration 0 didn't include
-alter table if exists public.admin_audit_log
-  add column if not exists admin_id uuid,
-  add column if not exists session_id text,
-  add column if not exists message_id uuid,
-  add column if not exists user_agent text,
-  add column if not exists created_at timestamptz default now();
-
--- Ensure it has RLS enabled (was already created in migration 0)
-alter table if exists public.admin_audit_log enable row level security;
-
--- Indexes sur admin_audit_log (only if table and columns exist)
--- Create indexes only on columns we know exist
-do $$
-begin
-  if exists (select from information_schema.columns where table_name = 'admin_audit_log' and column_name = 'admin_id') then
-    create index if not exists idx_admin_audit_log_admin_id on public.admin_audit_log(admin_id);
-  end if;
-  
-  if exists (select from information_schema.columns where table_name = 'admin_audit_log' and column_name = 'session_id') then
-    create index if not exists idx_admin_audit_log_session_id on public.admin_audit_log(session_id);
-  end if;
-  
-  if exists (select from information_schema.columns where table_name = 'admin_audit_log' and column_name = 'created_at') then
-    create index if not exists idx_admin_audit_log_created_at on public.admin_audit_log(created_at);
-  end if;
-end $$;
+-- 3. NOTE: admin_audit_log is redundant
+-- Admin roles are managed via public.profiles.role, not a separate admin table
+-- The is_admin() function checks profiles.role, so this table is not needed
+-- Keeping commented for reference in case future auditing is needed
