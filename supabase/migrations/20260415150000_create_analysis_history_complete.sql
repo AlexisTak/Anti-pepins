@@ -10,17 +10,34 @@
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.analysis_history (
   id              TEXT        PRIMARY KEY,
-  input_type      TEXT        NOT NULL CHECK (input_type = ANY (ARRAY['url','email','phone','siret']::text[])),
+  input_type      TEXT        NOT NULL CHECK (input_type = ANY (ARRAY['url','email','phone','siret','message','text']::text[])),
   input_value     TEXT        NOT NULL,
   score           INTEGER     NOT NULL CHECK (score >= 0 AND score <= 100),
-  risk            TEXT        NOT NULL CHECK (risk = ANY (ARRAY['low','medium','high','critical']::text[])),
+  risk            TEXT        NOT NULL CHECK (risk = ANY (ARRAY['safe','low','suspicious','dangerous','critical']::text[])),
   scam_types      TEXT[]      NOT NULL DEFAULT '{}',
   reported        BOOLEAN     NOT NULL DEFAULT FALSE,
   is_scam         BOOLEAN     NOT NULL DEFAULT FALSE,
   created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 2. Ajouter is_scam si la table existait déjà sans la colonne
+-- 2. Corriger la contrainte risk si la table existait avec les mauvaises valeurs
+-- -----------------------------------------------------------------------------
+ALTER TABLE public.analysis_history
+  DROP CONSTRAINT IF EXISTS analysis_history_risk_check;
+
+ALTER TABLE public.analysis_history
+  ADD CONSTRAINT analysis_history_risk_check
+  CHECK (risk = ANY (ARRAY['safe','low','suspicious','dangerous','critical']::text[]));
+
+-- Corriger la contrainte input_type pour inclure message et text
+ALTER TABLE public.analysis_history
+  DROP CONSTRAINT IF EXISTS analysis_history_input_type_check;
+
+ALTER TABLE public.analysis_history
+  ADD CONSTRAINT analysis_history_input_type_check
+  CHECK (input_type = ANY (ARRAY['url','email','phone','siret','message','text']::text[]));
+
+-- 3. Ajouter is_scam si la table existait déjà sans la colonne
 -- -----------------------------------------------------------------------------
 DO $$
 BEGIN
