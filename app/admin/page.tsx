@@ -750,9 +750,7 @@ export default function AdminPage() {
               </button>
             )}
             <a
-              href="/api/admin/analysis-stats"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/admin/stats"
               className="text-xs text-slate-800 bg-slate-100 px-2 py-1.5 rounded-lg hover:bg-slate-200 transition-colors"
             >
               📊 Stats
