@@ -96,15 +96,7 @@ function AdminLoginContent({
         return;
       }
 
-      // Vérification du rôle via app_metadata (non modifiable par l'utilisateur)
-      const role = data.user?.app_metadata?.role;
-      if (role !== 'admin') {
-        await supabase.auth.signOut();
-        setStatus('error');
-        setErrorMessage('Accès non autorisé.');
-        return;
-      }
-
+      // L’accès admin est vérifié côté serveur via `profiles.role`.
       router.replace(redirectTo);
     },
     [form, status, redirectTo, router, setStatus, setErrorMessage]

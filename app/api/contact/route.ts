@@ -2,7 +2,7 @@ export const runtime = 'edge';
 
 import { NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { isRawReportInput, validateReportInput } from '@/lib/validation/report';
+import { isRawContactInput, validateContactInput } from '@/lib/validation/contact';
 import { checkRateLimit, getClientIp } from '@/lib/ratelimit';
 import { verifyTurnstileToken, isTurnstileToken } from '@/lib/turnstile';
 import { jsonResponse as json } from '@/lib/api-helpers';
@@ -51,11 +51,11 @@ export async function POST(request: Request): Promise<NextResponse> {
     return json({ error: 'Captcha invalide ou expiré.', details: turnstileVerification.errorCodes }, 403);
   }
 
-  if (!isRawReportInput(rawBody)) {
+  if (!isRawContactInput(rawBody)) {
     return json({ error: 'Structure de données invalide.' }, 400);
   }
 
-  const validation = validateReportInput(rawBody);
+  const validation = validateContactInput(rawBody);
   if (!validation.ok) {
     return json({ error: 'Données invalides.', details: validation.errors }, 422);
   }
@@ -66,27 +66,24 @@ export async function POST(request: Request): Promise<NextResponse> {
     const supabase = createServerSupabaseClient();
 
     const { error: dbError } = await supabase
-      .from('reports')
+      .from('contacts')
       .insert({
-        scam_type:     data.scamType,
-        incident_date: data.incidentDate,
-        description:   data.description,
-        amount:        data.amount,
-        contact_email: data.contactEmail,
-        receive_copy:  data.receiveCopy,
-        need_help:     data.needHelp,
-        ip_address:    ip,
-        user_agent:    sanitizeUserAgent(request.headers.get('user-agent')),
+        fullname: data.fullname,
+        email: data.email,
+        subject: data.subject,
+        message: data.message,
+        ip_address: ip,
+        user_agent: sanitizeUserAgent(request.headers.get('user-agent')),
       });
 
     if (dbError) {
-      console.error('[ReportAPI] Supabase error:', JSON.stringify(dbError));
+      console.error('[ContactAPI] Supabase error:', JSON.stringify(dbError));
       return json({ error: "Erreur lors de l'enregistrement. Veuillez réessayer." }, 500);
     }
 
-    return json({ success: true, message: 'Votre signalement a bien été envoyé.' }, 201);
+    return json({ success: true, message: 'Votre message a bien été envoyé.' }, 201);
   } catch (err) {
-    console.error('[ReportAPI] Unexpected error:', err);
+    console.error('[ContactAPI] Unexpected error:', err);
     return json({ error: 'Erreur interne. Veuillez réessayer ultérieurement.' }, 500);
   }
 }

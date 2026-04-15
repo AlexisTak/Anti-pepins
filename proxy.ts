@@ -60,9 +60,20 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(loginUrl);
     }
 
-    const role = user.app_metadata?.role;
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .maybeSingle();
 
-    if (role !== 'admin') {
+    if (profileError) {
+      console.error('Proxy profile lookup error:', profileError);
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = LOGIN_PATH;
+      return NextResponse.redirect(loginUrl);
+    }
+
+    if (profile?.role !== 'admin') {
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = LOGIN_PATH;
       loginUrl.searchParams.set('error', 'unauthorized');

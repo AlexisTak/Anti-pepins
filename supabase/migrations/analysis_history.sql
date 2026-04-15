@@ -34,6 +34,8 @@ CREATE INDEX IF NOT EXISTS idx_analysis_history_reported
   ON analysis_history (reported)
   WHERE reported = TRUE;
 
+
+
 -- -----------------------------------------------------------------------------
 -- 3. Row Level Security
 -- -----------------------------------------------------------------------------

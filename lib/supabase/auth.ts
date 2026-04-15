@@ -14,9 +14,30 @@ export async function isAdminRequest(): Promise<boolean> {
         },
       }
     );
-    const { data: { user } } = await supabase.auth.getUser();
-    return user?.app_metadata?.role === 'admin';
-  } catch {
+
+    const {
+      data: { user },
+      error: userError,
+    } = await supabase.auth.getUser();
+
+    if (userError || !user) {
+      return false;
+    }
+
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    if (profileError) {
+      console.error('[isAdminRequest] Supabase profile query error:', profileError);
+      return false;
+    }
+
+    return profile?.role === 'admin';
+  } catch (error) {
+    console.error('[isAdminRequest] unexpected error:', error);
     return false;
   }
 }

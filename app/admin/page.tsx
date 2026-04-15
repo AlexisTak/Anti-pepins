@@ -5,6 +5,29 @@ import { useRouter } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
 import { useAdminChat } from '@/hooks/useAdminChat';
 import { SENDER_ROLE, type ChatMessage, type AdminChatSession } from '@/types/chat';
+import type { Database } from '@/types/supabase';
+
+type AdminSection = 'chat' | 'contacts' | 'newsletter' | 'temoignages' | 'analyse';
+
+type ContactRow = Database['public']['Tables']['contacts']['Row'];
+type NewsletterRow = Database['public']['Tables']['newsletter_subscriptions']['Row'];
+type TemoignageRow = Database['public']['Tables']['temoignages']['Row'];
+type AnalysisRow = Database['public']['Tables']['analysis_history']['Row'];
+
+const ADMIN_SECTION_ENDPOINTS: Record<Exclude<AdminSection, 'chat'>, string> = {
+  contacts: '/api/admin/contacts',
+  newsletter: '/api/admin/newsletter',
+  temoignages: '/api/admin/temoignages',
+  analyse: '/api/admin/analysis-history',
+};
+
+const ADMIN_SECTIONS: ReadonlyArray<{ id: AdminSection; label: string }> = [
+  { id: 'chat', label: 'Chat' },
+  { id: 'contacts', label: 'Contacts' },
+  { id: 'newsletter', label: 'Newsletter' },
+  { id: 'temoignages', label: 'Témoignages' },
+  { id: 'analyse', label: 'Historique' },
+];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -61,6 +84,25 @@ function downloadAllSessions(sessions: Map<string, AdminChatSession>): void {
   a.download = `conversations-${Date.now()}.txt`;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+function formatAdminDate(value: string | null | undefined): string {
+  if (!value) return '—';
+  try {
+    return new Date(value).toLocaleString('fr-FR', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch {
+    return value;
+  }
+}
+
+function truncateText(value: string, maxLength: number): string {
+  return value.length > maxLength ? `${value.slice(0, maxLength)}…` : value;
 }
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
@@ -205,7 +247,17 @@ function EmptyState({ label }: Readonly<{ label: string }>) {
 }
 
 export default function AdminPage() {
+  const [activeSection, setActiveSection] = useState<AdminSection>('chat');
   const [replyValue, setReplyValue] = useState('');
+  const [contacts, setContacts] = useState<ContactRow[]>([]);
+  const [newsletterSubscriptions, setNewsletterSubscriptions] = useState<NewsletterRow[]>([]);
+  const [temoignages, setTemoignages] = useState<TemoignageRow[]>([]);
+  const [analysisHistory, setAnalysisHistory] = useState<AnalysisRow[]>([]);
+  const [sectionLoading, setSectionLoading] = useState(false);
+  const [sectionError, setSectionError] = useState<string | null>(null);
+  const [newsletterFormEmail, setNewsletterFormEmail] = useState('');
+  const [newsletterFormStatus, setNewsletterFormStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [newsletterFormMessage, setNewsletterFormMessage] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
@@ -257,6 +309,81 @@ export default function AdminPage() {
   const handleDownloadAll = useCallback((): void => {
     downloadAllSessions(sessions);
   }, [sessions]);
+
+  const loadSectionData = useCallback(async (section: Exclude<AdminSection, 'chat'>) => {
+    setSectionError(null);
+    setSectionLoading(true);
+
+    try {
+      const response = await fetch(ADMIN_SECTION_ENDPOINTS[section], {
+        cache: 'no-store',
+      });
+      const payload = await response.json();
+
+      if (!response.ok) {
+        throw new Error(payload?.error ?? 'Erreur lors du chargement des données.');
+      }
+
+      switch (section) {
+        case 'contacts':
+          setContacts(payload.data ?? []);
+          break;
+        case 'newsletter':
+          setNewsletterSubscriptions(payload.data ?? []);
+          break;
+        case 'temoignages':
+          setTemoignages(payload.data ?? []);
+          break;
+        case 'analyse':
+          setAnalysisHistory(payload.data ?? []);
+          break;
+      }
+    } catch (error) {
+      console.error('[AdminPage] loadSectionData error:', error);
+      setSectionError(error instanceof Error ? error.message : 'Erreur de chargement.');
+    } finally {
+      setSectionLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeSection !== 'chat') {
+      loadSectionData(activeSection);
+    }
+  }, [activeSection, loadSectionData]);
+
+  const handleNewsletterSubmit = useCallback(
+    async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
+      e.preventDefault();
+      if (!newsletterFormEmail.trim()) return;
+
+      setNewsletterFormStatus('loading');
+      setNewsletterFormMessage('');
+
+      try {
+        const response = await fetch('/api/admin/newsletter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: newsletterFormEmail.trim() }),
+        });
+        const payload = await response.json();
+
+        if (!response.ok) {
+          throw new Error(payload?.error ?? 'Impossible de créer l’abonnement.');
+        }
+
+        setNewsletterFormStatus('success');
+        setNewsletterFormMessage(payload.message ?? 'Abonnement créé avec succès.');
+        setNewsletterFormEmail('');
+        await loadSectionData('newsletter');
+      } catch (error) {
+        console.error('[AdminPage] handleNewsletterSubmit error:', error);
+        setNewsletterFormStatus('error');
+        setNewsletterFormMessage(error instanceof Error ? error.message : 'Erreur lors de la création.');
+      }
+    },
+    [newsletterFormEmail, loadSectionData]
+  );
 
   const handleSubmit = useCallback(
     async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
@@ -352,76 +479,279 @@ export default function AdminPage() {
 
       {/* Main */}
       <main className="flex-1 flex flex-col overflow-hidden">
-        {activeSession ? (
-          <>
-            <header className="px-6 py-4 bg-white border-b border-slate-100 shrink-0">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-mono text-xs text-slate-400">
-                    Session {activeSession.sessionId}
-                  </p>
-                  {activeSession.isUserTyping && (
-                    <p className="text-xs text-emerald-500 mt-0.5">
-                      L&apos;utilisateur est en train d&apos;écrire…
+        <div className="px-6 py-3 bg-white border-b border-slate-100 flex flex-wrap items-center gap-2">
+          {ADMIN_SECTIONS.map((section) => (
+            <button
+              key={section.id}
+              type="button"
+              onClick={() => setActiveSection(section.id)}
+              className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                activeSection === section.id
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              {section.label}
+            </button>
+          ))}
+          {activeSection !== 'chat' && (
+            <button
+              type="button"
+              onClick={() => loadSectionData(activeSection)}
+              className="ml-auto rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200 transition-colors"
+            >
+              Actualiser
+            </button>
+          )}
+        </div>
+
+        {activeSection === 'chat' ? (
+          activeSession ? (
+            <>
+              <header className="px-6 py-4 bg-white border-b border-slate-100 shrink-0">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-mono text-xs text-slate-400">
+                      Session {activeSession.sessionId}
+                    </p>
+                    {activeSession.isUserTyping && (
+                      <p className="text-xs text-emerald-500 mt-0.5">
+                        L'utilisateur est en train d'écrire…
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <span className="text-xs text-slate-400">
+                      {activeSession.messages.length} message
+                      {activeSession.messages.length > 1 ? 's' : ''}
+                    </span>
+                    {activeSession.messages.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => downloadSession(activeSession)}
+                        className="text-xs text-slate-800 bg-slate-100 px-2 py-1.5 rounded-lg hover:bg-slate-200 transition-colors"
+                      >
+                        ↓ Exporter
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </header>
+
+              <div
+                role="log"
+                aria-live="polite"
+                aria-label="Messages de la conversation"
+                className="flex-1 overflow-y-auto px-6 py-4 space-y-3"
+              >
+                {activeSession.messages.map((message) => (
+                  <MessageBubble key={message.id} message={message} />
+                ))}
+                {activeSession.isUserTyping && <TypingIndicator />}
+                <div ref={messagesEndRef} />
+              </div>
+
+              <div className="px-6 py-4 bg-white border-t border-slate-100 shrink-0">
+                <form onSubmit={handleSubmit} className="flex gap-3" noValidate>
+                  <textarea
+                    value={replyValue}
+                    onChange={handleInputChange}
+                    onKeyDown={handleKeyDown}
+                    placeholder="Répondre… (Entrée pour envoyer, Maj+Entrée pour sauter une ligne)"
+                    maxLength={2000}
+                    rows={2}
+                    aria-label="Réponse"
+                    className="flex-1 px-3 py-2 border border-slate-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-slate-900 text-sm placeholder:text-slate-400 transition-colors"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!replyValue.trim()}
+                    aria-label="Envoyer la réponse"
+                    className="px-5 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors self-end"
+                  >
+                    Envoyer
+                  </button>
+                </form>
+              </div>
+            </>
+          ) : (
+            <EmptyState label="Sélectionnez une conversation pour répondre" />
+          )
+        ) : (
+          <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            {sectionLoading && (
+              <div className="rounded-3xl border border-slate-200 bg-slate-50 p-6 text-slate-500 text-sm text-center">
+                Chargement des données…
+              </div>
+            )}
+
+            {sectionError && (
+              <div className="rounded-3xl border border-red-200 bg-red-50 p-6 text-red-700 text-sm">
+                {sectionError}
+              </div>
+            )}
+
+            {!sectionLoading && !sectionError && activeSection === 'contacts' && (
+              <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 className="text-lg font-semibold text-slate-900 mb-4">Contacts</h2>
+                {contacts.length === 0 ? (
+                  <EmptyState label="Aucun message de contact trouvé." />
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full text-left text-sm text-slate-700">
+                      <thead>
+                        <tr className="border-b border-slate-200 text-slate-500">
+                          <th className="px-4 py-3">ID</th>
+                          <th className="px-4 py-3">Nom</th>
+                          <th className="px-4 py-3">Email</th>
+                          <th className="px-4 py-3">Sujet</th>
+                          <th className="px-4 py-3">Statut</th>
+                          <th className="px-4 py-3">Date</th>
+                          <th className="px-4 py-3">Message</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {contacts.map((item) => (
+                          <tr key={item.id} className="border-b border-slate-100 hover:bg-slate-50">
+                            <td className="px-4 py-3 font-mono text-xs text-slate-400">{item.id}</td>
+                            <td className="px-4 py-3 font-medium text-slate-900">{item.fullname}</td>
+                            <td className="px-4 py-3">{item.email}</td>
+                            <td className="px-4 py-3">{item.subject}</td>
+                            <td className="px-4 py-3">{item.status}</td>
+                            <td className="px-4 py-3">{formatAdminDate(item.created_at)}</td>
+                            <td className="px-4 py-3 text-slate-600">{truncateText(item.message, 80)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {!sectionLoading && !sectionError && activeSection === 'newsletter' && (
+              <section className="space-y-6">
+                <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                  <h2 className="text-lg font-semibold text-slate-900 mb-4">Créer un abonnement newsletter</h2>
+                  <form onSubmit={handleNewsletterSubmit} className="grid gap-3 sm:grid-cols-[1fr_auto]">
+                    <input
+                      type="email"
+                      value={newsletterFormEmail}
+                      onChange={(e) => setNewsletterFormEmail(e.target.value)}
+                      placeholder="Adresse e-mail"
+                      required
+                      className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                    />
+                    <button
+                      type="submit"
+                      disabled={newsletterFormStatus === 'loading'}
+                      className="rounded-2xl bg-emerald-600 px-4 py-3 text-white font-semibold hover:bg-emerald-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {newsletterFormStatus === 'loading' ? 'En cours…' : 'Créer'}
+                    </button>
+                  </form>
+                  {newsletterFormMessage && (
+                    <p className={`text-sm ${newsletterFormStatus === 'error' ? 'text-red-600' : 'text-emerald-600'}`}>
+                      {newsletterFormMessage}
                     </p>
                   )}
                 </div>
-                <div className="flex items-center gap-4">
-                  <span className="text-xs text-slate-400">
-                    {activeSession.messages.length} message
-                    {activeSession.messages.length > 1 ? 's' : ''}
-                  </span>
-                  {activeSession.messages.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => downloadSession(activeSession)}
-                      className="text-xs text-slate-800 bg-slate-100 px-2 py-1.5 rounded-lg hover:bg-slate-200 transition-colors"
-                    >
-                      ↓ Exporter
-                    </button>
+
+                <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                  <h2 className="text-lg font-semibold text-slate-900 mb-4">Abonnements newsletter</h2>
+                  {newsletterSubscriptions.length === 0 ? (
+                    <EmptyState label="Aucun abonnement trouvé." />
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="min-w-full text-left text-sm text-slate-700">
+                        <thead>
+                          <tr className="border-b border-slate-200 text-slate-500">
+                            <th className="px-4 py-3">Email</th>
+                            <th className="px-4 py-3">Actif</th>
+                            <th className="px-4 py-3">Abonné le</th>
+                            <th className="px-4 py-3">Mis à jour</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {newsletterSubscriptions.map((item) => (
+                            <tr key={item.id} className="border-b border-slate-100 hover:bg-slate-50">
+                              <td className="px-4 py-3 break-all">{item.email}</td>
+                              <td className="px-4 py-3">{item.is_active ? 'Oui' : 'Non'}</td>
+                              <td className="px-4 py-3">{formatAdminDate(item.subscribed_at)}</td>
+                              <td className="px-4 py-3">{formatAdminDate(item.updated_at)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   )}
                 </div>
-              </div>
-            </header>
+              </section>
+            )}
 
-            <div
-              role="log"
-              aria-live="polite"
-              aria-label="Messages de la conversation"
-              className="flex-1 overflow-y-auto px-6 py-4 space-y-3"
-            >
-              {activeSession.messages.map((message) => (
-                <MessageBubble key={message.id} message={message} />
-              ))}
-              {activeSession.isUserTyping && <TypingIndicator />}
-              <div ref={messagesEndRef} />
-            </div>
+            {!sectionLoading && !sectionError && activeSection === 'temoignages' && (
+              <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 className="text-lg font-semibold text-slate-900 mb-4">Témoignages</h2>
+                {temoignages.length === 0 ? (
+                  <EmptyState label="Aucun témoignage trouvé." />
+                ) : (
+                  <div className="space-y-4">
+                    {temoignages.map((item) => (
+                      <article key={item.id} className="rounded-3xl border border-slate-100 bg-slate-50 p-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+                          <span>{item.prenom}</span>
+                          <span>{item.scam_type}</span>
+                          <span>{formatAdminDate(item.created_at)}</span>
+                        </div>
+                        <p className="mt-3 text-slate-700 font-semibold">{truncateText(item.content, 120)}</p>
+                        <div className="mt-3 flex flex-wrap gap-2 text-xs text-slate-500">
+                          <span>Âge : {item.age}</span>
+                          <span>Date incident : {item.incident_date}</span>
+                          <span>Statut : {item.status}</span>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
 
-            <div className="px-6 py-4 bg-white border-t border-slate-100 shrink-0">
-              <form onSubmit={handleSubmit} className="flex gap-3" noValidate>
-                <textarea
-                  value={replyValue}
-                  onChange={handleInputChange}
-                  onKeyDown={handleKeyDown}
-                  placeholder="Répondre… (Entrée pour envoyer, Maj+Entrée pour sauter une ligne)"
-                  maxLength={2000}
-                  rows={2}
-                  aria-label="Réponse"
-                  className="flex-1 px-3 py-2 border  border-slate-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-slate-900 text-sm placeholder:text-slate-400 transition-colors"
-                />
-                <button
-                  type="submit"
-                  disabled={!replyValue.trim()}
-                  aria-label="Envoyer la réponse"
-                  className="px-5 py-2 bg-emerald-600 text-white text-gray-800 rounded-xl hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors self-end"
-                >
-                  Envoyer
-                </button>
-              </form>
-            </div>
-          </>
-        ) : (
-          <EmptyState label="Sélectionnez une conversation pour répondre" />
+            {!sectionLoading && !sectionError && activeSection === 'analyse' && (
+              <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 className="text-lg font-semibold text-slate-900 mb-4">Historique des analyses</h2>
+                {analysisHistory.length === 0 ? (
+                  <EmptyState label="Aucun historique d’analyse trouvé." />
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full text-left text-sm text-slate-700">
+                      <thead>
+                        <tr className="border-b border-slate-200 text-slate-500">
+                          <th className="px-4 py-3">Type</th>
+                          <th className="px-4 py-3">Valeur</th>
+                          <th className="px-4 py-3">Risque</th>
+                          <th className="px-4 py-3">Score</th>
+                          <th className="px-4 py-3">Signalé</th>
+                          <th className="px-4 py-3">Date</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {analysisHistory.map((item) => (
+                          <tr key={item.id} className="border-b border-slate-100 hover:bg-slate-50">
+                            <td className="px-4 py-3">{item.input_type}</td>
+                            <td className="px-4 py-3 break-all">{truncateText(item.input_value, 60)}</td>
+                            <td className="px-4 py-3">{item.risk}</td>
+                            <td className="px-4 py-3">{item.score.toFixed(2)}</td>
+                            <td className="px-4 py-3">{item.reported ? 'Oui' : 'Non'}</td>
+                            <td className="px-4 py-3">{formatAdminDate(item.created_at)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+            )}
+          </div>
         )}
       </main>
     </div>
