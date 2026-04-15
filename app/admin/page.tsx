@@ -751,6 +751,14 @@ export default function AdminPage() {
             )}
             <button
               type="button"
+              onClick={() => router.push('/admin/stats')}
+              className="text-xs text-slate-800 bg-slate-100 px-2 py-1.5 rounded-lg hover:bg-slate-200 transition-colors"
+              title="Voir les statistiques d'analyse"
+            >
+              📊 Stats
+            </button>
+            <button
+              type="button"
               onClick={handleLogout}
               className="text-xs text-slate-800 bg-slate-100 px-2 py-1.5 rounded-lg hover:bg-slate-200 transition-colors ml-auto"
             >
