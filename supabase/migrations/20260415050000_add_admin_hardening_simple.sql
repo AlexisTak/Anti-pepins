@@ -25,25 +25,18 @@ create index if not exists idx_chat_messages_deleted_at
 create index if not exists idx_chat_messages_session_timestamp 
   on public.chat_messages (session_id, created_at desc);
 
--- 3. Créer table admin_audit_log (simple, pas de contraintes)
-drop table if exists public.admin_audit_log;
+-- 3. Extend admin_audit_log table with new columns (already created in migration 0)
+-- Add missing columns that migration 0 didn't include
+alter table public.admin_audit_log
+  add column if not exists admin_id uuid,
+  add column if not exists session_id text,
+  add column if not exists message_id uuid,
+  add column if not exists user_agent text;
 
-create table public.admin_audit_log (
-  id uuid primary key default gen_random_uuid(),
-  admin_id uuid,
-  action text,
-  session_id text,
-  message_id uuid,
-  ip_address text,
-  user_agent text,
-  details json,
-  created_at timestamp default now()
-);
-
--- Enable RLS on admin_audit_log
+-- Ensure it has RLS enabled (was already created in migration 0)
 alter table public.admin_audit_log enable row level security;
 
 -- Indexes sur admin_audit_log
-create index idx_admin_audit_log_admin_id on public.admin_audit_log(admin_id);
-create index idx_admin_audit_log_session_id on public.admin_audit_log(session_id);
-create index idx_admin_audit_log_created_at on public.admin_audit_log(created_at);
+create index if not exists idx_admin_audit_log_admin_id on public.admin_audit_log(admin_id);
+create index if not exists idx_admin_audit_log_session_id on public.admin_audit_log(session_id);
+create index if not exists idx_admin_audit_log_created_at on public.admin_audit_log(created_at);
