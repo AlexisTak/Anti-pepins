@@ -373,6 +373,7 @@ export default async function BlogPostPage({ params }: Readonly<PageProps>) {
           key={id}
           id={id}
           type="application/ld+json"
+          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
         />
       ))}

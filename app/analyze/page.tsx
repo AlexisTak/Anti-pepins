@@ -25,6 +25,10 @@ export const metadata: Metadata = {
   },
   alternates: {
     canonical: 'https://anti-pepins.biscuits-ia.com/analyze',
+    languages: {
+      'fr-FR': 'https://anti-pepins.biscuits-ia.com/analyze',
+      'fr': 'https://anti-pepins.biscuits-ia.com/analyze',
+    },
   },
 };
 

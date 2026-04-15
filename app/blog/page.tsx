@@ -20,7 +20,13 @@ export const metadata: Metadata = {
   description: 'Actualités, alertes et conseils pratiques pour reconnaître les arnaques en ligne et vous protéger efficacement. Phishing, escroqueries, faux supports techniques : restez informés.',
   keywords: ['blog arnaque', 'alerte arnaque', 'phishing', 'protection escroquerie', 'arnaque en ligne', 'arnaque internet', 'signalement arnaque', 'anti-arnaque france'],
   robots: { index: true, follow: true },
-  alternates: { canonical: 'https://anti-pepins.biscuits-ia.com/blog' },
+  alternates: {
+    canonical: 'https://anti-pepins.biscuits-ia.com/blog',
+    languages: {
+      'fr-FR': 'https://anti-pepins.biscuits-ia.com/blog',
+      'fr': 'https://anti-pepins.biscuits-ia.com/blog',
+    },
+  },
   openGraph: {
     title: 'Blog Anti-Arnaques — Alertes et Conseils de Protection | Anti-Pépins',
     description: 'Actualités, alertes et conseils pratiques pour reconnaître les arnaques en ligne et vous protéger efficacement.',

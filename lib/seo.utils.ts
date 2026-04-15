@@ -217,7 +217,10 @@ export function buildArticleMetadata(post: SeoPost): Metadata {
           },
         },
 
-    alternates: { canonical: canonicalUrl },
+    alternates: { 
+      canonical: canonicalUrl,
+      languages: { 'fr-FR': canonicalUrl, 'fr': canonicalUrl },
+    },
 
     openGraph: {
       type: 'article',
