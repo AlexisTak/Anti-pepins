@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 const CONTACT_EMAIL = 'contact@biscuits-ia.com' as const;
-const LAST_UPDATED = '4 avril 2026';
+const LAST_UPDATED = '15 avril 2026';
 
 const EMAIL_RGPD_TEMPLATE = [
   "Objet : Exercice de mon droit [d'accès / de rectification / d'effacement / à la portabilité / d'opposition / de limitation]",
@@ -114,10 +114,12 @@ export default function RGPDPage(): React.JSX.Element {
             <Ul>
               <li><strong>Signalements</strong> : titre, description, type d&apos;arnaque, date de l&apos;incident, montant perdu (optionnel), preuves fournies. Si publiés, les signalements sont anonymisés.</li>
               <li><strong>Données de contact</strong> (optionnel) : adresse email, si vous souhaitez un suivi de votre signalement.</li>
+              <li><strong>Témoignages</strong> : récit d&apos;expérience, prénom, email (optionnel), statut de modération. Avant publication, tous les témoignages sont approuvés par l&apos;équipe de modération.</li>
               <li><strong>Formulaire de contact</strong> : nom, email, sujet et message.</li>
+              <li><strong>Newsletter</strong> : adresse email, liste de consentement (opt-in), date d&apos;inscription.</li>
               <li><strong>Données techniques</strong> : adresse IP (pour la prévention des abus), user-agent du navigateur.</li>
-              <li><strong>Logs de modération</strong> : actions effectuées par les modérateurs sur les signalements.</li>
-              <li><strong>Chat d&apos;assistance</strong> : messages échangés avec les bénévoles via le widget de chat.</li>
+              <li><strong>Chat d&apos;assistance</strong> : messages échangés avec les bénévoles via le widget de chat en direct (session ID, contenu, timestamps).</li>
+              <li><strong>Logs de modération</strong> : actions effectuées par les modérateurs/administrateurs sur les signalements, témoignages et messages.</li>
             </Ul>
           </RgpdSection>
 
@@ -151,9 +153,17 @@ export default function RGPDPage(): React.JSX.Element {
                     <td className="px-4 py-3">Prévention des abus (rate limiting, IP)</td>
                     <td className="px-4 py-3">Intérêt légitime (sécurité de la plateforme)</td>
                   </tr>
-                  <tr className="border-b border-slate-100">
+                  <tr>
                     <td className="px-4 py-3">Chat d&apos;assistance avec les bénévoles</td>
                     <td className="px-4 py-3">Consentement (initiation volontaire de la conversation)</td>
+                  </tr>
+                  <tr className="border-b border-slate-100">
+                    <td className="px-4 py-3">Soumission et modération des témoignages</td>
+                    <td className="px-4 py-3">Consentement (fourniture volontaire du témoignage)</td>
+                  </tr>
+                  <tr className="border-b border-slate-100">
+                    <td className="px-4 py-3">Inscription à la newsletter</td>
+                    <td className="px-4 py-3">Consentement explicite (double opt-in)</td>
                   </tr>
                   <tr>
                     <td className="px-4 py-3">Mesure d&apos;audience anonymisée</td>
@@ -177,6 +187,31 @@ export default function RGPDPage(): React.JSX.Element {
             </P>
           </RgpdSection>
 
+          {/* 4b. Analyse IA optionnelle */}
+          <RgpdSection title="4b. Analyse IA (utilisation optionnelle)">
+            <P>
+              Lorsque vous utilisez l&apos;outil d&apos;analyse sur Anti Pepins, votre texte (URL, email, téléphone ou message) peut être envoyé à{' '}
+              <strong>Mistral AI</strong> si l&apos;analyse IA est activée. Cette transmission ne se fait que :
+            </P>
+            <Ul>
+              <li>Si la fonctionnalité d&apos;analyse IA est disponible et activée.</li>
+              <li>Avec votre consentement implicite lors de l&apos;utilisation de ce service.</li>
+            </Ul>
+            <P>
+              Les données envoyées à Mistral sont utilisées uniquement pour analyser le contenu suspect.
+              Nous vous recommandons de ne pas inclure de données personnelles sensibles lors de l&apos;utilisation
+              de cet outil. Les résultats de l&apos;analyse sont stockés localement et ne sont pas partagés.
+            </P>
+            <P className="text-sm text-slate-600">
+              <strong>Note technique :</strong> Mistral AI traite les données conformément à sa propre politique
+              de confidentialité. Consultez{' '}
+              <a href="https://mistral.ai/fr/privacy/" className="text-emerald-600 hover:underline" target="_blank" rel="noopener noreferrer">
+                la politique de Mistral
+              </a>
+              {' '}pour plus d&apos;informations.
+            </P>
+          </RgpdSection>
+
           {/* 5. Transferts hors UE */}
           <RgpdSection title="5. Transferts de données hors Union Européenne">
             <P>
@@ -193,6 +228,15 @@ export default function RGPDPage(): React.JSX.Element {
                 <strong>Vercel</strong> (hébergement du site) —
                 réseau mondial de serveurs (CDN). Les transferts sont encadrés par les CCT
                 et le <strong>Data Processing Addendum</strong> de Vercel.
+              </li>
+              <li>
+                <strong>Sanity</strong> (gestion des articles du blog) —
+                plateforme CMS hébergée aux États-Unis. Les transferts sont encadrés par les CCT
+                et le <strong>Data Processing Addendum</strong> de Sanity.
+              </li>
+              <li>
+                <strong>Mistral AI</strong> (analyse textuelle optionnelle) —
+                API hébergée en France. Les données ne sortent pas de l&apos;UE pour cette fonction.
               </li>
             </Ul>
             <P>
@@ -238,6 +282,21 @@ export default function RGPDPage(): React.JSX.Element {
                     <td className="px-4 py-3">Messages du chat</td>
                     <td className="px-4 py-3">6 mois</td>
                     <td className="px-4 py-3">Amélioration du service d&apos;assistance</td>
+                  </tr>
+                  <tr className="border-b border-slate-100">
+                    <td className="px-4 py-3">Témoignages publiés (anonymisés)</td>
+                    <td className="px-4 py-3">5 ans, renouvelable</td>
+                    <td className="px-4 py-3">Intérêt public (témoignages d&apos;utilisateurs)</td>
+                  </tr>
+                  <tr className="border-b border-slate-100">
+                    <td className="px-4 py-3">Témoignages rejetés</td>
+                    <td className="px-4 py-3">6 mois</td>
+                    <td className="px-4 py-3">Gestion des recours</td>
+                  </tr>
+                  <tr className="border-b border-slate-100">
+                    <td className="px-4 py-3">Inscriptions newsletter</td>
+                    <td className="px-4 py-3">Tant que vous ne vous désinscrivez pas</td>
+                    <td className="px-4 py-3">Communication marketing (avecconsentement)</td>
                   </tr>
                   <tr className="border-b border-slate-100">
                     <td className="px-4 py-3">Adresses IP</td>
@@ -376,8 +435,8 @@ export default function RGPDPage(): React.JSX.Element {
             </P>
           </RgpdSection>
 
-          {/* 10. Cookies */}
-          <RgpdSection title="10. Cookies">
+          {/* 10. Cookies et newsletter */}
+          <RgpdSection title="10. Cookies, newsletter et communications">
             <P>
               Conformément à l&apos;article 82 de la loi Informatique et Libertés et aux
               recommandations de la CNIL, nous vous informons de l&apos;utilisation des cookies suivants :
@@ -413,6 +472,42 @@ export default function RGPDPage(): React.JSX.Element {
             <P>
               Vous pouvez modifier vos préférences à tout moment via le bandeau cookies accessible
               en bas de page. Le refus des cookies optionnels n&apos;empêche pas l&apos;utilisation du site.
+            </P>
+
+            <h3 className="font-semibold text-slate-900 mt-4 mb-2">Newsletter</h3>
+            <P>
+              L&apos;inscription à notre newsletter est toujours sur la base du{' '}
+              <strong>consentement exprès</strong>
+              {' '}(double opt-in conformément aux directives de la CNIL). Vous recevrez un email de confirmation
+              à votre adresse email avant d&apos;être ajouté à la liste :
+            </P>
+            <Ul>
+              <li>Votre email est utilisé uniquement pour l&apos;envoi de la newsletter.</li>
+              <li>Vous pouvez vous désinscrire à tout moment en cliquant sur le lien de désinscription présent dans chaque email.</li>
+              <li>Les inscriptions à la newsletter sont conservées jusqu&apos;à votre désinscription.</li>
+            </Ul>
+          </RgpdSection>
+
+          {/* 10b. Rôle des administrateurs et bénévoles modérateurs */}
+          <RgpdSection title="10b. Équipe de modération et bénévoles">
+            <P>
+              Anti Pepins fonctionne avec une équipe de modérateurs bénévoles qui :
+            </P>
+            <Ul>
+              <li>Examinent et valident les signalements d&apos;arnaques avant publication.</li>
+              <li>Modèrent les témoignages et les messages du chat d&apos;assistance.</li>
+              <li>Répondent aux demandes via le formulaire de contact et le chat en direct.</li>
+              <li>Gèrent les listes de prévention (listes blanches et noires).</li>
+            </Ul>
+            <P>
+              Ces bénévoles sont soumis à une obligation de confidentialité et ne peuvent utiliser
+              les données que pour les finalités spécifiées ci-dessus. Ils ont accès contractuel
+              à vos données uniquement dans le cadre de leurs responsabilités de modération.
+            </P>
+            <P>
+              Les administrateurs de la plateforme assurent la sécurité des données, les
+              sauvegardes et les audits réguliers. Seuls les administrateurs authentifiés via
+              Supabase peuvent accéder aux fonctions d&apos;administration.
             </P>
           </RgpdSection>
 
