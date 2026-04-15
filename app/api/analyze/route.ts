@@ -69,8 +69,8 @@ async function getPreviousVerificationCount(
     const { data, error } = await supabase
       .from('analysis_history')
       .select('id', { count: 'exact' })
-      .eq('data', inputValue)
-      .eq('analysis_type', inputType);
+      .eq('input_value', inputValue)
+      .eq('input_type', inputType);
 
     if (error) {
       console.error('[getPreviousVerificationCount] Supabase error:', error);
