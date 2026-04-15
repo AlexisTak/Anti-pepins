@@ -20,10 +20,23 @@ jest.mock('@/lib/supabase/server', () => ({
 }));
 
 type InsertPayload = Record<string, unknown>;
+type MaybeInsertPayload = InsertPayload | InsertPayload[] | null;
 
 type MockSupabase = {
   from: jest.Mock;
 };
+
+function makeMaybeSingle(data: Record<string, unknown> | null) {
+  return {
+    maybeSingle: jest.fn(async () => ({ data, error: null })),
+  };
+}
+
+function makeEqChain(data: Record<string, unknown> | null) {
+  return {
+    eq: jest.fn(() => makeMaybeSingle(data)),
+  };
+}
 
 function makeRequest(path: string, body: unknown): NextRequest {
   return new NextRequest(`http://localhost:3000${path}`, {
@@ -52,14 +65,7 @@ function makeNewsletterSupabase(options?: { existing?: boolean; inserted?: (payl
       }
 
       return {
-        select: jest.fn(() => ({
-          eq: jest.fn(() => ({
-            maybeSingle: jest.fn(async () => ({
-              data: options?.existing ? { id: 'existing-id' } : null,
-              error: null,
-            })),
-          })),
-        })),
+        select: jest.fn(() => makeEqChain(options?.existing ? { id: 'existing-id' } : null)),
         insert: jest.fn(async (payload: InsertPayload | InsertPayload[]) => {
           options?.inserted?.(payload);
           return { error: null };
@@ -76,7 +82,7 @@ beforeEach(() => {
 describe('form API routes', () => {
   it('POST /api/contact inserts into contacts', async () => {
     let insertedTable = '';
-    let insertedPayload: InsertPayload | InsertPayload[] | null = null;
+    let insertedPayload: MaybeInsertPayload = null;
 
     (createServerSupabaseClient as jest.Mock).mockReturnValue(
       makeInsertSupabase((table, payload) => {
@@ -106,7 +112,7 @@ describe('form API routes', () => {
 
   it('POST /api/report accepts other and inserts into reports', async () => {
     let insertedTable = '';
-    let insertedPayload: InsertPayload | InsertPayload[] | null = null;
+    let insertedPayload: MaybeInsertPayload = null;
 
     (createServerSupabaseClient as jest.Mock).mockReturnValue(
       makeInsertSupabase((table, payload) => {
@@ -138,7 +144,7 @@ describe('form API routes', () => {
   });
 
   it('POST /api/newsletter inserts normalized email', async () => {
-    let insertedPayload: InsertPayload | InsertPayload[] | null = null;
+    let insertedPayload: MaybeInsertPayload = null;
 
     (createServerSupabaseClient as jest.Mock).mockReturnValue(
       makeNewsletterSupabase({
@@ -163,7 +169,7 @@ describe('form API routes', () => {
     });
   });
 
-  it('POST /api/newsletter returns 409 for existing email', async () => {
+  it('POST /api/newsletter hides whether an email is already subscribed', async () => {
     (createServerSupabaseClient as jest.Mock).mockReturnValue(
       makeNewsletterSupabase({ existing: true })
     );
@@ -175,14 +181,15 @@ describe('form API routes', () => {
       })
     );
 
-    expect(response.status).toBe(409);
-    const body = await response.json() as { error: string };
-    expect(body.error).toContain('déjà abonnée');
+    expect(response.status).toBe(201);
+    const body = await response.json() as { success: boolean; message: string };
+    expect(body.success).toBe(true);
+    expect(body.message).toContain('pris en compte');
   });
 
   it('POST /api/temoignage inserts into temoignages', async () => {
     let insertedTable = '';
-    let insertedPayload: InsertPayload | InsertPayload[] | null = null;
+    let insertedPayload: MaybeInsertPayload = null;
 
     (createServerSupabaseClient as jest.Mock).mockReturnValue(
       makeInsertSupabase((table, payload) => {

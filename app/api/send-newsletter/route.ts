@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { client } from '@/sanity/client';
 import nodemailer from 'nodemailer';
+import { Redis } from '@upstash/redis';
+import { getRequiredEnv, hasRequiredEnv } from '@/lib/env';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -34,6 +37,76 @@ const BATCH_DELAY_MS = 500; // Délai entre chaque batch pour ménager le SMTP
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://votre-site.com';
 const FROM_NAME = process.env.EMAIL_FROM_NAME ?? 'Votre Newsletter';
 const FROM_EMAIL = process.env.EMAIL_FROM ?? '';
+const WEBHOOK_MAX_AGE_MS = 5 * 60 * 1000;
+const IDEMPOTENCY_TTL_SECONDS = 10 * 60;
+
+function isAuthorizedSecret(providedSecret: unknown, expectedSecret: string): boolean {
+  if (typeof providedSecret !== 'string') {
+    return false;
+  }
+
+  const providedBuffer = Buffer.from(providedSecret, 'utf8');
+  const expectedBuffer = Buffer.from(expectedSecret, 'utf8');
+
+  if (providedBuffer.length !== expectedBuffer.length) {
+    return false;
+  }
+
+  return timingSafeEqual(providedBuffer, expectedBuffer);
+}
+
+function isAuthorizedSignature(rawBody: string, timestamp: string, signature: string, expectedSecret: string): boolean {
+  const expectedSignature = createHmac('sha256', expectedSecret)
+    .update(`${timestamp}.${rawBody}`)
+    .digest('hex');
+
+  const providedBuffer = Buffer.from(signature, 'utf8');
+  const expectedBuffer = Buffer.from(expectedSignature, 'utf8');
+
+  if (providedBuffer.length !== expectedBuffer.length) {
+    return false;
+  }
+
+  return timingSafeEqual(providedBuffer, expectedBuffer);
+}
+
+function isFreshTimestamp(timestamp: string): boolean {
+  const parsedTimestamp = Number.parseInt(timestamp, 10);
+  if (!Number.isFinite(parsedTimestamp)) {
+    return false;
+  }
+
+  return Math.abs(Date.now() - parsedTimestamp) <= WEBHOOK_MAX_AGE_MS;
+}
+
+let replayRedis: Redis | null = null;
+
+function getReplayRedis(): Redis | null {
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+
+  if (!url || !token) {
+    return null;
+  }
+
+  replayRedis ??= new Redis({ url, token });
+
+  return replayRedis;
+}
+
+async function reserveIdempotencyKey(key: string): Promise<boolean> {
+  const redis = getReplayRedis();
+  if (!redis) {
+    return false;
+  }
+
+  const result = await redis.set(`newsletter:webhook:${key}`, '1', {
+    nx: true,
+    ex: IDEMPOTENCY_TTL_SECONDS,
+  });
+
+  return result === 'OK';
+}
 
 // ---------------------------------------------------------------------------
 // SMTP transporter (singleton de module — OK car stateless)
@@ -273,17 +346,54 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // ---------------------------------------------------------------------------
 
 export async function POST(request: Request): Promise<NextResponse> {
-  // 1. Authentification par secret partagé
-  let body: { secret?: string } = {};
+  const rawBody = await request.text();
+
   try {
-    body = await request.json();
+    JSON.parse(rawBody);
   } catch {
     return NextResponse.json({ error: 'Corps JSON invalide' }, { status: 400 });
   }
 
   const expectedSecret = process.env.NEWSLETTER_WEBHOOK_SECRET;
-  if (expectedSecret && body.secret !== expectedSecret) {
+  if (!expectedSecret?.trim()) {
+    console.error('[Newsletter] NEWSLETTER_WEBHOOK_SECRET manquant: envoi refusé.');
+    return NextResponse.json({ error: 'Service indisponible' }, { status: 503 });
+  }
+
+  const timestamp = request.headers.get('x-webhook-timestamp');
+  const signature = request.headers.get('x-webhook-signature');
+  const idempotencyKey = request.headers.get('x-idempotency-key');
+
+  if (!timestamp || !signature || !idempotencyKey) {
+    return NextResponse.json({ error: 'En-têtes webhook manquants' }, { status: 401 });
+  }
+
+  if (!/^[a-zA-Z0-9_-]{16,120}$/.test(idempotencyKey)) {
+    return NextResponse.json({ error: 'Idempotency key invalide' }, { status: 400 });
+  }
+
+  if (!isFreshTimestamp(timestamp)) {
+    return NextResponse.json({ error: 'Webhook expiré' }, { status: 401 });
+  }
+
+  if (!isAuthorizedSignature(rawBody, timestamp, signature, expectedSecret.trim())) {
     return NextResponse.json({ error: 'Non autorisé' }, { status: 401 });
+  }
+
+  if (!hasRequiredEnv('EMAIL_HOST', 'EMAIL_PORT', 'EMAIL_USER', 'EMAIL_PASS', 'EMAIL_FROM')) {
+    console.error('[Newsletter] configuration email incomplète: envoi refusé.');
+    return NextResponse.json({ error: 'Service indisponible' }, { status: 503 });
+  }
+
+  getRequiredEnv('EMAIL_HOST');
+  getRequiredEnv('EMAIL_PORT');
+  getRequiredEnv('EMAIL_USER');
+  getRequiredEnv('EMAIL_PASS');
+  getRequiredEnv('EMAIL_FROM');
+
+  const replayProtected = await reserveIdempotencyKey(idempotencyKey);
+  if (!replayProtected) {
+    return NextResponse.json({ error: 'Webhook rejoué ou protection anti-rejeu indisponible' }, { status: 409 });
   }
 
   // 2. Récupération du contenu

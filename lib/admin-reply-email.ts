@@ -1,7 +1,10 @@
 import nodemailer from 'nodemailer';
 import { sanitizeInput } from '@/lib/api-helpers';
+import { getRequiredEnv, hasRequiredEnv } from '@/lib/env';
 
 type ReplyKind = 'contact' | 'report';
+
+const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/;
 
 interface SendAdminReplyParams {
   readonly to: string;
@@ -100,21 +103,25 @@ function buildTextMessage(message: string, kind: ReplyKind): string {
 }
 
 export async function sendAdminReply({ to, subject, message, kind }: SendAdminReplyParams): Promise<void> {
-  const hasMailConfig = Boolean(
-    process.env.EMAIL_HOST &&
-      process.env.EMAIL_PORT &&
-      process.env.EMAIL_USER &&
-      process.env.EMAIL_PASS &&
-      FROM_EMAIL
-  );
+  const hasMailConfig = hasRequiredEnv('EMAIL_HOST', 'EMAIL_PORT', 'EMAIL_USER', 'EMAIL_PASS', 'EMAIL_FROM');
 
   if (!hasMailConfig) {
     throw new Error("La configuration email est incomplète pour envoyer une réponse.");
   }
 
-  const normalizedTo = to.trim().toLowerCase();
+  getRequiredEnv('EMAIL_HOST');
+  getRequiredEnv('EMAIL_PORT');
+  getRequiredEnv('EMAIL_USER');
+  getRequiredEnv('EMAIL_PASS');
+  getRequiredEnv('EMAIL_FROM');
+
+  const normalizedTo = to.replaceAll(/[\r\n]/g, '').trim().toLowerCase();
   const normalizedSubject = sanitizeInput(subject.trim());
   const normalizedMessage = sanitizeReplyBody(message);
+
+  if (!EMAIL_REGEX.test(normalizedTo)) {
+    throw new Error('Adresse email destinataire invalide.');
+  }
 
   await transporter.sendMail({
     from: `"${FROM_NAME}" <${FROM_EMAIL}>`,

@@ -1,9 +1,11 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { isAdminRequest } from '@/lib/supabase/auth';
+import { getAdminRequestContext } from '@/lib/supabase/auth';
 import { jsonResponse, sanitizeInput } from '@/lib/api-helpers';
 import { sendAdminReply } from '@/lib/admin-reply-email';
+import { getClientIp } from '@/lib/ratelimit';
+import { logAdminAction } from '@/lib/admin-audit';
 
 const ReplySchema = z.object({
   action: z.literal('reply'),
@@ -16,20 +18,17 @@ function parseId(rawId: string): number | null {
   return Number.isInteger(parsedId) && parsedId > 0 ? parsedId : null;
 }
 
-async function ensureAdmin(): Promise<NextResponse | null> {
-  if (!(await isAdminRequest())) {
-    return jsonResponse({ error: 'Non autorisé.' }, 401);
-  }
-
-  return null;
+async function ensureAdmin(): Promise<{ userId: string } | null> {
+  const admin = await getAdminRequestContext();
+  return admin ? { userId: admin.userId } : null;
 }
 
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ): Promise<NextResponse> {
-  const unauthorized = await ensureAdmin();
-  if (unauthorized) return unauthorized;
+  const admin = await ensureAdmin();
+  if (!admin) return jsonResponse({ error: 'Non autorisé.' }, 401);
 
   const { id } = await params;
   const contactId = parseId(id);
@@ -90,6 +89,13 @@ export async function PATCH(
     return jsonResponse({ error: 'Réponse envoyée, mais le statut n’a pas pu être mis à jour.' }, 500);
   }
 
+  await logAdminAction(
+    'contact.reply',
+    String(contactId),
+    { adminUserId: admin.userId, email: contact.email },
+    getClientIp(request)
+  );
+
   return jsonResponse({ message: 'Réponse envoyée au contact.' }, 200);
 }
 
@@ -97,8 +103,8 @@ export async function DELETE(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ): Promise<NextResponse> {
-  const unauthorized = await ensureAdmin();
-  if (unauthorized) return unauthorized;
+  const admin = await ensureAdmin();
+  if (!admin) return jsonResponse({ error: 'Non autorisé.' }, 401);
 
   const { id } = await params;
   const contactId = parseId(id);
@@ -122,6 +128,13 @@ export async function DELETE(
   if (!data) {
     return jsonResponse({ error: 'Contact introuvable.' }, 404);
   }
+
+  await logAdminAction(
+    'contact.delete',
+    String(contactId),
+    { adminUserId: admin.userId },
+    getClientIp(_request)
+  );
 
   return jsonResponse({ message: 'Contact supprimé.' }, 200);
 }

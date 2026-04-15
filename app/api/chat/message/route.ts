@@ -1,16 +1,20 @@
 export const runtime = 'edge';
 
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { isChatMessage, SENDER_ROLE } from '@/types/chat';
 import { checkRateLimit, getClientIp } from '@/lib/ratelimit';
 import { jsonResponse as json } from '@/lib/api-helpers';
+import {
+  createChatSessionProof,
+  getChatSessionCookieName,
+  getChatSessionCookieOptions,
+} from '@/lib/chat-session';
 
 const MESSAGE_MAX_LEN = 2_000;
-const ID_RE = /^[\w-]{1,100}$/;
-const SESSION_ID_RE = /^[\w-]{8,80}$/;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export async function POST(request: Request): Promise<NextResponse> {
+export async function POST(request: NextRequest): Promise<NextResponse> {
   const ip = getClientIp(request);
   const rl = await checkRateLimit(`chat:${ip}`, { max: 30, windowMs: 60_000 });
   if (!rl.allowed) {
@@ -42,10 +46,10 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   // Valider l'ID (format) et la longueur du texte
-  if (!ID_RE.test(rawBody.id)) {
+  if (!UUID_RE.test(rawBody.id)) {
     return json({ error: 'ID invalide.' }, 400);
   }
-  if (!SESSION_ID_RE.test(rawBody.sessionId)) {
+  if (!UUID_RE.test(rawBody.sessionId)) {
     return json({ error: 'Identifiant de session invalide.' }, 400);
   }
 
@@ -68,7 +72,17 @@ export async function POST(request: Request): Promise<NextResponse> {
       return json({ error: 'Erreur lors de la sauvegarde.' }, 500);
     }
 
-    return json({ ok: true }, 201);
+    const response = json({ ok: true }, 201);
+    const proof = await createChatSessionProof(rawBody.sessionId);
+    if (proof) {
+      response.cookies.set(
+        getChatSessionCookieName(rawBody.sessionId),
+        proof,
+        getChatSessionCookieOptions()
+      );
+    }
+
+    return response;
   } catch (err) {
     console.error('[ChatMessageAPI] Unexpected error:', err);
     return json({ error: 'Erreur interne.' }, 500);

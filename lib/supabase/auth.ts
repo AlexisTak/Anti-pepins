@@ -1,7 +1,12 @@
 import { cookies } from 'next/headers';
 import { createServerClient } from '@supabase/ssr';
 
-export async function isAdminRequest(): Promise<boolean> {
+export interface AdminRequestContext {
+  readonly userId: string;
+  readonly userEmail: string | null;
+}
+
+export async function getAdminRequestContext(): Promise<AdminRequestContext | null> {
   try {
     const cookieStore = await cookies();
     const supabase = createServerClient(
@@ -21,7 +26,7 @@ export async function isAdminRequest(): Promise<boolean> {
     } = await supabase.auth.getUser();
 
     if (userError || !user) {
-      return false;
+      return null;
     }
 
     const { data: profile, error: profileError } = await supabase
@@ -32,12 +37,23 @@ export async function isAdminRequest(): Promise<boolean> {
 
     if (profileError) {
       console.error('[isAdminRequest] Supabase profile query error:', profileError);
-      return false;
+      return null;
     }
 
-    return profile?.role === 'admin';
+    if (profile?.role !== 'admin') {
+      return null;
+    }
+
+    return {
+      userId: user.id,
+      userEmail: user.email ?? null,
+    };
   } catch (error) {
     console.error('[isAdminRequest] unexpected error:', error);
-    return false;
+    return null;
   }
+}
+
+export async function isAdminRequest(): Promise<boolean> {
+  return (await getAdminRequestContext()) !== null;
 }

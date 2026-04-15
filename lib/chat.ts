@@ -20,7 +20,7 @@ function sessionChannelName(sessionId: string): string {
 }
 
 function generateId(): string {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+  return crypto.randomUUID();
 }
 
 function nowIso(): string {
@@ -94,6 +94,21 @@ export async function broadcastMessage(
   }
 
   return message;
+}
+
+export async function broadcastExistingMessage(
+  channel: RealtimeChannel,
+  message: ChatMessage
+): Promise<void> {
+  await channel.send({
+    type: 'broadcast',
+    event: BROADCAST_EVENT.MESSAGE,
+    payload: message,
+  });
+
+  if (message.sender === SENDER_ROLE.USER) {
+    await forwardToAdminChannel(BROADCAST_EVENT.MESSAGE, message);
+  }
 }
 
 export async function broadcastTyping(

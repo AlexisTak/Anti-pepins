@@ -1,10 +1,63 @@
 import type { NextConfig } from 'next'
 import { withBotId } from 'botid/next/config';
 
+function buildContentSecurityPolicy(): string {
+  const supabaseOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const supabaseConnectSources = supabaseOrigin
+    ? [supabaseOrigin, supabaseOrigin.replace(/^https/i, 'wss')]
+    : ['https://*.supabase.co', 'wss://*.supabase.co'];
+
+  return [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    "frame-ancestors 'self'",
+    "form-action 'self'",
+    [
+      "script-src 'self'",
+      "'unsafe-inline'",
+      "'unsafe-eval'",
+      'https://challenges.cloudflare.com',
+      'https://va.vercel-scripts.com',
+    ].join(' '),
+    [
+      "style-src 'self'",
+      "'unsafe-inline'",
+    ].join(' '),
+    [
+      "img-src 'self'",
+      'data:',
+      'blob:',
+      'https:',
+    ].join(' '),
+    [
+      "font-src 'self'",
+      'data:',
+      'https://fonts.gstatic.com',
+    ].join(' '),
+    [
+      "connect-src 'self'",
+      'https://challenges.cloudflare.com',
+      'https://vitals.vercel-insights.com',
+      ...supabaseConnectSources,
+    ].join(' '),
+    [
+      "frame-src 'self'",
+      'https://challenges.cloudflare.com',
+    ].join(' '),
+    "worker-src 'self' blob:",
+    "manifest-src 'self'",
+    "upgrade-insecure-requests",
+  ].join('; ');
+}
+
+const contentSecurityPolicy = buildContentSecurityPolicy();
+
 const nextConfig: NextConfig = {
   //output: 'export',
   async headers() {
     const securityHeaders = [
+      { key: 'Content-Security-Policy', value: contentSecurityPolicy },
       { key: 'X-Content-Type-Options', value: 'nosniff' },
       { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
       { key: 'X-XSS-Protection', value: '1; mode=block' },

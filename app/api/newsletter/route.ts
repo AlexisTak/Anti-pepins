@@ -1,29 +1,36 @@
 export const runtime = 'edge';
 
 import { NextResponse } from 'next/server';
-import { z } from 'zod';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { checkRateLimit, getClientIp } from '@/lib/ratelimit';
 import { verifyTurnstileToken, isTurnstileToken } from '@/lib/turnstile';
 
-const newsletterSchema = z.object({
-  email: z.string().email('Adresse e-mail invalide').max(254, 'Adresse e-mail trop longue'),
-});
+const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/;
 
-function getFirstZodIssue(error: z.ZodError): string {
-  return error.issues[0]?.message ?? 'Données invalides.';
+const NEWSLETTER_SUCCESS_MESSAGE = 'Si cette adresse est valide, l’abonnement a bien été pris en compte.';
+
+function validateNewsletterEmail(value: unknown): { ok: true; email: string } | { ok: false; error: string } {
+  if (typeof value !== 'string') {
+    return { ok: false, error: 'Adresse e-mail invalide' };
+  }
+
+  const email = value.trim().toLowerCase();
+  if (email.length === 0 || email.length > 254 || !EMAIL_REGEX.test(email)) {
+    return { ok: false, error: 'Adresse e-mail invalide' };
+  }
+
+  return { ok: true, email };
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
   try {
-    // Vérifier le rate limiting
     const clientIp = getClientIp(request);
-    const rateLimitResult = await checkRateLimit(clientIp, {
+    const ipRateLimitResult = await checkRateLimit(`newsletter:ip:${clientIp}`, {
       max: 10,
-      windowMs: 60 * 60 * 1000, // 1 heure
+      windowMs: 60 * 60 * 1000,
     });
 
-    if (!rateLimitResult.allowed) {
+    if (!ipRateLimitResult.allowed) {
       return NextResponse.json(
         { error: 'Trop de requêtes. Veuillez réessayer plus tard.' },
         { status: 429 }
@@ -44,23 +51,33 @@ export async function POST(request: Request): Promise<NextResponse> {
       );
     }
 
-    const result = newsletterSchema.safeParse(body);
+    const validation = validateNewsletterEmail(body?.email);
 
-    if (!result.success) {
+    if (!validation.ok) {
       return NextResponse.json(
-        { error: getFirstZodIssue(result.error) },
+        { error: validation.error },
         { status: 400 }
       );
     }
 
-    const { email } = result.data;
-    const normalizedEmail = email.toLowerCase().trim();
+    const normalizedEmail = validation.email;
 
-    // Vérifier si l'email existe déjà
+    const emailRateLimitResult = await checkRateLimit(`newsletter:email:${normalizedEmail}`, {
+      max: 3,
+      windowMs: 60 * 60 * 1000,
+    });
+
+    if (!emailRateLimitResult.allowed) {
+      return NextResponse.json(
+        { error: 'Trop de requêtes. Veuillez réessayer plus tard.' },
+        { status: 429 }
+      );
+    }
+
     const supabaseClient = createServerSupabaseClient();
     const { data: existingSubscription, error: fetchError } = await supabaseClient
       .from('newsletter_subscriptions')
-      .select('*')
+      .select('id')
       .eq('email', normalizedEmail)
       .maybeSingle();
 
@@ -74,12 +91,11 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     if (existingSubscription) {
       return NextResponse.json(
-        { error: 'Cette adresse e-mail est déjà abonnée.' },
-        { status: 409 }
+        { success: true, message: NEWSLETTER_SUCCESS_MESSAGE },
+        { status: 201 }
       );
     }
 
-    // Insérer le nouvel abonnement
     const { error: insertError } = await supabaseClient
       .from('newsletter_subscriptions')
       .insert({
@@ -89,6 +105,13 @@ export async function POST(request: Request): Promise<NextResponse> {
       });
 
     if (insertError) {
+      if (insertError.code === '23505') {
+        return NextResponse.json(
+          { success: true, message: NEWSLETTER_SUCCESS_MESSAGE },
+          { status: 201 }
+        );
+      }
+
       console.error('Erreur lors de l\'insertion de l\'abonnement:', insertError);
       return NextResponse.json(
         { error: 'Une erreur est survenue lors de l\'abonnement.' },
@@ -97,7 +120,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     }
 
     return NextResponse.json(
-      { success: true, message: 'Abonnement réussi !' },
+      { success: true, message: NEWSLETTER_SUCCESS_MESSAGE },
       { status: 201 }
     );
 

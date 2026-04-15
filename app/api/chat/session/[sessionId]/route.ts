@@ -1,15 +1,15 @@
 export const runtime = 'edge';
 
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { checkRateLimit, getClientIp } from '@/lib/ratelimit';
 import { jsonResponse as json } from '@/lib/api-helpers';
+import { getChatSessionCookieName, isValidChatSessionProof } from '@/lib/chat-session';
 
-// Validation simple : UUID-like ou timestamp-based id (alphanumérique + tiret)
-const SESSION_ID_RE = /^[\w-]{8,80}$/;
+const SESSION_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export async function GET(
-  request: Request,
+  request: NextRequest,
   { params }: { params: Promise<{ sessionId: string }> }
 ): Promise<NextResponse> {
   const { sessionId } = await params;
@@ -22,6 +22,11 @@ export async function GET(
   const rl = await checkRateLimit(`chat-history:${ip}`, { max: 20, windowMs: 60_000 });
   if (!rl.allowed) {
     return json({ error: 'Trop de requêtes.' }, 429);
+  }
+
+  const sessionProof = request.cookies.get(getChatSessionCookieName(sessionId))?.value;
+  if (!(await isValidChatSessionProof(sessionId, sessionProof))) {
+    return json({ error: 'Accès à l’historique refusé.' }, 403);
   }
 
   try {

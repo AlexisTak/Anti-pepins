@@ -1,13 +1,6 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/supabase';
-
-function getRequiredEnv(key: string): string {
-  const value = process.env[key];
-  if (!value?.trim()) {
-    throw new Error(`[Config] Variable d'environnement manquante : ${key}`);
-  }
-  return value.trim();
-}
+import { getRequiredEnv } from '@/lib/env';
 
 export function createServerSupabaseClient(): SupabaseClient<Database> {
   return createClient<Database>(

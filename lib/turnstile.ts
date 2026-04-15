@@ -1,4 +1,5 @@
 import type { TurnstileServerValidationResponse } from '@marsidev/react-turnstile';
+import { getRequiredEnv } from '@/lib/env';
 
 export interface VerifyTurnstileResult {
   success: boolean;
@@ -22,10 +23,7 @@ export async function verifyTurnstileToken(
     };
   }
 
-  const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret) {
-    throw new Error('Missing TURNSTILE_SECRET_KEY environment variable.');
-  }
+  const secret = getRequiredEnv('TURNSTILE_SECRET_KEY');
 
   const params = new URLSearchParams({
     secret,
