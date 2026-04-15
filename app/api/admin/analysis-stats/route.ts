@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminRequest } from '@/lib/supabase/auth';
-import { getServerClient } from '@/lib/supabase/server';
+import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 interface AggregatedStats {
   totalAnalyses: number;
@@ -89,12 +89,12 @@ function aggregateAnalysisStats(analyses: Record<string, unknown>[]): Aggregated
 export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
     // Vérifier l'authentification admin
-    const isAdmin = await isAdminRequest(request);
+    const isAdmin = await isAdminRequest();
     if (!isAdmin) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const supabase = getServerClient();
+    const supabase = createServerSupabaseClient();
 
     // Récupérer tous les enregistrements analysis_history
     const { data: analyses, error } = await supabase

@@ -50,8 +50,8 @@ function Ul({ children }: { readonly children: React.ReactNode }): React.JSX.Ele
   );
 }
 
-function P({ children }: { readonly children: React.ReactNode }): React.JSX.Element {
-  return <p className="text-slate-700 mb-2">{children}</p>;
+function P({ children, className }: { readonly children: React.ReactNode; className?: string }): React.JSX.Element {
+  return <p className={`text-slate-700 mb-2 ${className || ''}`.trim()}>{children}</p>;
 }
 
 export default function RGPDPage(): React.JSX.Element {

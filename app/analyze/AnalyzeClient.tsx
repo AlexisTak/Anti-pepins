@@ -24,6 +24,7 @@ import React, {
 import { MainLayout } from '@/components/layout';
 import { Button, TextArea, Select, Input } from '@/components/ui';
 import { CloudflareTurnstile } from '@/components/CloudflareTurnstile';
+import AnalysisSessionStats from '@/components/AnalysisSessionStats';
 import type {
   AnalysisResult,
   AnalyzableType,
@@ -1760,13 +1761,14 @@ export default function AnalyzeClient(): React.JSX.Element {
 
             {/* Résultat */}
             {status === 'success' && result !== null && (
-              <div ref={resultRef} className="mt-6">
+              <div ref={resultRef} className="mt-6 space-y-6">
                 <AnalysisResultCard result={result} onCopy={handleCopyResult} onReport={handleReport} />
                 {copied && (
-                  <p role="status" className="text-center text-base text-green-700 font-semibold mt-3">
+                  <p role="status" className="text-center text-base text-green-700 font-semibold">
                     ✅ Résultat copié dans le presse-papiers
                   </p>
                 )}
+                <AnalysisSessionStats isVisible={status === 'success'} />
               </div>
             )}
           </div>
