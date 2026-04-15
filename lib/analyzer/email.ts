@@ -13,15 +13,25 @@ import { TRUSTED_EMAIL_DOMAINS, DISPOSABLE_EMAIL_DOMAINS } from "./constants";
 const SUSPICIOUS_EMAIL_TLDS = new Set([
   "xyz", "top", "tk", "ml", "ga", "cf", "gq",
   "buzz", "club", "work", "ru", "cn", "ng",
+  "icu", "shop", "store", "site", "online", "space",
+  "win", "loan", "bid", "stream", "download", "racing",
+  "review", "party", "click", "link", "website",
+  "pw", "cc", "su", "ws", "cm",
 ]);
 
 // ─── Domaines cibles du spoofing (Levenshtein ≤ 2) ───────────────────────────
 
 const SPOOFING_TARGETS = [
-  "gmail.com", "yahoo.com", "outlook.com", "hotmail.com",
-  "apple.com", "microsoft.com", "amazon.com", "paypal.com",
-  "netflix.com", "facebook.com", "instagram.com",
-  "laposte.net", "orange.fr", "wanadoo.fr",
+  "gmail.com", "yahoo.com", "yahoo.fr", "outlook.com", "hotmail.com",
+  "apple.com", "microsoft.com", "amazon.com", "amazon.fr", "paypal.com",
+  "netflix.com", "facebook.com", "instagram.com", "whatsapp.com",
+  "laposte.net", "orange.fr", "wanadoo.fr", "sfr.fr", "free.fr",
+  "protonmail.com", "proton.me", "icloud.com",
+  "boursorama.com", "credit-agricole.fr", "bnpparibas.fr",
+  "societe-generale.fr", "lcl.fr", "banque-populaire.fr",
+  "impots.gouv.fr", "ameli.fr", "service-public.fr", "caf.fr",
+  "pole-emploi.fr", "chronopost.fr", "colissimo.fr",
+  "leboncoin.fr", "cdiscount.com", "fnac.com",
 ] as const;
 
 // ─── Substitutions homoglyphes numériques ─────────────────────────────────────
@@ -43,6 +53,8 @@ export interface EmailAnalysisDetails {
   readonly hasNumericPattern: boolean;
   readonly hasSuspiciousTLD: boolean;
   readonly isValidFormat: boolean;
+  readonly hasPlusAddressing: boolean;
+  readonly hasExcessiveDots: boolean;
   readonly scamTypes: readonly ScamType[];
 }
 
@@ -71,6 +83,8 @@ export function analyzeEmail(email: string): {
   if (details.hasSpoofing)     { delta += 35; scamTypes.add("impersonation"); }
   if (details.hasNumericPattern) delta += 10;
   if (details.hasSuspiciousTLD)  delta += 10;
+  if (details.hasPlusAddressing)  delta += 5;
+  if (details.hasExcessiveDots)   delta += 8;
   if (details.isTrustedDomain)   delta -= 20;
 
   const finalScore = Math.max(0, Math.min(100, regexResult.score + delta));
@@ -101,6 +115,8 @@ function parseEmail(email: string): EmailAnalysisDetails {
       hasNumericPattern: false,
       hasSuspiciousTLD: true,
       isValidFormat: false,
+      hasPlusAddressing: false,
+      hasExcessiveDots: false,
       scamTypes: ["social-engineering"],
     };
   }
@@ -120,6 +136,8 @@ function parseEmail(email: string): EmailAnalysisDetails {
     hasNumericPattern: /\d{5,}/.test(localPart),
     hasSuspiciousTLD:  SUSPICIOUS_EMAIL_TLDS.has(tld),
     isValidFormat:     true,
+    hasPlusAddressing: localPart.includes("+"),
+    hasExcessiveDots:  (localPart.match(/\./g) ?? []).length >= 4,
     scamTypes: [],
   };
 }

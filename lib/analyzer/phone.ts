@@ -15,6 +15,7 @@ interface CountryRisk {
 
 /** Indicatifs connus pour être fréquemment utilisés dans des arnaques */
 const SUSPICIOUS_COUNTRY_CODES: Readonly<Record<string, CountryRisk>> = {
+  // Afrique de l'Ouest (zone majeure d'arnaques)
   "229": { country: "Bénin",          risk: "high"   },
   "225": { country: "Côte d'Ivoire",  risk: "high"   },
   "237": { country: "Cameroun",       risk: "high"   },
@@ -28,14 +29,60 @@ const SUSPICIOUS_COUNTRY_CODES: Readonly<Record<string, CountryRisk>> = {
   "224": { country: "Guinée",         risk: "medium" },
   "223": { country: "Mali",           risk: "medium" },
   "222": { country: "Mauritanie",     risk: "medium" },
+  "227": { country: "Niger",          risk: "medium" },
+  "220": { country: "Gambie",         risk: "medium" },
+  "232": { country: "Sierra Leone",   risk: "medium" },
+  "231": { country: "Libéria",        risk: "medium" },
+  "235": { country: "Tchad",          risk: "medium" },
+  "236": { country: "Centrafrique",   risk: "medium" },
+  "240": { country: "Guinée Éq.",     risk: "medium" },
+  "241": { country: "Gabon",          risk: "medium" },
+  // Europe de l'Est
   "373": { country: "Moldavie",       risk: "high"   },
+  "375": { country: "Biélorussie",    risk: "medium" },
+  "380": { country: "Ukraine",        risk: "medium" },
+  // Afrique de l'Est
   "252": { country: "Somalie",        risk: "high"   },
   "211": { country: "Soudan du Sud",  risk: "high"   },
+  "249": { country: "Soudan",         risk: "medium" },
+  "254": { country: "Kenya",          risk: "medium" },
+  "255": { country: "Tanzanie",       risk: "medium" },
+  "256": { country: "Ouganda",        risk: "medium" },
+  // Asie
+  "95":  { country: "Myanmar",        risk: "high"   },
+  "855": { country: "Cambodge",       risk: "high"   },
+  "856": { country: "Laos",           risk: "medium" },
+  "63":  { country: "Philippines",    risk: "medium" },
+  // Caraïbes (arnaques par Wangiri)
+  "876": { country: "Jamaïque",       risk: "high"   },
+  "809": { country: "Rép. Dominicaine", risk: "medium" },
+  "284": { country: "Îles Vierges GB", risk: "high"  },
+  "473": { country: "Grenade",        risk: "high"   },
+  "268": { country: "Antigua",        risk: "high"   },
+  // Océan Indien / Pacifique
+  "261": { country: "Madagascar",     risk: "medium" },
+  "676": { country: "Tonga",          risk: "high"   },
+  "682": { country: "Cook",           risk: "high"   },
 } as const;
 
 /** Numéros français spéciaux */
 const FR_EMERGENCY     = new Set(["15", "17", "18", "112", "114", "115", "119", "3919"]);
-const FR_PREMIUM_PREFIXES = ["081", "082", "087", "088", "089"] as const;
+const FR_PREMIUM_PREFIXES = ["081", "082", "083", "084", "085", "086", "087", "088", "089"] as const;
+
+/** Wangiri — indicatifs à haut risque d'appels surtaxés à rappeler */
+const WANGIRI_COUNTRY_CODES = new Set([
+  "876",  // Jamaïque
+  "284",  // Îles Vierges britanniques
+  "473",  // Grenade
+  "268",  // Antigua
+  "676",  // Tonga
+  "682",  // Îles Cook
+  "809",  // République Dominicaine
+  "767",  // Dominique
+  "758",  // Sainte-Lucie
+  "246",  // Barbade
+  "649",  // Turks-et-Caïcos
+]);
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -47,8 +94,10 @@ export interface PhoneAnalysisDetails {
   readonly isEmergency: boolean;
   readonly isPremiumRate: boolean;
   readonly isSuspiciousInternational: boolean;
+  readonly isWangiri: boolean;
   readonly isValidFormat: boolean;
   readonly numberType: "mobile" | "landline" | "special" | "unknown";
+  readonly riskLevel: "high" | "medium" | "none";
   readonly scamTypes: readonly ScamType[];
 }
 
@@ -68,7 +117,11 @@ export function analyzePhone(phone: string): {
 
   if (details.isEmergency)               delta -= 50;
   if (details.isPremiumRate)           { delta += 20; scamTypes.add("scam-call"); }
+  if (details.isWangiri)               { delta += 35; scamTypes.add("scam-call"); }
   if (details.isSuspiciousInternational){ delta += 30; scamTypes.add("romance"); scamTypes.add("social-engineering"); }
+  if (details.riskLevel === "medium" && !details.isSuspiciousInternational) {
+    delta += 15; scamTypes.add("social-engineering");
+  }
   if (!details.isValidFormat)            delta += 15;
 
   const finalScore = Math.max(0, Math.min(100, regexResult.score + delta));
@@ -94,15 +147,17 @@ function parsePhone(phone: string): PhoneAnalysisDetails {
   const isFrench = norm.startsWith("+33") ||
     (norm.startsWith("0") && norm.length === 10);
 
-  const { countryCode, country, isSuspiciousInternational } = resolveCountry(norm, isFrench);
+  const { countryCode, country, isSuspiciousInternational, riskLevel } = resolveCountry(norm, isFrench);
   const isEmergency   = checkEmergency(norm);
   const isPremiumRate = checkPremiumRate(norm, isFrench);
+  const isWangiri     = checkWangiri(countryCode);
   const numberType    = isFrench ? frenchNumberType(norm) : "unknown";
   const isValidFormat = /^\+?\d{8,15}$/.test(norm);
 
   const scamTypes: ScamType[] = [];
   if (isSuspiciousInternational) scamTypes.push("romance", "social-engineering");
   if (isPremiumRate)              scamTypes.push("scam-call");
+  if (isWangiri)                  scamTypes.push("scam-call");
 
   return {
     formattedNumber: formatFrench(norm),
@@ -112,8 +167,10 @@ function parsePhone(phone: string): PhoneAnalysisDetails {
     isEmergency,
     isPremiumRate,
     isSuspiciousInternational,
+    isWangiri,
     isValidFormat,
     numberType,
+    riskLevel,
     scamTypes,
   };
 }
@@ -124,26 +181,28 @@ function resolveCountry(norm: string, isFrench: boolean): {
   countryCode: string;
   country: string;
   isSuspiciousInternational: boolean;
+  riskLevel: "high" | "medium" | "none";
 } {
-  if (isFrench) return { countryCode: "33", country: "France", isSuspiciousInternational: false };
+  if (isFrench) return { countryCode: "33", country: "France", isSuspiciousInternational: false, riskLevel: "none" };
 
   if (norm.startsWith("+")) {
     // Essai sur 3, 2, 1 chiffres (codes pays de longueur variable)
     for (const len of [3, 2, 1] as const) {
       const code = norm.slice(1, 1 + len);
-      if (code === "33") return { countryCode: code, country: "France", isSuspiciousInternational: false };
+      if (code === "33") return { countryCode: code, country: "France", isSuspiciousInternational: false, riskLevel: "none" };
       const info = SUSPICIOUS_COUNTRY_CODES[code];
       if (info) {
         return {
           countryCode: code,
           country: info.country,
           isSuspiciousInternational: info.risk === "high",
+          riskLevel: info.risk,
         };
       }
     }
   }
 
-  return { countryCode: "", country: "Inconnu", isSuspiciousInternational: false };
+  return { countryCode: "", country: "Inconnu", isSuspiciousInternational: false, riskLevel: "none" };
 }
 
 function checkEmergency(norm: string): boolean {
@@ -157,6 +216,10 @@ function checkPremiumRate(norm: string, isFrench: boolean): boolean {
     return FR_PREMIUM_PREFIXES.some((p) => local.startsWith(p));
   }
   return /^\+?\d{1,3}9(?:00|06|07|08|09)/.test(norm);
+}
+
+function checkWangiri(countryCode: string): boolean {
+  return WANGIRI_COUNTRY_CODES.has(countryCode);
 }
 
 function frenchNumberType(norm: string): PhoneAnalysisDetails["numberType"] {

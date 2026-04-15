@@ -103,6 +103,83 @@ const SCAM_INDICATOR_GROUPS: readonly ScamIndicatorGroup[] = [
     weightPerMatch: 25,
     scamType: "social-engineering",
   },
+  {
+    keywords: [
+      "vidéo compromettante", "photos intimes", "webcam piratée",
+      "caméra piratée", "enregistré votre écran", "images compromettantes",
+      "je vais diffuser", "je vais publier", "bitcoin", "wallet",
+      "portefeuille bitcoin", "adresse bitcoin", "payer en crypto",
+      "vos contacts", "votre liste de contacts", "réseaux sociaux",
+    ],
+    weightPerMatch: 25,
+    scamType: "social-engineering",
+  },
+  {
+    keywords: [
+      "scannez ce qr", "scanner le qr", "code qr", "qr code",
+      "flashez ce code", "scannez pour payer", "paiement par qr",
+    ],
+    weightPerMatch: 15,
+    scamType: "phishing",
+  },
+  {
+    keywords: [
+      "facture impayée", "facture en attente", "paiement en retard",
+      "relance de facture", "mise en demeure", "dernier rappel",
+      "régulariser votre situation", "solde débiteur",
+      "prélèvement rejeté", "échéance dépassée",
+    ],
+    weightPerMatch: 15,
+    scamType: "social-engineering",
+  },
+  {
+    keywords: [
+      "travail à domicile", "emploi facile", "revenus complémentaires",
+      "offre d'emploi", "recrutement urgent", "commission garantie",
+      "saisie de données", "testeur de produits", "mystère shopper",
+      "client mystère", "complément de revenu", "gagner de l'argent facilement",
+    ],
+    weightPerMatch: 15,
+    scamType: "social-engineering",
+  },
+  {
+    keywords: [
+      "appartement disponible", "logement à louer", "loyer très bas",
+      "caution par mandat", "envoyez la caution", "western union",
+      "moneygram", "mandat cash", "virement avant visite",
+      "pas disponible pour la visite", "clés par courrier",
+    ],
+    weightPerMatch: 20,
+    scamType: "social-engineering",
+  },
+  {
+    keywords: [
+      "carte cadeau", "carte itunes", "carte google play", "carte steam",
+      "carte amazon", "carte pcs", "coupon recharge", "carte prépayée",
+      "achetez des cartes", "envoyez les codes",
+    ],
+    weightPerMatch: 20,
+    scamType: "social-engineering",
+  },
+  {
+    keywords: [
+      "cpf", "compte personnel de formation", "formation gratuite",
+      "vos droits cpf", "crédit formation", "droit à la formation",
+      "financement cpf", "cpf va expirer",
+    ],
+    weightPerMatch: 20,
+    scamType: "social-engineering",
+  },
+  {
+    keywords: [
+      "your account has been", "verify your identity", "click here",
+      "confirm your details", "you have won", "dear winner",
+      "claim your prize", "act now", "limited time offer",
+      "congratulations", "selected winner", "wire transfer",
+    ],
+    weightPerMatch: 15,
+    scamType: "phishing",
+  },
 ] as const;
 
 // ─── Plateformes détectables ──────────────────────────────────────────────────
@@ -214,10 +291,10 @@ interface SemanticFlags {
   hasPhoneNumber: boolean;
 }
 
-const URGENCY_WORDS    = ["urgent", "urgence", "immédiat", "vite", "rapidement", "asap", "maintenant", "tout de suite"];
-const THREAT_WORDS     = ["poursuites", "procès", "amende", "police", "tribunal", "arrestation", "saisie"];
-const FINANCIAL_WORDS  = ["envoyer", "virement", "argent", "payer", "paiement", "carte", "banque", "transférer"];
-const INFO_WORDS       = ["mot de passe", "code", "numéro", "adresse", "naissance", "iban", "rib", "carte"];
+const URGENCY_WORDS    = ["urgent", "urgence", "immédiat", "vite", "rapidement", "asap", "maintenant", "tout de suite", "dernière chance", "délai expiré", "ne perdez pas de temps", "temps limité", "expire bientôt", "dernière relance", "action requise"];
+const THREAT_WORDS     = ["poursuites", "procès", "amende", "police", "tribunal", "arrestation", "saisie", "huissier", "gendarmerie", "dossier judiciaire", "sanction", "pénalité", "mise en demeure", "procédure légale"];
+const FINANCIAL_WORDS  = ["envoyer", "virement", "argent", "payer", "paiement", "carte", "banque", "transférer", "western union", "moneygram", "carte cadeau", "bitcoin", "crypto", "mandat cash", "caution"];
+const INFO_WORDS       = ["mot de passe", "code", "numéro", "adresse", "naissance", "iban", "rib", "carte", "cvv", "sécurité sociale", "identifiant", "coordonnées bancaires", "code otp", "code pin"];
 const PHONE_RE         = /(?:\+?\d{1,3}[\s.-]?)?\d{2,4}[\s.-]?\d{2,4}[\s.-]?\d{2,4}/;
 const LINK_RE          = /https?:\/\/\S+/;
 

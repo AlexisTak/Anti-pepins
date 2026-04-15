@@ -346,6 +346,55 @@ const MESSAGE_PATTERNS: readonly PatternDef[] = [
     description: "Homoglyphes numériques détectés",
     type: "homoglyph-numeric",
   },
+  {
+    // Sextortion / chantage à la webcam
+    re: /\b(?:vid[eé3][o0]\s+c[o0]mpr[o0]mettante|ph[o0]t[o0]s?\s+intimes?|webcam\s+pirat[eé3]e|cam[eé3]ra\s+pirat[eé3]e|enregistr[eé3]\s+v[o0]tre\s+[eé3]cran|images?\s+c[o0]mpr[o0]mettantes?|je\s+vais\s+diffuser|je\s+vais\s+publier\s+(?:vos|tes)|p[o0]rtefeuille\s+bitc[o0]in)\b/gi,
+    severity: "critical",
+    description: "Sextortion / chantage à la webcam",
+    type: "sextortion",
+  },
+  {
+    // QR code scam
+    re: /\b(?:scannez?\s+(?:ce\s+)?qr|scanner?\s+le\s+qr|flashez?\s+ce\s+code|paiement\s+par\s+qr|qr\s+code\s+de\s+paiement)\b/gi,
+    severity: "medium",
+    description: "Arnaque par QR code",
+    type: "qr-scam",
+  },
+  {
+    // Fausse facture / mise en demeure
+    re: /\b(?:facture\s+impay[eé3]e|facture\s+en\s+attente|paiement\s+en\s+retard|relance\s+de\s+facture|mise\s+en\s+demeure|dernier\s+rappel\s+(?:avant|de)|r[eé3]gulariser\s+votre\s+situation|solde\s+d[eé3]biteur|pr[eé3]l[eè3]vement\s+rejet[eé3])\b/gi,
+    severity: "medium",
+    description: "Fausse facture ou mise en demeure",
+    type: "fake-invoice",
+  },
+  {
+    // Arnaque à l'emploi
+    re: /\b(?:travail\s+[aà]\s+domicile|emploi\s+facile|revenus?\s+compl[eé3]mentaires?|commission\s+garantie|saisie\s+de\s+donn[eé3]es|client\s+myst[eè3]re|myst[eè3]re\s+shopper|testeur\s+de\s+produits|gagner\s+de\s+l'argent\s+facilement)\b/gi,
+    severity: "medium",
+    description: "Arnaque à l'emploi / travail facile",
+    type: "employment-scam",
+  },
+  {
+    // Arnaque à la location
+    re: /\b(?:loyer\s+tr[eè3]s?\s+bas|caution\s+par\s+mandat|envoyez?\s+la\s+caution|virement\s+avant\s+visite|pas\s+disponible\s+pour\s+la\s+visite|cl[eé3]s?\s+par\s+courrier|nous?\s+sommes?\s+(?:actuellement\s+)?[aà]\s+l'[eé3]tranger)\b/gi,
+    severity: "high",
+    description: "Arnaque à la location immobilière",
+    type: "rental-scam",
+  },
+  {
+    // Arnaque aux cartes cadeaux
+    re: /\b(?:carte\s+cadeau|carte\s+(?:itunes|google\s+play|steam|amazon|pcs)|coupon\s+recharge|carte\s+pr[eé3]pay[eé3]e|achetez?\s+des\s+cartes|envoyez?\s+les\s+codes)\b/gi,
+    severity: "high",
+    description: "Arnaque aux cartes cadeaux",
+    type: "gift-card-scam",
+  },
+  {
+    // English scam phrases targeting French users
+    re: /\b(?:your\s+account\s+has\s+been|verify\s+your\s+identity|you\s+have\s+won|dear\s+winner|claim\s+your\s+prize|act\s+now|limited\s+time\s+offer|congratulations?\s+you|selected\s+winner|wire\s+transfer|western\s+union)\b/gi,
+    severity: "medium",
+    description: "Phrase d'arnaque en anglais ciblant des francophones",
+    type: "english-scam-phrase",
+  },
 ] as const;
 
 // ─── Patterns Téléphone ───────────────────────────────────────────────────────
@@ -358,10 +407,16 @@ const PHONE_PATTERNS: readonly PatternDef[] = [
     type: "premium-rate",
   },
   {
-    re: /^\+(?:229|225|237|221|226|228|242|243|233|234|224|223|222|373|252|211)/,
+    re: /^\+(?:229|225|237|221|226|228|242|243|233|234|224|223|222|227|220|232|231|235|236|240|241|373|375|380|252|211|249|254|255|256|95|855|856|63|876|809|284|473|268|261|676|682)/,
     severity: "medium",
     description: "Indicatif international à risque",
     type: "suspicious-international",
+  },
+  {
+    re: /^\+(?:876|284|473|268|676|682|809|767|758|246|649)/,
+    severity: "high",
+    description: "Indicatif Wangiri (arnaque au rappel surtaxé)",
+    type: "wangiri",
   },
   {
     re: /^\d{16,}$/,

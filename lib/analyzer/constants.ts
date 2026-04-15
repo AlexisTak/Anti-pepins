@@ -100,12 +100,46 @@ export const DISPOSABLE_EMAIL_DOMAINS = new Set([
   "dispostable.com", "fakeinbox.com", "temp-mail.org", "tempail.com",
   "mohmal.com", "burnermail.io", "maildrop.cc", "harakirimail.com",
   "trashmail.com", "wegwerfmail.de", "spamgourmet.com", "mytemp.email",
+  "10minutemail.com", "minutemail.com", "getairmail.com", "mailnesia.com",
+  "mailcatch.com", "nada.email", "emkei.cz", "crazymailing.com",
+  "tempinbox.com", "trash-mail.at", "trash-mail.com", "tempr.email",
+  "emailondeck.com", "getnada.com", "moakt.com", "inboxbear.com",
+  "mailsac.com", "mailtemp.net", "jetable.org", "tempomail.fr",
 ]);
 
 // ─── Domaines connus d'arnaque ────────────────────────────────────────────────
 
 export const KNOWN_SCAM_DOMAINS = new Set([
+  // Homoglyphes de grandes marques
   "amaz0n.com", "paypaI.com", "g00gle.com",
+  "amaz0n.fr", "amaz0n.de", "amaz0n.co.uk",
+  "paypa1.com", "paypaI.fr", "paypa1.fr",
+  "g00gle.fr", "go0gle.com", "gooogle.com",
+  "faceb00k.com", "facebo0k.com",
+  "micros0ft.com", "micr0soft.com",
+  "app1e.com", "appIe.com",
+  "netf1ix.com", "netfIix.com",
+  // Homoglyphes de banques françaises
+  "credit-agric0le.fr", "bnpparibas.xyz", "bnpparibas.top",
+  "societe-genera1e.fr", "soci3te-generale.fr",
+  "banque-popu1aire.fr", "labanquepostale.xyz",
+  "boursorama.top", "bours0rama.com",
+  "credit-mutu3l.fr", "lcl-banque.xyz",
+  // Homoglyphes de services gouvernementaux français
+  "ameli-cpam.com", "ameli-sante.com", "ameli.top",
+  "impots-gouv.fr", "imp0ts.gouv.fr",
+  "caf-allocations.com", "caf.top",
+  "pole-emploi.top", "pole-emp1oi.fr",
+  "service-pub1ic.fr", "service-public.top",
+  // Homoglyphes de services de livraison
+  "la-p0ste.fr", "lap0ste.fr", "colissim0.fr",
+  "chronopost.top", "chron0post.fr",
+  // Homoglyphes de FAI/Télécom
+  "0range.fr", "sfr-mobile.top", "free-mobile.top",
+  "bouygues-tel.top",
+  // Domaines frauduleux génériques
+  "login-secure.com", "account-verify.com", "secure-update.com",
+  "verification-required.com", "update-account.com",
 ]);
 
 // ─── Descriptions des types d'arnaque ────────────────────────────────────────
