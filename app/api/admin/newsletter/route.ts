@@ -8,6 +8,10 @@ const newsletterSchema = z.object({
   email: z.string().email('Adresse e-mail invalide').max(254, 'Adresse e-mail trop longue'),
 });
 
+function getFirstZodIssue(error: z.ZodError): string {
+  return error.issues[0]?.message ?? 'Données invalides.';
+}
+
 export async function GET(): Promise<NextResponse> {
   if (!(await isAdminRequest())) {
     return jsonResponse({ error: 'Non autorisé.' }, 401);
@@ -37,7 +41,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   const validation = newsletterSchema.safeParse(body);
 
   if (!validation.success) {
-    return jsonResponse({ error: validation.error.format() }, 400);
+    return jsonResponse({ error: getFirstZodIssue(validation.error) }, 400);
   }
 
   const normalizedEmail = sanitizeInput(validation.data.email.toLowerCase().trim());

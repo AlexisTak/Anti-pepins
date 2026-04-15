@@ -10,6 +10,10 @@ const newsletterSchema = z.object({
   email: z.string().email('Adresse e-mail invalide').max(254, 'Adresse e-mail trop longue'),
 });
 
+function getFirstZodIssue(error: z.ZodError): string {
+  return error.issues[0]?.message ?? 'Données invalides.';
+}
+
 export async function POST(request: Request): Promise<NextResponse> {
   try {
     // Vérifier le rate limiting
@@ -44,7 +48,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     if (!result.success) {
       return NextResponse.json(
-        { error: result.error.format() },
+        { error: getFirstZodIssue(result.error) },
         { status: 400 }
       );
     }
