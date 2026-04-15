@@ -100,7 +100,7 @@ export default function StatsPage() {
           <div className="bg-white rounded-lg p-6 shadow-sm border border-slate-200">
             <div className="text-sm text-slate-600 mb-2">Analyses saines</div>
             <div className="text-4xl font-bold text-green-600">{nonScamCount}</div>
-            <div className="text-xs text-green-500 mt-2">{(100 - parseFloat(scamPercentage as string)).toFixed(1)}% des analyses</div>
+            <div className="text-xs text-green-500 mt-2">{(100 - Number.parseFloat(scamPercentage as string)).toFixed(1)}% des analyses</div>
           </div>
         </div>
 
