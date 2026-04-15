@@ -3,7 +3,7 @@ import { sanitizeInput as sanitizeString } from '@/lib/api-helpers';
 
 const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/;
 
-export type ScamType = 'phishing' | 'romance' | 'fake-shop' | 'investment' | 'tech-support' | 'sms-livraison' | 'lottery' | 'fake-job' | 'identity' | 'harassment' | 'autre';
+export type ScamType = 'phishing' | 'romance' | 'fake-shop' | 'investment' | 'tech-support' | 'sms-livraison' | 'lottery' | 'fake-job' | 'identity' | 'harassment' | 'other';
 
 const VALID_SCAM_TYPES = new Set<ScamType>([
   'phishing',
@@ -16,7 +16,7 @@ const VALID_SCAM_TYPES = new Set<ScamType>([
   'fake-job',
   'identity',
   'harassment',
-  'autre',
+  'other',
 ]);
 
 export interface RawReportInput {
@@ -72,7 +72,7 @@ function extractEmail(email: unknown): string | null {
 
 function validateScamType(scamType: unknown): ScamType | null {
   if (typeof scamType !== 'string' || scamType.trim().length === 0) return null;
-  const trimmed = scamType.trim();
+  const trimmed = scamType.trim() === 'autre' ? 'other' : scamType.trim();
   return VALID_SCAM_TYPES.has(trimmed as ScamType) ? (trimmed as ScamType) : null;
 }
 
