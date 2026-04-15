@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { createBrowserClient } from '@supabase/ssr';
 import { useAdminChat } from '@/hooks/useAdminChat';
 import { SENDER_ROLE, type ChatMessage, type AdminChatSession } from '@/types/chat';
@@ -740,6 +741,12 @@ export default function AdminPage() {
                 ↓ Tout exporter
               </button>
             )}
+            <Link
+              href="/admin/stats"
+              className="text-xs text-slate-800 bg-slate-100 px-2 py-1.5 rounded-lg hover:bg-slate-200 transition-colors"
+            >
+              📊 Stats
+            </Link>
             {sessions.size > 0 && (
               <button
                 type="button"
@@ -749,12 +756,6 @@ export default function AdminPage() {
                 Vider
               </button>
             )}
-            <a
-              href="/admin/stats"
-              className="text-xs text-slate-800 bg-slate-100 px-2 py-1.5 rounded-lg hover:bg-slate-200 transition-colors"
-            >
-              📊 Stats
-            </a>
             <button
               type="button"
               onClick={handleLogout}
