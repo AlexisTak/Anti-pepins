@@ -59,6 +59,7 @@ export type Database = {
           id: string
           input_type: string
           input_value: string
+          is_scam: boolean
           reported: boolean
           risk: string
           scam_types: string[]
@@ -69,6 +70,7 @@ export type Database = {
           id: string
           input_type: string
           input_value: string
+          is_scam?: boolean
           reported?: boolean
           risk: string
           scam_types?: string[]
@@ -79,6 +81,7 @@ export type Database = {
           id?: string
           input_type?: string
           input_value?: string
+          is_scam?: boolean
           reported?: boolean
           risk?: string
           scam_types?: string[]
