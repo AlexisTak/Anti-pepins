@@ -9,13 +9,12 @@ import type { PortableTextBlock } from '@sanity/types'
 import { MainLayout } from '@/components/layout'
 import { previewClient, client } from '@/sanity/client'
 import { urlFor } from '@/sanity/image'
-import { POST_BY_SLUG_QUERY, POST_SLUGS_QUERY } from '@/sanity/queries'
+import { POST_BY_SLUG_QUERY, POST_SLUGS_QUERY, RELATED_POSTS_QUERY, type Post } from '@/sanity/queries'
 
 import {
   buildArticleMetadata,
   buildAllJsonLd,
   buildHeroImageUrl,
-  countWords,
   readingTime,
   type SeoPost,
   type HowToStep,
@@ -37,6 +36,15 @@ function isValidPost(post: unknown): post is FullPost {
     post !== null &&
     '_id' in post &&
     typeof (post as FullPost)._id === 'string'
+  )
+}
+
+function isPostSummary(post: unknown): post is Post {
+  return (
+    typeof post === 'object' &&
+    post !== null &&
+    '_id' in post &&
+    typeof (post as Post)._id === 'string'
   )
 }
 
@@ -78,7 +86,7 @@ interface ConseilExpertProps {
 function ConseilExpert({ value }: Readonly<ConseilExpertProps>) {
   return (
     <div className="not-prose my-8 overflow-hidden border border-amber-200 shadow-lg shadow-amber-50">
-      <div className="bg-gradient-to-r from-amber-500 to-amber-400 px-6 py-4 flex items-center gap-3">
+      <div className="bg-linear-to-r from-amber-500 to-amber-400 px-6 py-4 flex items-center gap-3">
         <span className="text-2xl" aria-hidden="true">💡</span>
         <div>
           <p className="text-xs font-bold text-amber-900/70 uppercase tracking-widest">Conseil d&apos;expert</p>
@@ -322,6 +330,11 @@ export default async function BlogPostPage({ params }: Readonly<PageProps>) {
 
   if (!post) notFound()
 
+  const relatedRaw: unknown = post.scamType
+    ? await previewClient.fetch(RELATED_POSTS_QUERY, { currentId: post._id, scamType: post.scamType })
+    : []
+  const relatedPosts: Post[] = Array.isArray(relatedRaw) ? relatedRaw.filter(isPostSummary) : []
+
   // Extraction des blocs HOW-TO et FAQ du Portable Text pour les JSON-LD
   const howToSteps: HowToStep[] = (post.content ?? [])
     .filter((b) => (b as { _type?: string })._type === 'howToStep')
@@ -343,8 +356,6 @@ export default async function BlogPostPage({ params }: Readonly<PageProps>) {
     })
 
   const jsonLdSchemas = buildAllJsonLd(post, { howToSteps, faqs })
-
-  const words   = countWords(post.content)
   const minutes = readingTime(post.content)
   const heroImageUrl = buildHeroImageUrl(post, 1200, 630)
 
@@ -483,7 +494,7 @@ export default async function BlogPostPage({ params }: Readonly<PageProps>) {
               <p className="text-xs font-bold text-emerald-600 uppercase tracking-widest mb-4">✅ Check-list de prévention</p>
               <ul className="space-y-3">
                 {post.checklistPrevention.map((item, i) => (
-                  <li key={`check-${i}`} className="flex items-center gap-3">
+                  <li key={item.action} className="flex items-center gap-3">
                     <input type="checkbox" id={`check-${i}`} className="w-4 h-4 accent-emerald-600 shrink-0" />
                     <label htmlFor={`check-${i}`} className="text-emerald-900 text-sm cursor-pointer">
                       {item.action}
@@ -526,6 +537,62 @@ export default async function BlogPostPage({ params }: Readonly<PageProps>) {
               ← Tous les articles
             </Link>
           </div>
+
+          {relatedPosts.length > 0 && (
+            <aside className="mt-12" aria-labelledby="related-posts-heading">
+              <div className="flex items-end justify-between gap-4 mb-5">
+                <div>
+                  <p className="text-xs font-bold text-emerald-600 uppercase tracking-widest mb-2">Maillage interne</p>
+                  <h2 id="related-posts-heading" className="text-2xl font-extrabold text-slate-900">Articles lies a consulter ensuite</h2>
+                </div>
+                <Link href="/blog" className="hidden sm:inline-flex text-sm font-semibold text-emerald-700 hover:text-emerald-900">
+                  Voir tout le blog →
+                </Link>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-3">
+                {relatedPosts.map((relatedPost) => {
+                  const relatedSlug = relatedPost.slug?.current
+                  const relatedDate = relatedPost.publishedAt
+                    ? new Date(relatedPost.publishedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
+                    : null
+                  const relatedDanger = relatedPost.dangerLevel ? dangerBadge[relatedPost.dangerLevel] : null
+
+                  return (
+                    <article key={relatedPost._id} className="border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
+                      <div className="flex items-center justify-between gap-3 mb-3">
+                        {relatedPost.scamType && (
+                          <span className="text-[11px] font-bold uppercase tracking-wide text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-1">
+                            {relatedPost.scamType.replaceAll('_', ' ')}
+                          </span>
+                        )}
+                        {relatedDanger && (
+                          <span className={`text-[11px] font-bold border px-2 py-1 ${relatedDanger.color}`}>
+                            {relatedDanger.label}
+                          </span>
+                        )}
+                      </div>
+
+                      <h3 className="text-base font-bold text-slate-900 leading-snug mb-3">
+                        {relatedSlug ? (
+                          <Link href={`/blog/${relatedSlug}`} className="hover:text-emerald-700 transition-colors">
+                            {relatedPost.title}
+                          </Link>
+                        ) : (
+                          relatedPost.title
+                        )}
+                      </h3>
+
+                      <div className="flex items-center justify-between gap-3 text-xs text-slate-500 pt-3 border-t border-slate-100">
+                        <span>{relatedPost.author?.name ?? 'Equipe Anti-Pepins'}</span>
+                        {relatedDate && <time dateTime={relatedPost.publishedAt ?? undefined}>{relatedDate}</time>}
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
+            </aside>
+          )}
 
           {/* CTA signalement */}
           <div className="mt-10 bg-gradient-to-br from-slate-900 to-slate-800 p-8 text-center">

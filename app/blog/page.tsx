@@ -34,13 +34,13 @@ export const metadata: Metadata = {
     url: 'https://anti-pepins.biscuits-ia.com/blog',
     siteName: 'Anti-Pépins',
     locale: 'fr_FR',
-    images: [{ url: 'https://anti-pepins.biscuits-ia.com/og-default.webp', width: 1200, height: 630, alt: 'Blog Anti-Pépins' }],
+    images: [{ url: 'https://anti-pepins.biscuits-ia.com/blog/opengraph-image', width: 1200, height: 630, alt: 'Blog Anti-Pépins' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Blog Anti-Arnaques — Alertes et Conseils | Anti-Pépins',
     description: 'Actualités et conseils pour vous protéger des arnaques en ligne.',
-    images: ['https://anti-pepins.biscuits-ia.com/og-default.webp'],
+    images: ['https://anti-pepins.biscuits-ia.com/blog/opengraph-image'],
   },
 }
 

@@ -1,9 +1,69 @@
+import type { Metadata } from 'next'
+import Script from 'next/script'
+
 import { Header, Footer, SectionHeader } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
 
+const SITE_URL = 'https://anti-pepins.biscuits-ia.com'
+
+export const metadata: Metadata = {
+  title: '404 | Page non trouvee | Anti-Pepins',
+  description: 'La page demandee est introuvable. Revenez vers nos ressources anti-arnaques, le formulaire de signalement ou la page de contact.',
+  robots: {
+    index: false,
+    follow: true,
+  },
+}
+
 export default function NotFound(): React.JSX.Element {
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Accueil',
+        item: SITE_URL,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Page non trouvee',
+        item: `${SITE_URL}/404`,
+      },
+    ],
+  }
+
+  const webPageSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Page non trouvee',
+    description: 'Erreur 404 du site Anti-Pepins.',
+    url: `${SITE_URL}/404`,
+    isPartOf: {
+      '@type': 'WebSite',
+      name: 'Anti-Pepins',
+      url: SITE_URL,
+    },
+    breadcrumb: breadcrumbSchema,
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-white">
+      <Script
+        id="not-found-breadcrumb-schema"
+        type="application/ld+json"
+        strategy="beforeInteractive"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+      <Script
+        id="not-found-webpage-schema"
+        type="application/ld+json"
+        strategy="beforeInteractive"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageSchema) }}
+      />
+
       <Header />
 
       <main className="flex-1 flex items-center justify-center py-16 bg-slate-50">

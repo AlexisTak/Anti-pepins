@@ -71,7 +71,7 @@ export function buildMetaDescription(post: SeoPost): string {
 
   if (!raw) return 'Découvrez nos conseils pour vous protéger des arnaques en ligne.'
 
-  const trimmed = raw.replace(/\s+/g, ' ').trim()
+  const trimmed = raw.replaceAll(/\s+/g, ' ').trim()
   return trimmed.length <= 160
     ? trimmed
     : `${trimmed.slice(0, 157).trimEnd()}…`
@@ -191,8 +191,7 @@ export function buildArticleMetadata(post: SeoPost): Metadata {
   const canonicalUrl = post.seo?.canonicalUrl ?? `${SITE_URL}/blog/${slug}`
   const title        = buildMetaTitle(post)
   const description  = buildMetaDescription(post)
-  const ogImage      = buildOgImageUrl(post)
-  const twitterImage = buildTwitterImageUrl(post)
+  const socialImage  = slug ? `${SITE_URL}/blog/${slug}/opengraph-image` : buildOgImageUrl(post)
   const keywords     = buildKeywords(post)
 
   // lastUpdated → dateModified ; sinon publishedAt
@@ -235,11 +234,11 @@ export function buildArticleMetadata(post: SeoPost): Metadata {
       section: post.categories?.[0]?.title,
       tags: keywords,
       images: [{
-        url: ogImage,
+        url: socialImage,
         width: 1200,
         height: 630,
         alt: post.title ?? SITE_NAME,
-        type: 'image/webp',
+        type: 'image/png',
       }],
     },
 
@@ -247,7 +246,7 @@ export function buildArticleMetadata(post: SeoPost): Metadata {
       card: post.seo?.twitterCard ?? 'summary_large_image',
       title,
       description,
-      images: [{ url: twitterImage, alt: post.title ?? SITE_NAME }],
+      images: [{ url: socialImage, alt: post.title ?? SITE_NAME }],
     },
   }
 }
