@@ -52,6 +52,37 @@ import type {
   AnalysisResult,
   ScamType,
 } from '@/lib/analyzer';
+import { createServerSupabaseClient } from '@/lib/supabase/server';
+
+// ─── Previous verification count ───────────────────────────────────────────
+
+/**
+ * Récupère le nombre de fois qu'une donnée a déjà été vérifiée dans l'historique
+ * Cela permet d'informer les utilisateurs si leurs données ont déjà été scannées
+ */
+async function getPreviousVerificationCount(
+  inputValue: string,
+  inputType: AnalyzableType,
+): Promise<number> {
+  try {
+    const supabase = createServerSupabaseClient();
+    const { data, error } = await supabase
+      .from('analysis_history')
+      .select('id', { count: 'exact' })
+      .eq('data', inputValue)
+      .eq('analysis_type', inputType);
+
+    if (error) {
+      console.error('[getPreviousVerificationCount] Supabase error:', error);
+      return 0;
+    }
+
+    return data ? data.length : 0;
+  } catch (err) {
+    console.error('[getPreviousVerificationCount] Error:', err);
+    return 0;
+  }
+}
 import { checkRateLimit } from '@/lib/ratelimit';
 import { verifyTurnstileToken, isTurnstileToken } from '@/lib/turnstile';
 import { isAdminRequest } from '@/lib/supabase/auth';
@@ -602,10 +633,20 @@ async function handleAnalyze(body: unknown): Promise<NextResponse> {
     throw error;
   }
 
+  // Récupérer le nombre de vérifications précédentes
+  const previousCount = await getPreviousVerificationCount(body.value, type);
+
   if (type === 'siret') {
     result = await enrichSiretResult(result, body.value, safeCompanyName);
     await saveToHistory(result);
-    return ok(result, { quick: false, aiConfigured: isAIConfigured() });
+    return ok(result, { 
+      quick: false, 
+      aiConfigured: isAIConfigured(),
+      verificationCount: previousCount,
+      verificationMessage: previousCount > 0 
+        ? `✓ Ces données ont déjà été vérifiées ${previousCount} fois par les utilisateurs`
+        : undefined,
+    });
   }
 
   const explicitSet  = new Set(safeEmailLinks);
@@ -617,7 +658,14 @@ async function handleAnalyze(body: unknown): Promise<NextResponse> {
 
   if (allLinks.length === 0) {
     await saveToHistory(result);
-    return ok(result, { quick: false, aiConfigured: isAIConfigured() });
+    return ok(result, { 
+      quick: false, 
+      aiConfigured: isAIConfigured(),
+      verificationCount: previousCount,
+      verificationMessage: previousCount > 0 
+        ? `✓ Ces données ont déjà été vérifiées ${previousCount} fois par les utilisateurs`
+        : undefined,
+    });
   }
 
   const linkResults     = await analyzeContextLinks(allLinks);
@@ -631,12 +679,26 @@ async function handleAnalyze(body: unknown): Promise<NextResponse> {
       recommendation: r.recommendation,
     }));
     await saveToHistory(result);
-    return ok({ ...result, linkAnalysis: safeLinks }, { quick: false, aiConfigured: isAIConfigured() });
+    return ok({ ...result, linkAnalysis: safeLinks }, { 
+      quick: false, 
+      aiConfigured: isAIConfigured(),
+      verificationCount: previousCount,
+      verificationMessage: previousCount > 0 
+        ? `✓ Ces données ont déjà été vérifiées ${previousCount} fois par les utilisateurs`
+        : undefined,
+    });
   }
 
   const mergedResult = mergeWithSuspiciousLinks(result, suspiciousLinks, linkResults);
   await saveToHistory(mergedResult);
-  return ok(mergedResult, { quick: false, aiConfigured: isAIConfigured() });
+  return ok(mergedResult, { 
+    quick: false, 
+    aiConfigured: isAIConfigured(),
+    verificationCount: previousCount,
+    verificationMessage: previousCount > 0 
+      ? `✓ Ces données ont déjà été vérifiées ${previousCount} fois par les utilisateurs`
+      : undefined,
+  });
 }
 
 async function handleReport(body: unknown): Promise<NextResponse> {

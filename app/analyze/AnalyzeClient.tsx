@@ -24,7 +24,6 @@ import React, {
 import { MainLayout } from '@/components/layout';
 import { Button, TextArea, Select, Input } from '@/components/ui';
 import { CloudflareTurnstile } from '@/components/CloudflareTurnstile';
-import AnalysisSessionStats from '@/components/AnalysisSessionStats';
 import type {
   AnalysisResult,
   AnalyzableType,
@@ -1768,7 +1767,6 @@ export default function AnalyzeClient(): React.JSX.Element {
                     ✅ Résultat copié dans le presse-papiers
                   </p>
                 )}
-                <AnalysisSessionStats isVisible={status === 'success'} />
               </div>
             )}
           </div>

@@ -7,17 +7,7 @@ import { useAdminChat } from '@/hooks/useAdminChat';
 import { SENDER_ROLE, type ChatMessage, type AdminChatSession } from '@/types/chat';
 import type { Database } from '@/types/supabase';
 
-interface AnalysisStats {
-  totalAnalyses: number;
-  analysesByType: Record<string, number>;
-  analysesByRisk: Record<string, number>;
-  averageSuspicionScore: number;
-  topScamTypes: Array<{ type: string; count: number }>;
-  analysesTrend: Array<{ date: string; count: number }>;
-  uniqueIPs: number;
-}
-
-type AdminSection = 'chat' | 'contacts' | 'reports' | 'newsletter' | 'temoignages' | 'analyse' | 'stats';
+type AdminSection = 'chat' | 'contacts' | 'reports' | 'newsletter' | 'temoignages' | 'analyse';
 type ManagedAdminSection = 'contacts' | 'reports';
 type AdminSelection = { section: ManagedAdminSection; id: number; mode: 'view' | 'reply' };
 type ActionState = 'idle' | 'loading' | 'success' | 'error';
@@ -28,7 +18,7 @@ type NewsletterRow = Database['public']['Tables']['newsletter_subscriptions']['R
 type TemoignageRow = Database['public']['Tables']['temoignages']['Row'];
 type AnalysisRow = Database['public']['Tables']['analysis_history']['Row'];
 
-const ADMIN_SECTION_ENDPOINTS: Record<Exclude<AdminSection, 'chat' | 'stats'>, string> = {
+const ADMIN_SECTION_ENDPOINTS: Record<Exclude<AdminSection, 'chat'>, string> = {
   contacts: '/api/admin/contacts',
   reports: '/api/admin/reports',
   newsletter: '/api/admin/newsletter',
@@ -43,7 +33,6 @@ const ADMIN_SECTIONS: ReadonlyArray<{ id: AdminSection; label: string }> = [
   { id: 'newsletter', label: 'Newsletter' },
   { id: 'temoignages', label: 'Témoignages' },
   { id: 'analyse', label: 'Historique' },
-  { id: 'stats', label: 'Stats' },
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -429,7 +418,6 @@ export default function AdminPage() {
   const [newsletterSubscriptions, setNewsletterSubscriptions] = useState<NewsletterRow[]>([]);
   const [temoignages, setTemoignages] = useState<TemoignageRow[]>([]);
   const [analysisHistory, setAnalysisHistory] = useState<AnalysisRow[]>([]);
-  const [stats, setStats] = useState<AnalysisStats | null>(null);
   const [sectionLoading, setSectionLoading] = useState(false);
   const [sectionError, setSectionError] = useState<string | null>(null);
   const [newsletterFormEmail, setNewsletterFormEmail] = useState('');
@@ -532,35 +520,11 @@ export default function AdminPage() {
     }
   }, []);
 
-  const loadStats = useCallback(async () => {
-    setSectionError(null);
-    setSectionLoading(true);
-
-    try {
-      const response = await fetch('/api/admin/analysis-stats', { cache: 'no-store' });
-      const payload = await response.json();
-
-      if (!response.ok) {
-        throw new Error(payload?.error ?? 'Erreur lors du chargement des statistiques.');
-      }
-
-      setStats(payload.data ?? null);
-    } catch (error) {
-      console.error('[AdminPage] loadStats error:', error);
-      setSectionError(error instanceof Error ? error.message : 'Erreur de chargement.');
-    } finally {
-      setSectionLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    if (activeSection === 'chat') return;
-    if (activeSection === 'stats') {
-      loadStats();
-    } else {
+    if (activeSection !== 'chat') {
       loadSectionData(activeSection);
     }
-  }, [activeSection, loadSectionData, loadStats]);
+  }, [activeSection, loadSectionData]);
 
   useEffect(() => {
     if (activeSection !== 'contacts' && activeSection !== 'reports') {
@@ -832,7 +796,7 @@ export default function AdminPage() {
           {activeSection !== 'chat' && (
             <button
               type="button"
-              onClick={() => activeSection === 'stats' ? loadStats() : loadSectionData(activeSection as Exclude<AdminSection, 'chat' | 'stats'>)}
+              onClick={() => loadSectionData(activeSection)}
               className="ml-auto rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200 transition-colors"
             >
               Actualiser
@@ -926,80 +890,6 @@ export default function AdminPage() {
               </div>
             )}
 
-            {!sectionLoading && !sectionError && activeSection === 'stats' && stats && (
-              <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-8">
-                <div>
-                  <h2 className="text-xl font-bold text-slate-900 mb-6">Statistiques d'analyse</h2>
-
-                  {/* Métriques principales */}
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-                    <div className="bg-slate-50 rounded-lg p-4">
-                      <p className="text-xs text-slate-600 font-semibold uppercase tracking-wide">Analyses totales</p>
-                      <p className="text-3xl font-bold text-slate-900 mt-2">{stats.totalAnalyses.toLocaleString('fr-FR')}</p>
-                    </div>
-
-                    <div className="bg-slate-50 rounded-lg p-4">
-                      <p className="text-xs text-slate-600 font-semibold uppercase tracking-wide">Adresses IP uniques</p>
-                      <p className="text-3xl font-bold text-slate-900 mt-2">{stats.uniqueIPs.toLocaleString('fr-FR')}</p>
-                    </div>
-
-                    <div className="bg-slate-50 rounded-lg p-4">
-                      <p className="text-xs text-slate-600 font-semibold uppercase tracking-wide">Score moyen</p>
-                      <p className="text-3xl font-bold text-slate-900 mt-2">{stats.averageSuspicionScore.toFixed(1)}/100</p>
-                    </div>
-
-                    <div className="bg-slate-50 rounded-lg p-4">
-                      <p className="text-xs text-slate-600 font-semibold uppercase tracking-wide">Types détectés</p>
-                      <p className="text-3xl font-bold text-slate-900 mt-2">{Object.keys(stats.analysesByType).length}</p>
-                    </div>
-                  </div>
-
-                  {/* Distribution des risques */}
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                    {Object.entries(stats.analysesByRisk).map(([level, count]) => {
-                      const colors: Record<string, string> = {
-                        faible: 'bg-emerald-50 border-emerald-200 text-emerald-900',
-                        modéré: 'bg-amber-50 border-amber-200 text-amber-900',
-                        élevé: 'bg-red-50 border-red-200 text-red-900',
-                        critique: 'bg-rose-50 border-rose-200 text-rose-900',
-                      };
-                      return (
-                        <div key={level} className={`border rounded-lg p-4 ${colors[level] || 'bg-slate-50 border-slate-200'}`}>
-                          <p className="text-xs font-semibold uppercase tracking-wide">{level}</p>
-                          <p className="text-2xl font-bold mt-2">{count}</p>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Top menaces */}
-                  <div className="bg-slate-50 rounded-lg p-6">
-                    <p className="text-sm font-semibold text-slate-900 mb-4">🔴 Top menaces détectées</p>
-                    <div className="space-y-3">
-                      {stats.topScamTypes.slice(0, 15).map((item) => (
-                        <div key={item.type} className="flex items-center justify-between text-sm">
-                          <span className="text-slate-700">{item.type}</span>
-                          <span className="font-semibold text-red-600">{item.count} cas</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Analyses par type */}
-                  <div className="bg-slate-50 rounded-lg p-6">
-                    <p className="text-sm font-semibold text-slate-900 mb-4">📊 Analyses par type</p>
-                    <div className="space-y-3">
-                      {Object.entries(stats.analysesByType).map(([type, count]) => (
-                        <div key={type} className="flex items-center justify-between text-sm">
-                          <span className="text-slate-700 capitalize">{type}</span>
-                          <span className="font-semibold text-slate-900">{count.toLocaleString('fr-FR')}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </section>
-            )}
 
             {!sectionLoading && !sectionError && activeSection === 'contacts' && (
               <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
