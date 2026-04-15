@@ -27,14 +27,38 @@ function appendAdminMessage(prev: ChatState, message: ChatMessage): ChatState {
 }
 
 export interface UseChatReturn extends ChatState {
-  sessionId: string;
-  sendMessage: (text: string) => Promise<void>;
-  notifyTyping: () => void;
+  readonly sessionId: string;
+  readonly sessionSecret: string | null;
+  readonly sendMessage: (text: string) => Promise<void>;
+  readonly notifyTyping: () => void;
 }
 
-async function fetchSessionHistory(sessionId: string): Promise<ChatMessage[]> {
+const SESSION_SECRET_STORAGE_KEY = 'chat_session_secret';
+
+function getOrCreateSessionSecret(): string | null {
+  if (globalThis.window === undefined) return null;
+
+  const stored = localStorage.getItem(SESSION_SECRET_STORAGE_KEY);
+  if (stored) return stored;
+  return null;
+}
+
+function setSessionSecret(secret: string): void {
+  if (globalThis.window !== undefined) {
+    localStorage.setItem(SESSION_SECRET_STORAGE_KEY, secret);
+  }
+}
+
+async function fetchSessionHistory(sessionId: string, sessionSecret: string | null): Promise<ChatMessage[]> {
   try {
-    const res = await fetch(`/api/chat/session/${encodeURIComponent(sessionId)}`);
+    const headers: Record<string, string> = {};
+    if (sessionSecret) {
+      headers['x-chat-session-secret'] = sessionSecret;
+    }
+
+    const res = await fetch(`/api/chat/session/${encodeURIComponent(sessionId)}`, {
+      headers: Object.keys(headers).length > 0 ? headers : undefined,
+    });
     if (!res.ok) return [];
     const body: unknown = await res.json();
     if (
@@ -48,7 +72,8 @@ async function fetchSessionHistory(sessionId: string): Promise<ChatMessage[]> {
 }
 
 export function useChat(): UseChatReturn {
-  const [sessionId] = useState<string>(getOrCreateSessionId);
+  const [sessionId, setSessionId] = useState<string>(() => getOrCreateSessionId());
+  const [sessionSecret, setSessionSecretState] = useState<string | null>(() => getOrCreateSessionSecret());
 
   const [state, setState] = useState<ChatState>({
     messages: [],
@@ -59,12 +84,12 @@ export function useChat(): UseChatReturn {
 
   // Chargement de l'historique au montage
   useEffect(() => {
-    fetchSessionHistory(sessionId).then(history => {
+    fetchSessionHistory(sessionId, sessionSecret).then(history => {
       if (history.length > 0) {
         setState(prev => ({ ...prev, messages: history }));
       }
     });
-  }, [sessionId]);
+  }, [sessionId, sessionSecret]);
 
   const channelRef = useRef<RealtimeChannel | null>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -121,15 +146,29 @@ export function useChat(): UseChatReturn {
       sender: SENDER_ROLE.USER,
     });
 
-    // Persistance côté serveur (service_role, invisible des clients anonymes)
+    // Persistance côté serveur avec secret de session
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (sessionSecret) {
+      headers['x-chat-session-secret'] = sessionSecret;
+    }
+
     fetch('/api/chat/message', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify(message),
-    }).catch(err => console.error('[useChat] Erreur persistance:', err));
+    })
+      .then(async (res) => {
+        const data = await res.json() as { sessionSecret?: string };
+        // Si première fois: stocker le secret retourné du serveur
+        if (data.sessionSecret && !sessionSecret) {
+          setSessionSecret(data.sessionSecret);
+          setSessionSecretState(data.sessionSecret);
+        }
+      })
+      .catch(err => console.error('[useChat] Erreur persistance:', err));
 
     setState(prev => ({ ...prev, messages: [...prev.messages, message] }));
-  }, [sessionId]);
+  }, [sessionId, sessionSecret]);
 
   // Présence admin via Supabase Presence (state maintenu côté serveur, synchro au late-join)
   useEffect(() => {
@@ -191,6 +230,7 @@ export function useChat(): UseChatReturn {
   return {
     ...state,
     sessionId,
+    sessionSecret,
     sendMessage,
     notifyTyping,
   };

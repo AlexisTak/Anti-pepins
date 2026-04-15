@@ -6,9 +6,8 @@ import { isChatMessage, SENDER_ROLE } from '@/types/chat';
 import { checkRateLimit, getClientIp } from '@/lib/ratelimit';
 import { jsonResponse as json } from '@/lib/api-helpers';
 import {
-  createChatSessionProof,
-  getChatSessionCookieName,
-  getChatSessionCookieOptions,
+  createOrGetChatSession,
+  validateChatSessionSecret,
 } from '@/lib/chat-session';
 
 const MESSAGE_MAX_LEN = 2_000;
@@ -58,13 +57,29 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   }
 
   try {
+    // Créer ou récupérer la session avec secret côté serveur
+    const sessionResult = await createOrGetChatSession(rawBody.sessionId);
+    if ('error' in sessionResult) {
+      return json({ error: sessionResult.error }, 500);
+    }
+
+    // Si c'est une session existante, exiger le secret fourni par le client
+    if (!sessionResult.createdNow) {
+      const providedSecret = request.headers.get('x-chat-session-secret');
+      const isValid = await validateChatSessionSecret(rawBody.sessionId, providedSecret ?? undefined);
+      if (!isValid) {
+        return json({ error: 'Identifiant de session invalide ou expiré.' }, 403);
+      }
+    }
+
+    // Insérer le message
     const supabase = createServerSupabaseClient();
     const { error: dbError } = await supabase.from('chat_messages').insert({
       id:         rawBody.id,
       session_id: rawBody.sessionId,
       text:       rawBody.text,
       sender:     rawBody.sender,
-      timestamp:  new Date().toISOString(), // timestamp généré côté serveur
+      timestamp:  new Date().toISOString(),
     });
 
     if (dbError) {
@@ -72,15 +87,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return json({ error: 'Erreur lors de la sauvegarde.' }, 500);
     }
 
-    const response = json({ ok: true }, 201);
-    const proof = await createChatSessionProof(rawBody.sessionId);
-    if (proof) {
-      response.cookies.set(
-        getChatSessionCookieName(rawBody.sessionId),
-        proof,
-        getChatSessionCookieOptions()
-      );
-    }
+    // Pour une nouvelle session, retourner le secret au client
+    const response = sessionResult.createdNow
+      ? json({ ok: true, sessionSecret: sessionResult.sessionSecret }, 201)
+      : json({ ok: true }, 201);
 
     return response;
   } catch (err) {

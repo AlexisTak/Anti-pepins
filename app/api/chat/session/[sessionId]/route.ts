@@ -4,7 +4,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { checkRateLimit, getClientIp } from '@/lib/ratelimit';
 import { jsonResponse as json } from '@/lib/api-helpers';
-import { getChatSessionCookieName, isValidChatSessionProof } from '@/lib/chat-session';
+import {
+  validateChatSessionSecret,
+} from '@/lib/chat-session';
 
 const SESSION_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -24,9 +26,11 @@ export async function GET(
     return json({ error: 'Trop de requêtes.' }, 429);
   }
 
-  const sessionProof = request.cookies.get(getChatSessionCookieName(sessionId))?.value;
-  if (!(await isValidChatSessionProof(sessionId, sessionProof))) {
-    return json({ error: 'Accès à l’historique refusé.' }, 403);
+  // Valider le secret de session fourni en en-tête
+  const providedSecret = request.headers.get('x-chat-session-secret');
+  const isValid = await validateChatSessionSecret(sessionId, providedSecret ?? undefined);
+  if (!isValid) {
+    return json({ error: 'Accès à l\'historique refusé.' }, 403);
   }
 
   try {

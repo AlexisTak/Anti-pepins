@@ -41,9 +41,9 @@ where a.uid = p.id
 
 -- -----------------------------------------------------------------------------
 -- 2. Enable RLS on all application tables
+-- Note: admin_audit_log is created and RLS-enabled in migration 50000
 -- -----------------------------------------------------------------------------
 
-alter table public.admin_audit_log enable row level security;
 alter table public.admins enable row level security;
 alter table public.analysis_history enable row level security;
 alter table public.analyzer_blacklist enable row level security;
@@ -64,7 +64,6 @@ begin
     from pg_policies
     where schemaname = 'public'
       and tablename in (
-        'admin_audit_log',
         'admins',
         'analysis_history',
         'analyzer_blacklist',
