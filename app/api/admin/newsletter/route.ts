@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { isAdminRequest } from '@/lib/supabase/auth';
 import { jsonResponse, sanitizeInput } from '@/lib/api-helpers';
+import { checkRateLimit, getClientIp } from '@/lib/ratelimit';
 
 const newsletterSchema = z.object({
   email: z.string().email('Adresse e-mail invalide').max(254, 'Adresse e-mail trop longue'),
@@ -37,7 +38,18 @@ export async function POST(request: Request): Promise<NextResponse> {
     return jsonResponse({ error: 'Non autorisé.' }, 401);
   }
 
-  const body = await request.json();
+  const { allowed } = await checkRateLimit(`admin:newsletter:${getClientIp(request)}`, { max: 30, windowMs: 60_000 });
+  if (!allowed) {
+    return jsonResponse({ error: 'Trop de requêtes.' }, 429);
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse({ error: 'Corps de requête invalide.' }, 400);
+  }
+
   const validation = newsletterSchema.safeParse(body);
 
   if (!validation.success) {

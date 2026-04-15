@@ -4,7 +4,7 @@ import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { getAdminRequestContext } from '@/lib/supabase/auth';
 import { jsonResponse, sanitizeInput } from '@/lib/api-helpers';
 import { sendAdminReply } from '@/lib/admin-reply-email';
-import { getClientIp } from '@/lib/ratelimit';
+import { checkRateLimit, getClientIp } from '@/lib/ratelimit';
 import { logAdminAction } from '@/lib/admin-audit';
 
 const ReplySchema = z.object({
@@ -29,6 +29,9 @@ export async function PATCH(
 ): Promise<NextResponse> {
   const admin = await ensureAdmin();
   if (!admin) return jsonResponse({ error: 'Non autorisé.' }, 401);
+
+  const { allowed } = await checkRateLimit(`admin:contact:${getClientIp(request)}`, { max: 30, windowMs: 60_000 });
+  if (!allowed) return jsonResponse({ error: 'Trop de requêtes.' }, 429);
 
   const { id } = await params;
   const contactId = parseId(id);
@@ -105,6 +108,9 @@ export async function DELETE(
 ): Promise<NextResponse> {
   const admin = await ensureAdmin();
   if (!admin) return jsonResponse({ error: 'Non autorisé.' }, 401);
+
+  const { allowed } = await checkRateLimit(`admin:contact:${getClientIp(_request)}`, { max: 30, windowMs: 60_000 });
+  if (!allowed) return jsonResponse({ error: 'Trop de requêtes.' }, 429);
 
   const { id } = await params;
   const contactId = parseId(id);

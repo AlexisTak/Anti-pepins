@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server';
 import { PATCH as contactPatch, DELETE as contactDelete } from '@/app/api/admin/contacts/[id]/route';
 import { PATCH as reportPatch, DELETE as reportDelete } from '@/app/api/admin/reports/[id]/route';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { isAdminRequest } from '@/lib/supabase/auth';
+import { getAdminRequestContext } from '@/lib/supabase/auth';
 import { sendAdminReply } from '@/lib/admin-reply-email';
 
 jest.mock('@/lib/supabase/server', () => ({
@@ -10,11 +10,20 @@ jest.mock('@/lib/supabase/server', () => ({
 }));
 
 jest.mock('@/lib/supabase/auth', () => ({
-  isAdminRequest: jest.fn(),
+  getAdminRequestContext: jest.fn(),
 }));
 
 jest.mock('@/lib/admin-reply-email', () => ({
   sendAdminReply: jest.fn(async () => undefined),
+}));
+
+jest.mock('@/lib/ratelimit', () => ({
+  getClientIp: jest.fn(() => '127.0.0.1'),
+  checkRateLimit: jest.fn(async () => ({ allowed: true, remaining: 29, resetAt: Date.now() + 60000 })),
+}));
+
+jest.mock('@/lib/admin-audit', () => ({
+  logAdminAction: jest.fn(async () => undefined),
 }));
 
 function makeRequest(method: 'PATCH' | 'DELETE', path: string, body?: unknown): NextRequest {
@@ -80,7 +89,7 @@ function makeAdminSupabase(options?: {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  (isAdminRequest as jest.Mock).mockResolvedValue(true);
+  (getAdminRequestContext as jest.Mock).mockResolvedValue({ userId: 'admin-1', userEmail: 'admin@example.com' });
 });
 
 describe('admin contacts and reports actions', () => {

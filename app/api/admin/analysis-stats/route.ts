@@ -1,31 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminRequest } from '@/lib/supabase/auth';
 import { fetchAnalysisStats } from '@/lib/admin/stats';
+import { jsonResponse } from '@/lib/api-helpers';
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
-    // Vérifier l'authentification admin
     const isAdmin = await isAdminRequest();
     if (!isAdmin) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return jsonResponse({ error: 'Non autorisé.' }, 401);
     }
 
-    // Récupérer et agréger les stats
     const stats = await fetchAnalysisStats();
 
     if (!stats) {
-      return NextResponse.json(
-        { error: 'Failed to fetch stats' },
-        { status: 500 }
-      );
+      return jsonResponse({ error: 'Impossible de charger les statistiques.' }, 500);
     }
 
-    return NextResponse.json({ data: stats });
+    return jsonResponse({ data: stats }, 200);
   } catch (err) {
     console.error('[API] analysis-stats error:', err);
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Internal server error' },
-      { status: 500 }
-    );
+    return jsonResponse({ error: 'Erreur interne du serveur.' }, 500);
   }
 }

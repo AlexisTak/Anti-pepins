@@ -2,13 +2,18 @@ import { NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { getAdminRequestContext } from '@/lib/supabase/auth';
 import { jsonResponse } from '@/lib/api-helpers';
-import { getClientIp } from '@/lib/ratelimit';
+import { checkRateLimit, getClientIp } from '@/lib/ratelimit';
 import { logAdminAction } from '@/lib/admin-audit';
 
 export async function DELETE(request: Request): Promise<NextResponse> {
   const admin = await getAdminRequestContext();
   if (!admin) {
     return jsonResponse({ error: 'Non autorisé.' }, 401);
+  }
+
+  const { allowed } = await checkRateLimit(`admin:chat-clear:${getClientIp(request)}`, { max: 5, windowMs: 60_000 });
+  if (!allowed) {
+    return jsonResponse({ error: 'Trop de requêtes.' }, 429);
   }
 
   const supabase = createServerSupabaseClient();

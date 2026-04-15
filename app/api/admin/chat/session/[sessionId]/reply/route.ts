@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { getAdminRequestContext } from '@/lib/supabase/auth';
 import { jsonResponse } from '@/lib/api-helpers';
-import { getClientIp } from '@/lib/ratelimit';
+import { checkRateLimit, getClientIp } from '@/lib/ratelimit';
 import { logAdminAction } from '@/lib/admin-audit';
 import { SENDER_ROLE } from '@/types/chat';
 
@@ -20,6 +20,11 @@ export async function POST(
   const admin = await getAdminRequestContext();
   if (!admin) {
     return jsonResponse({ error: 'Non autorisé.' }, 401);
+  }
+
+  const { allowed } = await checkRateLimit(`admin:chat:${getClientIp(request)}`, { max: 60, windowMs: 60_000 });
+  if (!allowed) {
+    return jsonResponse({ error: 'Trop de requêtes.' }, 429);
   }
 
   const { sessionId } = await params;

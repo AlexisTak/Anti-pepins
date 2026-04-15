@@ -6,52 +6,38 @@ export interface AnalysisStats {
 }
 
 /**
- * Compte les statistiques simples d'analyse
- */
-export function aggregateAnalysisStats(analyses: Record<string, unknown>[]): AnalysisStats {
-  let scamCount = 0;
-
-  for (const analysis of analyses) {
-    // Check if flagged as scam (is_scam field)
-    const isScam = analysis.is_scam as boolean | undefined;
-    if (isScam) {
-      scamCount += 1;
-    }
-  }
-
-  return {
-    totalAnalyses: analyses.length,
-    scamCount,
-  };
-}
-
-/**
- * Récupère et agrège les stats d'analyse côté serveur
- * Sans passer par HTTP - appel direct à Supabase
+ * Récupère les stats d'analyse via des requêtes COUNT côté DB
+ * au lieu de charger tous les enregistrements en mémoire.
  */
 export async function fetchAnalysisStats(): Promise<AnalysisStats | null> {
   try {
     const supabase = createServerSupabaseClient();
 
-    // Récupérer tous les enregistrements analysis_history
-    const { data: analyses, error } = await supabase
+    // COUNT total
+    const { count: totalAnalyses, error: totalError } = await supabase
       .from('analysis_history')
-      .select('*')
-      .order('created_at', { ascending: false });
+      .select('*', { count: 'exact', head: true });
 
-    if (error) {
-      console.error('[fetchAnalysisStats] Supabase error:', error);
+    if (totalError) {
+      console.error('[fetchAnalysisStats] total count error:', totalError);
       return null;
     }
 
-    if (!analyses || analyses.length === 0) {
-      return {
-        totalAnalyses: 0,
-        scamCount: 0,
-      };
+    // COUNT is_scam = true
+    const { count: scamCount, error: scamError } = await supabase
+      .from('analysis_history')
+      .select('*', { count: 'exact', head: true })
+      .eq('is_scam', true);
+
+    if (scamError) {
+      console.error('[fetchAnalysisStats] scam count error:', scamError);
+      return null;
     }
 
-    return aggregateAnalysisStats(analyses);
+    return {
+      totalAnalyses: totalAnalyses ?? 0,
+      scamCount: scamCount ?? 0,
+    };
   } catch (error) {
     console.error('[fetchAnalysisStats] unexpected error:', error);
     return null;
