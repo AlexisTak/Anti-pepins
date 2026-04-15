@@ -7,15 +7,17 @@ import { useAdminChat } from '@/hooks/useAdminChat';
 import { SENDER_ROLE, type ChatMessage, type AdminChatSession } from '@/types/chat';
 import type { Database } from '@/types/supabase';
 
-type AdminSection = 'chat' | 'contacts' | 'newsletter' | 'temoignages' | 'analyse';
+type AdminSection = 'chat' | 'contacts' | 'reports' | 'newsletter' | 'temoignages' | 'analyse';
 
 type ContactRow = Database['public']['Tables']['contacts']['Row'];
+type ReportRow = Database['public']['Tables']['reports']['Row'];
 type NewsletterRow = Database['public']['Tables']['newsletter_subscriptions']['Row'];
 type TemoignageRow = Database['public']['Tables']['temoignages']['Row'];
 type AnalysisRow = Database['public']['Tables']['analysis_history']['Row'];
 
 const ADMIN_SECTION_ENDPOINTS: Record<Exclude<AdminSection, 'chat'>, string> = {
   contacts: '/api/admin/contacts',
+  reports: '/api/admin/reports',
   newsletter: '/api/admin/newsletter',
   temoignages: '/api/admin/temoignages',
   analyse: '/api/admin/analysis-history',
@@ -24,6 +26,7 @@ const ADMIN_SECTION_ENDPOINTS: Record<Exclude<AdminSection, 'chat'>, string> = {
 const ADMIN_SECTIONS: ReadonlyArray<{ id: AdminSection; label: string }> = [
   { id: 'chat', label: 'Chat' },
   { id: 'contacts', label: 'Contacts' },
+  { id: 'reports', label: 'Reports' },
   { id: 'newsletter', label: 'Newsletter' },
   { id: 'temoignages', label: 'Témoignages' },
   { id: 'analyse', label: 'Historique' },
@@ -250,6 +253,7 @@ export default function AdminPage() {
   const [activeSection, setActiveSection] = useState<AdminSection>('chat');
   const [replyValue, setReplyValue] = useState('');
   const [contacts, setContacts] = useState<ContactRow[]>([]);
+  const [reports, setReports] = useState<ReportRow[]>([]);
   const [newsletterSubscriptions, setNewsletterSubscriptions] = useState<NewsletterRow[]>([]);
   const [temoignages, setTemoignages] = useState<TemoignageRow[]>([]);
   const [analysisHistory, setAnalysisHistory] = useState<AnalysisRow[]>([]);
@@ -327,6 +331,9 @@ export default function AdminPage() {
       switch (section) {
         case 'contacts':
           setContacts(payload.data ?? []);
+          break;
+        case 'reports':
+          setReports(payload.data ?? []);
           break;
         case 'newsletter':
           setNewsletterSubscriptions(payload.data ?? []);
@@ -620,6 +627,50 @@ export default function AdminPage() {
                             <td className="px-4 py-3">{item.status}</td>
                             <td className="px-4 py-3">{formatAdminDate(item.created_at)}</td>
                             <td className="px-4 py-3 text-slate-600">{truncateText(item.message, 80)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {!sectionLoading && !sectionError && activeSection === 'reports' && (
+              <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 className="text-lg font-semibold text-slate-900 mb-4">Signalements</h2>
+                {reports.length === 0 ? (
+                  <EmptyState label="Aucun signalement trouvé." />
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full text-left text-sm text-slate-700">
+                      <thead>
+                        <tr className="border-b border-slate-200 text-slate-500">
+                          <th className="px-4 py-3">ID</th>
+                          <th className="px-4 py-3">Type</th>
+                          <th className="px-4 py-3">Date incident</th>
+                          <th className="px-4 py-3">Montant</th>
+                          <th className="px-4 py-3">Email</th>
+                          <th className="px-4 py-3">Aide</th>
+                          <th className="px-4 py-3">Copie</th>
+                          <th className="px-4 py-3">Statut</th>
+                          <th className="px-4 py-3">Créé le</th>
+                          <th className="px-4 py-3">Description</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {reports.map((item) => (
+                          <tr key={item.id} className="border-b border-slate-100 hover:bg-slate-50 align-top">
+                            <td className="px-4 py-3 font-mono text-xs text-slate-400">{item.id}</td>
+                            <td className="px-4 py-3">{item.scam_type}</td>
+                            <td className="px-4 py-3">{item.incident_date}</td>
+                            <td className="px-4 py-3">{item.amount ?? '—'}</td>
+                            <td className="px-4 py-3 break-all">{item.contact_email ?? '—'}</td>
+                            <td className="px-4 py-3">{item.need_help ? 'Oui' : 'Non'}</td>
+                            <td className="px-4 py-3">{item.receive_copy ? 'Oui' : 'Non'}</td>
+                            <td className="px-4 py-3">{item.status}</td>
+                            <td className="px-4 py-3">{formatAdminDate(item.created_at)}</td>
+                            <td className="px-4 py-3 text-slate-600">{truncateText(item.description, 120)}</td>
                           </tr>
                         ))}
                       </tbody>
