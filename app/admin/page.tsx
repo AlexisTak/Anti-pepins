@@ -43,7 +43,7 @@ const ADMIN_SECTIONS: ReadonlyArray<{ id: AdminSection; label: string }> = [
   { id: 'newsletter', label: 'Newsletter' },
   { id: 'temoignages', label: 'Témoignages' },
   { id: 'analyse', label: 'Historique' },
-  { id: 'stats', label: '📊 Stats' },
+  { id: 'stats', label: 'Stats' },
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
