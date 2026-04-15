@@ -4,24 +4,9 @@
 alter table analysis_history 
 add column verification_count integer default 1 not null;
 
--- Create an index for faster lookups on normalized data
-create index idx_analysis_history_data_verification 
-on analysis_history(data, verification_count);
+-- Create an index for faster lookups on input value and verification count
+create index idx_analysis_history_input_verification 
+on analysis_history(input_value, input_type, verification_count);
 
--- Create a function to increment verification count when duplicate data is scanned
-create or replace function increment_verification_count()
-returns trigger as $$
-begin
-  -- Update existing record's verification_count instead of creating new one
-  update analysis_history 
-  set verification_count = verification_count + 1
-  where data = new.data 
-    and analysis_type = new.analysis_type
-    and id != new.id;
-  
-  return new;
-end;
-$$ language plpgsql;
-
--- Note: The actual verification count logic is handled in the application
--- This function can be extended later if needed for automatic tracking
+-- Note: The actual verification count logic is handled in the application layer via getPreviousVerificationCount()
+-- This function queries existing records to show users if their data was previously scanned
