@@ -1,4 +1,4 @@
-import { type NextResponse } from 'next'
+import { NextResponse } from 'next/server'
 import { client } from '@/sanity/client'
 
 const SITE_URL = 'https://anti-pepins.biscuits-ia.com'
@@ -15,7 +15,7 @@ const SITEMAP_IMAGES_QUERY = `*[_type == "post" && defined(slug.current) && defi
  * Google uses this to index images in blog posts
  * Returns XML sitemap in format: https://www.sitemaps.org/protocol.html#index-sitemaps
  */
-export async function GET(): Promise<NextResponse<string>> {
+export async function GET(): Promise<Response> {
   try {
     const posts = await client.fetch<SitemapImage[]>(SITEMAP_IMAGES_QUERY)
 
