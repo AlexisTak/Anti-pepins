@@ -747,6 +747,12 @@ export default function AdminPage() {
             >
               📊 Stats
             </Link>
+            <Link
+              href="/admin/quiz"
+              className="text-xs text-slate-800 bg-slate-100 px-2 py-1.5 rounded-lg hover:bg-slate-200 transition-colors"
+            >
+              🎯 Quiz
+            </Link>
             {sessions.size > 0 && (
               <button
                 type="button"

@@ -33,6 +33,7 @@ export interface SectionHeaderProps {
 const NAV_LINKS: readonly NavLink[] = [
   { href: '/',         label: 'Accueil' },
   { href: '/analyze',   label: 'Analyse' },
+  { href: '/quiz',      label: 'Quiz' },
   { href: '/support',  label: 'Soutien' },
   { href: '/temoignage',  label: 'Témoignage' },
   { href: '/blog',     label: 'Blog' },
@@ -43,6 +44,7 @@ const NAV_LINKS: readonly NavLink[] = [
 const FOOTER_NAV = {
   main: [
     { name: 'Accueil',              href: '/' },
+    { name: 'Quiz 🎯',              href: '/quiz' },
     { name: 'Signaler une arnaque', href: '/report' },
     { name: 'Blog',                 href: '/blog' },
   ],

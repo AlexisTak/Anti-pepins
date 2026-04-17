@@ -248,6 +248,76 @@ export interface LinkProps
   className?: string;
 }
 
+// ─── Quiz Types ──────────────────────────────────────────────────────────────
+
+export const QUIZ_DIFFICULTIES = ["beginner", "intermediate", "advanced"] as const;
+export type QuizDifficulty = (typeof QUIZ_DIFFICULTIES)[number];
+
+export interface QuizCategory {
+  readonly id: string;
+  readonly name: string;
+  readonly description?: string;
+  readonly color?: string;
+  readonly icon?: string;
+  readonly created_at?: string;
+  readonly updated_at?: string;
+}
+
+export interface QuizAnswer {
+  readonly id: string;
+  readonly question_id: string;
+  readonly answer_text: string;
+  readonly is_correct: boolean;
+  readonly answer_order: number;
+  readonly created_at?: string;
+}
+
+export interface QuizQuestion {
+  readonly id: string;
+  readonly quiz_id: string;
+  readonly question_text: string;
+  readonly explanation?: string;
+  readonly question_order: number;
+  readonly created_at?: string;
+  readonly updated_at?: string;
+  readonly answers?: QuizAnswer[];
+}
+
+export interface Quiz {
+  readonly id: string;
+  readonly category_id: string;
+  readonly title: string;
+  readonly description?: string;
+  readonly difficulty: QuizDifficulty;
+  readonly questions_count: number;
+  readonly created_at?: string;
+  readonly updated_at?: string;
+  readonly questions?: QuizQuestion[];
+  readonly category?: QuizCategory;
+}
+
+export interface QuizResult {
+  readonly id: string;
+  readonly user_id?: string;
+  readonly quiz_id: string;
+  readonly score: number;
+  readonly total_questions: number;
+  readonly correct_answers: number;
+  readonly completed_at?: string;
+}
+
+export interface QuizSubmission {
+  readonly quiz_id: string;
+  readonly answers: Record<string, string>; // question_id -> answer_id
+}
+
+export interface QuizResponse {
+  readonly success: boolean;
+  readonly result?: QuizResult;
+  readonly error?: string;
+  readonly message?: string;
+}
+
 export interface SelectOption {
   readonly value: string;
   readonly label: string;
