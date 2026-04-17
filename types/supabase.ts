@@ -41,18 +41,6 @@ export type Database = {
         }
         Relationships: []
       }
-      admins: {
-        Row: {
-          uid: string
-        }
-        Insert: {
-          uid: string
-        }
-        Update: {
-          uid?: string
-        }
-        Relationships: []
-      }
       analysis_history: {
         Row: {
           created_at: string
@@ -64,6 +52,7 @@ export type Database = {
           risk: string
           scam_types: string[]
           score: number
+          verification_count: number
         }
         Insert: {
           created_at?: string
@@ -75,6 +64,7 @@ export type Database = {
           risk: string
           scam_types?: string[]
           score: number
+          verification_count?: number
         }
         Update: {
           created_at?: string
@@ -86,6 +76,7 @@ export type Database = {
           risk?: string
           scam_types?: string[]
           score?: number
+          verification_count?: number
         }
         Relationships: []
       }
@@ -145,6 +136,11 @@ export type Database = {
       }
       chat_messages: {
         Row: {
+          deleted_at: string | null
+          deleted_by: string | null
+          edit_count: number | null
+          edited_at: string | null
+          edited_by: string | null
           id: string
           sender: string
           session_id: string
@@ -152,6 +148,11 @@ export type Database = {
           timestamp: string
         }
         Insert: {
+          deleted_at?: string | null
+          deleted_by?: string | null
+          edit_count?: number | null
+          edited_at?: string | null
+          edited_by?: string | null
           id?: string
           sender: string
           session_id: string
@@ -159,11 +160,40 @@ export type Database = {
           timestamp?: string
         }
         Update: {
+          deleted_at?: string | null
+          deleted_by?: string | null
+          edit_count?: number | null
+          edited_at?: string | null
+          edited_by?: string | null
           id?: string
           sender?: string
           session_id?: string
           text?: string
           timestamp?: string
+        }
+        Relationships: []
+      }
+      chat_sessions: {
+        Row: {
+          created_at: string
+          expires_at: string
+          last_activity_at: string
+          session_id: string
+          session_secret: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          last_activity_at?: string
+          session_id: string
+          session_secret: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          last_activity_at?: string
+          session_id?: string
+          session_secret?: string
         }
         Relationships: []
       }
@@ -267,12 +297,186 @@ export type Database = {
           role?: string
           updated_at?: string
         }
+        Relationships: []
+      }
+      quiz_answers: {
+        Row: {
+          answer_order: number
+          answer_text: string
+          created_at: string | null
+          id: string
+          is_correct: boolean | null
+          question_id: string
+        }
+        Insert: {
+          answer_order: number
+          answer_text: string
+          created_at?: string | null
+          id?: string
+          is_correct?: boolean | null
+          question_id: string
+        }
+        Update: {
+          answer_order?: number
+          answer_text?: string
+          created_at?: string | null
+          id?: string
+          is_correct?: boolean | null
+          question_id?: string
+        }
         Relationships: [
           {
-            foreignKeyName: "profiles_id_fkey"
-            columns: ["id"]
-            isOneToOne: true
-            referencedRelation: "users"
+            foreignKeyName: "quiz_answers_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_questions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quiz_categories: {
+        Row: {
+          color: string | null
+          created_at: string | null
+          description: string | null
+          icon: string | null
+          id: string
+          name: string
+          updated_at: string | null
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string | null
+          description?: string | null
+          icon?: string | null
+          id?: string
+          name: string
+          updated_at?: string | null
+        }
+        Update: {
+          color?: string | null
+          created_at?: string | null
+          description?: string | null
+          icon?: string | null
+          id?: string
+          name?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      quiz_questions: {
+        Row: {
+          created_at: string | null
+          explanation: string | null
+          id: string
+          question_order: number
+          question_text: string
+          quiz_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          explanation?: string | null
+          id?: string
+          question_order: number
+          question_text: string
+          quiz_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          explanation?: string | null
+          id?: string
+          question_order?: number
+          question_text?: string
+          quiz_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_questions_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: false
+            referencedRelation: "quizzes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quiz_results: {
+        Row: {
+          completed_at: string | null
+          correct_answers: number
+          id: string
+          quiz_id: string
+          score: number
+          total_questions: number
+          user_id: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          correct_answers: number
+          id?: string
+          quiz_id: string
+          score: number
+          total_questions: number
+          user_id?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          correct_answers?: number
+          id?: string
+          quiz_id?: string
+          score?: number
+          total_questions?: number
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_results_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: false
+            referencedRelation: "quizzes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quizzes: {
+        Row: {
+          category_id: string
+          created_at: string | null
+          description: string | null
+          difficulty: string | null
+          id: string
+          questions_count: number | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          category_id: string
+          created_at?: string | null
+          description?: string | null
+          difficulty?: string | null
+          id?: string
+          questions_count?: number | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          category_id?: string
+          created_at?: string | null
+          description?: string | null
+          difficulty?: string | null
+          id?: string
+          questions_count?: number | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quizzes_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_categories"
             referencedColumns: ["id"]
           },
         ]
@@ -367,184 +571,53 @@ export type Database = {
         }
         Relationships: []
       }
-      quiz_categories: {
+      volunteer_applications: {
         Row: {
-          created_at: string
-          description: string | null
+          availability: string
+          created_at: string | null
+          email: string
+          experience: string | null
+          first_name: string
           id: string
-          name: string
-          updated_at: string
+          ip_address: unknown
+          last_name: string
+          motivation: string
+          phone: string
+          reviewed: boolean | null
+          status: string | null
+          user_agent: string | null
         }
         Insert: {
-          created_at?: string
-          description?: string | null
+          availability: string
+          created_at?: string | null
+          email: string
+          experience?: string | null
+          first_name: string
           id?: string
-          name: string
-          updated_at?: string
+          ip_address?: unknown
+          last_name: string
+          motivation: string
+          phone: string
+          reviewed?: boolean | null
+          status?: string | null
+          user_agent?: string | null
         }
         Update: {
-          created_at?: string
-          description?: string | null
+          availability?: string
+          created_at?: string | null
+          email?: string
+          experience?: string | null
+          first_name?: string
           id?: string
-          name?: string
-          updated_at?: string
+          ip_address?: unknown
+          last_name?: string
+          motivation?: string
+          phone?: string
+          reviewed?: boolean | null
+          status?: string | null
+          user_agent?: string | null
         }
         Relationships: []
-      }
-      quizzes: {
-        Row: {
-          category_id: string
-          created_at: string
-          description: string | null
-          difficulty: string
-          id: string
-          questions_count: number
-          title: string
-          updated_at: string
-        }
-        Insert: {
-          category_id: string
-          created_at?: string
-          description?: string | null
-          difficulty?: string
-          id?: string
-          questions_count?: number
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          category_id?: string
-          created_at?: string
-          description?: string | null
-          difficulty?: string
-          id?: string
-          questions_count?: number
-          title?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "quizzes_category_id_fkey"
-            columns: ["category_id"]
-            isOneToOne: false
-            referencedRelation: "quiz_categories"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      quiz_questions: {
-        Row: {
-          created_at: string
-          explanation: string | null
-          id: string
-          question_order: number
-          question_text: string
-          quiz_id: string
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          explanation?: string | null
-          id?: string
-          question_order: number
-          question_text: string
-          quiz_id: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          explanation?: string | null
-          id?: string
-          question_order?: number
-          question_text?: string
-          quiz_id?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "quiz_questions_quiz_id_fkey"
-            columns: ["quiz_id"]
-            isOneToOne: false
-            referencedRelation: "quizzes"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      quiz_answers: {
-        Row: {
-          answer_order: number
-          answer_text: string
-          created_at: string
-          id: string
-          is_correct: boolean
-          question_id: string
-          updated_at: string
-        }
-        Insert: {
-          answer_order?: number
-          answer_text: string
-          created_at?: string
-          id?: string
-          is_correct?: boolean
-          question_id: string
-          updated_at?: string
-        }
-        Update: {
-          answer_order?: number
-          answer_text?: string
-          created_at?: string
-          id?: string
-          is_correct?: boolean
-          question_id?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "quiz_answers_question_id_fkey"
-            columns: ["question_id"]
-            isOneToOne: false
-            referencedRelation: "quiz_questions"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      quiz_results: {
-        Row: {
-          completed_at: string
-          correct_answers: number
-          id: string
-          quiz_id: string
-          score: number
-          total_questions: number
-          user_id: string | null
-        }
-        Insert: {
-          completed_at?: string
-          correct_answers: number
-          id?: string
-          quiz_id: string
-          score: number
-          total_questions: number
-          user_id?: string | null
-        }
-        Update: {
-          completed_at?: string
-          correct_answers?: number
-          id?: string
-          quiz_id?: string
-          score?: number
-          total_questions?: number
-          user_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "quiz_results_quiz_id_fkey"
-            columns: ["quiz_id"]
-            isOneToOne: false
-            referencedRelation: "quizzes"
-            referencedColumns: ["id"]
-          },
-        ]
       }
     }
     Views: {
@@ -552,8 +625,10 @@ export type Database = {
     }
     Functions: {
       clean_expired_abuse_logs: { Args: never; Returns: number }
+      clean_expired_audit_logs: { Args: never; Returns: number }
       clean_expired_contacts: { Args: never; Returns: number }
       hash_ip: { Args: { ip_address: string }; Returns: string }
+      is_admin: { Args: never; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

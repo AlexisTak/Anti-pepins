@@ -89,10 +89,27 @@ export function isRawVolunteerInput(value: unknown): value is RawVolunteerInput 
 export function validateVolunteerInput(input: RawVolunteerInput): ValidationResult {
   const errors: string[] = [];
 
+  // Type check
+  if (!isRawVolunteerInput(input)) {
+    return { ok: false, errors: ['Données invalides.'] };
+  }
+
+  // Cast to known types after validation
+  const typedInput = input as {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
+    experience: string | undefined;
+    availability: string;
+    motivation: string;
+    agreeTerms: boolean;
+  };
+
   // Validate firstName
   if (
-    input.firstName.length < VOLUNTEER_CONSTRAINTS.firstName.min ||
-    input.firstName.length > VOLUNTEER_CONSTRAINTS.firstName.max
+    typedInput.firstName.length < VOLUNTEER_CONSTRAINTS.firstName.min ||
+    typedInput.firstName.length > VOLUNTEER_CONSTRAINTS.firstName.max
   ) {
     errors.push(
       `Le prénom doit contenir entre ${VOLUNTEER_CONSTRAINTS.firstName.min} et ${VOLUNTEER_CONSTRAINTS.firstName.max} caractères.`
@@ -101,8 +118,8 @@ export function validateVolunteerInput(input: RawVolunteerInput): ValidationResu
 
   // Validate lastName
   if (
-    input.lastName.length < VOLUNTEER_CONSTRAINTS.lastName.min ||
-    input.lastName.length > VOLUNTEER_CONSTRAINTS.lastName.max
+    typedInput.lastName.length < VOLUNTEER_CONSTRAINTS.lastName.min ||
+    typedInput.lastName.length > VOLUNTEER_CONSTRAINTS.lastName.max
   ) {
     errors.push(
       `Le nom doit contenir entre ${VOLUNTEER_CONSTRAINTS.lastName.min} et ${VOLUNTEER_CONSTRAINTS.lastName.max} caractères.`
@@ -111,26 +128,26 @@ export function validateVolunteerInput(input: RawVolunteerInput): ValidationResu
 
   // Validate email
   if (
-    input.email.length < VOLUNTEER_CONSTRAINTS.email.min ||
-    input.email.length > VOLUNTEER_CONSTRAINTS.email.max ||
-    !isValidEmail(input.email)
+    typedInput.email.length < VOLUNTEER_CONSTRAINTS.email.min ||
+    typedInput.email.length > VOLUNTEER_CONSTRAINTS.email.max ||
+    !isValidEmail(typedInput.email)
   ) {
     errors.push('L\'adresse email est invalide.');
   }
 
   // Validate phone
   if (
-    input.phone.length < VOLUNTEER_CONSTRAINTS.phone.min ||
-    input.phone.length > VOLUNTEER_CONSTRAINTS.phone.max ||
-    !isValidPhone(input.phone)
+    typedInput.phone.length < VOLUNTEER_CONSTRAINTS.phone.min ||
+    typedInput.phone.length > VOLUNTEER_CONSTRAINTS.phone.max ||
+    !isValidPhone(typedInput.phone)
   ) {
     errors.push('Le numéro de téléphone est invalide.');
   }
 
   // Validate experience (optional)
   if (
-    input.experience &&
-    input.experience.length > VOLUNTEER_CONSTRAINTS.experience.max
+    typedInput.experience &&
+    typedInput.experience.length > VOLUNTEER_CONSTRAINTS.experience.max
   ) {
     errors.push(
       `L'expérience ne doit pas dépasser ${VOLUNTEER_CONSTRAINTS.experience.max} caractères.`
@@ -138,14 +155,14 @@ export function validateVolunteerInput(input: RawVolunteerInput): ValidationResu
   }
 
   // Validate availability
-  if (!ALLOWED_AVAILABILITIES.includes(input.availability as AllowedAvailability)) {
+  if (!ALLOWED_AVAILABILITIES.includes(typedInput.availability as AllowedAvailability)) {
     errors.push('La disponibilité sélectionnée est invalide.');
   }
 
   // Validate motivation
   if (
-    input.motivation.length < VOLUNTEER_CONSTRAINTS.motivation.min ||
-    input.motivation.length > VOLUNTEER_CONSTRAINTS.motivation.max
+    typedInput.motivation.length < VOLUNTEER_CONSTRAINTS.motivation.min ||
+    typedInput.motivation.length > VOLUNTEER_CONSTRAINTS.motivation.max
   ) {
     errors.push(
       `La motivation doit contenir entre ${VOLUNTEER_CONSTRAINTS.motivation.min} et ${VOLUNTEER_CONSTRAINTS.motivation.max} caractères.`
@@ -153,7 +170,7 @@ export function validateVolunteerInput(input: RawVolunteerInput): ValidationResu
   }
 
   // Validate terms agreement
-  if (!input.agreeTerms) {
+  if (!typedInput.agreeTerms) {
     errors.push('Vous devez accepter les conditions générales.');
   }
 
@@ -164,14 +181,14 @@ export function validateVolunteerInput(input: RawVolunteerInput): ValidationResu
   return {
     ok: true,
     data: {
-      firstName: sanitizeString(input.firstName),
-      lastName: sanitizeString(input.lastName),
-      email: input.email.toLowerCase().trim(),
-      phone: input.phone.trim(),
-      experience: sanitizeString(input.experience || ''),
-      availability: input.availability as AllowedAvailability,
-      motivation: sanitizeString(input.motivation),
-      agreeTerms: input.agreeTerms,
+      firstName: sanitizeString(typedInput.firstName),
+      lastName: sanitizeString(typedInput.lastName),
+      email: typedInput.email.toLowerCase().trim(),
+      phone: typedInput.phone.trim(),
+      experience: sanitizeString(typedInput.experience || ''),
+      availability: typedInput.availability as AllowedAvailability,
+      motivation: sanitizeString(typedInput.motivation),
+      agreeTerms: typedInput.agreeTerms,
     },
   };
 }

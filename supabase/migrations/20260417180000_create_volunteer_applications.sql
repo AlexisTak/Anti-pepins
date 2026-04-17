@@ -18,13 +18,31 @@ CREATE TABLE IF NOT EXISTS public.volunteer_applications (
 -- Enable RLS (Row Level Security)
 ALTER TABLE public.volunteer_applications ENABLE ROW LEVEL SECURITY;
 
--- Create RLS policy: Everyone can insert but only admins can select
-CREATE POLICY "Allow public insert" ON public.volunteer_applications
-  FOR INSERT WITH CHECK (true);
+-- Create RLS policies with conditional checks
+DO $$
+BEGIN
+  -- Create RLS policy: Everyone can insert but only admins can select
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = 'volunteer_applications'
+      AND policyname = 'Allow public insert'
+  ) THEN
+    CREATE POLICY "Allow public insert" ON public.volunteer_applications
+      FOR INSERT WITH CHECK (true);
+  END IF;
 
-CREATE POLICY "Only admins can view" ON public.volunteer_applications
-  FOR SELECT TO authenticated
-  USING (auth.jwt() -> 'app_metadata' ->> 'role' = 'admin');
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = 'volunteer_applications'
+      AND policyname = 'Only admins can view'
+  ) THEN
+    CREATE POLICY "Only admins can view" ON public.volunteer_applications
+      FOR SELECT TO authenticated
+      USING (auth.jwt() -> 'app_metadata' ->> 'role' = 'admin');
+  END IF;
+END $$;
 
 -- Create index on email for quick lookups
 CREATE INDEX IF NOT EXISTS idx_volunteer_applications_email ON public.volunteer_applications(email);

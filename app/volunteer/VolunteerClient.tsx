@@ -347,7 +347,7 @@ export default function VolunteerClient(): React.JSX.Element {
               />
             </div>
 
-            <CloudflareTurnstile onToken={setTurnstileToken} disabled={isSubmitting} />
+            <CloudflareTurnstile onSuccess={setTurnstileToken} />
 
             <div className="flex items-start gap-3">
               <input

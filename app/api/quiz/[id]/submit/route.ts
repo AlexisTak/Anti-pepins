@@ -70,7 +70,7 @@ export async function POST(
     }
 
     const score = Math.round(
-      (correctAnswers / quiz.questions_count) * 100
+      (correctAnswers / (quiz.questions_count ?? quiz.questions.length)) * 100
     );
 
     // Get user session
@@ -78,13 +78,14 @@ export async function POST(
     const userId = user?.id;
 
     // Save result
+    const totalQuestions = quiz.questions_count ?? quiz.questions.length;
     const { data: result, error: resultError } = await supabase
       .from("quiz_results")
       .insert({
         user_id: userId || null,
         quiz_id: id,
         score,
-        total_questions: quiz.questions_count,
+        total_questions: totalQuestions,
         correct_answers: correctAnswers,
       })
       .select()

@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "test": "jest",
-    "types:supabase": "supabase gen types typescript --project-id <ton-project-id> --schema public > types/supabase.ts",
+    "types:supabase": "npx supabase gen types typescript --project-id dzxuffdbhemzeetqspwn --schema public > types/supabase.ts",
     "lint": "next lint",
     "prepare": "husky"
   },
