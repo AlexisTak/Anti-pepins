@@ -215,6 +215,9 @@ export default function HomePage(): React.JSX.Element {
                 <LinkButton href="/blog" variant="primary" size="lg">
                   Vous informer sur les arnaques
                 </LinkButton>
+                <LinkButton href="/volunteer" variant="outline" size="lg">
+                  Devenir bénévole
+                </LinkButton>
               </div>
             </div>
             <div className="flex justify-center">
