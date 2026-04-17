@@ -43,7 +43,6 @@ const REQUIREMENTS = [
   'Être disponible au moins 2-3 heures par semaine',
   'Avoir de bonnes compétences en communication',
   'Être patient et empathique envers les victimes potentielles',
-  'Parler couramment le français',
 ] as const;
 
 const INITIAL_FORM: FormData = {
