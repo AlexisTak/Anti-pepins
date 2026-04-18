@@ -23,9 +23,13 @@ SUPABASE_SERVICE_ROLE_KEY
 UPSTASH_REDIS_REST_URL
 UPSTASH_REDIS_REST_TOKEN
 MISTRAL_API_KEY          # optional — enables AI analysis in lib/analyzer/ai.ts
+NEXT_PUBLIC_SENTRY_DSN   # optional — error tracking & monitoring
+SENTRY_ORG               # optional — Sentry organization for source maps
+SENTRY_PROJECT           # optional — Sentry project name
+SENTRY_AUTH_TOKEN        # optional — Sentry API token for uploads
 ```
 
-Sanity CMS variables are also needed for the blog (`/blog`). Without Upstash vars, rate limiting falls back to "allow all" in dev only (see `lib/ratelimit/index.ts`).
+Sanity CMS variables are also needed for the blog (`/blog`). Without Upstash vars, rate limiting falls back to "allow all" in dev only (see `lib/ratelimit/index.ts`). See [SENTRY.md](SENTRY.md) for Sentry setup instructions.
 
 ## Architecture overview
 

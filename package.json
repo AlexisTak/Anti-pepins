@@ -25,6 +25,7 @@
     "@sanity/image-url": "^2.1.1",
     "@sanity/types": "^5.18.0",
     "@sanity/vision": "^5.20.0",
+    "@sentry/nextjs": "^10.49.0",
     "@supabase/ssr": "^0.10.0",
     "@supabase/supabase-js": "^2.101.1",
     "@tailwindcss/postcss": "^4.2.2",
