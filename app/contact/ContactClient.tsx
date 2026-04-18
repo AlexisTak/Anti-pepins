@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { MainLayout, SectionHeader } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
 import { CloudflareTurnstile } from '@/components/CloudflareTurnstile';
+import { FormWizard, FieldGroup, SuccessMessage, HelpBox, Counter } from '@/components/FormComponents';
 
 interface FormData {
-  fullname:    string;
   email:       string;
   subject:     string;
   message:     string;
@@ -42,7 +42,6 @@ const FAQS = [
 ] as const;
 
 const INITIAL_FORM: FormData = {
-  fullname:    '',
   email:       '',
   subject:     '',
   message:     '',
@@ -55,6 +54,8 @@ export default function ContactClient(): React.JSX.Element {
   const [submitStatus, setSubmitStatus] = useState<'success' | 'error' | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
+  const [step, setStep] = useState<'intro' | 'details' | 'contact'>('intro');
+  const maxMessageLength = 2000;
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
@@ -91,7 +92,6 @@ export default function ContactClient(): React.JSX.Element {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify({
-          fullname:      formData.fullname,
           email:         formData.email,
           subject:       formData.subject,
           message:       formData.message,
@@ -141,7 +141,7 @@ export default function ContactClient(): React.JSX.Element {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    "mainEntity": FAQS.map((faq, index) => ({
+    "mainEntity": FAQS.map((faq) => ({
       "@type": "Question",
       "name": faq.question,
       "acceptedAnswer": {
@@ -150,6 +150,24 @@ export default function ContactClient(): React.JSX.Element {
       }
     }))
   };
+
+  if (submitStatus === 'success') {
+    return (
+      <MainLayout>
+        <div className="py-12 bg-slate-50">
+          <div className="max-w-2xl mx-auto px-4">
+            <SuccessMessage
+              title="Message reçu ! 🎉"
+              description="Merci de nous avoir contacté. Notre équipe examinera votre message et vous répondra dans les 24h à 48h."
+              actionLabel="← Retour à l&apos;accueil"
+              onAction={() => { globalThis.location.href = '/'; }}
+              icon="📬"
+            />
+          </div>
+        </div>
+      </MainLayout>
+    );
+  }
 
   return (
     <MainLayout>
@@ -165,138 +183,135 @@ export default function ContactClient(): React.JSX.Element {
 
       <section className="py-12 bg-slate-50" aria-labelledby="main-heading">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 id="main-heading" className="text-4xl font-black text-slate-900 mb-6 text-center uppercase tracking-tight">
-            Contactez-nous
-            <span className="block w-[80px] h-[4px] bg-emerald-600 mx-auto mt-2 shadow-[2px_2px_0_0_#d1d5db]"></span>
-          </h1>
+          <SectionHeader title="📧 Nous contacter" subtitle="Nous vous répondrons au plus vite" />
 
-          <SectionHeader
-            id="form-heading"
-            title="Formulaire de contact"
-            subtitle="Remplissez le formulaire ci-dessous pour nous envoyer un message directement"
-          />
+          {submitStatus === 'error' && (
+            <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-400 rounded">
+              <p className="text-red-900"><strong>❌ Erreur:</strong> {errorMessage}</p>
+            </div>
+          )}
 
-          <div className="bg-white border border-slate-200 rounded-lg p-8">
-
-            {submitStatus === 'success' && (
-              <div role="alert" className="mb-6 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-md">
-                ✅ Votre message a été envoyé avec succès ! Nous vous répondrons dans les plus brefs délais.
-              </div>
-            )}
-            {submitStatus === 'error' && (
-              <div role="alert" className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md">
-                ❌ {errorMessage}
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} noValidate className="space-y-6">
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label htmlFor="fullname" className="block text-sm font-medium text-slate-700 mb-1">
-                    Nom complet <span aria-hidden="true" className="text-red-500">*</span>
-                  </label>
-                  <input
-                    id="fullname"
-                    name="fullname"
-                    type="text"
-                    autoComplete="name"
-                    required
-                    value={formData.fullname}
-                    onChange={handleChange}
-                    className="w-full px-4 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-slate-900 transition-colors"
-                  />
+          <form onSubmit={handleSubmit} noValidate className="space-y-6">
+            {step === 'intro' && (
+              <div className="space-y-6">
+                <div className="space-y-3">
+                  <h2 className="text-2xl font-bold text-slate-900">De quel type de message s&apos;agit-il ?</h2>
+                  <p className="text-slate-600">Cela nous aidera à vous répondre plus rapidement</p>
                 </div>
-                <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1">
-                    Email <span aria-hidden="true" className="text-red-500">*</span>
-                  </label>
+
+                <div className="grid grid-cols-1 gap-3">
+                  {SUBJECT_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        setFormData((prev) => ({ ...prev, subject: opt.value }));
+                        setStep('details');
+                      }}
+                      className="p-4 text-left border-2 border-slate-300 rounded-xl hover:border-emerald-500 hover:bg-emerald-50 transition font-semibold text-slate-900"
+                    >
+                      ▶️ {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {step === 'details' && (
+              <FormWizard
+                currentStep={2}
+                totalSteps={3}
+                stepTitle="Décrivez votre message"
+                stepDescription={`Sujet: ${SUBJECT_OPTIONS.find((o) => o.value === formData.subject)?.label ?? ''}`}
+                onPrevious={() => setStep('intro')}
+                onNext={() => step === 'details' && formData.message.length >= 10 && setStep('contact')}
+                nextDisabled={formData.message.length < 10}
+              >
+                <FieldGroup label="Votre message" hint="Soyez aussi détaillé que possible" icon="✍️" required>
+                  <textarea
+                    name="message"
+                    value={formData.message}
+                    onChange={handleChange}
+                    maxLength={maxMessageLength}
+                    rows={6}
+                    placeholder="Décrivez en détail votre demande, suggestion ou question..."
+                    className="w-full p-3 border-2 border-slate-300 rounded-lg focus:border-emerald-500 focus:outline-none resize-none"
+                  />
+                  <div className="mt-2 flex justify-between items-center">
+                    <Counter current={formData.message.length} max={maxMessageLength} label="caractères" />
+                    {formData.message.length < 10 && (
+                      <span className="text-xs text-red-600">Minimum 10 caractères requis</span>
+                    )}
+                  </div>
+                </FieldGroup>
+
+                <HelpBox title="Comment bien décrire ?" variant="tip">
+                  <ul className="space-y-1 list-disc list-inside text-sm">
+                    <li>Donnez le contexte (date, heure, personnes impliquées)</li>
+                    <li>Incluez les détails pertinents (noms, URLs, numéros)</li>
+                    <li>Décrivez ce que vous avez déjà tenté</li>
+                    <li>Expliquez l&apos;impact sur vous</li>
+                  </ul>
+                </HelpBox>
+              </FormWizard>
+            )}
+
+            {step === 'contact' && (
+              <FormWizard
+                currentStep={3}
+                totalSteps={3}
+                stepTitle="Vos coordonnées"
+                stepDescription="Pour que nous puissions vous recontacter"
+                isLastStep
+                onPrevious={() => setStep('details')}
+                onNext={() => handleSubmit({ preventDefault: () => {} } as React.SyntheticEvent<HTMLFormElement>)}
+              >
+                <FieldGroup label="Email" icon="📧" hint="Nous ne partagerons votre email avec personne" required>
                   <input
-                    id="email"
                     name="email"
                     type="email"
                     autoComplete="email"
-                    required
                     value={formData.email}
                     onChange={handleChange}
-                    className="w-full px-4 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-slate-900 transition-colors"
+                    placeholder="votre@email.com"
+                    className="w-full p-3 border-2 border-slate-300 rounded-lg focus:border-emerald-500 focus:outline-none"
                   />
+                </FieldGroup>
+
+                <label className="flex items-start gap-3 cursor-pointer p-3 bg-blue-50 rounded-lg border-2 border-blue-200">
+                  <input
+                    type="checkbox"
+                    name="acceptTerms"
+                    required
+                    checked={formData.acceptTerms}
+                    onChange={handleChange}
+                    className="h-5 w-5 mt-0.5 text-emerald-600 rounded shrink-0 border-2 border-slate-300"
+                  />
+                  <span className="text-sm text-slate-900">
+                    J&apos;accepte que mes informations soient utilisées pour répondre à ma demande conformément à notre <LinkButton href="/rgpd" className="p-0! text-blue-600!">politique de confidentialité</LinkButton>.
+                  </span>
+                </label>
+
+                <div className="space-y-4">
+                  <CloudflareTurnstile
+                    onSuccess={(token) => setTurnstileToken(token)}
+                    onExpire={() => setTurnstileToken('')}
+                  />
+                  {errorMessage && errorMessage.includes('captcha') && (
+                    <p className="text-sm text-red-600">⚠️ {errorMessage}</p>
+                  )}
                 </div>
-              </div>
 
-              <div>
-                <label htmlFor="subject" className="block text-sm font-medium text-slate-700 mb-1">
-                  Sujet <span aria-hidden="true" className="text-red-500">*</span>
-                </label>
-                <select
-                  id="subject"
-                  name="subject"
-                  required
-                  value={formData.subject}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-slate-900 bg-white transition-colors"
-                >
-                  <option value="" disabled>Sélectionnez un sujet</option>
-                  {SUBJECT_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>{opt.label}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="message" className="block text-sm font-medium text-slate-700 mb-1">
-                  Message <span aria-hidden="true" className="text-red-500">*</span>
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  rows={6}
-                  required
-                  minLength={10}
-                  value={formData.message}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-slate-900 resize-none transition-colors"
-                />
-              </div>
-
-              <label className="flex items-start gap-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  name="acceptTerms"
-                  required
-                  checked={formData.acceptTerms}
-                  onChange={handleChange}
-                  className="h-4 w-4 mt-0.5 text-emerald-600 focus:ring-emerald-500 border-gray-300 rounded shrink-0"
-                />
-                <span className="text-sm text-slate-700">
-                  J&apos;accepte que mes informations soient utilisées pour répondre à ma demande.
-                </span>
-              </label>
-
-              <div className="space-y-4">
-                <CloudflareTurnstile
-                  onSuccess={(token) => setTurnstileToken(token)}
-                  onExpire={() => setTurnstileToken('')}
-                />
-                {errorMessage && errorMessage.includes('captcha') && (
-                  <p className="text-sm text-red-600">{errorMessage}</p>
-                )}
-              </div>
-
-              <div className="flex gap-4 pt-2">
                 <button
                   type="submit"
-                  disabled={isSubmitting}
-                  className="flex-1 bg-emerald-600 text-white px-6 py-2.5 rounded-md font-medium hover:bg-emerald-700 active:bg-emerald-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  disabled={isSubmitting || !formData.acceptTerms}
+                  className="w-full mt-6 py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold rounded-xl transition"
                 >
-                  {isSubmitting ? 'Envoi en cours…' : '📤 Envoyer le message'}
+                  {isSubmitting ? '📤 Envoi en cours...' : '📤 Envoyer le message'}
                 </button>
-                <LinkButton href="/" variant="ghost" className="px-6 py-2">
-                  Annuler
-                </LinkButton>
-              </div>
-            </form>
-          </div>
+              </FormWizard>
+            )}
+          </form>
         </div>
       </section>
 

@@ -43,7 +43,6 @@ interface ReportFormData {
 }
 
 interface ContactFormData {
-  readonly name: string;
   readonly email: string;
   readonly subject: string;
   readonly message: string;
@@ -258,7 +257,6 @@ export function ReportForm({ onSubmit, isLoading = false }: ReportFormProps): Re
 // ─── ContactForm ──────────────────────────────────────────────────────────────
 
 export function ContactForm({ onSubmit, isLoading = false }: ContactFormProps): React.JSX.Element {
-  const [name, setName]             = React.useState('');
   const [email, setEmail]           = React.useState('');
   const [subject, setSubject]       = React.useState('');
   const [message, setMessage]       = React.useState('');
@@ -266,15 +264,12 @@ export function ContactForm({ onSubmit, isLoading = false }: ContactFormProps): 
 
   function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
-    onSubmit({ name, email, subject, message, acceptTerms });
+    onSubmit({ email, subject, message, acceptTerms });
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Input type="text"  placeholder="Nom complet *" value={name}  onChange={setName}  required />
-        <Input type="email" placeholder="votre@email.com" value={email} onChange={setEmail} required />
-      </div>
+      <Input type="email" placeholder="votre@email.com *" value={email} onChange={setEmail} required />
 
       <Select
         value={subject}

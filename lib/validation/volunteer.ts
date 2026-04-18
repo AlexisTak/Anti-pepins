@@ -1,7 +1,5 @@
 // lib/validation/volunteer.ts
 export const VOLUNTEER_CONSTRAINTS = {
-  firstName:   { min: 2,   max: 100  },
-  lastName:    { min: 2,   max: 100  },
   email:       { min: 5,   max: 254  },
   phone:       { min: 8,   max: 20   },
   experience:  { min: 0,   max: 2000 },
@@ -20,8 +18,6 @@ export const ALLOWED_AVAILABILITIES = [
 export type AllowedAvailability = (typeof ALLOWED_AVAILABILITIES)[number];
 
 export interface RawVolunteerInput {
-  firstName: unknown;
-  lastName: unknown;
   email: unknown;
   phone: unknown;
   experience: unknown;
@@ -31,8 +27,6 @@ export interface RawVolunteerInput {
 }
 
 export interface ValidatedVolunteerInput {
-  firstName: string;
-  lastName: string;
   email: string;
   phone: string;
   experience: string;
@@ -73,8 +67,6 @@ export function isRawVolunteerInput(value: unknown): value is RawVolunteerInput 
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
   const v = value as Record<string, unknown>;
   return (
-    typeof v.firstName === 'string' &&
-    typeof v.lastName === 'string' &&
     typeof v.email === 'string' &&
     typeof v.phone === 'string' &&
     (typeof v.experience === 'string' || v.experience === undefined) &&
@@ -96,8 +88,6 @@ export function validateVolunteerInput(input: RawVolunteerInput): ValidationResu
 
   // Cast to known types after validation
   const typedInput = input as {
-    firstName: string;
-    lastName: string;
     email: string;
     phone: string;
     experience: string | undefined;
@@ -105,26 +95,6 @@ export function validateVolunteerInput(input: RawVolunteerInput): ValidationResu
     motivation: string;
     agreeTerms: boolean;
   };
-
-  // Validate firstName
-  if (
-    typedInput.firstName.length < VOLUNTEER_CONSTRAINTS.firstName.min ||
-    typedInput.firstName.length > VOLUNTEER_CONSTRAINTS.firstName.max
-  ) {
-    errors.push(
-      `Le prénom doit contenir entre ${VOLUNTEER_CONSTRAINTS.firstName.min} et ${VOLUNTEER_CONSTRAINTS.firstName.max} caractères.`
-    );
-  }
-
-  // Validate lastName
-  if (
-    typedInput.lastName.length < VOLUNTEER_CONSTRAINTS.lastName.min ||
-    typedInput.lastName.length > VOLUNTEER_CONSTRAINTS.lastName.max
-  ) {
-    errors.push(
-      `Le nom doit contenir entre ${VOLUNTEER_CONSTRAINTS.lastName.min} et ${VOLUNTEER_CONSTRAINTS.lastName.max} caractères.`
-    );
-  }
 
   // Validate email
   if (
@@ -181,8 +151,6 @@ export function validateVolunteerInput(input: RawVolunteerInput): ValidationResu
   return {
     ok: true,
     data: {
-      firstName: sanitizeString(typedInput.firstName),
-      lastName: sanitizeString(typedInput.lastName),
       email: typedInput.email.toLowerCase().trim(),
       phone: typedInput.phone.trim(),
       experience: sanitizeString(typedInput.experience || ''),

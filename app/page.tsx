@@ -243,6 +243,31 @@ export default function HomePage(): React.JSX.Element {
         ]}
       />
 
+      {/* Section pour les débutants */}
+      <section className="py-16 bg-blue-50 border-t-4 border-blue-300">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-white rounded-2xl p-8 border-2 border-blue-200">
+            <div className="flex items-start gap-4">
+              <div className="text-4xl flex-shrink-0">🆘</div>
+              <div className="flex-1">
+                <h2 className="text-2xl font-bold text-slate-900 mb-2">Vous ne maîtrisez pas l'informatique ?</h2>
+                <p className="text-slate-600 mb-4">
+                  Pas de panique ! Voici un guide très simple qui explique comment signaler une arnaque, pas à pas, sans jargon technique.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <LinkButton href="/beginners" variant="primary">
+                    📖 Lire le guide simple
+                  </LinkButton>
+                  <LinkButton href="/faq" variant="outline">
+                    ❓ Voir les questions fréquentes
+                  </LinkButton>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <div className="mt-3" />
       <SectionHeader
         title="Nos fonctionnalités principales" 

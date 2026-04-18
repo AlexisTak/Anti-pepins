@@ -5,14 +5,12 @@ import { MainLayout, SectionHeader } from '@/components/layout';
 import { CloudflareTurnstile } from '@/components/CloudflareTurnstile';
 
 interface FormData {
-  firstName:   string;
-  lastName:    string;
-  email:       string;
-  phone:       string;
-  experience:  string;
+  email:        string;
+  phone:        string;
+  experience:   string;
   availability: string;
-  motivation:  string;
-  agreeTerms: boolean;
+  motivation:   string;
+  agreeTerms:   boolean;
 }
 
 const BENEFITS = [
@@ -46,14 +44,12 @@ const REQUIREMENTS = [
 ] as const;
 
 const INITIAL_FORM: FormData = {
-  firstName:   '',
-  lastName:    '',
-  email:       '',
-  phone:       '',
-  experience:  '',
+  email:        '',
+  phone:        '',
+  experience:   '',
   availability: '',
-  motivation:  '',
-  agreeTerms: false,
+  motivation:   '',
+  agreeTerms:   false,
 };
 
 export default function VolunteerClient(): React.JSX.Element {
@@ -80,18 +76,6 @@ export default function VolunteerClient(): React.JSX.Element {
     setErrorMessage('');
 
     // Validation
-    if (!formData.firstName?.trim()) {
-      setSubmitStatus('error');
-      setErrorMessage('Veuillez entrer votre prénom.');
-      setIsSubmitting(false);
-      return;
-    }
-    if (!formData.lastName?.trim()) {
-      setSubmitStatus('error');
-      setErrorMessage('Veuillez entrer votre nom.');
-      setIsSubmitting(false);
-      return;
-    }
     if (!formData.email?.trim()) {
       setSubmitStatus('error');
       setErrorMessage('Veuillez entrer votre adresse email.');
@@ -229,39 +213,6 @@ export default function VolunteerClient(): React.JSX.Element {
           <form onSubmit={handleSubmit} className="space-y-8 bg-slate-50 rounded-xl p-8 border border-slate-200">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
-                <label htmlFor="firstName" className="block text-sm font-semibold text-slate-900 mb-2">
-                  Prénom <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="firstName"
-                  name="firstName"
-                  value={formData.firstName}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  placeholder="Votre prénom"
-                  disabled={isSubmitting}
-                />
-              </div>
-              <div>
-                <label htmlFor="lastName" className="block text-sm font-semibold text-slate-900 mb-2">
-                  Nom <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="lastName"
-                  name="lastName"
-                  value={formData.lastName}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  placeholder="Votre nom"
-                  disabled={isSubmitting}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div>
                 <label htmlFor="email" className="block text-sm font-semibold text-slate-900 mb-2">
                   Email <span className="text-red-500">*</span>
                 </label>
@@ -272,7 +223,7 @@ export default function VolunteerClient(): React.JSX.Element {
                   value={formData.email}
                   onChange={handleChange}
                   className="w-full px-4 py-3 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  placeholder="votre.email@example.com"
+                  placeholder="votre@email.com"
                   disabled={isSubmitting}
                 />
               </div>

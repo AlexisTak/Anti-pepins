@@ -1,6 +1,5 @@
 // lib/validation/contact.ts
 export const CONTACT_CONSTRAINTS = {
-  fullname: { min: 2,   max: 100  },
   email:    { min: 5,   max: 254  },
   subject:  { min: 1,   max: 100  },
   message:  { min: 10,  max: 5000 },
@@ -17,14 +16,12 @@ export const ALLOWED_SUBJECTS = [
 export type AllowedSubject = (typeof ALLOWED_SUBJECTS)[number];
 
 export interface RawContactInput {
-  fullname: unknown;
   email:    unknown;
   subject:  unknown;
   message:  unknown;
 }
 
 export interface ValidatedContactInput {
-  fullname: string;
   email:    string;
   subject:  AllowedSubject;
   message:  string;
@@ -38,12 +35,12 @@ export type ValidationResult =
 
 function sanitizeString(value: string): string {
   return value
-    .replace(/</g, '')
-    .replace(/>/g, '')
-    .replace(/&(?![a-zA-Z0-9]+;)/g, '')
-    .replace(/[\x00-\x1F\x7F]/g, '')
+    .replaceAll('<', '')
+    .replaceAll('>', '')
+    .replaceAll(/&(?![a-zA-Z0-9]+;)/g, '')
+    .replaceAll(/[\x00-\x1F\x7F]/g, '')
     .trim()
-    .replace(/\s+/g, ' ');
+    .replaceAll(/\s+/g, ' ');
 }
 
 function isValidEmail(email: string): boolean {
@@ -57,19 +54,10 @@ function isAllowedSubject(value: unknown): value is AllowedSubject {
 export function isRawContactInput(value: unknown): value is RawContactInput {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
   const obj = value as Record<string, unknown>;
-  return ['fullname', 'email', 'subject', 'message'].every((k) => k in obj);
+  return ['email', 'subject', 'message'].every((k) => k in obj);
 }
 
 // ─── Validators ───────────────────────────────────────────────────────────────
-
-function validateFullname(v: unknown): string[] {
-  if (typeof v !== 'string') return ['Le nom complet doit être une chaîne de caractères.'];
-  const s = sanitizeString(v);
-  const errs: string[] = [];
-  if (s.length < CONTACT_CONSTRAINTS.fullname.min) errs.push(`Le nom doit contenir au moins ${CONTACT_CONSTRAINTS.fullname.min} caractères.`);
-  if (s.length > CONTACT_CONSTRAINTS.fullname.max) errs.push(`Le nom ne peut pas dépasser ${CONTACT_CONSTRAINTS.fullname.max} caractères.`);
-  return errs;
-}
 
 function validateEmail(v: unknown): string[] {
   if (typeof v !== 'string') return ["L'email doit être une chaîne de caractères."];
@@ -98,7 +86,6 @@ function validateMessage(v: unknown): string[] {
 
 export function validateContactInput(raw: RawContactInput): ValidationResult {
   const errors = [
-    ...validateFullname(raw.fullname),
     ...validateEmail(raw.email),
     ...validateSubject(raw.subject),
     ...validateMessage(raw.message),
@@ -109,7 +96,6 @@ export function validateContactInput(raw: RawContactInput): ValidationResult {
   return {
     ok: true,
     data: {
-      fullname: sanitizeString(raw.fullname as string),
       email:    (raw.email as string).trim().toLowerCase(),
       subject:  raw.subject as AllowedSubject,
       message:  sanitizeString(raw.message as string),

@@ -15,7 +15,7 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text,
   full_name text,
-  role text not null default 'user' check (role in ('user', 'moderator', 'admin')),
+  role text not null default 'user' check (role in ('user', 'moderator', 'admin', 'volunteer')),
   reports_count integer not null default 0,
   last_sign_in_at timestamptz,
   created_at timestamptz not null default now(),

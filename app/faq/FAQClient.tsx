@@ -3,6 +3,7 @@
 import React from 'react';
 import { Section, CallToAction, FAQItem, SearchBar } from '@/components/ui';
 import { Header } from '@/components/layout';
+import { StepIndicator, Timeline, HelpBox } from '@/components/FormComponents';
 
 interface FaqEntry {
   readonly question: string;

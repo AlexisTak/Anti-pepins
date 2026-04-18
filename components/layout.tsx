@@ -73,14 +73,14 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
         <div className="flex justify-between items-center h-16">
 
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 group">
-            <span className="font-black text-2xl text-emerald-700 group-hover:text-emerald-800 transition-colors uppercase tracking-wider">
+          <Link href="/" className="flex items-center gap-2 group shrink-0">
+            <span className="font-black text-lg text-emerald-700 group-hover:text-emerald-800 transition-colors uppercase tracking-wider whitespace-nowrap">
               {logoText}
             </span>
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex space-x-1" aria-label="Navigation principale">
+          <nav className="hidden lg:flex space-x-0.5" aria-label="Navigation principale">
             {NAV_LINKS.map((link) => {
               const isActive = pathname === link.href;
               return (
@@ -89,7 +89,8 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
                   href={link.href}
                   aria-current={isActive ? 'page' : undefined}
                   className={[
-                    'px-3 py-2 text-sm font-bold uppercase tracking-wide transition-all border-2 border-transparent',
+                    'px-2 py-2 text-xs font-bold uppercase tracking-tight transition-all border-2 border-transparent',
+                    'max-w-fit',
                     isActive
                       ? 'bg-emerald-50 text-emerald-700 border-slate-300 shadow-[2px_2px_0_0_#d1d5db]'
                       : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 hover:border-slate-300 hover:shadow-[2px_2px_0_0_#d1d5db] hover:translate-x-[-1px] hover:translate-y-[-1px]',
@@ -102,9 +103,12 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
           </nav>
 
           {/* Desktop CTA */}
-          <div className="hidden md:flex">
+          <div className="hidden lg:flex gap-2 shrink-0">
             <LinkButton href="/report" variant="primary">
               Signaler une arnaque
+            </LinkButton>
+            <LinkButton href="/volunteer/login" variant="outline">
+              Espace bénévole
             </LinkButton>
           </div>
 
@@ -144,9 +148,12 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
                 </Link>
               );
             })}
-            <div className="pt-4 pb-2 border-t border-slate-200">
+            <div className="pt-4 pb-2 border-t border-slate-200 flex flex-col gap-2">
               <LinkButton href="/report" className="w-full justify-center">
                 Signaler une arnaque
+              </LinkButton>
+              <LinkButton href="/volunteer/login" variant="outline" className="w-full justify-center">
+                Espace bénévole
               </LinkButton>
             </div>
           </div>

@@ -12,7 +12,7 @@ import { jsonResponse as json } from '@/lib/api-helpers';
  */
 function sanitizeUserAgent(raw: string | null): string | null {
   if (raw === null) return null;
-  return raw.replace(/[^\x20-\x7E]/g, '').slice(0, 512) || null;
+  return raw.replaceAll(/[^\x20-\x7E]/g, '').slice(0, 512) || null;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -68,13 +68,12 @@ export async function POST(request: Request): Promise<NextResponse> {
     const { error: dbError } = await supabase
       .from('contacts')
       .insert({
-        fullname: data.fullname,
         email: data.email,
         subject: data.subject,
         message: data.message,
         ip_address: ip,
         user_agent: sanitizeUserAgent(request.headers.get('user-agent')),
-      });
+      } as any);
 
     if (dbError) {
       console.error('[ContactAPI] Supabase error:', JSON.stringify(dbError));

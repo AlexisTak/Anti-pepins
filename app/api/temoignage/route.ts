@@ -14,18 +14,10 @@ const SCAM_TYPES = [
 ] as const;
 
 const TemoignageSchema = z.object({
-  prenom: z
+  email: z
     .string()
-    .min(1, 'Le prénom est requis')
-    .max(50, 'Le prénom ne peut pas dépasser 50 caractères')
-    .transform(sanitizeString)
-    .refine((v) => v.length >= 1, 'Le prénom ne peut pas être vide après nettoyage'),
-
-  age: z
-    .number()
-    .int('L\'âge doit être un entier')
-    .min(10, 'L\'âge minimum est 10 ans')
-    .max(120, 'L\'âge maximum est 120 ans'),
+    .optional()
+    .refine((v) => v === undefined || v === '' || /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/.test(v ?? ''), 'Le format de l\'email est invalide'),
 
   scamType: z.enum(SCAM_TYPES),
 
@@ -59,7 +51,7 @@ function errorResponse(message: string, status: number, extra?: Record<string, u
 
 function sanitizeUserAgent(raw: string | null): string | null {
   if (raw === null) return null;
-  return raw.replace(/[^-]/g, '').slice(0, 512) || null;
+  return raw.replaceAll(/[^-]/g, '').slice(0, 512) || null;
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
@@ -114,14 +106,13 @@ export async function POST(request: Request): Promise<NextResponse> {
     const supabase = createServerSupabaseClient();
 
     const { error: dbError } = await supabase.from('temoignages').insert({
-      prenom:        data.prenom,
-      age:           data.age,
+      email:         data.email || null,
       scam_type:     data.scamType,
       incident_date: data.incidentDate,
       content:       data.content,
       ip_address:    ip,
       user_agent:    sanitizeUserAgent(request.headers.get('user-agent')),
-    });
+    } as any);
 
     if (dbError) {
       console.error('[temoignage] erreur Supabase:', {

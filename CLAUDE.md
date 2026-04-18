@@ -43,7 +43,22 @@ The site is an anti-scam platform. Key user flows:
 
 ### Admin panel (`/admin`)
 
-Protected server-side by `proxy.ts` — requires a Supabase user with `app_metadata.role === 'admin'`. The panel (`app/admin/page.tsx`) is a real-time chat dashboard for volunteers (bénévoles) to respond to visitors.
+Protected server-side by `proxy.ts` — requires a Supabase user with `profiles.role === 'admin'`. The panel (`app/admin/page.tsx`) is a real-time chat dashboard for admins to manage volunteers and the platform.
+
+### Volunteer dashboard (`/volunteer-dashboard`)
+
+Protected server-side by `proxy.ts` — requires a Supabase user with `profiles.role === 'volunteer'`. The dashboard (`app/volunteer-dashboard/page.tsx`) allows volunteers to:
+- **Chat**: Receive and respond to visitor messages in real-time via Supabase Realtime
+- **Quizzes**: View existing quizzes and create new ones (add only, no modify/delete)
+
+To promote a user to volunteer, run in Supabase SQL Editor:
+```sql
+UPDATE public.profiles 
+SET role = 'volunteer' 
+WHERE id = '<user_id>';
+```
+
+Note: If you get "violates check constraint", first run the migration script in `supabase/snippets/fix_volunteer_role_constraint.sql`.
 
 ### Analyzer (`lib/analyzer/`)
 

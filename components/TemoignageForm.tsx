@@ -12,15 +12,14 @@ interface TemoignageFormProps {
 }
 
 type FieldErrors = Partial<Record<
-  'prenom' | 'age' | 'scamType' | 'incidentDate' | 'content',
+  'email' | 'scamType' | 'incidentDate' | 'content',
   string[]
 >>;
 
 // ─── Schéma client (miroir du schéma serveur, sans transform) ─────────────────
 
 const ClientSchema = z.object({
-  prenom:       z.string().min(1, 'Le prénom est requis').max(50, 'Maximum 50 caractères'),
-  age:          z.number().int().min(10, 'Âge minimum 10 ans').max(120, 'Âge maximum 120 ans'),
+  email:        z.union([z.string().email(), z.literal('')]).optional(),
   scamType:     z.string().min(1, 'Veuillez sélectionner un type d\'arnaque'),
   incidentDate: z.string().min(1, 'La date est requise').refine(
     (v) => {
@@ -52,8 +51,7 @@ const SCAM_TYPE_OPTIONS = [
 // ─── Composant ────────────────────────────────────────────────────────────────
 
 export function TemoignageForm({ onSuccess }: TemoignageFormProps): React.JSX.Element {
-  const [prenom,       setPrenom]       = useState('');
-  const [age,          setAge]          = useState('');
+  const [email,        setEmail]        = useState('');
   const [scamType,     setScamType]     = useState('');
   const [incidentDate, setIncidentDate] = useState('');
   const [content,      setContent]      = useState('');
@@ -76,19 +74,17 @@ export function TemoignageForm({ onSuccess }: TemoignageFormProps): React.JSX.El
     setFieldErrors({});
     setSuccess(false);
 
-    const ageNum = Number.parseInt(age, 10);
-
     // Validation client via Zod
     const result = ClientSchema.safeParse({
-      prenom,
-      age: Number.isNaN(ageNum) ? age : ageNum,
+      email,
       scamType,
       incidentDate,
       content,
     });
 
     if (!result.success) {
-      setFieldErrors(result.error.flatten().fieldErrors as FieldErrors);
+      const flattened = result.error.flatten();
+      setFieldErrors(flattened.fieldErrors as FieldErrors);
       return;
     }
 
@@ -104,8 +100,7 @@ export function TemoignageForm({ onSuccess }: TemoignageFormProps): React.JSX.El
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          prenom:        result.data.prenom,
-          age:           result.data.age,
+          email:         result.data.email || null,
           scamType:      result.data.scamType,
           incidentDate:  result.data.incidentDate,
           content:       result.data.content,
@@ -129,7 +124,7 @@ export function TemoignageForm({ onSuccess }: TemoignageFormProps): React.JSX.El
       }
 
       setSuccess(true);
-      setPrenom(''); setAge(''); setScamType(''); setIncidentDate(''); setContent('');
+      setEmail(''); setScamType(''); setIncidentDate(''); setContent('');
       onSuccess?.();
 
     } catch {
@@ -162,43 +157,23 @@ export function TemoignageForm({ onSuccess }: TemoignageFormProps): React.JSX.El
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-        {/* Prénom & Âge */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <div>
-            <label htmlFor="temoignage-prenom" className="block text-sm font-semibold text-slate-700 mb-2">
-              Prénom *
-            </label>
-            <Input
-              id="temoignage-prenom"
-              type="text"
-              value={prenom}
-              onChange={setPrenom}
-              placeholder="Votre prénom"
-              aria-describedby={fieldError('prenom') ? 'error-prenom' : undefined}
-              required
-            />
-            {fieldError('prenom') && (
-              <p id="error-prenom" className="mt-1 text-xs text-red-600">{fieldError('prenom')}</p>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="temoignage-age" className="block text-sm font-semibold text-slate-700 mb-2">
-              Âge *
-            </label>
-            <Input
-              id="temoignage-age"
-              type="number"
-              value={age}
-              onChange={setAge}
-              placeholder="Votre âge"
-              aria-describedby={fieldError('age') ? 'error-age' : undefined}
-              required
-            />
-            {fieldError('age') && (
-              <p id="error-age" className="mt-1 text-xs text-red-600">{fieldError('age')}</p>
-            )}
-          </div>
+        {/* Email */}
+        <div>
+          <label htmlFor="temoignage-email" className="block text-sm font-semibold text-slate-700 mb-2">
+            Email (optionnel)
+          </label>
+          <Input
+            id="temoignage-email"
+            type="email"
+            value={email}
+            onChange={setEmail}
+            placeholder="votre@email.com (optionnel - pour être contacté)"
+            aria-describedby={fieldError('email') ? 'error-email' : undefined}
+          />
+          {fieldError('email') && (
+            <p id="error-email" className="mt-1 text-xs text-red-600">{fieldError('email')}</p>
+          )}
+          <p className="text-xs text-slate-500 mt-1">Votre email ne sera pas publié avec votre témoignage</p>
         </div>
 
         {/* Type d'arnaque */}
@@ -251,14 +226,19 @@ export function TemoignageForm({ onSuccess }: TemoignageFormProps): React.JSX.El
             aria-describedby="content-counter"
             required
           />
-          <p
-            id="content-counter"
-            className={`mt-2 text-xs ${contentRemaining < 0 ? 'text-red-500 font-semibold' : contentRemaining < 200 ? 'text-amber-600' : 'text-slate-500'}`}
-          >
-            {contentRemaining >= 0
-              ? `${contentRemaining} caractères restants (minimum 20)`
-              : `Dépassement de ${Math.abs(contentRemaining)} caractères`}
-          </p>
+          {(() => {
+            let className = 'mt-2 text-xs ';
+            if (contentRemaining < 0) className += 'text-red-500 font-semibold';
+            else if (contentRemaining < 200) className += 'text-amber-600';
+            else className += 'text-slate-500';
+            return (
+              <p id="content-counter" className={className}>
+                {contentRemaining >= 0
+                  ? `${contentRemaining} caractères restants (minimum 20)`
+                  : `Dépassement de ${Math.abs(contentRemaining)} caractères`}
+              </p>
+            );
+          })()}
           {fieldError('content') && (
             <p className="mt-1 text-xs text-red-600">{fieldError('content')}</p>
           )}
