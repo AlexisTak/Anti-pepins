@@ -1,6 +1,5 @@
 import type { NextConfig } from 'next'
 import { withBotId } from 'botid/next/config';
-import { withSentryConfig } from '@sentry/nextjs';
 
 function buildContentSecurityPolicy(): string {
   const supabaseOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
@@ -56,9 +55,6 @@ const contentSecurityPolicy = buildContentSecurityPolicy();
 
 const nextConfig: NextConfig = {
   //output: 'export',
-  experimental: {
-    instrumentationHook: true,
-  },
   async headers() {
     const securityHeaders = [
       { key: 'Content-Security-Policy', value: contentSecurityPolicy },
@@ -108,12 +104,4 @@ const nextConfig: NextConfig = {
   // 3. Les classes Tailwind non utilisées seront automatiquement purgées
 }
 
-export default withSentryConfig(withBotId(nextConfig), {
-  org: process.env.SENTRY_ORG,
-  project: process.env.SENTRY_PROJECT,
-  authToken: process.env.SENTRY_AUTH_TOKEN,
-  silent: true,
-  widenClientFileUpload: true,
-  hideSourceMaps: true,
-  disableLogger: true,
-});
+export default withBotId(nextConfig);

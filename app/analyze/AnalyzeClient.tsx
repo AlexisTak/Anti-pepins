@@ -829,7 +829,7 @@ const SiretForm = memo(function SiretForm({ value, onChange, hasError, companyNa
   return (
     <div className="space-y-6">
       <FormField label="Numéro SIRET ou SIREN à vérifier" htmlFor="siret-input" hint="14 chiffres pour un SIRET (établissement) ou 9 chiffres pour un SIREN (entreprise)" required>
-        <Input id="siret-input" type="text" inputMode="numeric" pattern="[0-9\s]*" value={value} onChange={onChange} placeholder="Ex : 123 456 789 00012" hasError={hasError && !value} />
+        <Input id="siret-input" type="text" pattern="[0-9\s]*" value={value} onChange={onChange} placeholder="Ex : 123 456 789 00012" hasError={hasError && !value} />
       </FormField>
       <FormField label="Nom de l'entreprise" htmlFor="siret-company-name" hint="Saisissez le nom que votre interlocuteur vous a indiqué. Nous vérifierons qu'il correspond bien à ce numéro SIRET dans le registre officiel." badge="Détecte les usurpations d'identité">
         <Input id="siret-company-name" type="text" value={companyName} onChange={onCompanyNameChange} placeholder="Ex : La Poste, Carrefour France, Orange SA…" />
