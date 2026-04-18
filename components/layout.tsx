@@ -114,7 +114,7 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
 
           {/* Mobile menu button */}
           <button
-            className="md:hidden p-2 border-2 border-slate-300 shadow-[2px_2px_0_0_#d1d5db] text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-400"
+            className="lg:hidden p-2 border-2 border-slate-300 shadow-[2px_2px_0_0_#d1d5db] text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-400"
             onClick={() => setIsMenuOpen((prev) => !prev)}
             aria-expanded={isMenuOpen}
             aria-controls="mobile-menu"
@@ -127,7 +127,7 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
 
       {/* Mobile Navigation */}
       {isMenuOpen && (
-        <nav id="mobile-menu" className="md:hidden border-t-4 border-slate-300 bg-white shadow-[0_4px_0_0_#d1d5db]" aria-label="Navigation mobile">
+        <nav id="mobile-menu" className="lg:hidden border-t-4 border-slate-300 bg-white shadow-[0_4px_0_0_#d1d5db]" aria-label="Navigation mobile">
           <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
             {NAV_LINKS.map((link) => {
               const isActive = pathname === link.href;
@@ -285,7 +285,7 @@ export function StatsSection({ stats }: StatsSectionProps): React.JSX.Element {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           {stats.map((stat) => (
             <div key={stat.label} className="text-center p-4 border-[3px] border-slate-300 shadow-[4px_4px_0_0_#d1d5db] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#d1d5db] transition-all">
-              <div className="text-4xl text-primary-500 mb-2">{stat.value}</div>
+              <div className="text-xl sm:text-3xl font-bold text-primary-500 mb-2 break-words">{stat.value}</div>
               <div className="text-sm font-medium text-slate-600 uppercase tracking-wide">
                 {stat.icon != null && <span aria-hidden="true">{stat.icon} </span>}
                 {stat.label}

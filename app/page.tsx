@@ -244,9 +244,9 @@ export default function HomePage(): React.JSX.Element {
       />
 
       {/* Section pour les débutants */}
-      <section className="py-16 bg-blue-50 border-t-4 border-blue-300">
+      <section className="py-16 bg-red-50 border-t-4 border-red-300">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white rounded-2xl p-8 border-2 border-blue-200">
+          <div className="bg-white rounded-2xl p-8 border-2 border-red-200">
             <div className="flex items-start gap-4">
               <div className="text-4xl flex-shrink-0">🆘</div>
               <div className="flex-1">

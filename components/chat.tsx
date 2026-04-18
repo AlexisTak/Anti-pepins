@@ -59,7 +59,7 @@ export function ChatWidget(): React.JSX.Element {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
             transition={{ duration: 0.2 }}
-            className="fixed bottom-24 right-6 w-80 bg-white rounded-lg shadow-xl border border-slate-200 overflow-hidden z-40"
+            className="fixed bottom-24 right-4 left-4 sm:left-auto sm:right-6 sm:w-80 bg-white rounded-lg shadow-xl border border-slate-200 overflow-hidden z-40"
           >
             <div className="flex flex-col h-96 max-h-[60vh]">
               {/* Header */}

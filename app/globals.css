@@ -1,5 +1,47 @@
 @import "tailwindcss";
 
+@theme {
+  /* Primary: Brand Orange */
+  --color-primary-50: #fff8ed;
+  --color-primary-100: #ffedd5;
+  --color-primary-200: #fed7aa;
+  --color-primary-300: #fdba74;
+  --color-primary-400: #fb923c;
+  --color-primary-500: #f59528;
+  --color-primary-600: #ea580c;
+  --color-primary-700: #c2410c;
+  --color-primary-800: #9a3412;
+  --color-primary-900: #7c2d12;
+
+  /* Gold / Trust */
+  --color-gold-50: #fef2f2;
+  --color-gold-100: #fee2e2;
+  --color-gold-200: #fecaca;
+  --color-gold-300: #fca5a5;
+  --color-gold-400: #f87171;
+  --color-gold-500: #f23129;
+  --color-gold-600: #dc2626;
+  --color-gold-700: #b91c1c;
+  --color-gold-800: #991b1b;
+  --color-gold-900: #7f1d1d;
+
+  /* CTA: Brand Orange (same as primary) */
+  --color-cta-50: #fff8ed;
+  --color-cta-100: #ffedd5;
+  --color-cta-200: #fed7aa;
+  --color-cta-300: #fdba74;
+  --color-cta-400: #fb923c;
+  --color-cta-500: #f59528;
+  --color-cta-600: #ea580c;
+  --color-cta-700: #c2410c;
+  --color-cta-800: #9a3412;
+  --color-cta-900: #7c2d12;
+
+  /* Font families */
+  --font-heading: 'Space Grotesk', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+
 /* Force light mode for Anti-Pépins theme */
 :root {
   --background: #ffffff;
