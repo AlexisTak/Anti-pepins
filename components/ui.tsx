@@ -213,6 +213,7 @@ interface InputProps {
   readonly id?: string;
   readonly 'aria-describedby'?: string;
   readonly hasError?: boolean;
+  readonly pattern?: string;
 }
 
 export function Input({
@@ -226,6 +227,7 @@ export function Input({
   id,
   'aria-describedby': ariaDescribedby,
   hasError = false,
+  pattern,
 }: InputProps): React.JSX.Element {
   return (
     <input
@@ -236,6 +238,7 @@ export function Input({
       placeholder={placeholder}
       required={required}
       autoComplete={autoComplete}
+      pattern={pattern}
       aria-describedby={ariaDescribedby}
       aria-invalid={hasError || undefined}
       className={[
