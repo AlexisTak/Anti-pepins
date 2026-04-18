@@ -2,12 +2,16 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { createBrowserClient } from '@supabase/ssr';
 import { useVolunteerChat } from '@/hooks/useVolunteerChat';
-import { SENDER_ROLE, type ChatMessage } from '@/types/chat';
+import { SENDER_ROLE, type AdminChatSession, type ChatMessage } from '@/types/chat';
 
 type VolunteerSection = 'chat' | 'quizzes';
+
+interface VolunteerUser {
+  id: string;
+  email?: string;
+}
 
 interface QuizCategory {
   id: string;
@@ -37,16 +41,16 @@ export default function VolunteerDashboard() {
   const { sessions, activeSessionId, setActiveSession, replyToSession, notifyTyping } = useVolunteerChat();
   
   const [section, setSection] = useState<VolunteerSection>('chat');
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<VolunteerUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [categories, setCategories] = useState<QuizCategory[]>([]);
   const [showNewQuizForm, setShowNewQuizForm] = useState(false);
-  const [newQuizForm, setNewQuizForm] = useState({
+  const [newQuizForm, setNewQuizForm] = useState<NewQuizForm>({
     category_id: '',
     title: '',
     description: '',
-    difficulty: 'beginner' as const,
+    difficulty: 'beginner',
   });
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -118,7 +122,7 @@ export default function VolunteerDashboard() {
     router.push('/volunteer/login');
   };
 
-  const handleAddQuiz = async (e: React.FormEvent) => {
+  const handleAddQuiz = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!supabase || !newQuizForm.category_id || !newQuizForm.title) return;
 
@@ -163,7 +167,7 @@ export default function VolunteerDashboard() {
     );
   }
 
-  const activeSession = activeSessionId ? sessions.get(activeSessionId) : null;
+  const activeSession = activeSessionId ? sessions.get(activeSessionId) ?? null : null;
 
   return (
     <div className="h-screen bg-slate-50 flex flex-col">
@@ -193,7 +197,7 @@ export default function VolunteerDashboard() {
                 onClick={() => setSection(id)}
                 className={`w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
                   section === id
-                    ? 'bg-purple-100 text-purple-900'
+                    ? 'bg-primary-100 text-primary-900'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
@@ -235,9 +239,9 @@ export default function VolunteerDashboard() {
 }
 
 interface ChatSectionProps {
-  sessions: Map<string, any>;
+  sessions: Map<string, AdminChatSession>;
   activeSessionId: string | null;
-  activeSession: any;
+  activeSession: AdminChatSession | null;
   setActiveSession: (id: string) => void;
   replyToSession: (id: string, text: string) => Promise<void>;
   notifyTyping: (id: string) => void;
@@ -250,7 +254,7 @@ function ChatSection({
   setActiveSession,
   replyToSession,
   notifyTyping,
-}: ChatSectionProps) {
+}: Readonly<ChatSectionProps>) {
   const [messageText, setMessageText] = useState('');
   const [isSending, setIsSending] = useState(false);
 
@@ -284,7 +288,7 @@ function ChatSection({
                 onClick={() => setActiveSession(session.sessionId)}
                 className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
                   activeSessionId === session.sessionId
-                    ? 'bg-purple-100 text-purple-900'
+                    ? 'bg-primary-100 text-primary-900'
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
@@ -312,7 +316,7 @@ function ChatSection({
                   <div
                     className={`max-w-md px-4 py-2 rounded-lg text-sm ${
                       msg.sender === SENDER_ROLE.ADMIN
-                        ? 'bg-purple-600 text-white'
+                        ? 'bg-primary-600 text-white'
                         : 'bg-white text-slate-900 border border-slate-200'
                     }`}
                   >
@@ -332,15 +336,15 @@ function ChatSection({
                   type="text"
                   value={messageText}
                   onChange={e => setMessageText(e.target.value)}
-                  onKeyPress={e => e.key === 'Enter' && handleSendMessage()}
+                  onKeyDown={e => e.key === 'Enter' && handleSendMessage()}
                   placeholder="Écrivez votre réponse..."
                   disabled={isSending}
-                  className="flex-1 px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 disabled:opacity-50"
+                  className="flex-1 px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:opacity-50"
                 />
                 <button
                   onClick={handleSendMessage}
                   disabled={!messageText.trim() || isSending}
-                  className="px-4 py-2 bg-purple-600 text-white text-sm font-medium rounded-lg hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="px-4 py-2 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   {isSending ? 'Envoi...' : 'Envoyer'}
                 </button>
@@ -357,14 +361,21 @@ function ChatSection({
   );
 }
 
+interface NewQuizForm {
+  category_id: string;
+  title: string;
+  description: string;
+  difficulty: 'beginner' | 'intermediate' | 'advanced';
+}
+
 interface QuizzesSectionProps {
   quizzes: Quiz[];
   categories: QuizCategory[];
   showNewQuizForm: boolean;
   setShowNewQuizForm: (show: boolean) => void;
-  newQuizForm: any;
-  setNewQuizForm: (form: any) => void;
-  onAddQuiz: (e: React.FormEvent) => Promise<void>;
+  newQuizForm: NewQuizForm;
+  setNewQuizForm: (form: NewQuizForm) => void;
+  onAddQuiz: (e: React.FormEvent<HTMLFormElement>) => Promise<void>;
 }
 
 function QuizzesSection({
@@ -375,7 +386,7 @@ function QuizzesSection({
   newQuizForm,
   setNewQuizForm,
   onAddQuiz,
-}: QuizzesSectionProps) {
+}: Readonly<QuizzesSectionProps>) {
   return (
     <div className="p-6 overflow-y-auto">
       <div className="flex items-center justify-between mb-6">
@@ -385,7 +396,7 @@ function QuizzesSection({
         </div>
         <button
           onClick={() => setShowNewQuizForm(!showNewQuizForm)}
-          className="px-4 py-2 bg-purple-600 text-white text-sm font-medium rounded-lg hover:bg-purple-700 transition-colors"
+          className="px-4 py-2 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700 transition-colors"
         >
           {showNewQuizForm ? 'Annuler' : '+ Nouveau Quiz'}
         </button>
@@ -396,12 +407,13 @@ function QuizzesSection({
           <form onSubmit={onAddQuiz} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Catégorie</label>
+                <label htmlFor="category-select" className="block text-sm font-medium text-slate-700 mb-1">Catégorie</label>
                 <select
+                  id="category-select"
                   value={newQuizForm.category_id}
                   onChange={e => setNewQuizForm({ ...newQuizForm, category_id: e.target.value })}
                   required
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
                 >
                   <option value="">Sélectionnez une catégorie</option>
                   {categories.map(cat => (
@@ -413,11 +425,12 @@ function QuizzesSection({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Difficulté</label>
+                <label htmlFor="difficulty-select" className="block text-sm font-medium text-slate-700 mb-1">Difficulté</label>
                 <select
+                  id="difficulty-select"
                   value={newQuizForm.difficulty}
-                  onChange={e => setNewQuizForm({ ...newQuizForm, difficulty: e.target.value })}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  onChange={e => setNewQuizForm({ ...newQuizForm, difficulty: e.target.value as NewQuizForm['difficulty'] })}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
                 >
                   <option value="beginner">Débutant</option>
                   <option value="intermediate">Intermédiaire</option>
@@ -427,31 +440,33 @@ function QuizzesSection({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Titre</label>
+              <label htmlFor="quiz-title" className="block text-sm font-medium text-slate-700 mb-1">Titre</label>
               <input
+                id="quiz-title"
                 type="text"
                 value={newQuizForm.title}
                 onChange={e => setNewQuizForm({ ...newQuizForm, title: e.target.value })}
                 placeholder="Titre du quiz"
                 required
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>
+              <label htmlFor="quiz-description" className="block text-sm font-medium text-slate-700 mb-1">Description</label>
               <textarea
+                id="quiz-description"
                 value={newQuizForm.description}
                 onChange={e => setNewQuizForm({ ...newQuizForm, description: e.target.value })}
                 placeholder="Description du quiz"
                 rows={3}
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full py-2 bg-purple-600 text-white text-sm font-medium rounded-lg hover:bg-purple-700 transition-colors"
+              className="w-full py-2 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700 transition-colors"
             >
               Créer le quiz
             </button>
@@ -466,7 +481,7 @@ function QuizzesSection({
             <div key={quiz.id} className="bg-white border border-slate-200 rounded-lg p-4 hover:shadow-md transition-shadow">
               <div className="flex items-start gap-3">
                 <div
-                  className="w-10 h-10 rounded-lg flex items-center justify-center text-lg flex-shrink-0"
+                  className="w-10 h-10 rounded-lg flex items-center justify-center text-lg shrink-0"
                   style={{ backgroundColor: category?.color || '#3B82F6' }}
                 >
                   {category?.icon || '📚'}

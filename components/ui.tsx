@@ -39,7 +39,7 @@ export function CallToAction({ href, text, className = '' }: CallToActionProps):
     <div className={`mt-8 mb-8 ${className}`}>
       <a
         href={href}
-        className="inline-block bg-emerald-600 text-white px-6 py-3  -lg hover:bg-emerald-700 transition-colors font-medium border-[3px] border-slate-300 shadow-[4px_4px_0_0_#d1d5db] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#d1d5db]"
+        className="inline-block bg-primary-500 text-slate-900 px-6 py-3  -lg hover:bg-primary-600 transition-colors font-medium border-[3px] border-slate-300 shadow-[4px_4px_0_0_#d1d5db] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#d1d5db]"
         target={isMailto ? undefined : '_blank'}
         rel={isMailto ? undefined : 'noopener noreferrer'}
       >
@@ -80,7 +80,7 @@ export function FAQItem({ question, answer, defaultOpen = false }: FAQItemProps)
   return (
     <div className="border-b border-slate-200 py-4">
       <button
-        className="w-full text-left font-semibold text-slate-900 flex justify-between items-center hover:text-emerald-600 transition-colors"
+        className="w-full text-left font-semibold text-slate-900 flex justify-between items-center hover:text-primary-500 transition-colors"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
       >
@@ -108,7 +108,7 @@ export function SearchBar({ value, onChange, placeholder = 'Rechercher...' }: Se
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full px-4 py-2 border-[3px] border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 shadow-[2px_2px_0_0_#d1d5db]"
+        className="w-full px-4 py-2 border-[3px] border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500 text-slate-900 shadow-[2px_2px_0_0_#d1d5db]"
       />
     </div>
   );
@@ -144,10 +144,10 @@ interface ButtonProps {
 }
 
 const BUTTON_VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary:   'bg-emerald-600 text-white hover:bg-emerald-700 focus:ring-emerald-500 border-[3px] border-slate-300 shadow-[4px_4px_0_0_#d1d5db] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#d1d5db] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none font-bold uppercase tracking-wide',
+  primary:   'bg-primary-500 text-slate-900 hover:bg-primary-600 focus:ring-primary-400 border-[3px] border-slate-300 shadow-[4px_4px_0_0_#d1d5db] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#d1d5db] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none font-bold uppercase tracking-wide',
   secondary: 'bg-slate-200 text-slate-800 hover:bg-slate-300 focus:ring-slate-400 border-[3px] border-slate-300 shadow-[4px_4px_0_0_#d1d5db] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#d1d5db] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none font-bold uppercase tracking-wide',
-  outline:   'border-[3px] border-emerald-600 text-emerald-600 hover:bg-emerald-50 focus:ring-emerald-500 shadow-[4px_4px_0_0_#d1d5db] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#d1d5db] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none font-bold uppercase tracking-wide',
-  ghost:     'text-emerald-600 hover:bg-emerald-50 focus:ring-emerald-500 font-bold uppercase tracking-wide',
+  outline:   'border-[3px] border-primary-500 text-primary-500 hover:bg-primary-50 focus:ring-primary-400 shadow-[4px_4px_0_0_#d1d5db] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#d1d5db] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none font-bold uppercase tracking-wide',
+  ghost:     'text-primary-500 hover:bg-primary-50 focus:ring-primary-400 font-bold uppercase tracking-wide',
 };
 
 const BUTTON_SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -211,10 +211,8 @@ interface InputProps {
   readonly required?: boolean;
   readonly autoComplete?: string;
   readonly id?: string;
-  readonly'aria-describedby'?: string;
+  readonly 'aria-describedby'?: string;
   readonly hasError?: boolean;
-  readonly inputMode?: 'numeric' | 'text' | 'tel' | 'url' | 'email' | 'none' | 'search' | 'decimal';
-  readonly pattern?: string;
 }
 
 export function Input({
@@ -241,7 +239,7 @@ export function Input({
       aria-describedby={ariaDescribedby}
       aria-invalid={hasError || undefined}
       className={[
-        'w-full px-3 py-2 border-[3px] focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 shadow-[2px_2px_0_0_#d1d5db]',
+        'w-full px-3 py-2 border-[3px] focus:outline-none focus:ring-2 focus:ring-primary-400 text-slate-900 shadow-[2px_2px_0_0_#d1d5db]',
         hasError ? 'border-red-500' : 'border-slate-300',
         className,
       ].join(' ')}
@@ -285,7 +283,7 @@ export function TextArea({
       aria-describedby={ariaDescribedby}
       aria-invalid={hasError || undefined}
       className={[
-        'w-full px-3 py-2 border-[3px] focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 shadow-[2px_2px_0_0_#d1d5db]',
+        'w-full px-3 py-2 border-[3px] focus:outline-none focus:ring-2 focus:ring-primary-400 text-slate-900 shadow-[2px_2px_0_0_#d1d5db]',
         hasError ? 'border-red-500' : 'border-slate-300',
         className,
       ].join(' ')}
@@ -327,7 +325,7 @@ export function Select({
       required={required}
       aria-invalid={hasError || undefined}
       className={[
-        'w-full px-3 py-2 border-[3px] focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 bg-white shadow-[2px_2px_0_0_#d1d5db]',
+        'w-full px-3 py-2 border-[3px] focus:outline-none focus:ring-2 focus:ring-primary-400 text-slate-900 bg-white shadow-[2px_2px_0_0_#d1d5db]',
         hasError ? 'border-red-500' : 'border-slate-300',
         className,
       ].join(' ')}
@@ -368,7 +366,7 @@ export function Checkbox({
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
         required={required}
-        className="h-5 w-5 mt-0.5 text-emerald-600 focus:ring-emerald-500 border-slate-300 border-2 shrink-0 shadow-[2px_2px_0_0_#d1d5db]"
+        className="h-5 w-5 mt-0.5 text-primary-500 focus:ring-primary-400 border-slate-300 border-2 shrink-0 shadow-[2px_2px_0_0_#d1d5db]"
       />
       <span className="text-sm text-slate-700">{label}</span>
     </label>
@@ -386,10 +384,10 @@ interface LinkButtonProps {
 }
 
 const LINK_VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary:   'bg-emerald-600 text-white hover:bg-emerald-700 border-[3px] border-slate-300 shadow-[4px_4px_0_0_#d1d5db] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#d1d5db] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none font-bold uppercase tracking-wide',
+  primary:   'bg-primary-500 text-slate-900 hover:bg-primary-600 border-[3px] border-slate-300 shadow-[4px_4px_0_0_#d1d5db] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#d1d5db] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none font-bold uppercase tracking-wide',
   secondary: 'bg-slate-200 text-slate-800 hover:bg-slate-300 border-[3px] border-slate-300 shadow-[4px_4px_0_0_#d1d5db] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#d1d5db] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none font-bold uppercase tracking-wide',
-  outline:   'border-[3px] border-emerald-600 text-emerald-600 hover:bg-emerald-50 shadow-[4px_4px_0_0_#d1d5db] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#d1d5db] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none font-bold uppercase tracking-wide',
-  ghost:     'text-emerald-600 hover:bg-emerald-50 font-bold uppercase tracking-wide',
+  outline:   'border-[3px] border-primary-500 text-primary-500 hover:bg-primary-50 shadow-[4px_4px_0_0_#d1d5db] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#d1d5db] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none font-bold uppercase tracking-wide',
+  ghost:     'text-primary-500 hover:bg-primary-50 font-bold uppercase tracking-wide',
 };
 
 export function LinkButton({

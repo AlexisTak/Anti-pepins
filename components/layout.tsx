@@ -44,7 +44,7 @@ const NAV_LINKS: readonly NavLink[] = [
 const FOOTER_NAV = {
   main: [
     { name: 'Accueil',              href: '/' },
-    { name: 'Quiz 🎯',              href: '/quiz' },
+    { name: 'Quiz',              href: '/quiz' },
     { name: 'Signaler une arnaque', href: '/report' },
     { name: 'Blog',                 href: '/blog' },
   ],
@@ -74,7 +74,7 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
 
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group shrink-0">
-            <span className="font-black text-lg text-emerald-700 group-hover:text-emerald-800 transition-colors uppercase tracking-wider whitespace-nowrap">
+            <span className="font-black text-lg text-primary-600 group-hover:text-primary-700 transition-colors uppercase tracking-wider whitespace-nowrap">
               {logoText}
             </span>
           </Link>
@@ -92,8 +92,8 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
                     'px-2 py-2 text-xs font-bold uppercase tracking-tight transition-all border-2 border-transparent',
                     'max-w-fit',
                     isActive
-                      ? 'bg-emerald-50 text-emerald-700 border-slate-300 shadow-[2px_2px_0_0_#d1d5db]'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 hover:border-slate-300 hover:shadow-[2px_2px_0_0_#d1d5db] hover:translate-x-[-1px] hover:translate-y-[-1px]',
+                      ? 'bg-primary-50 text-primary-700 border-slate-300 shadow-[2px_2px_0_0_#d1d5db]'
+                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 hover:border-slate-300 hover:shadow-[2px_2px_0_0_#d1d5db] hover:-translate-x-px hover:-translate-y-px',
                   ].join(' ')}
                 >
                   {link.label}
@@ -114,7 +114,7 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
 
           {/* Mobile menu button */}
           <button
-            className="md:hidden p-2 border-2 border-slate-300 shadow-[2px_2px_0_0_#d1d5db] text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            className="md:hidden p-2 border-2 border-slate-300 shadow-[2px_2px_0_0_#d1d5db] text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-400"
             onClick={() => setIsMenuOpen((prev) => !prev)}
             aria-expanded={isMenuOpen}
             aria-controls="mobile-menu"
@@ -139,7 +139,7 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
                   className={[
                     'block px-3 py-2 border-2 border-transparent text-base font-bold uppercase tracking-wide',
                     isActive
-                      ? 'bg-emerald-50 text-emerald-700 border-slate-300 shadow-[2px_2px_0_0_#d1d5db]'
+                      ? 'bg-primary-50 text-primary-700 border-slate-300 shadow-[2px_2px_0_0_#d1d5db]'
                       : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 hover:border-slate-300 hover:shadow-[2px_2px_0_0_#d1d5db]',
                   ].join(' ')}
                   onClick={() => setIsMenuOpen(false)}
@@ -175,7 +175,7 @@ export function Footer({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
           <div className="space-y-4">
             <div className="flex items-center gap-2">
               <Image src="/logo.webp" alt="" width={32} height={32} />
-              <span className="font-black text-xl text-emerald-700 uppercase tracking-wider">{logoText}</span>
+              <span className="font-black text-xl text-primary-600 uppercase tracking-wider">{logoText}</span>
             </div>
             <p className="text-slate-600 text-sm">
               Vos signalements aident toute la communauté à rester en sécurité en ligne. Ce collectif est une initiative de l&apos;association Biscuits IA
@@ -185,7 +185,7 @@ export function Footer({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
                 href={BISCUITS_IA_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-slate-400 hover:text-emerald-600 transition-colors"
+                className="text-slate-400 hover:text-primary-500 transition-colors"
                 aria-label="Biscuits IA"
               >
                 <Image src="/globe.svg" alt="Biscuits IA" width={32} height={32} />
@@ -210,7 +210,7 @@ export function Footer({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
                   <li key={link.name}>
                     <Link
                       href={link.href}
-                      className="text-slate-600 hover:text-emerald-700 transition-all text-sm font-semibold border-l-2 border-transparent hover:border-emerald-700 hover:pl-2 inline-block"
+                      className="text-slate-600 hover:text-primary-600 transition-all text-sm font-semibold border-l-2 border-transparent hover:border-primary-500 hover:pl-2 inline-block"
                     >
                       {link.name}
                     </Link>
@@ -265,7 +265,7 @@ export function SectionHeader({
     >
       <h2 className="text-3xl font-black text-slate-900 mb-3 uppercase tracking-tight inline-block relative">
         {title}
-        <span className="absolute bottom-[-6px] left-0 w-[60px] h-[4px] bg-emerald-600 shadow-[2px_2px_0_0_#d1d5db]"></span>
+        <span className="absolute -bottom-1.5 left-0 w-15 h-1 bg-primary-500 shadow-[2px_2px_0_0_#d1d5db]"></span>
       </h2>
       {subtitle != null && subtitle !== '' && (
         <p className="text-lg text-slate-600 max-w-2xl mx-auto">{subtitle}</p>
@@ -284,8 +284,8 @@ export function StatsSection({ stats }: StatsSectionProps): React.JSX.Element {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           {stats.map((stat) => (
-            <div key={stat.label} className="text-center p-4 border-[3px] border-slate-300 shadow-[4px_4px_0_0_#d1d5db] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#d1d5db] transition-all">
-              <div className="text-4xl text-emerald-600 mb-2">{stat.value}</div>
+            <div key={stat.label} className="text-center p-4 border-[3px] border-slate-300 shadow-[4px_4px_0_0_#d1d5db] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#d1d5db] transition-all">
+              <div className="text-4xl text-primary-500 mb-2">{stat.value}</div>
               <div className="text-sm font-medium text-slate-600 uppercase tracking-wide">
                 {stat.icon != null && <span aria-hidden="true">{stat.icon} </span>}
                 {stat.label}

@@ -73,7 +73,7 @@ function AlerteArnaque({ value }: Readonly<AlerteArnaqueProps>) {
         {value.contenu && <p className={`${c.text} text-base leading-relaxed font-medium`}>{value.contenu}</p>}
         <div className="mt-4 flex items-center gap-2 text-xs font-semibold text-red-500 uppercase tracking-wide">
           <span className="w-4 h-px bg-red-300" aria-hidden="true" />
-          Signalez cette arnaque sur notre plateforme
+          {' '}Signalez cette arnaque sur notre plateforme
         </div>
       </div>
     </div>
@@ -107,7 +107,7 @@ interface CommentSeProtegerProps {
 function CommentSeProteger({ value }: Readonly<CommentSeProtegerProps>) {
   return (
     <div className="not-prose my-8 overflow-hidden border border-emerald-200 shadow-lg shadow-emerald-50">
-      <div className="bg-gradient-to-r from-emerald-700 to-emerald-600 px-6 py-4 flex items-center gap-3">
+      <div className="bg-linear-to-r from-emerald-700 to-emerald-600 px-6 py-4 flex items-center gap-3">
         <span className="text-2xl" aria-hidden="true">🛡️</span>
         <div>
           <p className="text-xs font-bold text-emerald-100 uppercase tracking-widest">Comment se protéger</p>
@@ -377,7 +377,7 @@ export default async function BlogPostPage({ params }: Readonly<PageProps>) {
   const danger = post.dangerLevel ? dangerBadge[post.dangerLevel] : null
 
   return (
-    <MainLayout>
+    <>
       {/* ── JSON-LD multi-schéma ─────────────────────────────────────────── */}
       {jsonLdSchemas.map(({ id, data }) => (
         <Script
@@ -389,8 +389,8 @@ export default async function BlogPostPage({ params }: Readonly<PageProps>) {
         />
       ))}
 
-
-      {/* ── Hero ────────────────────────────────────────────────────────── */}
+      <MainLayout>
+        {/* ── Hero ────────────────────────────────────────────────────────── */}
       <section className="relative bg-emerald-600 pt-12 pb-32 overflow-hidden" aria-labelledby="post-heading">
         <div className="absolute inset-0 opacity-5 pointer-events-none" aria-hidden="true"
           style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '32px 32px' }} />
@@ -595,7 +595,7 @@ export default async function BlogPostPage({ params }: Readonly<PageProps>) {
           )}
 
           {/* CTA signalement */}
-          <div className="mt-10 bg-gradient-to-br from-slate-900 to-slate-800 p-8 text-center">
+          <div className="mt-10 bg-linear-to-br from-slate-900 to-slate-800 p-8 text-center">
             <span className="text-3xl" aria-hidden="true">🚨</span>
             <h2 className="text-xl font-bold text-white mt-3 mb-2">Vous avez été victime d&apos;une arnaque&nbsp;?</h2>
             <p className="text-slate-400 text-sm mb-5">Signalez-la sur notre plateforme pour alerter la communauté.</p>
@@ -606,5 +606,6 @@ export default async function BlogPostPage({ params }: Readonly<PageProps>) {
         </div>
       </section>
     </MainLayout>
+    </>
   )
 }

@@ -45,9 +45,9 @@ export const reportTypes = [
     title: 'Usurpation d\'identité',
     description: 'Quelqu\'un utilise vos informations personnelles sans votre consentement.',
     examples: ['Compte créé en votre nom', 'Utilisation frauduleuse de pièces d\'identité'],
-    color: 'bg-purple-50',
-    borderColor: 'border-purple-200',
-    iconColor: 'text-purple-600',
+    color: 'bg-orange-50',
+    borderColor: 'border-orange-200',
+    iconColor: 'text-orange-600',
   },
   {
     id: 'fake-shop',

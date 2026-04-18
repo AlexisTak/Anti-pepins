@@ -106,7 +106,7 @@ function VolunteerLoginContent({
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <div className="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4 select-none">
+          <div className="w-12 h-12 bg-primary-100 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4 select-none">
             👥
           </div>
           <h1 className="text-xl font-semibold text-slate-900">Espace Bénévole</h1>
@@ -137,7 +137,7 @@ function VolunteerLoginContent({
               value={form.email}
               onChange={handleChange}
               disabled={status === 'loading'}
-              className="w-full px-3 py-2 border border-slate-200 rounded-xl text-slate-900 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent disabled:bg-slate-50 disabled:cursor-not-allowed transition-colors"
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl text-slate-900 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:bg-slate-50 disabled:cursor-not-allowed transition-colors"
               placeholder="vous@exemple.fr"
             />
           </div>
@@ -155,7 +155,7 @@ function VolunteerLoginContent({
               value={form.password}
               onChange={handleChange}
               disabled={status === 'loading'}
-              className="w-full px-3 py-2 border border-slate-200 rounded-xl text-slate-900 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent disabled:bg-slate-50 disabled:cursor-not-allowed transition-colors"
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl text-slate-900 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:bg-slate-50 disabled:cursor-not-allowed transition-colors"
               placeholder="••••••••"
             />
           </div>
@@ -169,7 +169,7 @@ function VolunteerLoginContent({
           <button
             type="submit"
             disabled={!isSubmittable || status === 'loading'}
-            className="w-full py-2.5 bg-purple-600 text-white text-sm font-medium rounded-xl hover:bg-purple-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="w-full py-2.5 bg-primary-600 text-white text-sm font-medium rounded-xl hover:bg-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             {status === 'loading' ? 'Connexion…' : 'Se connecter'}
           </button>

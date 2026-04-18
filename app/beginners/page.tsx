@@ -2,7 +2,7 @@
 
 import { MainLayout, SectionHeader } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
-import { InfoBox, ExampleCard, ContextualHint } from '@/components/AccessibilityHelper';
+import { InfoBox, ExampleCard } from '@/components/AccessibilityHelper';
 
 export default function HowToReportPage(): React.JSX.Element {
   return (
@@ -10,21 +10,21 @@ export default function HowToReportPage(): React.JSX.Element {
       <div className="py-12 bg-slate-50">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
-            title="Je ne maîtrise pas l'informatique... Comment ça marche ?"
+            title="Je ne maîtrise pas l&apos;informatique... Comment ça marche ?"
             subtitle="Guide simple étape par étape pour signaler une arnaque"
           />
 
-          {/* Section 1: C'est quoi une arnaque? */}
+          {/* Section 1: C&apos;est quoi une arnaque? */}
           <section className="mt-12">
-            <h2 className="text-2xl font-bold text-slate-900 mb-4">1️⃣ C'est quoi une arnaque en ligne ?</h2>
-            <InfoBox variant="help" title="Une arnaque c'est...">
+            <h2 className="text-2xl font-bold text-slate-900 mb-4">1️⃣ C&apos;est quoi une arnaque en ligne ?</h2>
+            <InfoBox variant="help" title="Une arnaque c&apos;est...">
               Un message ou un site qui vous demande de faire quelque chose pour vous voler de l'argent ou vos informations personnelles. Par exemple:
             </InfoBox>
 
             <div className="space-y-3 ml-4">
               <ExampleCard
                 title="❌ Email qui dit: Cliquez ici pour débloquer votre compte"
-                description="C'est généralement une arnaque pour voler vos identifiants"
+                description="C&apos;est généralement une arnaque pour voler vos identifiants"
                 example="Cliquez ici pour vérifier votre compte avant blocage définitif !"
               />
               <ExampleCard
@@ -33,8 +33,8 @@ export default function HowToReportPage(): React.JSX.Element {
                 example="Bravo ! Vous avez remporté un iPhone 15 ! Réclamez votre prix ici"
               />
               <ExampleCard
-                title="❌ Appel: Bonjour, c'est le support Microsoft"
-                description="Microsoft n'appelle jamais pour vous dire que votre ordinateur est infecté"
+                title="❌ Appel: Bonjour, c&apos;est le support Microsoft"
+                description="Microsoft n&apos;appelle jamais pour vous dire que votre ordinateur est infecté"
                 example="Bonjour, nous avons détecté un virus sur votre ordinateur..."
               />
             </div>
@@ -53,7 +53,7 @@ export default function HowToReportPage(): React.JSX.Element {
                 { emoji: '📱', title: 'Lien bizarre', desc: 'Un lien qui a une adresse étrange ou plein de lettres bizarres' },
                 { emoji: '❓', title: 'Info personnelle', desc: 'On vous pose plein de questions sur vous (adresse, téléphone, date naissance)' },
               ].map((item) => (
-                <div key={item.title} className="bg-white p-4 rounded-lg border border-slate-200">
+                <div key={`alert-${item.emoji}`} className="bg-white p-4 rounded-lg border border-slate-200">
                   <div className="text-3xl mb-2">{item.emoji}</div>
                   <h3 className="font-bold text-slate-900">{item.title}</h3>
                   <p className="text-sm text-slate-600 mt-1">{item.desc}</p>
@@ -92,14 +92,14 @@ export default function HowToReportPage(): React.JSX.Element {
                 items: ['Votre nom n\'apparaît JAMAIS publiquement', 'C\'est GRATUIT (on ne vous demandera jamais d\'argent)', 'Vous pouvez même rester anonyme'],
               },
             ].map((step) => (
-              <div key={step.num} className="mb-6 pl-6 border-l-4 border-emerald-500 bg-emerald-50 p-4 rounded">
+              <div key={step.num} className="mb-6 border-l-4 border-emerald-500 bg-emerald-50 p-4 rounded">
                 <div className="text-3xl font-bold text-emerald-600 -ml-10 mb-2">{step.num}</div>
                 <h3 className="text-lg font-bold text-slate-900 mb-2">{step.title}</h3>
                 <p className="text-slate-700 mb-3">{step.desc}</p>
                 {step.items.length > 0 && (
                   <ul className="space-y-1 text-sm text-slate-700">
                     {step.items.map((item, i) => (
-                      <li key={i} className="flex gap-2">
+                      <li key={`step-${step.num}-item-${i}`} className="flex gap-2">
                         <span>•</span>
                         <span>{item}</span>
                       </li>
@@ -161,7 +161,7 @@ export default function HowToReportPage(): React.JSX.Element {
                 a: 'C\'est GRATUIT. On n\'a pas besoin d\'argent pour vous aider à vous protéger.',
               },
             ].map((item, i) => (
-              <div key={i} className="mb-4 pb-4 border-b border-slate-200">
+              <div key={item.q} className="mb-4 pb-4 border-b border-slate-200">
                 <h3 className="font-bold text-slate-900 mb-2">{item.q}</h3>
                 <p className="text-slate-700">{item.a}</p>
               </div>
@@ -169,7 +169,7 @@ export default function HowToReportPage(): React.JSX.Element {
           </section>
 
           {/* CTA finale */}
-          <section className="mt-12 p-6 bg-gradient-to-r from-emerald-50 to-emerald-100 border-2 border-emerald-200 rounded-xl text-center">
+          <section className="mt-12 p-6 bg-linear-to-r from-emerald-50 to-emerald-100 border-2 border-emerald-200 rounded-xl text-center">
             <h2 className="text-xl font-bold text-slate-900 mb-3">Prêt à signaler ?</h2>
             <p className="text-slate-700 mb-6">Ça prend 5 minutes et ça aide beaucoup !</p>
             <LinkButton href="/report" variant="primary" size="lg">
