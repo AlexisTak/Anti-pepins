@@ -103,7 +103,7 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
           </nav>
 
           {/* Desktop CTA */}
-          <div className="hidden lg:flex gap-2 shrink-0">
+          <div className="hidden lg:flex gap-10 shrink-0">
             <LinkButton href="/report" variant="primary">
               Signaler une arnaque
             </LinkButton>

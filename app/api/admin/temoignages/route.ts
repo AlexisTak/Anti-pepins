@@ -11,7 +11,7 @@ export async function GET(): Promise<NextResponse> {
   const supabase = createServerSupabaseClient();
   const { data, error } = await supabase
     .from('temoignages')
-    .select('id, email, scam_type, incident_date, status, created_at, content')
+    .select('id, prenom, age, scam_type, incident_date, status, created_at, content')
     .order('created_at', { ascending: false })
     .limit(200);
 
