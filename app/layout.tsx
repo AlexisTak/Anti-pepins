@@ -24,14 +24,14 @@ const geistMono = Geist_Mono({
 const BASE_URL = "https://anti-pepins.biscuits-ia.com";
 const SITE_NAME = "Anti-Pépins";
 const DESCRIPTION =
-  "Signalez et analysez les arnaques en ligne gratuitement. Anti-Pépins protège les citoyens français contre les escroqueries, phishing et fraudes.";
+  "Signalez et analysez les Escroqueriesen ligne gratuitement. Anti-Pépins protège les citoyens français contre les escroqueries, phishing et fraudes.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
 
   // ── Titres ──────────────────────────────────────────────────────────────────
   title: {
-    default: `${SITE_NAME} — Signalement d'arnaques en ligne`,
+    default: `${SITE_NAME} — Signalement d'escroquerie en ligne`,
     template: `%s | ${SITE_NAME}`,
   },
 
@@ -40,14 +40,14 @@ export const metadata: Metadata = {
 
   // ── Mots-clés (signal faible mais utile pour Bing/DuckDuckGo) ───────────────
   keywords: [
-    "arnaque en ligne",
-    "signalement arnaque",
-    "anti-arnaque",
+    "Escroquerie en ligne",
+    "signalement Escroquerie",
+    "anti-Escroquerie",
     "escroquerie internet",
     "phishing",
     "fraude en ligne",
     "protection consommateurs",
-    "signaler une arnaque",
+    "signaler une Escroquerie",
   ],
 
   // ── Auteur / éditeur ─────────────────────────────────────────────────────────
@@ -67,14 +67,14 @@ export const metadata: Metadata = {
     locale: "fr_FR",
     type: "website",
     url: BASE_URL,
-    title: `${SITE_NAME} — Signalement d'arnaques en ligne`,
+    title: `${SITE_NAME} — Signalement d'escroquerie en ligne`,
     description: DESCRIPTION,
     images: [
       {
         url: "/og-image.png", // 1200×630 recommandé
         width: 1200,
         height: 630,
-        alt: `${SITE_NAME} — Plateforme de signalement d'arnaques`,
+        alt: `${SITE_NAME} — Plateforme de signalement d'escroquerie`,
       },
     ],
   },
@@ -84,7 +84,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@AntiPepins",
     creator: "@AntiPepins",
-    title: `${SITE_NAME} — Signalement d'arnaques en ligne`,
+    title: `${SITE_NAME} — Signalement d'escroquerie en ligne`,
     description: DESCRIPTION,
     images: ["/og-image.png"],
   },
@@ -139,7 +139,7 @@ const ORGANIZATION_SCHEMA = {
     height: 512,
   },
   description:
-    "Collectif contre les arnaques en ligne. Signalement et analyse des arnaques pour protéger les citoyens français.",
+    "Collectif contre les escroqueries en ligne. Signalement et analyse des escroqueries pour protéger les citoyens français.",
   foundingDate: "2023",
   address: {
     "@type": "PostalAddress",
