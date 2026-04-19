@@ -82,6 +82,7 @@ export function useAdminChat(): UseAdminChatReturn {
   const [isLoading, setIsLoading] = useState(true);
 
   const replyChannelsRef = useRef<Map<string, RealtimeChannel>>(new Map());
+  const replyChannelReadyRef = useRef<Map<string, Promise<RealtimeChannel>>>(new Map());
   const typingTimeoutsRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
   const isTypingSentRef = useRef<Map<string, boolean>>(new Map());
 
@@ -102,13 +103,20 @@ export function useAdminChat(): UseAdminChatReturn {
     []
   );
 
-  const ensureReplyChannel = useCallback((sessionId: string): RealtimeChannel => {
-    const existing = replyChannelsRef.current.get(sessionId);
+  const ensureReplyChannel = useCallback((sessionId: string): Promise<RealtimeChannel> => {
+    const existing = replyChannelReadyRef.current.get(sessionId);
     if (existing) return existing;
+
     const channel = createSessionChannel(sessionId);
-    channel.subscribe();
+    const ready = new Promise<RealtimeChannel>((resolve) => {
+      channel.subscribe((status) => {
+        if (status === 'SUBSCRIBED') resolve(channel);
+      });
+    });
+
     replyChannelsRef.current.set(sessionId, channel);
-    return channel;
+    replyChannelReadyRef.current.set(sessionId, ready);
+    return ready;
   }, []);
 
   const clearSessions = useCallback((): void => {
@@ -178,7 +186,7 @@ export function useAdminChat(): UseAdminChatReturn {
   const replyToSession = useCallback(
     async (sessionId: string, text: string): Promise<void> => {
       if (!text.trim()) return;
-      const channel = ensureReplyChannel(sessionId);
+      const channel = await ensureReplyChannel(sessionId);
 
       if (isTypingSentRef.current.get(sessionId)) {
         isTypingSentRef.current.set(sessionId, false);
@@ -203,21 +211,22 @@ export function useAdminChat(): UseAdminChatReturn {
 
   const notifyTyping = useCallback(
     (sessionId: string): void => {
-      const channel = ensureReplyChannel(sessionId);
-
       const sendTypingStop = async (): Promise<void> => {
         if (!isTypingSentRef.current.get(sessionId)) return;
         isTypingSentRef.current.set(sessionId, false);
+        const channel = await ensureReplyChannel(sessionId);
         await broadcastTyping(channel, { sessionId, sender: SENDER_ROLE.ADMIN, isTyping: false });
       };
 
       const existing = typingTimeoutsRef.current.get(sessionId);
       if (existing) clearTimeout(existing);
 
-      if (!isTypingSentRef.current.get(sessionId)) {
-        isTypingSentRef.current.set(sessionId, true);
-        broadcastTyping(channel, { sessionId, sender: SENDER_ROLE.ADMIN, isTyping: true }).catch(console.error);
-      }
+      ensureReplyChannel(sessionId).then(channel => {
+        if (!isTypingSentRef.current.get(sessionId)) {
+          isTypingSentRef.current.set(sessionId, true);
+          broadcastTyping(channel, { sessionId, sender: SENDER_ROLE.ADMIN, isTyping: true }).catch(console.error);
+        }
+      }).catch(console.error);
 
       typingTimeoutsRef.current.set(
         sessionId,
