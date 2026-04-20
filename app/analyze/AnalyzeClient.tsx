@@ -1,8 +1,7 @@
 "use client";
 import { MainLayout } from "@/components/layout";
-const MAX_IMAGE_SIZE_MB = 5;
-
-const IMAGE_ACCEPT = '.jpg,.jpeg,.png,.webp';
+// const MAX_IMAGE_SIZE_MB = 5;
+// const IMAGE_ACCEPT = '.jpg,.jpeg,.png,.webp';
 
 /**
  * @file src/app/analyze/page.tsx
@@ -25,7 +24,7 @@ import React, {
   useState,
   memo,
 } from "react";
-import { ImageDropZone } from "@/components/ImageDropZone";
+// import { ImageDropZone } from "@/components/ImageDropZone";
 import { Button, TextArea, Select, Input } from "@/components/ui";
 import { CloudflareTurnstile } from "@/components/CloudflareTurnstile";
 import type {
@@ -2364,7 +2363,7 @@ export default function AnalyzeClient(): React.JSX.Element {
   const [error, setError] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState("");
   const [turnstileWidgetKey, setTurnstileWidgetKey] = useState(0);
-  const [imageFile, setImageFile] = useState<File | null>(null);
+  // const [imageFile, setImageFile] = useState<File | null>(null);
 
   const resultRef = useRef<HTMLDivElement>(null);
   const { copied, copy } = useClipboard();
@@ -2556,37 +2555,13 @@ export default function AnalyzeClient(): React.JSX.Element {
       shouldResetTurnstile = true;
 
       let response;
-      // Si analyseType === "message" et image jointe, on envoie en multipart/form-data
-      if (form.analysisType === "message" && imageFile) {
-        const formData = new FormData();
-        Object.entries(requestBody).forEach(([key, value]) => {
-          if (key === "turnstileToken" && typeof value === "string") {
-            // Ajoute explicitement le token (sécurité)
-            formData.append("turnstileToken", value);
-          } else if (typeof value === "object") {
-            formData.append(key, JSON.stringify(value));
-          } else if (value !== undefined) {
-            formData.append(key, String(value));
-          }
-        });
-        formData.append("image", imageFile);
-        // Sécurité : si jamais le token n'est pas passé ci-dessus
-        if (!formData.has("turnstileToken") && turnstileToken) {
-          formData.append("turnstileToken", turnstileToken);
-        }
-        console.log('[AnalyzeClient] POST /api/analyze (FormData)', formData, imageFile);
-        response = await fetch("/api/analyze", {
-          method: "POST",
-          body: formData,
-        });
-      } else {
-        console.log('[AnalyzeClient] POST /api/analyze (JSON)', requestBody);
-        response = await fetch("/api/analyze", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(requestBody),
-        });
-      }
+      // Envoi toujours en JSON, plus d'image pour analyse de message
+      console.log('[AnalyzeClient] POST /api/analyze (JSON)', requestBody);
+      response = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(requestBody),
+      });
 
       const rawData: unknown = await response.json().catch(() => null);
 
@@ -2700,8 +2675,6 @@ export default function AnalyzeClient(): React.JSX.Element {
             onFieldChange={setField}
             onBodyChange={handleMainValueChange}
             hasError={isError}
-            imageFile={imageFile}
-            onImageChange={setImageFile}
             {...sharedFormProps}
           />
         );
@@ -2749,137 +2722,115 @@ export default function AnalyzeClient(): React.JSX.Element {
   }, [
     form,
     isError,
-    sharedFormProps,
-    setField,
-    handleMainValueChange,
-    handleEmailLinksChange,
-    handleSiretCompanyChange,
-  ]);
-
-  // ─── Rendu ──────────────────────────────────────────────────────────────────
-
-  return (
-    <MainLayout>
-      <div className="bg-slate-100 min-h-screen">
-        {/* Hero */}
-        <section className="bg-white border-b-4 border-slate-200 py-10">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
-            <h1 className="text-3xl sm:text-4xl font-black text-slate-900 leading-tight">
-              Vérifier un contenu suspect
-            </h1>
-            <p className="text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed">
-              Notre IA analyse en priorité votre contenu, renforcée par des
-              règles de détection spécialisées. Les numéros SIRET/SIREN sont
-              vérifiés en temps réel dans le répertoire SIRENE officiel.
-            </p>
-            <p className="text-base text-slate-400">
-              Gratuit · Confidentiel · Sans inscription
-            </p>
-          </div>
-        </section>
-
-        {/* Formulaire */}
-        <section className="py-10" aria-label="Formulaire d'analyse">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="bg-white border-2 border-slate-200 overflow-hidden rounded-2xl shadow-sm">
-              <div className="p-6 bg-slate-50 border-b-2 border-slate-200">
-                <TypeSelector
-                  value={form.analysisType}
-                  onChange={handleTypeChange}
-                />
-              </div>
-
-              <div className="p-6 space-y-6">
-                {renderedForm}
-
-                {error !== null && (
-                  <div
-                    role="alert"
-                    className="flex items-start gap-4 p-5 bg-red-50 border-2 border-red-300 rounded-2xl"
-                  >
-                    <span className="text-3xl shrink-0" aria-hidden="true">
-                      ❌
-                    </span>
-                    <div>
-                      <p className="text-lg font-bold text-red-900">
-                        Une erreur s&apos;est produite
-                      </p>
-                      <p className="text-base text-red-700 mt-1">{error}</p>
-                    </div>
-                  </div>
-                )}
-
-                <div className="space-y-4">
-                  <CloudflareTurnstile
-                    key={turnstileWidgetKey}
-                    onSuccess={(token) => setTurnstileToken(token)}
-                    onExpire={() => setTurnstileToken("")}
-                  />
-                </div>
-
-                <div className="flex justify-center pt-2">
-                  <Button
-                    onClick={handleAnalyze}
-                    variant="primary"
-                    size="lg"
-                    isLoading={status === "loading"}
-                    disabled={status === "loading"}
-                    aria-busy={status === "loading"}
-                  >
-                    {status === "loading" ? (
-                      <span className="flex items-center gap-3 text-xl font-black py-1">
-                        <svg
-                          className="animate-spin h-6 w-6"
-                          xmlns="http://www.w3.org/2000/svg"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          aria-hidden="true"
-                        >
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          />
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                          />
-                        </svg>
-                        Analyse en cours… Patientez
-                      </span>
-                    ) : (
-                      <span className="flex items-center gap-3 text-xl font-black py-1">
-                        <span aria-hidden="true">🔍</span> Analyser maintenant
-                      </span>
-                    )}
-                  </Button>
-                </div>
-              </div>
-
-              <p className="p-4 text-sm text-slate-500 border-t text-center border-slate-200 bg-slate-50">
-                Toutes les recherches sont anonymes et confidentielles. Nous ne
-                stockons aucune donnée personnelle identifiable. Les analyses
-                utilisent également des données publiques fournies par le
-                gouvernement (ex. : données SIREN / SIRET) ainsi que des listes
-                de menaces connues (ex. : URL de phishing référencées par les
-                autorités).
-              </p>
-            </div>
-
-            {/* Résultat */}
-            {status === "success" && result !== null && (
-              <div ref={resultRef} className="mt-6 space-y-6">
-                <AnalysisResultCard result={result} onCopy={handleCopyResult} />
-                {copied && (
-                  <output className="text-center text-base text-green-700 font-semibold">
-                    ✅ Résultat copié dans le presse-papiers
-                  </output>
-                )}
-              </div>
+    const MessageForm = memo(function MessageForm({
+      fields,
+      body,
+      onFieldChange,
+      onBodyChange,
+      value,
+      onChange,
+      hasError,
+      enriched,
+      onEnrichedChange,
+    }: MessageFormProps) {
+      return (
+        <div className="space-y-6">
+          <FormField
+            label="Collez le message ici"
+            htmlFor="input-message"
+            hint="Copiez le message suspect reçu (SMS, WhatsApp, Messenger, etc.)"
+            required
+          >
+            <TextArea
+              id="input-message"
+              value={value}
+              onChange={onChange}
+              placeholder="Exemple : Bonjour, c'est votre banque..."
+              hasError={hasError}
+            />
+          </FormField>
+          <FormField
+            label="Sur quelle application ?"
+            htmlFor="msg-platform"
+            hint="D'où vient ce message ?"
+          >
+            <Select
+              id="msg-platform"
+              value={fields.platform ?? ""}
+              onChange={(v) => {
+                onFieldChange("platform", v);
+              }}
+              options={PLATFORM_OPTIONS}
+            />
+          </FormField>
+          <FormField
+            label="Le texte du message"
+            htmlFor="msg-body"
+            hint="Copiez le message tel quel, même avec les fautes"
+            required
+          >
+            <TextArea
+              id="msg-body"
+              value={body}
+              onChange={onBodyChange}
+              rows={6}
+              placeholder="Bonjour ! J'ai vu votre annonce. Pouvez-vous me contacter au plus vite…"
+              hasError={hasError}
+            />
+          </FormField>
+          <PrecisionPanel>
+            <FormField
+              label="Cette personne prétend être…"
+              htmlFor="msg-claimed-identity"
+            >
+              <Select
+                id="msg-claimed-identity"
+                value={enriched.claimedIdentity ?? ""}
+                onChange={(v) => {
+                  onEnrichedChange("claimedIdentity", v);
+                }}
+                options={CLAIMED_IDENTITY_OPTIONS}
+              />
+            </FormField>
+            <FormField
+              label="Que vous demande-t-on ?"
+              htmlFor="msg-action-requested"
+            >
+              <Select
+                id="msg-action-requested"
+                value={enriched.actionRequested ?? ""}
+                onChange={(v) => {
+                  onEnrichedChange("actionRequested", v);
+                }}
+                options={ACTION_REQUESTED_OPTIONS}
+              />
+            </FormField>
+            <FormField
+              label="Y a-t-il un sentiment d'urgence ?"
+              htmlFor="msg-urgency"
+            >
+              <Select
+                id="msg-urgency"
+                value={enriched.urgencyLevel ?? ""}
+                onChange={(v) => {
+                  onEnrichedChange("urgencyLevel", v);
+                }}
+                options={URGENCY_OPTIONS}
+              />
+            </FormField>
+            <FormField
+              label="Comment ce contact a-t-il commencé ?"
+              htmlFor="msg-how-received"
+            >
+              <Select
+                id="msg-how-received"
+                value={enriched.howReceived ?? ""}
+                onChange={(v) => {
+                  onEnrichedChange("howReceived", v);
+                }}
+                options={HOW_RECEIVED_OPTIONS}
+              />
+            </FormField>
             )}
           </div>
         </section>
