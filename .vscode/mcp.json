@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "Sentry": {
+      "url": "https://mcp.sentry.dev/mcp/anti-pepins/anti_pepins",
+      "type": "http"
+    }
+  }
+}
