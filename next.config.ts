@@ -38,6 +38,9 @@ function buildContentSecurityPolicy(): string {
 }
 
 const contentSecurityPolicy = buildContentSecurityPolicy();
+const sentryOrg = process.env.SENTRY_ORG?.trim() || "anti-pepins";
+const sentryProject = process.env.SENTRY_PROJECT?.trim() || "anti_pepins";
+const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN?.trim();
 
 const nextConfig: NextConfig = {
   //output: 'export',
@@ -100,9 +103,11 @@ export default withSentryConfig(withBotId(nextConfig), {
   // For all available options, see:
   // https://www.npmjs.com/package/@sentry/webpack-plugin#options
 
-  org: "anti-pepins",
+  org: sentryOrg,
 
-  project: "anti_pepins",
+  project: sentryProject,
+
+  authToken: sentryAuthToken,
 
   // Only print logs for uploading source maps in CI
   silent: !process.env.CI,
@@ -112,6 +117,8 @@ export default withSentryConfig(withBotId(nextConfig), {
 
   // Upload a larger set of source maps for prettier stack traces (increases build time)
   widenClientFileUpload: true,
+
+  disableLogger: true,
 
   // Route browser requests to Sentry through a Next.js rewrite to circumvent ad-blockers.
   // This can increase your server load as well as your hosting bill.
