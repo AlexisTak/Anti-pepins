@@ -1229,7 +1229,7 @@ export default function AdminPage() {
                         <tr className="border-b border-slate-200 text-slate-500">
                           <th className="px-4 py-3">Type</th>
                           <th className="px-4 py-3">Valeur</th>
-                          <th className="px-4 py-3">Types d&apos;arnaque</th>
+                          <th className="px-4 py-3">Types d&apos;Escroquerie</th>
                           <th className="px-4 py-3">Signalé</th>
                           <th className="px-4 py-3">Date</th>
                         </tr>

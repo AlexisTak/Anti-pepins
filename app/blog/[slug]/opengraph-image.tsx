@@ -42,8 +42,8 @@ export default async function OpenGraphImage({ params }: Readonly<OgImageProps>)
   const { slug } = await params
   const post = await client.fetch<OgPost | null>(OG_POST_QUERY, { slug })
 
-  const title = post?.title ?? 'Alerte arnaque'
-  const excerpt = (post?.excerpt ?? 'Conseils et reflexes pour reconnaitre cette arnaque et s en proteger.').slice(0, 140)
+  const title = post?.title ?? 'Alerte Escroquerie'
+  const excerpt = (post?.excerpt ?? 'Conseils et reflexes pour reconnaitre cette Escroquerie et s en proteger.').slice(0, 140)
   const eyebrow = [post?.category, post?.scamType?.replaceAll('_', ' ')].filter(Boolean).join(' • ') || 'Blog Anti-Pepins'
   const level = post?.dangerLevel ? DANGER_LABELS[post.dangerLevel] : 'Vigilance'
   const levelColors = {

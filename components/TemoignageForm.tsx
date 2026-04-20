@@ -20,7 +20,7 @@ type FieldErrors = Partial<Record<
 
 const ClientSchema = z.object({
   email:        z.union([z.string().email(), z.literal('')]).optional(),
-  scamType:     z.string().min(1, 'Veuillez sélectionner un type d\'arnaque'),
+  scamType:     z.string().min(1, 'Veuillez sélectionner un type d\'Escroquerie'),
   incidentDate: z.string().min(1, 'La date est requise').refine(
     (v) => {
       const d = new Date(v);
@@ -34,15 +34,15 @@ const ClientSchema = z.object({
 // ─── Options ──────────────────────────────────────────────────────────────────
 
 const SCAM_TYPE_OPTIONS = [
-  { value: '',              label: 'Sélectionnez le type d\'arnaque *' },
+  { value: '',              label: 'Sélectionnez le type d\'Escroquerie *' },
   { value: 'phishing',     label: 'Hameçonnage (Phishing)' },
-  { value: 'romance',      label: 'Arnaque sentimentale' },
+  { value: 'romance',      label: 'Escroquerie sentimentale' },
   { value: 'fake-shop',    label: 'Faux site e-commerce' },
-  { value: 'investment',   label: 'Arnaque à l\'investissement' },
+  { value: 'investment',   label: 'Escroquerie à l\'investissement' },
   { value: 'tech-support', label: 'Faux support technique' },
   { value: 'sms-livraison',label: 'SMS de livraison' },
   { value: 'lottery',      label: 'Loterie / Gain frauduleux' },
-  { value: 'fake-job',     label: 'Arnaque à l\'emploi' },
+  { value: 'fake-job',     label: 'Escroquerie à l\'emploi' },
   { value: 'identity',     label: 'Usurpation d\'identité' },
   { value: 'harassment',   label: 'Harcèlement' },
   { value: 'autre',        label: 'Autre' },
@@ -138,7 +138,7 @@ export function TemoignageForm({ onSuccess }: TemoignageFormProps): React.JSX.El
     <div id="temoignage-form" className="bg-white border-2 border-slate-900 shadow-[4px_4px_0_0_#171717] p-6 sm:p-8">
       <h2 className="text-2xl font-bold text-slate-900 mb-2">Partager votre témoignage</h2>
       <p className="text-slate-600 mb-6">
-        Votre expérience peut aider d&apos;autres personnes à éviter cette arnaque.
+        Votre expérience peut aider d&apos;autres personnes à éviter cette Escroquerie.
         Tous les champs sont obligatoires.
       </p>
 
@@ -176,10 +176,10 @@ export function TemoignageForm({ onSuccess }: TemoignageFormProps): React.JSX.El
           <p className="text-xs text-slate-500 mt-1">Votre email ne sera pas publié avec votre témoignage</p>
         </div>
 
-        {/* Type d'arnaque */}
+        {/* Type d'Escroquerie */}
         <div>
           <label htmlFor="temoignage-scam-type" className="block text-sm font-semibold text-slate-700 mb-2">
-            Type d&apos;arnaque *
+            Type d&apos;Escroquerie *
           </label>
           <Select
             id="temoignage-scam-type"
@@ -222,7 +222,7 @@ export function TemoignageForm({ onSuccess }: TemoignageFormProps): React.JSX.El
             value={content}
             onChange={setContent}
             rows={8}
-            placeholder="Décrivez ce qui s'est passé : comment avez-vous été contacté(e), ce qui vous a mis la puce à l'oreille, comment l'arnaque a été découverte..."
+            placeholder="Décrivez ce qui s'est passé : comment avez-vous été contacté(e), ce qui vous a mis la puce à l'oreille, comment l'Escroquerie a été découverte..."
             aria-describedby="content-counter"
             required
           />

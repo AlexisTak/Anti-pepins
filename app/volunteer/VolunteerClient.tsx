@@ -22,7 +22,7 @@ const BENEFITS = [
   {
     icon: '📚',
     title: 'Formations gratuites',
-    description: 'Accès à des ressources et formations pour mieux reconnaître et combattre les arnaques.',
+    description: 'Accès à des ressources et formations pour mieux reconnaître et combattre les Escroqueries.',
   },
   {
     icon: '🤝',
@@ -154,7 +154,7 @@ export default function VolunteerClient(): React.JSX.Element {
             Devenez Bénévole
           </h1>
           <p className="text-lg text-slate-600 leading-relaxed">
-            Rejoignez notre équipe de bénévoles engagés dans la lutte contre les arnaques.
+            Rejoignez notre équipe de bénévoles engagés dans la lutte contre les Escroqueries.
             Aidez les victimes potentielles en temps réel via notre chat support et participez
             à la protection de notre communauté.
           </p>
@@ -254,7 +254,7 @@ export default function VolunteerClient(): React.JSX.Element {
                 value={formData.experience}
                 onChange={handleChange}
                 className="w-full px-4 py-3 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                placeholder="Avez-vous une expérience en support client, modération ou lutte contre les arnaques ?"
+                placeholder="Avez-vous une expérience en support client, modération ou lutte contre les Escroqueries ?"
                 rows={3}
                 disabled={isSubmitting}
               />

@@ -2,7 +2,7 @@
 
 Merci de vouloir contribuer à ce projet associatif ! 🛡️
 
-Anti-Pépins est une plateforme française d'aide aux victimes d'arnaques en ligne,
+Anti-Pépins est une plateforme française d'aide aux victimes d'Escroqueries en ligne,
 développée et maintenue par un collectif bénévole.
 
 ## Prérequis
@@ -74,7 +74,7 @@ npm run types:supabase  # régénérer types/supabase.ts depuis le schéma Supab
 ## Architecture résumée
 
 ```
-lib/analyzer/     — moteur anti-arnaque (regex + IA Mistral)
+lib/analyzer/     — moteur anti-Escroquerie (regex + IA Mistral)
 lib/ratelimit/    — rate limiting Upstash Redis
 lib/api-helpers.ts — sanitize, headers, json helper partagés
 app/api/          — routes Next.js (analyze, report, contact, temoignage, chat)

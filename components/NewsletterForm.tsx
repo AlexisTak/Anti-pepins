@@ -82,7 +82,7 @@ export function NewsletterForm() {
     <div className="newsletter-form">
       <h3 className="text-lg font-semibold mb-4">Abonnez-vous à notre newsletter</h3>
       <p className="text-sm text-gray-600 mb-4">
-        Recevez les dernières mises à jour sur les arnaques et les conseils de sécurité directement dans votre boîte mail.
+        Recevez les dernières mises à jour sur les Escroqueries et les conseils de sécurité directement dans votre boîte mail.
       </p>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">

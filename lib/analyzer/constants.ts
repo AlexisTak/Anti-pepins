@@ -34,7 +34,7 @@ export const SEVERITY_SCORES = {
   low:       3,
 } as const;
 
-// ─── Types d'arnaque valides ──────────────────────────────────────────────────
+// ─── Types d'Escroquerie valides ──────────────────────────────────────────────────
 
 export const VALID_SCAM_TYPES = new Set<ScamType>([
   "phishing", "fake-website", "scam-call", "investment", "romance",
@@ -107,7 +107,7 @@ export const DISPOSABLE_EMAIL_DOMAINS = new Set([
   "mailsac.com", "mailtemp.net", "jetable.org", "tempomail.fr",
 ]);
 
-// ─── Domaines connus d'arnaque ────────────────────────────────────────────────
+// ─── Domaines connus d'Escroquerie ────────────────────────────────────────────────
 
 export const KNOWN_SCAM_DOMAINS = new Set([
   // Homoglyphes de grandes marques
@@ -142,23 +142,23 @@ export const KNOWN_SCAM_DOMAINS = new Set([
   "verification-required.com", "update-account.com",
 ]);
 
-// ─── Descriptions des types d'arnaque ────────────────────────────────────────
+// ─── Descriptions des types d'Escroquerie ────────────────────────────────────────
 
 export const SCAM_TYPE_DESCRIPTIONS: Readonly<Record<ScamType, string>> = {
   "phishing":           "Tentative de vol d'informations personnelles via un faux site ou email",
   "fake-website":       "Site web frauduleux conçu pour tromper les visiteurs",
-  "scam-call":          "Arnaque par appel téléphonique",
-  "investment":         "Arnaque à l'investissement ou trading frauduleux",
-  "romance":            "Arnaque sentimentale (brouteur)",
+  "scam-call":          "Escroquerie par appel téléphonique",
+  "investment":         "Escroquerie à l'investissement ou trading frauduleux",
+  "romance":            "Escroquerie sentimentale (brouteur)",
   "social-engineering": "Manipulation psychologique pour obtenir des informations",
   "tech-support":       "Faux support technique visant à accéder à votre appareil",
-  "fake-delivery":      "Arnaque aux faux colis ou livraisons",
-  "brouteur":           "Arnaque de type 'brouteur' (arnaque sentimentale ou financière)",
-  "lottery":            "Arnaque à la loterie ou à l'héritage",
-  "crypto-scam":        "Arnaque liée aux cryptomonnaies",
+  "fake-delivery":      "Escroquerie aux faux colis ou livraisons",
+  "brouteur":           "Escroquerie de type 'brouteur' (Escroquerie sentimentale ou financière)",
+  "lottery":            "Escroquerie à la loterie ou à l'héritage",
+  "crypto-scam":        "Escroquerie liée aux cryptomonnaies",
   "impersonation":      "Usurpation d'identité d'une personne ou organisation connue",
   "fake-company":       "Fausse entreprise ou société fictive",
-  "unknown":            "Type d'arnaque non identifié",
+  "unknown":            "Type d'Escroquerie non identifié",
 } as const;
 
 // ─── Recommandations par niveau de risque ─────────────────────────────────────
@@ -191,24 +191,24 @@ export const RECOMMENDATIONS: Readonly<Record<RiskLevel, { text: string; actions
     ],
   },
   dangerous: {
-    text: "Risque élevé. Ce contenu présente de forts indices d'arnaque.",
+    text: "Risque élevé. Ce contenu présente de forts indices d'Escroquerie.",
     actions: [
       "Ne répondez surtout pas",
       "Bloquez l'expéditeur",
       "Ne cliquez sur aucun lien",
       "Signalez immédiatement ce contenu",
       "Conservez une copie comme preuve",
-      "Prévenez vos proches si c'est une arnaque connue",
+      "Prévenez vos proches si c'est une Escroquerie connue",
     ],
   },
   critical: {
-    text: "Danger critique ! Ce contenu est très probablement une arnaque.",
+    text: "Danger critique ! Ce contenu est très probablement une Escroquerie.",
     actions: [
       "SUPPRIMEZ ce message immédiatement",
       "BLOQUEZ l'expéditeur",
       "NE CLIQUEZ SUR AUCUN LIEN",
       "NE FOURNISSEZ AUCUNE INFORMATION",
-      "SIGNALEZ aux autorités (Signal-Arnaques, Pharos)",
+      "SIGNALEZ aux autorités (Signal-Escroqueries, Pharos)",
       "Si vous avez déjà répondu, contactez votre banque",
       "Portez plainte si vous avez subi un préjudice",
     ],

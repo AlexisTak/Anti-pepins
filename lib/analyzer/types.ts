@@ -1,6 +1,6 @@
 /**
  * @file types.ts
- * Source unique de vérité pour tous les types du système anti-arnaque.
+ * Source unique de vérité pour tous les types du système anti-Escroquerie.
  */
 
 // ─── Primitives métier ────────────────────────────────────────────────────────

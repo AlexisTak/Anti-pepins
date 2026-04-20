@@ -7,7 +7,7 @@
  * ─────────────────────────────────────────────────────────────────────────────
  *  1. L'IA est le signal principal. Quand elle est confiante (≥ 70 %),
  *     son verdict est quasi-définitif et les regex ne servent qu'à enrichir
- *     les détails (triggers, types d'arnaque).
+ *     les détails (triggers, types d'Escroquerie).
  *
  *  2. Quand l'IA est incertaine (confiance 30–69 %), les regex entrent en jeu
  *     comme renfort : leur score peut faire monter ou descendre le verdict final.
@@ -82,7 +82,7 @@ const WEIGHTS_NO_AI = {
   structural: 0.35,
 } as const;
 
-// ─── Correspondances trigger → type d'arnaque ─────────────────────────────────
+// ─── Correspondances trigger → type d'Escroquerie ─────────────────────────────────
 
 const TRIGGER_TO_SCAM: Readonly<Record<string, ScamType>> = {
   "domain-spoofing":          "phishing",
@@ -257,7 +257,7 @@ function computeRawScore(
   return computeScoreAiMid(regexScore, aiResult, structuralScore);
 }
 
-// ─── Fusion des types d'arnaque ───────────────────────────────────────────────
+// ─── Fusion des types d'Escroquerie ───────────────────────────────────────────────
 
 function mergeScamTypes(
   triggers: RegexResult["triggers"],
@@ -400,7 +400,7 @@ function buildAiVerdict(
       confidence: aiResult.confidence,
       text:
         `L'IA estime à ${aiResult.confidence}% de confiance que ce contenu correspond à ` +
-        `une arnaque de type "${scamDesc}".`,
+        `une Escroquerie de type "${scamDesc}".`,
     } satisfies AnalysisResult["aiVerdict"];
   }
 
@@ -410,7 +410,7 @@ function buildAiVerdict(
       scamType:   "unknown",
       confidence: aiResult.confidence,
       text:
-        `L'IA ne détecte pas d'arnaque spécifique ` +
+        `L'IA ne détecte pas d'Escroquerie spécifique ` +
         `(${aiResult.confidence}% de confiance).`,
     } satisfies AnalysisResult["aiVerdict"];
   }
@@ -434,7 +434,7 @@ function buildAiVerdict(
  * @param aiResult       Résultat IA, ou null si non disponible
  * @param inputType      Type de contenu analysé
  * @param inputValue     Valeur brute (sera masquée selon le type)
- * @param extraScamTypes Types d'arnaque issus d'analyses spécialisées
+ * @param extraScamTypes Types d'Escroquerie issus d'analyses spécialisées
  */
 export function calculateFinalScore(
   regexResult: RegexResult,
@@ -477,7 +477,7 @@ export function calculateFinalScore(
 // ─── Exports utilitaires ──────────────────────────────────────────────────────
 
 export function getScamTypeDescription(type: ScamType): string {
-  return SCAM_TYPE_DESCRIPTIONS[type] ?? "Type d'arnaque non documenté";
+  return SCAM_TYPE_DESCRIPTIONS[type] ?? "Type d'Escroquerie non documenté";
 }
 
 export function getRecommendations(

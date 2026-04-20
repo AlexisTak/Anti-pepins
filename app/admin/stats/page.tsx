@@ -92,7 +92,7 @@ export default function StatsPage() {
           </div>
 
           <div className="bg-white rounded-lg p-6 shadow-sm border border-slate-200">
-            <div className="text-sm text-slate-600 mb-2">Arnaques détectées</div>
+            <div className="text-sm text-slate-600 mb-2">Escroqueries détectées</div>
             <div className="text-4xl font-bold text-red-600">{stats.scamCount}</div>
             <div className="text-xs text-red-500 mt-2">{scamPercentage}% des analyses</div>
           </div>
@@ -109,11 +109,11 @@ export default function StatsPage() {
           <h2 className="text-lg font-semibold mb-6 text-slate-900">Résumé</h2>
           <div className="space-y-4">
             <div className="flex items-center justify-between py-3 border-b border-slate-100">
-              <span className="text-slate-700">Oui, c&apos;est une arnaque</span>
+              <span className="text-slate-700">Oui, c&apos;est une Escroquerie</span>
               <span className="font-semibold text-red-600">{stats.scamCount}</span>
             </div>
             <div className="flex items-center justify-between py-3 border-b border-slate-100">
-              <span className="text-slate-700">Non, ce n&apos;est pas une arnaque</span>
+              <span className="text-slate-700">Non, ce n&apos;est pas une Escroquerie</span>
               <span className="font-semibold text-green-600">{nonScamCount}</span>
             </div>
             <div className="flex items-center justify-between py-3">

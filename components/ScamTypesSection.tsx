@@ -4,7 +4,7 @@ import { useState, useLayoutEffect } from 'react';
 import { SectionHeader } from '@/components/layout';
 import { reportTypes } from '@/lib/scam-types';
 
-// Les 3 arnaques les plus fréquentes affichées par défaut
+// Les 3 Escroqueries les plus fréquentes affichées par défaut
 const commonScamIds = new Set(['phishing', 'romance', 'investment']);
 
 export default function ScamTypesSection() {
@@ -27,8 +27,8 @@ export default function ScamTypesSection() {
   return (
     <section className="py-12 bg-white">
       <SectionHeader
-        title="Voici les types d'arnaque que vous pouriez subir"
-        subtitle="Les 3 arnaques les plus fréquentes sont affichées par défaut"
+        title="Voici les types d'Escroquerie que vous pouriez subir"
+        subtitle="Les 3 Escroqueries les plus fréquentes sont affichées par défaut"
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 transition-all duration-600">
@@ -81,7 +81,7 @@ export default function ScamTypesSection() {
             ) : (
               <>
                 {' '}
-                {'Voir tous les types d\u0027arnaques (' + reportTypes.length + ')'}
+                {'Voir tous les types d\u0027Escroqueries (' + reportTypes.length + ')'}
               </>
             )}
           </button>

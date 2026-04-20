@@ -147,7 +147,7 @@ INSERT INTO public.quiz_questions (id, quiz_id, question_text, explanation, ques
 SELECT
   '550e8400-e29b-41d4-a716-446655440041'::uuid,
   id,
-  'Les arnaqueurs se font-ils passer pour des autorités?',
+  'Les Escroquerieurs se font-ils passer pour des autorités?',
   'Oui, souvent (police, banque, support technique, impôts)',
   4
 FROM public.quizzes WHERE title = 'Introduction à l''Ingénierie Sociale' AND difficulty = 'beginner' LIMIT 1;

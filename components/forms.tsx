@@ -56,8 +56,8 @@ const SCAM_TYPE_OPTIONS: readonly { value: ScamType; label: string }[] = [
   { value: 'fake-website',         label: 'Site web frauduleux' },
   { value: 'scam-call',            label: 'Appel frauduleux' },
   { value: 'social-engineering',   label: 'Ingénierie sociale' },
-  { value: 'investment',           label: "Arnaque à l'investissement" },
-  { value: 'romance',              label: 'Arnaque sentimentale' },
+  { value: 'investment',           label: "Escroquerie à l'investissement" },
+  { value: 'romance',              label: 'Escroquerie sentimentale' },
   { value: 'tech-support',         label: 'Support technique frauduleux' },
   { value: 'other',                label: 'Autre' },
 ] as const;
@@ -85,7 +85,7 @@ export function SearchForm({ searchTerm, onSearchChange, onSearchSubmit }: Searc
         <div className="flex-1">
           <Input
             type="text"
-            placeholder="Rechercher par mot-clé, URL, type d'arnaque…"
+            placeholder="Rechercher par mot-clé, URL, type d'Escroquerie…"
             value={searchTerm}
             onChange={onSearchChange}
           />

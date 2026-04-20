@@ -132,7 +132,7 @@ const EMAIL_PATTERNS: readonly PatternDef[] = [
     type: "suspicious-email-tld",
   },
   {
-    // Mots-clés d'arnaque dans la partie locale ou le domaine — avec limites de mot
+    // Mots-clés d'Escroquerie dans la partie locale ou le domaine — avec limites de mot
     re: /\b(?:winner|l[0o]ttery|jackp[0o]t|inheritance|urgen[ct]|v[e3]rify|suspendu|bl[0o]cked|n[0o]r[eé]ply|n[0o]-reply|d[0o]n[0o]treply)\b/i,
     severity: "medium",
     description: "Mot-clé frauduleux dans l'email",
@@ -200,17 +200,17 @@ const MESSAGE_PATTERNS: readonly PatternDef[] = [
     type: "crypto-investment",
   },
   {
-    // Investissement garanti (arnaque financière)
+    // Investissement garanti (Escroquerie financière)
     re: /\binvestissement\s+g[a@]r[a@]nti\b/gi,
     severity: "high",
-    description: "Investissement garanti (arnaque probable)",
+    description: "Investissement garanti (Escroquerie probable)",
     type: "investment",
   },
   {
     // Sans risque dans contexte financier
     re: /\bs[a@]ns\s+risque\b/gi,
     severity: "medium",
-    description: "Promesse sans risque (arnaque probable)",
+    description: "Promesse sans risque (Escroquerie probable)",
     type: "investment",
   },
   {
@@ -245,42 +245,42 @@ const MESSAGE_PATTERNS: readonly PatternDef[] = [
     // Support technique — étendu
     re: /\b(supp[0o]rt technique|virus d[eé3]tect[eé3]|[0o]rdin[a@]teur infect[eé3]|[a@]ppelez m[a@]inten[a@]nt|num[eé3]r[0o] d'[a@]ssist[a@]nce|v[0o]tre [0o]rdin[a@]teur est bl[o0]qu[eé]|[a@]lerte de s[eé3]curit[eé3]|micr[0o]s[0o]ft supp[0o]rt|[a@]pple supp[0o]rt|erreur #)\b/gi,
     severity: "high",
-    description: "Arnaque support technique",
+    description: "Escroquerie support technique",
     type: "tech-support",
   },
   {
     // Support technique français — marques et opérateurs (renforcement faux négatifs)
     re: /\bsupp[0o]rt\s+(?:micr[0o]s[0o]ft|[a@]pple|g[0o]{2}gle|[0o]r[a@]nge|sfr|free|b[0o]uygu[e3]s)\b/gi,
     severity: "high",
-    description: "Arnaque support technique (marque ciblée)",
+    description: "Escroquerie support technique (marque ciblée)",
     type: "tech-support",
   },
   {
     // Virus/infection détecté (tech-support)
     re: /\bvirus\s+(?:d[eé3]tect[eé3]|tr[0o]uv[eé3]|identifi[eé3])\b/gi,
     severity: "high",
-    description: "Arnaque support technique (virus détecté)",
+    description: "Escroquerie support technique (virus détecté)",
     type: "tech-support",
   },
   {
     // Ordinateur/PC/appareil infecté (tech-support)
     re: /\bv[0o]tre\s+(?:[0o]rdin[a@]teur|pc|[a@]pp[a@]reil)\s+(?:est\s+)?(?:infect[eé3]|c[0o]mpr[0o]mis|pir[a@]t[eé3])\b/gi,
     severity: "high",
-    description: "Arnaque support technique (appareil compromis)",
+    description: "Escroquerie support technique (appareil compromis)",
     type: "tech-support",
   },
   {
     // Ne fermez/éteignez pas (tech-support — maintien de panique)
     re: /\bne\s+(?:fermez?|[eé3]teignez?)\s+pas\b/gi,
     severity: "high",
-    description: "Arnaque support technique (instruction de panique)",
+    description: "Escroquerie support technique (instruction de panique)",
     type: "tech-support",
   },
   {
     // Appelez maintenant/immédiatement (tech-support urgence)
     re: /\b[a@]ppelez?\s+(?:m[a@]inten[a@]nt|imm[eé3]di[a@]tement|t[0o]ut\s+de\s+suite)\b/gi,
     severity: "high",
-    description: "Arnaque support technique (appel d'urgence)",
+    description: "Escroquerie support technique (appel d'urgence)",
     type: "tech-support",
   },
   {
@@ -326,17 +326,17 @@ const MESSAGE_PATTERNS: readonly PatternDef[] = [
     type: "otp-theft",
   },
   {
-    // Arnaque au CPF (compte personnel de formation)
+    // Escroquerie au CPF (compte personnel de formation)
     re: /\b(?:cpf\b|c[o0]mpte\s+pers[o0]nnel\s+de\s+f[o0]rm[a@]ti[o0]n|f[o0]rm[a@]ti[o0]n\s+gr[a@]tuite|fin[a@]ncement\s+cpf|v[o0]s\s+dr[o0]its?\s+cpf|cpf\s+(?:v[a@]\s+)?expir[e3]|cr[eé3]dit\s+f[o0]rm[a@]ti[o0]n\s+(?:dispon|expir))\b/gi,
     severity: "medium",
-    description: "Arnaque au CPF (formation factice)",
+    description: "Escroquerie au CPF (formation factice)",
     type: "cpf-scam",
   },
   {
-    // Arnaque au faux remboursement (CPAM, impôts, sécurité sociale)
+    // Escroquerie au faux remboursement (CPAM, impôts, sécurité sociale)
     re: /\b(?:remb[o0]ursement\s+(?:de\s+)?(?:tr[o0]p[- ]per[cç]u|de\s+l['']imp[oô]t|de\s+la\s+s[é]cu|en\s+att[é3]nte)|v[o0]us\s+(?:b[é]n[é]fici[é3]z|[a@]vez\s+dr[o0]it)\s+[a@]?\s*un\s+remb[o0]ursement|r[é]cl[a@]mez?\s+votre\s+remb[o0]ursement|d[é]p[o0]sez?\s+votre\s+demand[é3]\s+de\s+remb[o0]ursement)\b/gi,
     severity: "high",
-    description: "Arnaque au faux remboursement",
+    description: "Escroquerie au faux remboursement",
     type: "fake-refund",
   },
   {
@@ -357,7 +357,7 @@ const MESSAGE_PATTERNS: readonly PatternDef[] = [
     // QR code scam
     re: /\b(?:scannez?\s+(?:ce\s+)?qr|scanner?\s+le\s+qr|flashez?\s+ce\s+code|paiement\s+par\s+qr|qr\s+code\s+de\s+paiement)\b/gi,
     severity: "medium",
-    description: "Arnaque par QR code",
+    description: "Escroquerie par QR code",
     type: "qr-scam",
   },
   {
@@ -368,31 +368,31 @@ const MESSAGE_PATTERNS: readonly PatternDef[] = [
     type: "fake-invoice",
   },
   {
-    // Arnaque à l'emploi
+    // Escroquerie à l'emploi
     re: /\b(?:travail\s+[aà]\s+domicile|emploi\s+facile|revenus?\s+compl[eé3]mentaires?|commission\s+garantie|saisie\s+de\s+donn[eé3]es|client\s+myst[eè3]re|myst[eè3]re\s+shopper|testeur\s+de\s+produits|gagner\s+de\s+l'argent\s+facilement)\b/gi,
     severity: "medium",
-    description: "Arnaque à l'emploi / travail facile",
+    description: "Escroquerie à l'emploi / travail facile",
     type: "employment-scam",
   },
   {
-    // Arnaque à la location
+    // Escroquerie à la location
     re: /\b(?:loyer\s+tr[eè3]s?\s+bas|caution\s+par\s+mandat|envoyez?\s+la\s+caution|virement\s+avant\s+visite|pas\s+disponible\s+pour\s+la\s+visite|cl[eé3]s?\s+par\s+courrier|nous?\s+sommes?\s+(?:actuellement\s+)?[aà]\s+l'[eé3]tranger)\b/gi,
     severity: "high",
-    description: "Arnaque à la location immobilière",
+    description: "Escroquerie à la location immobilière",
     type: "rental-scam",
   },
   {
-    // Arnaque aux cartes cadeaux
+    // Escroquerie aux cartes cadeaux
     re: /\b(?:carte\s+cadeau|carte\s+(?:itunes|google\s+play|steam|amazon|pcs)|coupon\s+recharge|carte\s+pr[eé3]pay[eé3]e|achetez?\s+des\s+cartes|envoyez?\s+les\s+codes)\b/gi,
     severity: "high",
-    description: "Arnaque aux cartes cadeaux",
+    description: "Escroquerie aux cartes cadeaux",
     type: "gift-card-scam",
   },
   {
     // English scam phrases targeting French users
     re: /\b(?:your\s+account\s+has\s+been|verify\s+your\s+identity|you\s+have\s+won|dear\s+winner|claim\s+your\s+prize|act\s+now|limited\s+time\s+offer|congratulations?\s+you|selected\s+winner|wire\s+transfer|western\s+union)\b/gi,
     severity: "medium",
-    description: "Phrase d'arnaque en anglais ciblant des francophones",
+    description: "Phrase d'Escroquerie en anglais ciblant des francophones",
     type: "english-scam-phrase",
   },
 ] as const;
@@ -415,7 +415,7 @@ const PHONE_PATTERNS: readonly PatternDef[] = [
   {
     re: /^\+(?:876|284|473|268|676|682|809|767|758|246|649)/,
     severity: "high",
-    description: "Indicatif Wangiri (arnaque au rappel surtaxé)",
+    description: "Indicatif Wangiri (Escroquerie au rappel surtaxé)",
     type: "wangiri",
   },
   {

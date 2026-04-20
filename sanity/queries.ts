@@ -232,7 +232,7 @@ export const POSTS_BY_CATEGORY_QUERY = `
   }
 `
 
-// ─── Query : articles par type d'arnaque ─────────────────────────────────────
+// ─── Query : articles par type d'Escroquerie ─────────────────────────────────────
 
 export const POSTS_BY_SCAM_TYPE_QUERY = `
   *[_type == "post" && scamType == $scamType && defined(slug.current)]
@@ -303,7 +303,7 @@ export const AUTHOR_BY_SLUG_QUERY = `
   }
 `
 
-// ─── Query : articles liés (même type d'arnaque, exclu l'article courant) ─────
+// ─── Query : articles liés (même type d'Escroquerie, exclu l'article courant) ─────
 
 export const RELATED_POSTS_QUERY = `
   *[

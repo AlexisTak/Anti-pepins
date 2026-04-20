@@ -6,7 +6,7 @@ import { TestimonialsList } from './TestimonialsList';
 
 export const metadata: Metadata = {
   title: 'Témoignages — Anti-Pépins',
-  description: 'Découvrez les témoignages de personnes qui ont été confrontées à des arnaques en ligne et qui ont choisi de partager leur expérience.',
+  description: 'Découvrez les témoignages de personnes qui ont été confrontées à des Escroqueries en ligne et qui ont choisi de partager leur expérience.',
 };
 
 interface Testimonial {
@@ -31,7 +31,7 @@ const TESTIMONIALS: Testimonial[] = [
     date: '2024-01-15',
     content:
       "J'ai reçu un email qui semblait provenir de ma banque, me demandant de mettre à jour mes informations. Le lien m'a mené à un faux site qui imitait parfaitement celui de ma banque. J'ai saisi mes identifiants et quelques heures plus tard, on a tenté de faire un virement depuis mon compte.",
-    outcome: "J'ai pu bloquer le virement en appelant rapidement ma banque. J'ai signalé l'arnaque sur Anti-Pépins pour prévenir d'autres personnes.",
+    outcome: "J'ai pu bloquer le virement en appelant rapidement ma banque. J'ai signalé l'Escroquerie sur Anti-Pépins pour prévenir d'autres personnes.",
     avatar: '👩',
   },
   {
@@ -39,7 +39,7 @@ const TESTIMONIALS: Testimonial[] = [
     name: 'Jean-Pierre',
     age: 62,
     city: 'Bordeaux',
-    scamType: 'Arnaque sentimentale',
+    scamType: 'Escroquerie sentimentale',
     date: '2024-02-20',
     content:
       "Sur un site de rencontre, j'ai fait la connaissance d'une personne charmante. Après plusieurs semaines de conversation, elle m'a demandé de l'argent pour un billet d'avion afin de venir me voir. J'ai failli envoyer 800€ avant que ma fille ne me mette en garde.",
@@ -67,7 +67,7 @@ const TESTIMONIALS: Testimonial[] = [
     date: '2024-04-05',
     content:
       "Un soi-disant conseiller financier m'a contacté sur LinkedIn pour me proposer un investissement en cryptomonnaie avec des rendements garantis de 20% par mois. J'ai investi 2000€ au début, et les gains affichaient bien sur leur plateforme.",
-    outcome: "Quand j'ai voulu retirer mon argent, on m'a demandé de payer des 'frais de sortie'. C'est là que j'ai compris que c'était une arnaque. La plateforme a fermé peu après.",
+    outcome: "Quand j'ai voulu retirer mon argent, on m'a demandé de payer des 'frais de sortie'. C'est là que j'ai compris que c'était une Escroquerie. La plateforme a fermé peu après.",
     avatar: '👨‍💼',
   },
   {
@@ -79,7 +79,7 @@ const TESTIMONIALS: Testimonial[] = [
     date: '2024-05-12',
     content:
       "J'ai reçu un appel de quelqu'un qui prétendait être de Microsoft. Il m'a dit que mon ordinateur était infecté et qu'il fallait intervenir rapidement. Il m'a demandé de télécharger un logiciel pour qu'il puisse prendre le contrôle de mon PC à distance.",
-    outcome: "J'ai raccroché et j'ai appelé un vrai technicien informatique qui m'a confirmé que c'était une arnaque classique. Mon ordinateur n'avait aucun problème.",
+    outcome: "J'ai raccroché et j'ai appelé un vrai technicien informatique qui m'a confirmé que c'était une Escroquerie classique. Mon ordinateur n'avait aucun problème.",
     avatar: '👩‍🦳',
   },
   {
@@ -103,7 +103,7 @@ const TESTIMONIALS: Testimonial[] = [
     date: '2024-07-22',
     content:
       "J'ai reçu un email m'annonçant que j'avais gagné 500 000€ à une loterie internationale. Pour récupérer mes gains, il fallait payer des 'frais de dossier' de 350€. J'étais tellement excitée que j'ai failli envoyer l'argent.",
-    outcome: "Mon fils m'a expliqué que c'était une arnaque classique. On ne gagne pas à une loterie sans avoir acheté de billet !",
+    outcome: "Mon fils m'a expliqué que c'était une Escroquerie classique. On ne gagne pas à une loterie sans avoir acheté de billet !",
     avatar: '👵',
   },
   {
@@ -144,7 +144,7 @@ export default function TestimonialsPage(): React.JSX.Element {
             </h1>
             <p className="text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
               Ces personnes ont accepté de partager leur expérience pour aider les autres
-              à reconnaître et éviter les arnaques. Leur courage fait la différence.
+              à reconnaître et éviter les Escroqueries. Leur courage fait la différence.
             </p>
           </div>
         </div>
@@ -154,7 +154,7 @@ export default function TestimonialsPage(): React.JSX.Element {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 id="list-heading" className="sr-only">Liste des témoignages</h2>
           <p className="text-sm text-center text-slate-500 mb-6">
-            Nous nous engageons à protéger la vie privée de chacun. Certains témoignages ont été récupérés sur des forums publics uniquement pour illustrer les arnaques.
+            Nous nous engageons à protéger la vie privée de chacun. Certains témoignages ont été récupérés sur des forums publics uniquement pour illustrer les Escroqueries.
           </p>
           <TestimonialsList testimonials={TESTIMONIALS} />
         </div>
@@ -176,7 +176,7 @@ export default function TestimonialsPage(): React.JSX.Element {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <LinkButton href="/report" variant="secondary" size="lg" className="bg-white text-emerald-600 hover:bg-emerald-50">
-              Signaler une arnaque
+              Signaler une Escroquerie
             </LinkButton>
             <LinkButton href="/contact" variant="outline" size="lg" className="border-2 border-white text-white hover:bg-white hover:text-emerald-600">
               Nous contacter

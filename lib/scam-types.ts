@@ -12,7 +12,7 @@ export const reportTypes = [
   {
     id: 'romance',
     icon: '💔',
-    title: 'Arnaque aux sentiments',
+    title: 'Escroquerie aux sentiments',
     description: 'Quelqu\'un crée une relation émotionnelle en ligne pour vous soutirer de l\'argent ou des informations.',
     examples: ['Faux profil sur site de rencontre', 'Demande d\'argent après relation en ligne', 'Chantage affectif'],
     color: 'bg-pink-50',
@@ -22,7 +22,7 @@ export const reportTypes = [
   {
     id: 'investment',
     icon: '📈',
-    title: 'Arnaque à l\'investissement',
+    title: 'Escroquerie à l\'investissement',
     description: 'Promesses de gains financiers rapides ou de rendements exceptionnels qui sont trop beaux pour être vrais.',
     examples: ['Faux trading crypto', 'Investissement immobilier frauduleux', 'Système pyramidal'],
     color: 'bg-green-50',
@@ -32,7 +32,7 @@ export const reportTypes = [
   {
     id: 'fake-job',
     icon: '💼',
-    title: 'Arnaque à l\'emploi',
+    title: 'Escroquerie à l\'emploi',
     description: 'Fausses offres d\'emploi demandant de l\'argent ou des informations personnelles.',
     examples: ['Travail à domicile rémunéré', 'Faux stage avec frais', 'Emploi nécessitant un paiement initial'],
     color: 'bg-blue-50',
@@ -62,7 +62,7 @@ export const reportTypes = [
   {
     id: 'lottery',
     icon: '🎰',
-    title: 'Arnaque à la loterie',
+    title: 'Escroquerie à la loterie',
     description: 'Notification de gain à une loterie à laquelle vous n\'avez jamais participé.',
     examples: ['Faux gain EuroMillions', 'Héritage inattendu', 'Frais de déblocage de fonds'],
     color: 'bg-amber-50',
@@ -92,9 +92,9 @@ export const reportTypes = [
   {
     id: 'other',
     icon: '⚠️',
-    title: 'Autre type d\'arnaque',
-    description: 'Tout autre type de fraude ou d\'arnaque que vous avez rencontrée.',
-    examples: ['Fausse application', 'Arnaque au président', 'Autre'],
+    title: 'Autre type d\'Escroquerie',
+    description: 'Tout autre type de fraude ou d\'Escroquerie que vous avez rencontrée.',
+    examples: ['Fausse application', 'Escroquerie au président', 'Autre'],
     color: 'bg-slate-50',
     borderColor: 'border-slate-200',
     iconColor: 'text-slate-600',

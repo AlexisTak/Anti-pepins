@@ -19,8 +19,8 @@ export default function ResourcesPage(): React.JSX.Element {
             <h2 className="text-2xl font-bold text-slate-900 mb-6">Accès rapide</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[
-                { icon: '🔍', title: 'Analyser un message', desc: 'Vérifiez si ce message est une arnaque', link: '/analyze' },
-                { icon: '📝', title: 'Signaler une arnaque', desc: 'Aidez la communauté en signalant', link: '/report' },
+                { icon: '🔍', title: 'Analyser un message', desc: 'Vérifiez si ce message est une Escroquerie', link: '/analyze' },
+                { icon: '📝', title: 'Signaler une Escroquerie', desc: 'Aidez la communauté en signalant', link: '/report' },
                 { icon: '📞', title: 'Nous contacter', desc: 'Posez vos questions', link: '/contact' },
                 { icon: '📖', title: 'Lire les guides', desc: 'Apprenez à vous protéger', link: '/blog' },
               ].map((item) => (
@@ -89,14 +89,14 @@ export default function ResourcesPage(): React.JSX.Element {
                 },
                 {
                   q: 'On me demande de verser de l\'argent, est-ce normal ?',
-                  a: 'NON. Les services légitimes ne demandent jamais d\'argent par virement urgent. C\'est une arnaque.',
+                  a: 'NON. Les services légitimes ne demandent jamais d\'argent par virement urgent. C\'est une Escroquerie.',
                 },
                 {
                   q: 'Combien de temps avant qu\'on me rembourse ?',
-                  a: 'Malheureusement, les arnaques ne sont presque jamais récupérables. Déposez plainte auprès de la gendarmerie.',
+                  a: 'Malheureusement, les Escroqueries ne sont presque jamais récupérables. Déposez plainte auprès de la gendarmerie.',
                 },
                 {
-                  q: 'Comment empêcher les arnaqueurs de m\'appeler ?',
+                  q: 'Comment empêcher les Escroquerieurs de m\'appeler ?',
                   a: 'Bloquez le numéro (appuyez sur le numéro → Bloquer). Ne répondez plus aux numéros inconnus.',
                 },
               ].map((item, i) => (

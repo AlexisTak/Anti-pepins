@@ -51,7 +51,7 @@ export default function OpenGraphImage() {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 860 }}>
             <div style={{ display: 'flex', fontSize: 68, fontWeight: 800, lineHeight: 1.05 }}>
-              Alertes et conseils pour eviter les arnaques en ligne
+              Alertes et conseils pour eviter les Escroqueries en ligne
             </div>
             <div style={{ display: 'flex', fontSize: 28, lineHeight: 1.35, color: '#dcfce7' }}>
               Guides pratiques, signaux d'alerte et reflexes de protection pour phishing, faux sites, fraude bancaire et usurpation.
@@ -76,7 +76,7 @@ export default function OpenGraphImage() {
                 letterSpacing: '0.08em',
               }}
             >
-              Anti-arnaque
+              Anti-Escroquerie
             </div>
           </div>
         </div>

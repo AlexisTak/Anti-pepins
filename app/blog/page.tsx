@@ -16,9 +16,9 @@ import { NewsletterForm } from '@/components/NewsletterForm'
 // ─── Metadata ─────────────────────────────────────────────────────────────────
 
 export const metadata: Metadata = {
-  title: 'Blog Anti-Arnaques — Alertes et Conseils de Protection | Anti-Pépins',
-  description: 'Actualités, alertes et conseils pratiques pour reconnaître les arnaques en ligne et vous protéger efficacement. Phishing, escroqueries, faux supports techniques : restez informés.',
-  keywords: ['blog arnaque', 'alerte arnaque', 'phishing', 'protection escroquerie', 'arnaque en ligne', 'arnaque internet', 'signalement arnaque', 'anti-arnaque france'],
+  title: 'Blog Anti-Escroqueries — Alertes et Conseils de Protection | Anti-Pépins',
+  description: 'Actualités, alertes et conseils pratiques pour reconnaître les Escroqueries en ligne et vous protéger efficacement. Phishing, escroqueries, faux supports techniques : restez informés.',
+  keywords: ['blog Escroquerie', 'alerte Escroquerie', 'phishing', 'protection escroquerie', 'Escroquerie en ligne', 'Escroquerie internet', 'signalement Escroquerie', 'anti-Escroquerie france'],
   robots: { index: true, follow: true },
   alternates: {
     canonical: 'https://anti-pepins.biscuits-ia.com/blog',
@@ -28,8 +28,8 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: 'Blog Anti-Arnaques — Alertes et Conseils de Protection | Anti-Pépins',
-    description: 'Actualités, alertes et conseils pratiques pour reconnaître les arnaques en ligne et vous protéger efficacement.',
+    title: 'Blog Anti-Escroqueries — Alertes et Conseils de Protection | Anti-Pépins',
+    description: 'Actualités, alertes et conseils pratiques pour reconnaître les Escroqueries en ligne et vous protéger efficacement.',
     type: 'website',
     url: 'https://anti-pepins.biscuits-ia.com/blog',
     siteName: 'Anti-Pépins',
@@ -38,8 +38,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Blog Anti-Arnaques — Alertes et Conseils | Anti-Pépins',
-    description: 'Actualités et conseils pour vous protéger des arnaques en ligne.',
+    title: 'Blog Anti-Escroqueries — Alertes et Conseils | Anti-Pépins',
+    description: 'Actualités et conseils pour vous protéger des Escroqueries en ligne.',
     images: ['https://anti-pepins.biscuits-ia.com/blog/opengraph-image'],
   },
 }
@@ -237,8 +237,8 @@ export default async function BlogPage() {
   const blogJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Blog',
-    name: 'Blog Anti-Arnaques — Anti-Pépins',
-    description: 'Actualités, alertes et conseils pour se protéger des arnaques en ligne.',
+    name: 'Blog Anti-Escroqueries — Anti-Pépins',
+    description: 'Actualités, alertes et conseils pour se protéger des Escroqueries en ligne.',
     url: 'https://anti-pepins.biscuits-ia.com/blog',
     inLanguage: 'fr-FR',
     publisher: {
@@ -260,7 +260,7 @@ export default async function BlogPage() {
 
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 id="blog-heading" className="text-4xl md:text-5xl font-extrabold text-white mb-5 leading-tight">
-            Protégez-vous des arnaques
+            Protégez-vous des Escroqueries
           </h1>
           <p className="text-lg text-slate-200 max-w-2xl mx-auto leading-relaxed">
             Actualités, alertes et conseils pratiques pour reconnaître les escroqueries et agir en toute sécurité.
@@ -315,7 +315,7 @@ export default async function BlogPage() {
           <div className="inline-flex items-center justify-center w-14 h-14 bg-emerald-100 mb-5">
             <span className="text-2xl" aria-hidden="true">🔔</span>
           </div>
-          <h2 className="text-2xl font-bold text-slate-900 mb-3">Restez alerté des nouvelles arnaques</h2>
+          <h2 className="text-2xl font-bold text-slate-900 mb-3">Restez alerté des nouvelles Escroqueries</h2>
           <p className="text-slate-500 mb-6">
             Rejoignez notre collectif et recevez nos alertes directement dans votre boîte mail.
           </p>

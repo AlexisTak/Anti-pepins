@@ -125,7 +125,7 @@ describe('form API routes', () => {
       makeRequest('/api/report', {
         scamType: 'other',
         incidentDate: '2026-04-10',
-        description: 'Une arnaque inhabituelle avec un faux service client qui demande un virement urgent.',
+        description: 'Une Escroquerie inhabituelle avec un faux service client qui demande un virement urgent.',
         amount: '150',
         contactEmail: 'victime@example.com',
         receiveCopy: true,

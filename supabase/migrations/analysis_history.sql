@@ -63,7 +63,7 @@ COMMENT ON TABLE  analysis_history             IS 'Historique des analyses effec
 COMMENT ON COLUMN analysis_history.id          IS 'Identifiant généré côté application.';
 COMMENT ON COLUMN analysis_history.input_type  IS 'Type de la valeur analysée : url, email, phone, siret.';
 COMMENT ON COLUMN analysis_history.input_value IS 'Valeur masquée — jamais la donnée brute.';
-COMMENT ON COLUMN analysis_history.score       IS 'Score de risque de 0 (sûr) à 100 (arnaque certaine).';
+COMMENT ON COLUMN analysis_history.score       IS 'Score de risque de 0 (sûr) à 100 (Escroquerie certaine).';
 COMMENT ON COLUMN analysis_history.risk        IS 'Niveau de risque : low, medium, high, critical.';
-COMMENT ON COLUMN analysis_history.scam_types  IS 'Types d''arnaques détectés.';
+COMMENT ON COLUMN analysis_history.scam_types  IS 'Types d''Escroqueries détectés.';
 COMMENT ON COLUMN analysis_history.reported    IS 'TRUE si l''analyse a été signalée manuellement.';

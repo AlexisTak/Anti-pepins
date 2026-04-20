@@ -1,6 +1,6 @@
 /**
  * @file index.ts
- * Point d'entrée unique du système anti-arnaque.
+ * Point d'entrée unique du système anti-Escroquerie.
  */
 
 import type {
@@ -90,11 +90,11 @@ function buildInstantResultData(
         triggers: ["✅ Domaine officiel Biscuits IA — 100% fiable, on peut pas nous troller 😄"],
         scamTypes: [],
         recommendation:
-          "🍪 Ceci est un domaine officiel Biscuits IA ! Analyse : 100% fiable, 0% arnaque. Vous pouvez tester autant que vous voulez, on ne se laisse pas avoir ! 😄",
+          "🍪 Ceci est un domaine officiel Biscuits IA ! Analyse : 100% fiable, 0% Escroquerie. Vous pouvez tester autant que vous voulez, on ne se laisse pas avoir ! 😄",
         actions: [
           "🍪 Continuez à explorer nos outils en toute sécurité",
           "🛡️ Partagez Anti-Pépins autour de vous",
-          "💬 Signalez-nous toute arnaque que vous rencontrez",
+          "💬 Signalez-nous toute Escroquerie que vous rencontrez",
         ],
       };
     }
@@ -111,9 +111,9 @@ function buildInstantResultData(
   return {
     score: 100,
     risk: "critical",
-    triggers: ["blacklist: Contenu connu comme arnaque"],
+    triggers: ["blacklist: Contenu connu comme Escroquerie"],
     scamTypes: ["unknown"],
-    recommendation: "Danger ! Ce contenu est connu comme étant une arnaque.",
+    recommendation: "Danger ! Ce contenu est connu comme étant une Escroquerie.",
     actions: [
       "NE CLIQUEZ SUR AUCUN LIEN",
       "BLOQUEZ l'expéditeur",

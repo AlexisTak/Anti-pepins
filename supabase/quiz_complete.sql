@@ -85,11 +85,11 @@ INSERT INTO public.quiz_categories (name, description, color, icon) VALUES
 ('Faux Sites Web', 'Identifiez les sites Web frauduleux et malveillants', '#F97316', '🌐'),
 ('Ingénierie Sociale', 'Comprenez les techniques de manipulation psychologique', '#8B5CF6', '🎭'),
 ('Malware', 'Protégez-vous contre les logiciels malveillants', '#EC4899', '🦠'),
-('Investissements Frauduleux', 'Repérez les arnaques aux investissements', '#D946EF', '💰'),
-('Sentiment Amoureux', 'Évitez les arnaques sentimentales en ligne', '#E11D48', '💔'),
+('Investissements Frauduleux', 'Repérez les Escroqueries aux investissements', '#D946EF', '💰'),
+('Sentiment Amoureux', 'Évitez les Escroqueries sentimentales en ligne', '#E11D48', '💔'),
 ('Offres Emploi Suspectes', 'Identifiez les faux emplois et offres d''emploi', '#7C3AED', '💼'),
 ('Vol d''Identité', 'Protégez vos informations personnelles', '#0EA5E9', '🔐'),
-('Arnaques E-commerce', 'Achetez en ligne en toute sécurité', '#10B981', '🛒'),
+('Escroqueries E-commerce', 'Achetez en ligne en toute sécurité', '#10B981', '🛒'),
 ('Escroqueries Support Technique', 'Méfiez-vous des faux services d''assistance', '#06B6D4', '🔧'),
 ('Usurpation de Marque', 'Repérez les contrefaçons et imitations', '#F59E0B', '⚠️'),
 ('Cyberharcèlement', 'Comprenez et combattez le harcèlement en ligne', '#DC2626', '🚨');
@@ -174,8 +174,8 @@ INSERT INTO public.quizzes (id, category_id, title, description, difficulty, que
 INSERT INTO public.quizzes (id, category_id, title, description, difficulty, questions_count) VALUES
 ('23c7ca3f-0c13-4b8d-abda-6ab784d2b057',
  (SELECT id FROM public.quiz_categories WHERE name = 'Investissements Frauduleux' LIMIT 1),
- 'Reconnaître les arnaques investissement',
- 'Protégez vos finances contre les arnaques',
+ 'Reconnaître les Escroqueries investissement',
+ 'Protégez vos finances contre les Escroqueries',
  'beginner', 5),
 ('7b8c9d0e-1f2a-3b4c-5d6e-7f8a9b0c1d2e',
  (SELECT id FROM public.quiz_categories WHERE name = 'Investissements Frauduleux' LIMIT 1),
@@ -187,7 +187,7 @@ INSERT INTO public.quizzes (id, category_id, title, description, difficulty, que
 INSERT INTO public.quizzes (id, category_id, title, description, difficulty, questions_count) VALUES
 ('a10dbba3-1af9-4d43-a2ad-bc032d5255dc',
  (SELECT id FROM public.quiz_categories WHERE name = 'Sentiment Amoureux' LIMIT 1),
- 'Arnaque sentimentale 101',
+ 'Escroquerie sentimentale 101',
  'Protégez votre cœur et votre porte-monnaie',
  'beginner', 5),
 ('8c9d0e1f-2a3b-4c5d-6e7f-8a9b0c1d2e3f',
@@ -225,12 +225,12 @@ INSERT INTO public.quizzes (id, category_id, title, description, difficulty, que
 -- 🛒 E-COMMERCE (2 niveaux)
 INSERT INTO public.quizzes (id, category_id, title, description, difficulty, questions_count) VALUES
 ('5f230d7a-8869-452e-a78b-eb88da86399d',
- (SELECT id FROM public.quiz_categories WHERE name = 'Arnaques E-commerce' LIMIT 1),
+ (SELECT id FROM public.quiz_categories WHERE name = 'Escroqueries E-commerce' LIMIT 1),
  'Acheter en ligne en sécurité',
  'Protégez-vous lors de vos achats en ligne',
  'beginner', 5),
 ('1f2a3b4c-5d6e-7f8a-9b0c-1d2e3f4a5b6c',
- (SELECT id FROM public.quiz_categories WHERE name = 'Arnaques E-commerce' LIMIT 1),
+ (SELECT id FROM public.quiz_categories WHERE name = 'Escroqueries E-commerce' LIMIT 1),
  'Expert e-commerce sécurisé',
  'Maîtrisez les techniques de vérification',
  'intermediate', 6);
@@ -291,11 +291,11 @@ INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question
  3),
 ('f77e8ceb-0f77-49e6-b151-277d35d78050',
  'Un faux site Amazon peut-il copier le design?',
- 'Oui, mais l''URL sera toujours différente - c''est le point faible des arnaqueurs',
+ 'Oui, mais l''URL sera toujours différente - c''est le point faible des Escroquerieurs',
  4),
 ('f77e8ceb-0f77-49e6-b151-277d35d78050',
  'Quel est le domaine officiel d''Amazon en France?',
- 'amazon.fr est l''UNIQUE domaine officiel - amazonfr.com, amazon-france.com sont des arnaques',
+ 'amazon.fr est l''UNIQUE domaine officiel - amazonfr.com, amazon-france.com sont des Escroqueries',
  5);
 
 -- 📝 INGÉNIERIE SOCIALE BEGINNER - 5 questions
@@ -347,11 +347,11 @@ INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question
 -- 📝 INVESTISSEMENTS FRAUDULEUX BEGINNER - 5 questions
 INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question_order) VALUES
 ('23c7ca3f-0c13-4b8d-abda-6ab784d2b057', 
- 'Quel est le signal d''alerte principal d''une arnaque aux investissements?',
+ 'Quel est le signal d''alerte principal d''une Escroquerie aux investissements?',
  'Promesses de rendements irréalistes (50%+ par an), pas d''informations légales claires',
  1),
 ('23c7ca3f-0c13-4b8d-abda-6ab784d2b057',
- 'Les organismes de réglementation publieront-ils une arnaque aux investissements?',
+ 'Les organismes de réglementation publieront-ils une Escroquerie aux investissements?',
  'Oui, vérifiez l''FCA (UK) ou autorités locales pour les organismes licenciés',
  2),
 ('23c7ca3f-0c13-4b8d-abda-6ab784d2b057',
@@ -359,8 +359,8 @@ INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question
  'Vérifier la licence, consulter des documents officiels, éviter les pressions',
  3),
 ('23c7ca3f-0c13-4b8d-abda-6ab784d2b057',
- 'Les arnaques aux investissements demandent-elles souvent des frais d''avance?',
- 'Oui, les arnaqueurs demandent des frais "de mise en place" ou "d''assurance"',
+ 'Les Escroqueries aux investissements demandent-elles souvent des frais d''avance?',
+ 'Oui, les Escroquerieurs demandent des frais "de mise en place" ou "d''assurance"',
  4),
 ('23c7ca3f-0c13-4b8d-abda-6ab784d2b057',
  'Comment vérifier si une société d''investissement est légitime?',
@@ -370,11 +370,11 @@ INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question
 -- 📝 SENTIMENT AMOUREUX BEGINNER - 5 questions
 INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question_order) VALUES
 ('a10dbba3-1af9-4d43-a2ad-bc032d5255dc', 
- 'Quel est le signal d''alerte principal d''une arnaque romantique?',
- 'L''arnaqueur réclame rapidement de l''argent ou des informations personnelles',
+ 'Quel est le signal d''alerte principal d''une Escroquerie romantique?',
+ 'L''Escroquerieur réclame rapidement de l''argent ou des informations personnelles',
  1),
 ('a10dbba3-1af9-4d43-a2ad-bc032d5255dc',
- 'Les arnaqueurs romantiqu réfusent-ils d''avoir une vidéo appel?',
+ 'Les Escroquerieurs romantiqu réfusent-ils d''avoir une vidéo appel?',
  'Oui, ils trouvent des excuses pour ne jamais faire d''appels vidéo en direct',
  2),
 ('a10dbba3-1af9-4d43-a2ad-bc032d5255dc',
@@ -382,11 +382,11 @@ INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question
  'Refuser poliment et arrêter la communication - les rencontres légitimes ne demandent jamais d''argent',
  3),
 ('a10dbba3-1af9-4d43-a2ad-bc032d5255dc',
- 'Les arnaqueurs évitent-ils de rencontrer en personne?',
+ 'Les Escroquerieurs évitent-ils de rencontrer en personne?',
  'Oui, ils trouvent toujours une excuse (voyage, urgence, visa) pour reporter',
  4),
 ('a10dbba3-1af9-4d43-a2ad-bc032d5255dc',
- 'Que faire si vous soupçonnez une arnaque romantique?',
+ 'Que faire si vous soupçonnez une Escroquerie romantique?',
  'Arrêter la communication, ne pas envoyer d''argent, bloquer et signaler le compte',
  5);
 
@@ -397,7 +397,7 @@ INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question
  'Salaires irréalistes, peu de détails sur le poste, contact non professionnel, demandes d''argent d''avance',
  1),
 ('e7840137-6d7b-468c-9b46-0ef462d5569f',
- 'Les arnaques à l''emploi demandent-elles des frais?',
+ 'Les Escroqueries à l''emploi demandent-elles des frais?',
  'Oui, elles demandent des frais pour "traitement", "équipement" ou "formation"',
  2),
 ('e7840137-6d7b-468c-9b46-0ef462d5569f',
@@ -420,7 +420,7 @@ INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question
  'Utilisation sans autorisation de vos données personnelles pour commettre des crimes',
  1),
 ('bc983f28-eab6-4c39-af92-da33d968d40a',
- 'Quelles informations les arnaqueurs recherchent-ils?',
+ 'Quelles informations les Escroquerieurs recherchent-ils?',
  'Numéro de sécurité sociale, RIB, mot de passe, données bancaires, documents d''identité',
  2),
 ('bc983f28-eab6-4c39-af92-da33d968d40a',
@@ -439,7 +439,7 @@ INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question
 -- 📝 E-COMMERCE BEGINNER - 5 questions
 INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question_order) VALUES
 ('5f230d7a-8869-452e-a78b-eb88da86399d', 
- 'Quel est le signal d''alerte d''une arnaque e-commerce?',
+ 'Quel est le signal d''alerte d''une Escroquerie e-commerce?',
  'Annonces trop belles pour être vraies, prix ridiculement bas, site peu professionnel',
  1),
 ('5f230d7a-8869-452e-a78b-eb88da86399d',
@@ -462,7 +462,7 @@ INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question
 -- 📝 SUPPORT TECHNIQUE BEGINNER - 5 questions
 INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question_order) VALUES
 ('3fee80e1-f7c6-426b-a148-9ad4703766fd', 
- 'Quel est le signal d''alerte d''une arnaque au support technique?',
+ 'Quel est le signal d''alerte d''une Escroquerie au support technique?',
  'Appels non demandés, demandes de contrôle d''écran ou de mot de passe, factures suspectes',
  1),
 ('3fee80e1-f7c6-426b-a148-9ad4703766fd',
@@ -471,7 +471,7 @@ INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question
  2),
 ('3fee80e1-f7c6-426b-a148-9ad4703766fd',
  'Que faire si on vous demande de télécharger un logiciel?',
- 'Refuser - les arnaqueurs utilisent des logiciels malveillants déguisés en outils',
+ 'Refuser - les Escroquerieurs utilisent des logiciels malveillants déguisés en outils',
  3),
 ('3fee80e1-f7c6-426b-a148-9ad4703766fd',
  'Devriez-vous donner accès à votre écran?',

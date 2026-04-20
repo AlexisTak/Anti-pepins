@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Migration : create_quiz_system
 -- Objectif  : Créer le système de quiz pour tester les connaissances sur les
---             techniques d'arnaque sur le web
+--             techniques d'Escroquerie sur le web
 -- =============================================================================
 
 -- 1. Table des catégories de quiz

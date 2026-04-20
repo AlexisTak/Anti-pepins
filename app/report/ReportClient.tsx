@@ -18,7 +18,7 @@ interface FormData {
 }
 
 const STEPS = [
-  { step: '1', title: "Décrivez l'arnaque",       description: "Expliquez en détail comment l'arnaque s'est produite, les messages reçus et les méthodes utilisées.", icon: '📝' },
+  { step: '1', title: "Décrivez l'Escroquerie",       description: "Expliquez en détail comment l'Escroquerie s'est produite, les messages reçus et les méthodes utilisées.", icon: '📝' },
   { step: '2', title: 'Joignez les preuves',       description: "Ajoutez des captures d'écran, emails, messages ou tout autre élément pertinent.",                    icon: '📎' },
   { step: '3', title: 'Soumettez votre signalement', description: 'Notre équipe analysera votre cas et vous répondra dans les plus brefs délais.',                    icon: '📤' },
   { step: '4', title: 'Suivi et actions',           description: 'Vous recevrez un retour sur votre signalement et les actions entreprises.',                         icon: '🔍' },
@@ -59,7 +59,7 @@ export default function ReportClient(): React.JSX.Element {
 
     if (!formData.scamType) {
       setSubmitStatus('error');
-      setErrorMessage("Veuillez sélectionner un type d'arnaque.");
+      setErrorMessage("Veuillez sélectionner un type d'Escroquerie.");
       setIsSubmitting(false);
       return;
     }
@@ -121,10 +121,10 @@ export default function ReportClient(): React.JSX.Element {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
               <h1 className="text-4xl lg:text-5xl font-bold text-slate-900 mb-4">
-                Signaler une arnaque
+                Signaler une Escroquerie
               </h1>
               <p className="text-lg text-slate-700 mb-6 leading-relaxed">
-                Votre signalement est essentiel pour lutter contre les arnaques en ligne.
+                Votre signalement est essentiel pour lutter contre les Escroqueries en ligne.
                 En partageant votre expérience, vous aidez à protéger d&apos;autres personnes
                 et contribuez à identifier les escrocs.
               </p>
@@ -180,7 +180,7 @@ export default function ReportClient(): React.JSX.Element {
 
               <div>
                 <label htmlFor="scamType" className="block text-sm font-semibold text-slate-700 mb-2">
-                  Type d&apos;arnaque <span className="text-red-500">*</span>
+                  Type d&apos;Escroquerie <span className="text-red-500">*</span>
                 </label>
                 <select
                   id="scamType"
@@ -190,7 +190,7 @@ export default function ReportClient(): React.JSX.Element {
                   onChange={handleChange}
                   className="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white text-slate-900 hover:border-slate-400 transition-colors cursor-pointer"
                 >
-                  <option value="">Sélectionnez le type d&apos;arnaque</option>
+                  <option value="">Sélectionnez le type d&apos;Escroquerie</option>
                   {reportTypes.map((type) => (
                     <option key={type.id} value={type.id}>{type.title}</option>
                   ))}
@@ -354,7 +354,7 @@ export default function ReportClient(): React.JSX.Element {
       <section className="py-12 bg-emerald-600">
         <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl lg:text-4xl font-bold text-white mb-4">
-            Ensemble, luttons contre les arnaques
+            Ensemble, luttons contre les Escroqueries
           </h2>
           <p className="text-lg text-white/90 mb-8 leading-relaxed">
             Chaque signalement compte. En partageant votre expérience, vous aidez

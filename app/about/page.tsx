@@ -19,24 +19,24 @@ const VALUES: readonly Value[] = [
 
 export const metadata: Metadata = {
   title:       'À propos - Anti Pepins',
-  description: 'Une équipe passionnée qui lutte contre les arnaques en ligne pour protéger chaque membre de notre communauté.',
-  keywords: ['à propos anti arnaque', 'collectif anti arnaque', 'association anti arnaque', 'équipe anti arnaque', 'mission anti arnaque'],
+  description: 'Une équipe passionnée qui lutte contre les Escroqueries en ligne pour protéger chaque membre de notre communauté.',
+  keywords: ['à propos anti Escroquerie', 'collectif anti Escroquerie', 'association anti Escroquerie', 'équipe anti Escroquerie', 'mission anti Escroquerie'],
   openGraph: {
     title: 'À propos - Anti Pepins',
-    description: 'Une équipe passionnée qui lutte contre les arnaques en ligne pour protéger chaque membre de notre communauté.',
+    description: 'Une équipe passionnée qui lutte contre les Escroqueries en ligne pour protéger chaque membre de notre communauté.',
     type: 'website',
     url: 'https://anti-pepins.biscuits-ia.com/about',
     images: [{
       url: 'https://anti-pepins.biscuits-ia.com/logo.webp',
       width: 1200,
       height: 630,
-      alt: 'À propos Anti Pepins - Collectif contre les arnaques',
+      alt: 'À propos Anti Pepins - Collectif contre les Escroqueries',
     }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'À propos - Anti Pepins',
-    description: 'Une équipe passionnée qui lutte contre les arnaques en ligne pour protéger chaque membre de notre communauté.',
+    description: 'Une équipe passionnée qui lutte contre les Escroqueries en ligne pour protéger chaque membre de notre communauté.',
     images: ['https://anti-pepins.biscuits-ia.com/logo.webp'],
   },
   alternates: {
@@ -70,7 +70,7 @@ export default function AboutPage(): React.JSX.Element {
     "name": "Anti-Pépins",
     "url": "https://anti-pepins.biscuits-ia.com/about",
     "logo": "https://anti-pepins.biscuits-ia.com/logo.webp",
-    "description": "Une équipe passionnée qui lutte contre les arnaques en ligne pour protéger chaque membre de notre communauté.",
+    "description": "Une équipe passionnée qui lutte contre les Escroqueries en ligne pour protéger chaque membre de notre communauté.",
     "sameAs": [
       "https://twitter.com/antipepins",
       "https://github.com/AlexisTak/Anti-pepins"
@@ -95,10 +95,10 @@ export default function AboutPage(): React.JSX.Element {
             <span className="block w-25 h-1 bg-emerald-600 mx-auto shadow-[2px_2px_0_0_#d1d5db]"></span>
           </div>
           <p className="text-xl text-slate-700 mb-4 leading-relaxed">
-            Une équipe passionnée qui lutte contre les arnaques en ligne pour protéger chaque personne.
+            Une équipe passionnée qui lutte contre les Escroqueries en ligne pour protéger chaque personne.
           </p>
           <p className="text-slate-600 max-w-2xl mx-auto">
-            Depuis sa création, Anti Pepins aide des milliers de personnes à reconnaître, signaler et se protéger des arnaques.
+            Depuis sa création, Anti Pepins aide des milliers de personnes à reconnaître, signaler et se protéger des Escroqueries.
           </p>
         </div>
       </section>
@@ -109,10 +109,10 @@ export default function AboutPage(): React.JSX.Element {
           <h2 className="text-3xl font-bold text-slate-900 mb-8 text-center">Notre Mission</h2>
           <div className="space-y-4">
             <p className="text-lg text-slate-700 leading-relaxed">
-              Anti Pepins a été créé avec une mission simple mais essentielle: <strong>protéger les internautes des arnaques en ligne</strong>. Face à l'augmentation exponentielle des fraudes numériques, nous avons décidé d'agir en mettant en place une plateforme collaborative où chacun peut signaler, consulter et se protéger des arnaques.
+              Anti Pepins a été créé avec une mission simple mais essentielle: <strong>protéger les internautes des Escroqueries en ligne</strong>. Face à l'augmentation exponentielle des fraudes numériques, nous avons décidé d'agir en mettant en place une plateforme collaborative où chacun peut signaler, consulter et se protéger des Escroqueries.
             </p>
             <p className="text-lg text-slate-700 leading-relaxed">
-              Nous croyons fermement que <strong>la meilleure arme contre les arnaqueurs est l'information partagée</strong>. Plus nous serons nombreux à signaler et à partager nos expériences, plus nous serons efficaces.
+              Nous croyons fermement que <strong>la meilleure arme contre les Escroquerieurs est l'information partagée</strong>. Plus nous serons nombreux à signaler et à partager nos expériences, plus nous serons efficaces.
             </p>
             <p className="text-base text-slate-600">
               Ce collectif est une initiative de l'association <strong>Biscuits IA</strong>.
@@ -127,7 +127,7 @@ export default function AboutPage(): React.JSX.Element {
           <h2 className="text-3xl font-bold text-slate-900 mb-12 text-center">Notre Impact</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
-              { number: '1000+', label: 'Arnaques analysées' },
+              { number: '1000+', label: 'Escroqueries analysées' },
               { number: '500+', label: 'Signalements traités' },
               { number: '10K+', label: 'Utilisateurs aidés' },
             ].map((stat) => (
@@ -161,7 +161,7 @@ export default function AboutPage(): React.JSX.Element {
               {
                 icon: '🚀',
                 title: 'Lancement',
-                description: 'Anti Pepins est créé pour lutter contre les arnaques en ligne',
+                description: 'Anti Pepins est créé pour lutter contre les Escroqueries en ligne',
               },
               {
                 icon: '📈',
@@ -209,11 +209,11 @@ export default function AboutPage(): React.JSX.Element {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl font-bold text-white mb-6">Prêt à nous aider?</h2>
           <p className="text-emerald-50 mb-8 text-lg max-w-2xl mx-auto">
-            Rejoignez notre communauté et aidez-nous à protéger les autres utilisateurs contre les arnaques.
+            Rejoignez notre communauté et aidez-nous à protéger les autres utilisateurs contre les Escroqueries.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <LinkButton href="/report" variant="primary" size="lg" className="bg-white! text-emerald-600!">
-              📝 Signaler une arnaque
+              📝 Signaler une Escroquerie
             </LinkButton>
             <LinkButton href="/analyze" variant="secondary" size="lg" className="border-white! text-white!">
               🔍 Analyser un message

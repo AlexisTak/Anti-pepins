@@ -8,7 +8,7 @@ const SITE_URL = 'https://anti-pepins.biscuits-ia.com'
 
 export const metadata: Metadata = {
   title: '404 | Page non trouvee | Anti-Pepins',
-  description: 'La page demandee est introuvable. Revenez vers nos ressources anti-arnaques, le formulaire de signalement ou la page de contact.',
+  description: 'La page demandee est introuvable. Revenez vers nos ressources anti-Escroqueries, le formulaire de signalement ou la page de contact.',
   robots: {
     index: false,
     follow: true,
@@ -81,7 +81,7 @@ export default function NotFound(): React.JSX.Element {
           </div>
 
           <SectionHeader
-            title="Oups ! Cette page s'est fait arnaquer"
+            title="Oups ! Cette page s'est fait Escroquerier"
             subtitle="La page que vous recherchez a disparu dans la nature, comme un escroc qui prend la fuite."
             align="center"
           />
@@ -96,7 +96,7 @@ export default function NotFound(): React.JSX.Element {
             </LinkButton>
             <LinkButton href="/report" variant="secondary" size="lg">
               <span aria-hidden="true" suppressHydrationWarning>📝</span>
-              {' '}Signaler une arnaque
+              {' '}Signaler une Escroquerie
             </LinkButton>
           </nav>
 

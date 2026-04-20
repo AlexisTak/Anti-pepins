@@ -81,7 +81,7 @@ export function validateReportInput(raw: RawReportInput): ReportValidationResult
 
   const scamType = validateScamType(raw.scamType);
   if (!scamType) {
-    errors.push("Le type d'arnaque est requis ou invalide.");
+    errors.push("Le type d'Escroquerie est requis ou invalide.");
   }
 
   if (typeof raw.incidentDate !== 'string' || raw.incidentDate.trim().length === 0) {

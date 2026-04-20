@@ -1,13 +1,13 @@
 /**
  * @file message.ts
- * Analyse sémantique des messages pour la détection d'arnaques.
+ * Analyse sémantique des messages pour la détection d'Escroqueries.
  */
 
 import type { RegexResult, ScamType, RiskLevel } from "./types";
 import { analyzeWithRegex } from "./regex";
 import { scoreToRisk } from "./constants";
 
-// ─── Groupes d'indicateurs d'arnaque ─────────────────────────────────────────
+// ─── Groupes d'indicateurs d'Escroquerie ─────────────────────────────────────────
 
 interface ScamIndicatorGroup {
   readonly keywords: readonly string[];

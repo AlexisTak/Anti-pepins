@@ -40,9 +40,9 @@ export default function CGUPage() {
               Anti Pepins est une plateforme communautaire permettant aux utilisateurs de :
             </p>
             <ul className="list-disc pl-6 text-slate-700 space-y-2 mt-2">
-              <li>Signaler des arnaques et tentatives de fraude</li>
+              <li>Signaler des Escroqueries et tentatives de fraude</li>
               <li>Analyser des messages suspects (URLs, emails, téléphones, messages)</li>
-              <li>Consulter une base de données d&apos;arnaques répertoriées</li>
+              <li>Consulter une base de données d&apos;Escroqueries répertoriées</li>
               <li>Accéder à des ressources éducatives sur la sécurité en ligne</li>
               <li>Discuter en direct avec l&apos;équipe de bénévoles via le chat d&apos;assistance</li>
               <li>Partager des témoignages d&apos;expérience (après modération)</li>

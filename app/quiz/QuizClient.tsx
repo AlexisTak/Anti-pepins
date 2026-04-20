@@ -67,8 +67,8 @@ export default function QuizClient() {
       <div className="bg-gradient-to-r from-emerald-50 to-emerald-100 py-12 border-b-4 border-slate-300 shadow-[0_4px_0_0_#d1d5db] -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 mb-12">
         <div className="max-w-7xl mx-auto">
           <SectionHeader
-            title="🎯 Quiz Anti-Arnaque"
-            subtitle="Testez vos connaissances et apprenez à reconnaître les techniques d'arnaque"
+            title="🎯 Quiz Anti-Escroquerie"
+            subtitle="Testez vos connaissances et apprenez à reconnaître les techniques d'Escroquerie"
             align="center"
           />
         </div>

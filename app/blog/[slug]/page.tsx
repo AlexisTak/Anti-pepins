@@ -50,13 +50,13 @@ function isPostSummary(post: unknown): post is Post {
 
 // ─── Composants Portable Text ─────────────────────────────────────────────────
 
-interface AlerteArnaqueProps {
+interface AlerteEscroquerieProps {
   value: { titre?: string; contenu?: string; niveau?: 'warning' | 'danger' | 'critical' }
 }
-function AlerteArnaque({ value }: Readonly<AlerteArnaqueProps>) {
+function AlerteEscroquerie({ value }: Readonly<AlerteEscroquerieProps>) {
   const colors = {
     warning:  { bg: 'bg-amber-600', body: 'bg-amber-50',  text: 'text-amber-900',  border: 'border-amber-200',  shadow: 'shadow-amber-50',  label: 'Attention' },
-    danger:   { bg: 'bg-red-600',   body: 'bg-red-50',    text: 'text-red-900',    border: 'border-red-200',    shadow: 'shadow-red-50',    label: 'Alerte arnaque' },
+    danger:   { bg: 'bg-red-600',   body: 'bg-red-50',    text: 'text-red-900',    border: 'border-red-200',    shadow: 'shadow-red-50',    label: 'Alerte Escroquerie' },
     critical: { bg: 'bg-rose-700',  body: 'bg-rose-50',   text: 'text-rose-900',   border: 'border-rose-300',   shadow: 'shadow-rose-50',   label: 'Danger critique' },
   }
   const c = colors[value.niveau ?? 'danger']
@@ -73,7 +73,7 @@ function AlerteArnaque({ value }: Readonly<AlerteArnaqueProps>) {
         {value.contenu && <p className={`${c.text} text-base leading-relaxed font-medium`}>{value.contenu}</p>}
         <div className="mt-4 flex items-center gap-2 text-xs font-semibold text-red-500 uppercase tracking-wide">
           <span className="w-4 h-px bg-red-300" aria-hidden="true" />
-          {' '}Signalez cette arnaque sur notre plateforme
+          {' '}Signalez cette Escroquerie sur notre plateforme
         </div>
       </div>
     </div>
@@ -212,7 +212,7 @@ function ArticleImage({ value }: Readonly<{ value: { asset?: unknown; alt?: stri
 
 const portableTextComponents = {
   types: {
-    alerteArnaque:    AlerteArnaque,
+    alerteEscroquerie:    AlerteEscroquerie,
     conseilExpert:    ConseilExpert,
     commentSeProteger: CommentSeProteger,
     howToStep:        HowToStepBlock,
@@ -597,10 +597,10 @@ export default async function BlogPostPage({ params }: Readonly<PageProps>) {
           {/* CTA signalement */}
           <div className="mt-10 bg-linear-to-br from-slate-900 to-slate-800 p-8 text-center">
             <span className="text-3xl" aria-hidden="true">🚨</span>
-            <h2 className="text-xl font-bold text-white mt-3 mb-2">Vous avez été victime d&apos;une arnaque&nbsp;?</h2>
+            <h2 className="text-xl font-bold text-white mt-3 mb-2">Vous avez été victime d&apos;une Escroquerie&nbsp;?</h2>
             <p className="text-slate-400 text-sm mb-5">Signalez-la sur notre plateforme pour alerter la communauté.</p>
             <Link href="/signalement" className="inline-flex items-center gap-2 px-6 py-3 bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm transition-colors shadow-lg shadow-emerald-900/30">
-              Signaler une arnaque →
+              Signaler une Escroquerie →
             </Link>
           </div>
         </div>

@@ -24,8 +24,8 @@ const SUBJECT_OPTIONS = [
 
 const FAQS = [
   {
-    question: 'Comment signaler une arnaque ?',
-    answer:   "Rendez-vous sur la page « Signaler une arnaque » et remplissez le formulaire en indiquant tous les détails de l'arnaque.",
+    question: 'Comment signaler une Escroquerie ?',
+    answer:   "Rendez-vous sur la page « Signaler une Escroquerie » et remplissez le formulaire en indiquant tous les détails de l'Escroquerie.",
   },
   {
     question: 'Est-ce que mes informations sont sécurisées ?',
@@ -33,7 +33,7 @@ const FAQS = [
   },
   {
     question: 'Puis-je rester anonyme ?',
-    answer:   'Oui, vous pouvez signaler une arnaque de manière anonyme.',
+    answer:   'Oui, vous pouvez signaler une Escroquerie de manière anonyme.',
   },
   {
     question: 'Combien de temps pour une réponse ?',
@@ -125,7 +125,7 @@ export default function ContactClient(): React.JSX.Element {
     "name": "Anti Pepins",
     "url": "https://anti-pepins.fr",
     "logo": "https://anti-pepins.fr/logo.webp",
-    "description": "Collectif de lutte contre les arnaques et escroqueries en ligne",
+    "description": "Collectif de lutte contre les Escroqueries et escroqueries en ligne",
     "email": "contact@anti-pepins.fr",
     "address": {
       "@type": "PostalAddress",

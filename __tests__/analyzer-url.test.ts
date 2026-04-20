@@ -117,12 +117,12 @@ describe('analyzeURL', () => {
     expect(result.details.isTrustedDomain).toBe(true);
   });
 
-  it('domaine arnaque connu (amaz0n.com) → score élevé (> 50)', () => {
+  it('domaine Escroquerie connu (amaz0n.com) → score élevé (> 50)', () => {
     const result = analyzeURL('https://amaz0n.com');
     expect(result.score).toBeGreaterThan(50);
   });
 
-  it('domaine arnaque connu → scamTypes contient "phishing"', () => {
+  it('domaine Escroquerie connu → scamTypes contient "phishing"', () => {
     const result = analyzeURL('https://amaz0n.com');
     expect(result.scamTypes).toContain('phishing');
   });

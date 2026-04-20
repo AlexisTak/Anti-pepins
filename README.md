@@ -1,4 +1,4 @@
-# Anti-Pépins — Collectif contre les arnaques
+# Anti-Pépins — Collectif contre les Escroqueries
 
 [![Next.js](https://img.shields.io/badge/Next.js-16.x-black)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19.x-blue)](https://reactjs.org/)
@@ -8,7 +8,7 @@
 [![Sanity](https://img.shields.io/badge/Sanity-CMS-F03E2F)](https://www.sanity.io/)
 [![License](https://img.shields.io/badge/License-AGPL%20v3-blue)](LICENSE)
 
-**Anti-Pépins** est un collectif citoyen dédié à la lutte contre les arnaques en ligne. La plateforme permet d'analyser des URLs, e-mails, numéros de téléphone et messages suspects, de signaler des escroqueries, et de partager des témoignages pour protéger la communauté.
+**Anti-Pépins** est un collectif citoyen dédié à la lutte contre les Escroqueries en ligne. La plateforme permet d'analyser des URLs, e-mails, numéros de téléphone et messages suspects, de signaler des escroqueries, et de partager des témoignages pour protéger la communauté.
 
 ---
 
@@ -17,7 +17,7 @@
 | Page | Description |
 |---|---|
 | `/analyze` | Analyse d'URL, e-mail, téléphone ou message via regex + IA |
-| `/report` | Signalement d'une arnaque (sauvegardé en base) |
+| `/report` | Signalement d'une Escroquerie (sauvegardé en base) |
 | `/temoignage` | Dépôt d'un témoignage (modéré avant publication) |
 | `/contact` | Formulaire de contact |
 | `/blog` | Articles éducatifs via Sanity CMS |
@@ -160,4 +160,4 @@ Ce projet est sous licence **GNU Affero General Public License v3.0**. Voir [LIC
 
 ---
 
-*Anti-Pépins est une initiative de l'association **Biscuits IA**, dédiée à la protection des utilisateurs contre les arnaques en ligne.*
+*Anti-Pépins est une initiative de l'association **Biscuits IA**, dédiée à la protection des utilisateurs contre les Escroqueries en ligne.*

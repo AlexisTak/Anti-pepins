@@ -286,14 +286,14 @@ const SCAM_TYPE_LABELS = {
   phishing: "Tentative de vol de mot de passe",
   "fake-website": "Faux site internet",
   "scam-call": "Appel frauduleux",
-  investment: "Arnaque à l'investissement",
-  romance: "Arnaque sentimentale",
+  investment: "Escroquerie à l'investissement",
+  romance: "Escroquerie sentimentale",
   "social-engineering": "Manipulation psychologique",
   "tech-support": "Faux support informatique",
   "fake-delivery": "Faux avis de colis",
-  brouteur: "Arnaque africaine",
+  brouteur: "Escroquerie africaine",
   lottery: "Fausse loterie",
-  "crypto-scam": "Arnaque cryptomonnaie",
+  "crypto-scam": "Escroquerie cryptomonnaie",
   impersonation: "Usurpation d'identité ou fausse entreprise",
 } as const satisfies Record<string, string>;
 
@@ -379,7 +379,7 @@ const RISKY_LEVELS = new Set<RiskLevel>([
   "critical",
 ]);
 
-/** Types d'arnaque liés SMS/appels */
+/** Types d'Escroquerie liés SMS/appels */
 const SMS_RELATED_SCAM_TYPES = new Set<string>([
   "scam-call",
   "fake-delivery",
@@ -960,7 +960,7 @@ const EmailLinksField = memo(function EmailLinksField({
       </div>
       <p className="text-base text-slate-500">
         Si l&apos;email contient des boutons ou des liens cliquables, copiez-les
-        ici. C&apos;est souvent là que se cache l&apos;arnaque.
+        ici. C&apos;est souvent là que se cache l&apos;Escroquerie.
       </p>
       {links.length === 0 ? (
         <button
@@ -1689,7 +1689,7 @@ function ScamTypes({ scamTypes }: Readonly<{ scamTypes: readonly string[] }>) {
   return (
     <div className="space-y-3">
       <h4 className="text-lg font-bold text-slate-900">
-        Type d&apos;arnaque identifié
+        Type d&apos;Escroquerie identifié
       </h4>
       <div className="flex flex-wrap gap-3">
         {visible.map((type) => (

@@ -35,7 +35,7 @@ INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question
 SELECT id, 'Que faire si je reçois un email suspect?', 'Ne cliquez pas sur les liens, ne téléchargez pas les pièces jointes, signalez-le', 3 FROM public.quizzes WHERE title = 'Les bases du Phishing' AND difficulty = 'beginner' LIMIT 1;
 
 INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question_order)
-SELECT id, 'Les arnaqueurs visent-ils les petites entreprises?', 'Oui, souvent car elles ont moins de sécurité que les grandes', 4 FROM public.quizzes WHERE title = 'Les bases du Phishing' AND difficulty = 'beginner' LIMIT 1;
+SELECT id, 'Les Escroquerieurs visent-ils les petites entreprises?', 'Oui, souvent car elles ont moins de sécurité que les grandes', 4 FROM public.quizzes WHERE title = 'Les bases du Phishing' AND difficulty = 'beginner' LIMIT 1;
 
 INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question_order)
 SELECT id, 'Est-il sûr de cliquer sur un lien dans un email de votre banque?', 'Non, appelez directement votre banque au numéro officiel plutôt que de cliquer', 5 FROM public.quizzes WHERE title = 'Les bases du Phishing' AND difficulty = 'beginner' LIMIT 1;
@@ -73,13 +73,13 @@ SELECT q.id, 'Répondez à l''email', false, 4 FROM public.quiz_questions q WHER
 
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
 SELECT q.id, 'Oui, elles ont généralement moins de sécurité', true, 1
-FROM public.quiz_questions q WHERE q.question_text = 'Les arnaqueurs visent-ils les petites entreprises?' LIMIT 1;
+FROM public.quiz_questions q WHERE q.question_text = 'Les Escroquerieurs visent-ils les petites entreprises?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
-SELECT q.id, 'Non, seulement les grandes', false, 2 FROM public.quiz_questions q WHERE q.question_text = 'Les arnaqueurs visent-ils les petites entreprises?' LIMIT 1;
+SELECT q.id, 'Non, seulement les grandes', false, 2 FROM public.quiz_questions q WHERE q.question_text = 'Les Escroquerieurs visent-ils les petites entreprises?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
-SELECT q.id, 'Seulement les banques', false, 3 FROM public.quiz_questions q WHERE q.question_text = 'Les arnaqueurs visent-ils les petites entreprises?' LIMIT 1;
+SELECT q.id, 'Seulement les banques', false, 3 FROM public.quiz_questions q WHERE q.question_text = 'Les Escroquerieurs visent-ils les petites entreprises?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
-SELECT q.id, 'Les arnaqueurs n''existent que sur internet', false, 4 FROM public.quiz_questions q WHERE q.question_text = 'Les arnaqueurs visent-ils les petites entreprises?' LIMIT 1;
+SELECT q.id, 'Les Escroquerieurs n''existent que sur internet', false, 4 FROM public.quiz_questions q WHERE q.question_text = 'Les Escroquerieurs visent-ils les petites entreprises?' LIMIT 1;
 
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
 SELECT q.id, 'Non, appelez directement au numéro officiel', true, 1
@@ -172,10 +172,10 @@ INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question
 SELECT id, 'Quel est l''objectif principal de l''ingénierie sociale?', 'Tromper quelqu''un pour obtenir des informations confidentielles', 2 FROM public.quizzes WHERE title = 'Introduction à l''Ingénierie Sociale' AND difficulty = 'beginner' LIMIT 1;
 
 INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question_order)
-SELECT id, 'Les arnaqueurs utilisent-ils des techniques de confiance?', 'Oui, ils créent de la confiance avant de demander les informations', 3 FROM public.quizzes WHERE title = 'Introduction à l''Ingénierie Sociale' AND difficulty = 'beginner' LIMIT 1;
+SELECT id, 'Les Escroquerieurs utilisent-ils des techniques de confiance?', 'Oui, ils créent de la confiance avant de demander les informations', 3 FROM public.quizzes WHERE title = 'Introduction à l''Ingénierie Sociale' AND difficulty = 'beginner' LIMIT 1;
 
 INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question_order)
-SELECT id, 'Comment les arnaqueurs créent-ils une urgence?', 'En affirmant qu''il y a un problème immédiat qui nécessite une action rapide', 4 FROM public.quizzes WHERE title = 'Introduction à l''Ingénierie Sociale' AND difficulty = 'beginner' LIMIT 1;
+SELECT id, 'Comment les Escroquerieurs créent-ils une urgence?', 'En affirmant qu''il y a un problème immédiat qui nécessite une action rapide', 4 FROM public.quizzes WHERE title = 'Introduction à l''Ingénierie Sociale' AND difficulty = 'beginner' LIMIT 1;
 
 INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question_order)
 SELECT id, 'Quel est le meilleur moyen de se protéger contre l''ingénierie sociale?', 'Rester vigilant, vérifier les demandes, et ne jamais partager d''informations sans confirmation', 5 FROM public.quizzes WHERE title = 'Introduction à l''Ingénierie Sociale' AND difficulty = 'beginner' LIMIT 1;
@@ -203,23 +203,23 @@ SELECT q.id, 'C''est un domaine d''études académiques', false, 4 FROM public.q
 
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
 SELECT q.id, 'Oui, ils créent de la confiance d''abord', true, 1
-FROM public.quiz_questions q WHERE q.question_text = 'Les arnaqueurs utilisent-ils des techniques de confiance?' LIMIT 1;
+FROM public.quiz_questions q WHERE q.question_text = 'Les Escroquerieurs utilisent-ils des techniques de confiance?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
-SELECT q.id, 'Non, ils demandent directement', false, 2 FROM public.quiz_questions q WHERE q.question_text = 'Les arnaqueurs utilisent-ils des techniques de confiance?' LIMIT 1;
+SELECT q.id, 'Non, ils demandent directement', false, 2 FROM public.quiz_questions q WHERE q.question_text = 'Les Escroquerieurs utilisent-ils des techniques de confiance?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
-SELECT q.id, 'Seulement les bons arnaqueurs', false, 3 FROM public.quiz_questions q WHERE q.question_text = 'Les arnaqueurs utilisent-ils des techniques de confiance?' LIMIT 1;
+SELECT q.id, 'Seulement les bons Escroquerieurs', false, 3 FROM public.quiz_questions q WHERE q.question_text = 'Les Escroquerieurs utilisent-ils des techniques de confiance?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
-SELECT q.id, 'C''est une légende', false, 4 FROM public.quiz_questions q WHERE q.question_text = 'Les arnaqueurs utilisent-ils des techniques de confiance?' LIMIT 1;
+SELECT q.id, 'C''est une légende', false, 4 FROM public.quiz_questions q WHERE q.question_text = 'Les Escroquerieurs utilisent-ils des techniques de confiance?' LIMIT 1;
 
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
 SELECT q.id, 'En affirmant qu''il y a un problème immédiat qui nécessite action', true, 1
-FROM public.quiz_questions q WHERE q.question_text = 'Comment les arnaqueurs créent-ils une urgence?' LIMIT 1;
+FROM public.quiz_questions q WHERE q.question_text = 'Comment les Escroquerieurs créent-ils une urgence?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
-SELECT q.id, 'En utilisant des couleurs vives', false, 2 FROM public.quiz_questions q WHERE q.question_text = 'Comment les arnaqueurs créent-ils une urgence?' LIMIT 1;
+SELECT q.id, 'En utilisant des couleurs vives', false, 2 FROM public.quiz_questions q WHERE q.question_text = 'Comment les Escroquerieurs créent-ils une urgence?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
-SELECT q.id, 'En étant très gentils', false, 3 FROM public.quiz_questions q WHERE q.question_text = 'Comment les arnaqueurs créent-ils une urgence?' LIMIT 1;
+SELECT q.id, 'En étant très gentils', false, 3 FROM public.quiz_questions q WHERE q.question_text = 'Comment les Escroquerieurs créent-ils une urgence?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
-SELECT q.id, 'C''est impossible', false, 4 FROM public.quiz_questions q WHERE q.question_text = 'Comment les arnaqueurs créent-ils une urgence?' LIMIT 1;
+SELECT q.id, 'C''est impossible', false, 4 FROM public.quiz_questions q WHERE q.question_text = 'Comment les Escroquerieurs créent-ils une urgence?' LIMIT 1;
 
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
 SELECT q.id, 'Rester vigilant, vérifier les demandes, ne jamais partager sans confirmation', true, 1
@@ -236,7 +236,7 @@ SELECT q.id, 'Il n''y a aucun moyen', false, 4 FROM public.quiz_questions q WHER
 -- ===================================================================
 
 INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question_order)
-SELECT id, 'Que faire si un email vous demande de confirmer vos identifiants?', 'C''est toujours une arnaque. Les entreprises légales ne demandent jamais cela par email', 1 FROM public.quizzes WHERE title = 'Repérer les Emails de Phishing' AND difficulty = 'beginner' LIMIT 1;
+SELECT id, 'Que faire si un email vous demande de confirmer vos identifiants?', 'C''est toujours une Escroquerie. Les entreprises légales ne demandent jamais cela par email', 1 FROM public.quizzes WHERE title = 'Repérer les Emails de Phishing' AND difficulty = 'beginner' LIMIT 1;
 
 INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question_order)
 SELECT id, 'Comment vérifier l''adresse email d''un expéditeur?', 'Passez votre souris sur le nom pour voir l''adresse complète', 2 FROM public.quizzes WHERE title = 'Repérer les Emails de Phishing' AND difficulty = 'beginner' LIMIT 1;
@@ -245,14 +245,14 @@ INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question
 SELECT id, 'Les pièces jointes suspictes peuvent-elles contenir des virus?', 'Oui, toujours. Ne téléchargez jamais une pièce jointe si vous ne l''attendez pas', 3 FROM public.quizzes WHERE title = 'Repérer les Emails de Phishing' AND difficulty = 'beginner' LIMIT 1;
 
 INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question_order)
-SELECT id, 'Un email avec des fautes d''orthographe est-il toujours une arnaque?', 'Pas toujours, mais c''est un signe d''alerte', 4 FROM public.quizzes WHERE title = 'Repérer les Emails de Phishing' AND difficulty = 'beginner' LIMIT 1;
+SELECT id, 'Un email avec des fautes d''orthographe est-il toujours une Escroquerie?', 'Pas toujours, mais c''est un signe d''alerte', 4 FROM public.quizzes WHERE title = 'Repérer les Emails de Phishing' AND difficulty = 'beginner' LIMIT 1;
 
 INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question_order)
 SELECT id, 'Que signifie "BCC" dans un email?', 'Blind Carbon Copy - les adresses ne sont pas visibles par les autres destinataires', 5 FROM public.quizzes WHERE title = 'Repérer les Emails de Phishing' AND difficulty = 'beginner' LIMIT 1;
 
 -- Add answers for Repérer les Emails Q1-5
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
-SELECT q.id, 'C''est toujours une arnaque. Ne jamais donner les identifiants', true, 1
+SELECT q.id, 'C''est toujours une Escroquerie. Ne jamais donner les identifiants', true, 1
 FROM public.quiz_questions q WHERE q.question_text = 'Que faire si un email vous demande de confirmer vos identifiants?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
 SELECT q.id, 'C''est normal, vous devez les fournir', false, 2 FROM public.quiz_questions q WHERE q.question_text = 'Que faire si un email vous demande de confirmer vos identifiants?' LIMIT 1;
@@ -283,13 +283,13 @@ SELECT q.id, 'C''est impossible', false, 4 FROM public.quiz_questions q WHERE q.
 
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
 SELECT q.id, 'C''est un signe d''alerte, mais pas une preuve certaine', true, 1
-FROM public.quiz_questions q WHERE q.question_text = 'Un email avec des fautes d''orthographe est-il toujours une arnaque?' LIMIT 1;
+FROM public.quiz_questions q WHERE q.question_text = 'Un email avec des fautes d''orthographe est-il toujours une Escroquerie?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
-SELECT q.id, 'Oui, toujours une arnaque', false, 2 FROM public.quiz_questions q WHERE q.question_text = 'Un email avec des fautes d''orthographe est-il toujours une arnaque?' LIMIT 1;
+SELECT q.id, 'Oui, toujours une Escroquerie', false, 2 FROM public.quiz_questions q WHERE q.question_text = 'Un email avec des fautes d''orthographe est-il toujours une Escroquerie?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
-SELECT q.id, 'Non, ce n''est jamais un signe', false, 3 FROM public.quiz_questions q WHERE q.question_text = 'Un email avec des fautes d''orthographe est-il toujours une arnaque?' LIMIT 1;
+SELECT q.id, 'Non, ce n''est jamais un signe', false, 3 FROM public.quiz_questions q WHERE q.question_text = 'Un email avec des fautes d''orthographe est-il toujours une Escroquerie?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
-SELECT q.id, 'Les fautes d''orthographe n''existent pas', false, 4 FROM public.quiz_questions q WHERE q.question_text = 'Un email avec des fautes d''orthographe est-il toujours une arnaque?' LIMIT 1;
+SELECT q.id, 'Les fautes d''orthographe n''existent pas', false, 4 FROM public.quiz_questions q WHERE q.question_text = 'Un email avec des fautes d''orthographe est-il toujours une Escroquerie?' LIMIT 1;
 
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
 SELECT q.id, 'Blind Carbon Copy - adresses non visibles aux autres', true, 1
@@ -372,27 +372,27 @@ INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_or
 SELECT q.id, 'Les URL ne peuvent pas être vérifiées', false, 4 FROM public.quiz_questions q WHERE q.question_text = 'Peut-on faire confiance à une URL juste en la regardant?' LIMIT 1;
 
 -- ===================================================================
--- 6️⃣ ARNAQUE SMS/VISHING (Arnaque SMS et Vishing) - BEGINNER
+-- 6️⃣ Escroquerie SMS/VISHING (Escroquerie SMS et Vishing) - BEGINNER
 -- ===================================================================
 
 INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question_order)
-SELECT id, 'Qu''est-ce que le vishing?', 'C''est une arnaque par téléphone où l''arnaqueur se fait passer pour une autorité', 1 FROM public.quizzes WHERE title = 'Arnaque SMS et Vishing' AND difficulty = 'beginner' LIMIT 1;
+SELECT id, 'Qu''est-ce que le vishing?', 'C''est une Escroquerie par téléphone où l''Escroquerieur se fait passer pour une autorité', 1 FROM public.quizzes WHERE title = 'Escroquerie SMS et Vishing' AND difficulty = 'beginner' LIMIT 1;
 
 INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question_order)
-SELECT id, 'Comment reconnaître un SMS de phishing?', 'Liens suspects, demandes d''informations, urgence artificielle, adresse de l''expéditeur bizarr', 2 FROM public.quizzes WHERE title = 'Arnaque SMS et Vishing' AND difficulty = 'beginner' LIMIT 1;
+SELECT id, 'Comment reconnaître un SMS de phishing?', 'Liens suspects, demandes d''informations, urgence artificielle, adresse de l''expéditeur bizarr', 2 FROM public.quizzes WHERE title = 'Escroquerie SMS et Vishing' AND difficulty = 'beginner' LIMIT 1;
 
 INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question_order)
-SELECT id, 'Que faire si vous recevez un SMS suspect?', 'Ne cliquez pas sur les liens, supprimez le message, signalez-le', 3 FROM public.quizzes WHERE title = 'Arnaque SMS et Vishing' AND difficulty = 'beginner' LIMIT 1;
+SELECT id, 'Que faire si vous recevez un SMS suspect?', 'Ne cliquez pas sur les liens, supprimez le message, signalez-le', 3 FROM public.quizzes WHERE title = 'Escroquerie SMS et Vishing' AND difficulty = 'beginner' LIMIT 1;
 
 INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question_order)
-SELECT id, 'Les appels manqués bizarres peuvent-ils être une arnaque?', 'Oui, c''est une technique "wangiri" pour vous faire les rappeler', 4 FROM public.quizzes WHERE title = 'Arnaque SMS et Vishing' AND difficulty = 'beginner' LIMIT 1;
+SELECT id, 'Les appels manqués bizarres peuvent-ils être une Escroquerie?', 'Oui, c''est une technique "wangiri" pour vous faire les rappeler', 4 FROM public.quizzes WHERE title = 'Escroquerie SMS et Vishing' AND difficulty = 'beginner' LIMIT 1;
 
 INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question_order)
-SELECT id, 'Comment vérifier un numéro avant de rappeler?', 'Cherchez le numéro en ligne, appelez directement le numéro officiel du service', 5 FROM public.quizzes WHERE title = 'Arnaque SMS et Vishing' AND difficulty = 'beginner' LIMIT 1;
+SELECT id, 'Comment vérifier un numéro avant de rappeler?', 'Cherchez le numéro en ligne, appelez directement le numéro officiel du service', 5 FROM public.quizzes WHERE title = 'Escroquerie SMS et Vishing' AND difficulty = 'beginner' LIMIT 1;
 
--- Add answers for Arnaque SMS Q1-5
+-- Add answers for Escroquerie SMS Q1-5
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
-SELECT q.id, 'Une arnaque par téléphone où l''arnaqueur se fait passer pour une autorité', true, 1
+SELECT q.id, 'Une Escroquerie par téléphone où l''Escroquerieur se fait passer pour une autorité', true, 1
 FROM public.quiz_questions q WHERE q.question_text = 'Qu''est-ce que le vishing?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
 SELECT q.id, 'Un type de virus', false, 2 FROM public.quiz_questions q WHERE q.question_text = 'Qu''est-ce que le vishing?' LIMIT 1;
@@ -423,13 +423,13 @@ SELECT q.id, 'Envoyez le numéro à vos amis', false, 4 FROM public.quiz_questio
 
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
 SELECT q.id, 'Oui, c''est la technique "wangiri"', true, 1
-FROM public.quiz_questions q WHERE q.question_text = 'Les appels manqués bizarres peuvent-ils être une arnaque?' LIMIT 1;
+FROM public.quiz_questions q WHERE q.question_text = 'Les appels manqués bizarres peuvent-ils être une Escroquerie?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
-SELECT q.id, 'Non, c''est une erreur', false, 2 FROM public.quiz_questions q WHERE q.question_text = 'Les appels manqués bizarres peuvent-ils être une arnaque?' LIMIT 1;
+SELECT q.id, 'Non, c''est une erreur', false, 2 FROM public.quiz_questions q WHERE q.question_text = 'Les appels manqués bizarres peuvent-ils être une Escroquerie?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
-SELECT q.id, 'Seulement les appels internationaux', false, 3 FROM public.quiz_questions q WHERE q.question_text = 'Les appels manqués bizarres peuvent-ils être une arnaque?' LIMIT 1;
+SELECT q.id, 'Seulement les appels internationaux', false, 3 FROM public.quiz_questions q WHERE q.question_text = 'Les appels manqués bizarres peuvent-ils être une Escroquerie?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
-SELECT q.id, 'C''est impossible', false, 4 FROM public.quiz_questions q WHERE q.question_text = 'Les appels manqués bizarres peuvent-ils être une arnaque?' LIMIT 1;
+SELECT q.id, 'C''est impossible', false, 4 FROM public.quiz_questions q WHERE q.question_text = 'Les appels manqués bizarres peuvent-ils être une Escroquerie?' LIMIT 1;
 
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
 SELECT q.id, 'Cherchez le numéro en ligne, appelez directement le numéro officiel', true, 1
@@ -659,13 +659,13 @@ INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question
 SELECT id, 'Faut-il accepter les demandes d''amis inconnues?', 'Non, c''est une tactique de phishing et d''ingénierie sociale', 1 FROM public.quizzes WHERE title = 'Sécurité sur les Réseaux Sociaux' AND difficulty = 'beginner' LIMIT 1;
 
 INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question_order)
-SELECT id, 'Qu''est-ce qu''une escroquerie romantique?', 'Une escroquerie où l''arnaqueur prétend être attiré par vous pour voler de l''argent', 2 FROM public.quizzes WHERE title = 'Sécurité sur les Réseaux Sociaux' AND difficulty = 'beginner' LIMIT 1;
+SELECT id, 'Qu''est-ce qu''une escroquerie romantique?', 'Une escroquerie où l''Escroquerieur prétend être attiré par vous pour voler de l''argent', 2 FROM public.quizzes WHERE title = 'Sécurité sur les Réseaux Sociaux' AND difficulty = 'beginner' LIMIT 1;
 
 INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question_order)
 SELECT id, 'Comment protéger votre compte sur les réseaux sociaux?', 'Utiliser un mot de passe fort, activer 2FA, limiter qui peut vous contacter', 3 FROM public.quizzes WHERE title = 'Sécurité sur les Réseaux Sociaux' AND difficulty = 'beginner' LIMIT 1;
 
 INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question_order)
-SELECT id, 'Faut-il partager votre localisation sur les réseaux sociaux?', 'Non, cela peut être utilisé par les arnaqueurs pour trouver d''autres informations', 4 FROM public.quizzes WHERE title = 'Sécurité sur les Réseaux Sociaux' AND difficulty = 'beginner' LIMIT 1;
+SELECT id, 'Faut-il partager votre localisation sur les réseaux sociaux?', 'Non, cela peut être utilisé par les Escroquerieurs pour trouver d''autres informations', 4 FROM public.quizzes WHERE title = 'Sécurité sur les Réseaux Sociaux' AND difficulty = 'beginner' LIMIT 1;
 
 INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question_order)
 SELECT id, 'Que signifie "doxxing"?', 'Publier les informations personnelles de quelqu''un en ligne sans son consentement', 5 FROM public.quizzes WHERE title = 'Sécurité sur les Réseaux Sociaux' AND difficulty = 'beginner' LIMIT 1;
@@ -679,10 +679,10 @@ SELECT q.id, 'Oui, vous pouvez rencontrer de nouveaux amis', false, 2 FROM publi
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
 SELECT q.id, 'C''est sans risque', false, 3 FROM public.quiz_questions q WHERE q.question_text = 'Faut-il accepter les demandes d''amis inconnues?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
-SELECT q.id, 'Les arnaqueurs n''utilisent pas les réseaux sociaux', false, 4 FROM public.quiz_questions q WHERE q.question_text = 'Faut-il accepter les demandes d''amis inconnues?' LIMIT 1;
+SELECT q.id, 'Les Escroquerieurs n''utilisent pas les réseaux sociaux', false, 4 FROM public.quiz_questions q WHERE q.question_text = 'Faut-il accepter les demandes d''amis inconnues?' LIMIT 1;
 
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
-SELECT q.id, 'Une escroquerie où l''arnaqueur prétend être attiré pour voler de l''argent', true, 1
+SELECT q.id, 'Une escroquerie où l''Escroquerieur prétend être attiré pour voler de l''argent', true, 1
 FROM public.quiz_questions q WHERE q.question_text = 'Qu''est-ce qu''une escroquerie romantique?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
 SELECT q.id, 'Une invitation à une date amoureuse', false, 2 FROM public.quiz_questions q WHERE q.question_text = 'Qu''est-ce qu''une escroquerie romantique?' LIMIT 1;
@@ -702,14 +702,14 @@ INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_or
 SELECT q.id, 'Les comptes ne peuvent pas être piratés', false, 4 FROM public.quiz_questions q WHERE q.question_text = 'Comment protéger votre compte sur les réseaux sociaux?' LIMIT 1;
 
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
-SELECT q.id, 'Non, cela peut être utilisé par les arnaqueurs', true, 1
+SELECT q.id, 'Non, cela peut être utilisé par les Escroquerieurs', true, 1
 FROM public.quiz_questions q WHERE q.question_text = 'Faut-il partager votre localisation sur les réseaux sociaux?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
 SELECT q.id, 'Oui, c''est sans danger', false, 2 FROM public.quiz_questions q WHERE q.question_text = 'Faut-il partager votre localisation sur les réseaux sociaux?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
 SELECT q.id, 'C''est seulement utile', false, 3 FROM public.quiz_questions q WHERE q.question_text = 'Faut-il partager votre localisation sur les réseaux sociaux?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
-SELECT q.id, 'Les arnaqueurs ne peuvent pas utiliser la localisation', false, 4 FROM public.quiz_questions q WHERE q.question_text = 'Faut-il partager votre localisation sur les réseaux sociaux?' LIMIT 1;
+SELECT q.id, 'Les Escroquerieurs ne peuvent pas utiliser la localisation', false, 4 FROM public.quiz_questions q WHERE q.question_text = 'Faut-il partager votre localisation sur les réseaux sociaux?' LIMIT 1;
 
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
 SELECT q.id, 'Publier les informations personnelles de quelqu''un sans consentement', true, 1

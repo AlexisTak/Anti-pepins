@@ -109,7 +109,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: post._updatedAt
         ? new Date(post._updatedAt)
         : new Date(post.publishedAt),
-      // Les arnaques critiques sont mises à jour souvent (nouvelles variantes)
+      // Les Escroqueries critiques sont mises à jour souvent (nouvelles variantes)
       changeFrequency:
         post.dangerLevel === 'critical' || post.dangerLevel === 'high'
           ? 'weekly'

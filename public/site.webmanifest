@@ -1,7 +1,7 @@
 {
   "name": "Anti-Pépins",
   "short_name": "Anti-Pépins",
-  "description": "Plateforme de signalement et de prévention des arnaques en ligne",
+  "description": "Plateforme de signalement et de prévention des Escroqueries en ligne",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

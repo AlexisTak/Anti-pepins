@@ -21,7 +21,7 @@ interface TestimonialsListProps {
 
 const SCAM_TYPE_COLORS: Record<string, string> = {
   Phishing: 'bg-blue-100 text-blue-800 border-blue-200',
-  'Arnaque sentimentale': 'bg-pink-100 text-pink-800 border-pink-200',
+  'Escroquerie sentimentale': 'bg-pink-100 text-pink-800 border-pink-200',
   'Faux site e-commerce': 'bg-primary-100 text-primary-800 border-primary-200',
   Investissement: 'bg-amber-100 text-amber-800 border-amber-200',
   'Faux support technique': 'bg-red-100 text-red-800 border-red-200',

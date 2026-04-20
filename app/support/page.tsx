@@ -7,7 +7,7 @@ const emergencySteps = [
   {
     step: '1',
     title: 'Arrêtez toute communication',
-    description: 'Cessez immédiatement tout contact avec la personne ou l\'organisation suspectée d\'être une arnaque.',
+    description: 'Cessez immédiatement tout contact avec la personne ou l\'organisation suspectée d\'être une Escroquerie.',
     icon: '✋',
   },
   {
@@ -44,7 +44,7 @@ const supportServices = [
     id: 'investigation',
     icon: '🔍',
     title: 'Enquête approfondie',
-    description: 'Analyse détaillée de l\'arnaque et recherche de solutions pour éviter la récidive.',
+    description: 'Analyse détaillée de l\'Escroquerie et recherche de solutions pour éviter la récidive.',
     availability: 'Sur demande',
     color: 'text-emerald-600',
     bgColor: 'bg-emerald-50',
@@ -54,7 +54,7 @@ const supportServices = [
     id: 'prevention',
     icon: '🛡️',
     title: 'Prévention personnalisée',
-    description: 'Conseils et outils pour éviter les futures arnaques.',
+    description: 'Conseils et outils pour éviter les futures Escroqueries.',
     availability: 'Permanent',
     color: 'text-emerald-600',
     bgColor: 'bg-emerald-50',
@@ -75,25 +75,25 @@ const supportServices = [
 const resources = [
   {
     title: 'Guide d\'auto-défense numérique',
-    description: 'Apprenez à reconnaître et éviter les arnaques en 10 leçons.',
+    description: 'Apprenez à reconnaître et éviter les Escroqueries en 10 leçons.',
     link: '/resources/guide',
     icon: '📚',
   },
   {
-    title: 'Vérificateur d\'arnaque',
+    title: 'Vérificateur d\'Escroquerie',
     description: 'Vérifiez la fiabilité d\'un message ou d\'une offre suspecte.',
     link: '/verifier',
     icon: '🔍',
   },
   {
     title: 'Témoignages de victimes',
-    description: 'Des histoires vraies pour mieux comprendre les arnaques.',
+    description: 'Des histoires vraies pour mieux comprendre les Escroqueries.',
     link: '/temoignages',
     icon: '💬',
   },
   {
     title: 'Alertes en temps réel',
-    description: 'Restez informé des nouvelles arnaques repérées.',
+    description: 'Restez informé des nouvelles Escroqueries repérées.',
     link: '/alertes',
     icon: '⚠️',
   },
@@ -101,7 +101,7 @@ const resources = [
 
 export const metadata: Metadata = {
   title: 'Soutien & Assistance - Anti Pepins',
-  description: 'Besoin d\'aide immédiate ? Notre équipe intervient 48h/24 pour vous aider à faire face aux arnaques en cours.',
+  description: 'Besoin d\'aide immédiate ? Notre équipe intervient 48h/24 pour vous aider à faire face aux Escroqueries en cours.',
 };
 
 export default function SupportPage() {
@@ -115,12 +115,12 @@ export default function SupportPage() {
               Assistance anti pepins
             </h1>
             <p className="text-lg text-slate-700 mb-6 leading-relaxed">
-              Vous êtes en train de vous faire arnaquer ? Notre collectif d&apos;intervention rapide est là pour vous aider immédiatement.
+              Vous êtes en train de vous faire Escroquerier ? Notre collectif d&apos;intervention rapide est là pour vous aider immédiatement.
               Nous intervenons du lundi au vendredi de 9h00 à 18h00 pour stopper les escrocs et vous protéger.
             </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <LinkButton href="/report" variant="primary" size="lg">
-                  Signaler une arnaque
+                  Signaler une Escroquerie
                 </LinkButton>
                 <LinkButton href="/contact" variant="outline" size="lg">
                   Échanger avec un membre
@@ -139,7 +139,7 @@ export default function SupportPage() {
 
       <section className="py-16 bg-white">
       <SectionHeader
-        title="Que faire en cas d'arnaque en cours ?"
+        title="Que faire en cas d'Escroquerie en cours ?"
         subtitle="Suivez ces étapes cruciales pour vous protéger et limiter les dégâts"
       />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -219,7 +219,7 @@ export default function SupportPage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <LinkButton href="/report" variant="secondary" size="lg" className="bg-white text-emerald-600 hover:bg-emerald-50">
-              🚨 Signaler une arnaque en cours
+              🚨 Signaler une Escroquerie en cours
             </LinkButton>
             <LinkButton href="/contact" variant="outline" size="lg" className="border-2 border-white text-white hover:bg-white hover:text-emerald-600">
               Échanger avec un membre

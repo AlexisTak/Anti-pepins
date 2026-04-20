@@ -11,20 +11,20 @@ export default function HowToReportPage(): React.JSX.Element {
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             title="Je ne maîtrise pas l&apos;informatique... Comment ça marche ?"
-            subtitle="Guide simple étape par étape pour signaler une arnaque"
+            subtitle="Guide simple étape par étape pour signaler une Escroquerie"
           />
 
-          {/* Section 1: C&apos;est quoi une arnaque? */}
+          {/* Section 1: C&apos;est quoi une Escroquerie? */}
           <section className="mt-12">
-            <h2 className="text-2xl font-bold text-slate-900 mb-4">1️⃣ C&apos;est quoi une arnaque en ligne ?</h2>
-            <InfoBox variant="help" title="Une arnaque c&apos;est...">
+            <h2 className="text-2xl font-bold text-slate-900 mb-4">1️⃣ C&apos;est quoi une Escroquerie en ligne ?</h2>
+            <InfoBox variant="help" title="Une Escroquerie c&apos;est...">
               Un message ou un site qui vous demande de faire quelque chose pour vous voler de l'argent ou vos informations personnelles. Par exemple:
             </InfoBox>
 
             <div className="space-y-3 ml-4">
               <ExampleCard
                 title="❌ Email qui dit: Cliquez ici pour débloquer votre compte"
-                description="C&apos;est généralement une arnaque pour voler vos identifiants"
+                description="C&apos;est généralement une Escroquerie pour voler vos identifiants"
                 example="Cliquez ici pour vérifier votre compte avant blocage définitif !"
               />
               <ExampleCard
@@ -42,7 +42,7 @@ export default function HowToReportPage(): React.JSX.Element {
 
           {/* Section 2: Signes d'alerte */}
           <section className="mt-12">
-            <h2 className="text-2xl font-bold text-slate-900 mb-4">🚩 Comment reconnaître une arnaque ?</h2>
+            <h2 className="text-2xl font-bold text-slate-900 mb-4">🚩 Comment reconnaître une Escroquerie ?</h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[
@@ -75,7 +75,7 @@ export default function HowToReportPage(): React.JSX.Element {
               },
               {
                 num: '2',
-                title: 'Cliquez sur "Signaler une arnaque"',
+                title: 'Cliquez sur "Signaler une Escroquerie"',
                 desc: 'Allez sur la page principale et cliquez sur le bouton vert.',
                 items: [],
               },
@@ -134,7 +134,7 @@ export default function HowToReportPage(): React.JSX.Element {
                 🔍 Analyser un message suspect
               </LinkButton>
               <LinkButton href="/report" variant="outline" size="lg">
-                📝 Signaler une arnaque
+                📝 Signaler une Escroquerie
               </LinkButton>
             </div>
           </section>
@@ -173,7 +173,7 @@ export default function HowToReportPage(): React.JSX.Element {
             <h2 className="text-xl font-bold text-slate-900 mb-3">Prêt à signaler ?</h2>
             <p className="text-slate-700 mb-6">Ça prend 5 minutes et ça aide beaucoup !</p>
             <LinkButton href="/report" variant="primary" size="lg">
-              ✅ Signaler une arnaque maintenant
+              ✅ Signaler une Escroquerie maintenant
             </LinkButton>
           </section>
         </div>

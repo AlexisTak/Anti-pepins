@@ -1,7 +1,7 @@
 /**
  * Données initiales pour le système de quiz
  * Ces données peuvent être utilisées pour peupler la base de données
- * avec des quiz de démonstration sur les techniques d'arnaque web
+ * avec des quiz de démonstration sur les techniques d'Escroquerie web
  */
 
 export const initialQuizCategories = [
@@ -30,7 +30,7 @@ export const initialQuizCategories = [
     icon: '🦠',
   },
   {
-    name: 'Arnaque aux Investissements',
+    name: 'Escroquerie aux Investissements',
     description: 'Reconnaître les promesses fallacieuses',
     color: '#7C3AED',
     icon: '💰',
@@ -98,8 +98,8 @@ export const initialQuestions = [
   },
   {
     quizIndex: 0,
-    question_text: 'Pourquoi les arnaqueurs utilisent-ils l\'urgence dans leurs emails?',
-    explanation: 'L\'urgence pousse les gens à agir sans réfléchir. Les arnaqueurs l\'utilisent pour contourner la pensée critique.',
+    question_text: 'Pourquoi les Escroquerieurs utilisent-ils l\'urgence dans leurs emails?',
+    explanation: 'L\'urgence pousse les gens à agir sans réfléchir. Les Escroquerieurs l\'utilisent pour contourner la pensée critique.',
     question_order: 4,
     answers: [
       { answer_text: 'Pour être professionnel', is_correct: false, answer_order: 1 },
@@ -134,8 +134,8 @@ export const initialQuestions = [
   },
   {
     quizIndex: 0,
-    question_text: 'Quels types de données les arnaqueurs cherchent-ils généralement?',
-    explanation: 'Les arnaqueurs visent les mots de passe, identifiants, numéros de carte de crédit, et numéros de sécurité sociale.',
+    question_text: 'Quels types de données les Escroquerieurs cherchent-ils généralement?',
+    explanation: 'Les Escroquerieurs visent les mots de passe, identifiants, numéros de carte de crédit, et numéros de sécurité sociale.',
     question_order: 7,
     answers: [
       { answer_text: 'Votre couleur préférée', is_correct: false, answer_order: 1 },

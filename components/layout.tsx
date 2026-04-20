@@ -45,7 +45,7 @@ const FOOTER_NAV = {
   main: [
     { name: 'Accueil',              href: '/' },
     { name: 'Quiz',              href: '/quiz' },
-    { name: 'Signaler une arnaque', href: '/report' },
+    { name: 'Signaler une Escroquerie', href: '/report' },
     { name: 'Blog',                 href: '/blog' },
   ],
   legal: [
@@ -105,7 +105,7 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
           {/* Desktop CTA */}
           <div className="hidden lg:flex gap-10 shrink-0">
             <LinkButton href="/report" variant="primary">
-              Signaler une arnaque
+              Signaler une Escroquerie
             </LinkButton>
             <LinkButton href="/volunteer/login" variant="outline">
               Espace bénévole
@@ -150,7 +150,7 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
             })}
             <div className="pt-4 pb-2 border-t border-slate-200 flex flex-col gap-2">
               <LinkButton href="/report" className="w-full justify-center">
-                Signaler une arnaque
+                Signaler une Escroquerie
               </LinkButton>
               <LinkButton href="/volunteer/login" variant="outline" className="w-full justify-center">
                 Espace bénévole
@@ -226,7 +226,7 @@ export function Footer({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
             © {currentYear} {logoText}. Tous droits réservés.
           </p>
           <LinkButton href="/report" variant="outline" size="sm">
-            Signaler une arnaque
+            Signaler une Escroquerie
           </LinkButton>
         </div>
       </div>

@@ -13,9 +13,9 @@ interface CountryRisk {
   readonly risk: "high" | "medium";
 }
 
-/** Indicatifs connus pour être fréquemment utilisés dans des arnaques */
+/** Indicatifs connus pour être fréquemment utilisés dans des Escroqueries */
 const SUSPICIOUS_COUNTRY_CODES: Readonly<Record<string, CountryRisk>> = {
-  // Afrique de l'Ouest (zone majeure d'arnaques)
+  // Afrique de l'Ouest (zone majeure d'Escroqueries)
   "229": { country: "Bénin",          risk: "high"   },
   "225": { country: "Côte d'Ivoire",  risk: "high"   },
   "237": { country: "Cameroun",       risk: "high"   },
@@ -53,7 +53,7 @@ const SUSPICIOUS_COUNTRY_CODES: Readonly<Record<string, CountryRisk>> = {
   "855": { country: "Cambodge",       risk: "high"   },
   "856": { country: "Laos",           risk: "medium" },
   "63":  { country: "Philippines",    risk: "medium" },
-  // Caraïbes (arnaques par Wangiri)
+  // Caraïbes (Escroqueries par Wangiri)
   "876": { country: "Jamaïque",       risk: "high"   },
   "809": { country: "Rép. Dominicaine", risk: "medium" },
   "284": { country: "Îles Vierges GB", risk: "high"  },

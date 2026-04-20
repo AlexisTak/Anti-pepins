@@ -113,7 +113,7 @@ export default function MentionsLegalesPage() {
             <ul className="list-disc pl-6 text-slate-700 space-y-2 mt-2">
               <li>Respecter le secret des correspondances et les données confidentielles.</li>
               <li>Conserver les données de trafic pendant 12 mois pour la prévention des abus (obligation légale).</li>
-              <li>Faciliter la lutte contre la fraude et la prévention des arnaques.</li>
+              <li>Faciliter la lutte contre la fraude et la prévention des Escroqueries.</li>
               <li>Mettre en place une procédure rapide de suppression de contenus manifestement illicites.</li>
             </ul>
           </div>

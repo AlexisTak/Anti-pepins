@@ -13,7 +13,7 @@ INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question
 SELECT id, 'Qu''est-ce que le spear phishing?', 'Une attaque de phishing ciblée personnalisée avec des informations spécifiques sur la victime', 1 FROM public.quizzes WHERE title LIKE '%Phishing%' AND difficulty = 'intermediate' LIMIT 1;
 
 INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question_order)
-SELECT id, 'Comment les arnaqueurs obtiennent-ils des informations personnelles?', 'Par les réseaux sociaux, les fuites de données, les whois publics, etc.', 2 FROM public.quizzes WHERE title LIKE '%Phishing%' AND difficulty = 'intermediate' LIMIT 1;
+SELECT id, 'Comment les Escroquerieurs obtiennent-ils des informations personnelles?', 'Par les réseaux sociaux, les fuites de données, les whois publics, etc.', 2 FROM public.quizzes WHERE title LIKE '%Phishing%' AND difficulty = 'intermediate' LIMIT 1;
 
 INSERT INTO public.quiz_questions (quiz_id, question_text, explanation, question_order)
 SELECT id, 'Qu''est-ce que le clone phishing?', 'Créer une copie d''un email légitime précédent et le renvoyer avec des malveillances', 3 FROM public.quizzes WHERE title LIKE '%Phishing%' AND difficulty = 'intermediate' LIMIT 1;
@@ -37,13 +37,13 @@ SELECT q.id, 'Un malware avancé', false, 4 FROM public.quiz_questions q WHERE q
 
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
 SELECT q.id, 'Par les réseaux sociaux, les fuites de données, les whois publics', true, 1
-FROM public.quiz_questions q WHERE q.question_text = 'Comment les arnaqueurs obtiennent-ils des informations personnelles?' LIMIT 1;
+FROM public.quiz_questions q WHERE q.question_text = 'Comment les Escroquerieurs obtiennent-ils des informations personnelles?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
-SELECT q.id, 'C''est impossible', false, 2 FROM public.quiz_questions q WHERE q.question_text = 'Comment les arnaqueurs obtiennent-ils des informations personnelles?' LIMIT 1;
+SELECT q.id, 'C''est impossible', false, 2 FROM public.quiz_questions q WHERE q.question_text = 'Comment les Escroquerieurs obtiennent-ils des informations personnelles?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
-SELECT q.id, 'Seulement par hacking', false, 3 FROM public.quiz_questions q WHERE q.question_text = 'Comment les arnaqueurs obtiennent-ils des informations personnelles?' LIMIT 1;
+SELECT q.id, 'Seulement par hacking', false, 3 FROM public.quiz_questions q WHERE q.question_text = 'Comment les Escroquerieurs obtiennent-ils des informations personnelles?' LIMIT 1;
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
-SELECT q.id, 'C''est aléatoire', false, 4 FROM public.quiz_questions q WHERE q.question_text = 'Comment les arnaqueurs obtiennent-ils des informations personnelles?' LIMIT 1;
+SELECT q.id, 'C''est aléatoire', false, 4 FROM public.quiz_questions q WHERE q.question_text = 'Comment les Escroquerieurs obtiennent-ils des informations personnelles?' LIMIT 1;
 
 INSERT INTO public.quiz_answers (question_id, answer_text, is_correct, answer_order)
 SELECT q.id, 'Créer une copie d''un email et le renvoyer avec des malveillances', true, 1

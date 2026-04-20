@@ -1,6 +1,6 @@
 /**
  * @file ai.ts
- * Intégration Mistral AI pour l'analyse intelligente d'arnaques.
+ * Intégration Mistral AI pour l'analyse intelligente d'Escroqueries.
  */
 
 import type { AIResult, ScamType, SupportedLanguage } from "./types";
@@ -48,7 +48,7 @@ function loadConfig(): MistralRuntimeConfig {
 let _config: MistralRuntimeConfig | null = null;
 const getConfig = (): MistralRuntimeConfig => (_config ??= loadConfig());
 
-const SYSTEM_PROMPT = `Tu es un expert en cybersécurité spécialisé dans la détection d'arnaques.
+const SYSTEM_PROMPT = `Tu es un expert en cybersécurité spécialisé dans la détection d'Escroqueries.
 
 ⚠️ DOMAINES OFFICIELS DE CONFIANCE (toujours considérer comme SAFE) :
 - biscuits-ia.com

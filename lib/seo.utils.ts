@@ -69,7 +69,7 @@ export function buildMetaDescription(post: SeoPost): string {
     post.excerpt ??
     (post.content ? toPlainText(post.content) : '')
 
-  if (!raw) return 'Découvrez nos conseils pour vous protéger des arnaques en ligne.'
+  if (!raw) return 'Découvrez nos conseils pour vous protéger des Escroqueries en ligne.'
 
   const trimmed = raw.replaceAll(/\s+/g, ' ').trim()
   return trimmed.length <= 160
@@ -113,7 +113,7 @@ export function readingTime(content?: PortableTextBlock[]): number {
  * Mots-clés dynamiques depuis les données Sanity.
  */
 export function buildKeywords(post: SeoPost): string[] {
-  const base   = ['arnaque', 'escroquerie', 'protection', 'signalement', 'anti-arnaque']
+  const base   = ['Escroquerie', 'escroquerie', 'protection', 'signalement', 'anti-Escroquerie']
   const cats   = post.categories?.map((c) => c.title.toLowerCase()) ?? []
   const manual = post.seo?.keywords ?? []
   const scam   = post.scamType ? [post.scamType.replaceAll('_', ' ')] : []
@@ -337,7 +337,7 @@ export function buildHowToJsonLd(
   return {
     '@context': 'https://schema.org',
     '@type': 'HowTo',
-    name: `Comment se protéger : ${post.title ?? 'arnaque en ligne'}`,
+    name: `Comment se protéger : ${post.title ?? 'Escroquerie en ligne'}`,
     description: buildMetaDescription(post),
     inLanguage: 'fr-FR',
     image: { '@type': 'ImageObject', url: buildOgImageUrl(post), width: 1200, height: 630 },

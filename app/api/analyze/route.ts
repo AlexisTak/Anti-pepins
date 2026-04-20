@@ -458,7 +458,7 @@ function buildInseeNotFoundResult(result: AnalysisResult, extracted: string): An
     recommendation: "Ce numéro SIRET/SIREN n'existe pas dans le registre officiel. Ne faites aucun paiement et ne communiquez aucune information personnelle.",
     actions: [
       'Ne payez rien et ne transmettez aucun document',
-      "Signalez l'arnaque sur signal-arnaques.com",
+      "Signalez l'Escroquerie sur signal-Escroqueries.com",
       'Vérifiez sur annuaire-entreprises.data.gouv.fr',
       'Contactez la DGCCRF si vous avez déjà payé',
     ],
@@ -558,7 +558,7 @@ function buildInseeActiveResult(
       ? [
           `Vérifiez le vrai nom de l'entreprise sur annuaire-entreprises.data.gouv.fr`,
           'Ne payez rien et ne communiquez aucune information personnelle',
-          'Signalez cette arnaque sur signal-arnaques.com',
+          'Signalez cette Escroquerie sur signal-Escroqueries.com',
           'Contactez la DGCCRF si vous avez déjà payé',
         ]
       : result.actions,

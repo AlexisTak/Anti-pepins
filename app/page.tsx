@@ -6,12 +6,12 @@ import { LinkButton } from '@/components/ui';
 import Script from 'next/script';
 
 export const metadata: Metadata = {
-  title:       'Anti-Pépins — Collectif contre les arnaques en ligne | Protection anti-arnaque',
-  description: 'Rejoignez notre collectif pour lutter ensemble contre les arnaques en ligne. Signalez les escroqueries, analysez les messages suspects et protégez-vous avec nos outils gratuits et notre communauté solidaire.',
-  keywords: ['arnaque', 'escroquerie', 'protection anti-arnaque', 'signalement arnaque', 'analyse message suspect', 'collectif anti-arnaque', 'sécurité en ligne', 'arnaque internet', 'arnaque téléphone', 'arnaque email'],
+  title:       'Anti-Pépins — Collectif contre les Escroqueries en ligne | Protection anti-Escroquerie',
+  description: 'Rejoignez notre collectif pour lutter ensemble contre les Escroqueries en ligne. Signalez les escroqueries, analysez les messages suspects et protégez-vous avec nos outils gratuits et notre communauté solidaire.',
+  keywords: ['Escroquerie', 'escroquerie', 'protection anti-Escroquerie', 'signalement Escroquerie', 'analyse message suspect', 'collectif anti-Escroquerie', 'sécurité en ligne', 'Escroquerie internet', 'Escroquerie téléphone', 'Escroquerie email'],
   openGraph: {
-    title:       'Anti-Pépins — Collectif contre les arnaques en ligne | Protection anti-arnaque',
-    description: 'Signalez et analysez les arnaques en ligne grâce à nos outils gratuits et intelligents. Protégez-vous des escroqueries avec notre communauté solidaire.',
+    title:       'Anti-Pépins — Collectif contre les Escroqueries en ligne | Protection anti-Escroquerie',
+    description: 'Signalez et analysez les Escroqueries en ligne grâce à nos outils gratuits et intelligents. Protégez-vous des escroqueries avec notre communauté solidaire.',
     type:        'website',
     url:         'https://anti-pepins.biscuits-ia.com',
     siteName:    'Anti-Pépins',
@@ -19,13 +19,13 @@ export const metadata: Metadata = {
       url: 'https://anti-pepins.biscuits-ia.com/logo.webp',
       width: 1200,
       height: 630,
-      alt: 'Logo Anti-Pépins - Collectif contre les arnaques',
+      alt: 'Logo Anti-Pépins - Collectif contre les Escroqueries',
     }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Anti-Pépins — Collectif contre les arnaques en ligne',
-    description: 'Signalez et analysez les arnaques en ligne grâce à nos outils gratuits et intelligents.',
+    title: 'Anti-Pépins — Collectif contre les Escroqueries en ligne',
+    description: 'Signalez et analysez les Escroqueries en ligne grâce à nos outils gratuits et intelligents.',
     images: ['https://anti-pepins.biscuits-ia.com/logo.webp'],
   },
   alternates: {
@@ -46,22 +46,22 @@ const FEATURES = [
   {
     icon:        '📚',
     title:       'Base de connaissances',
-    description: 'Consultez nos guides et articles pour en savoir plus sur les arnaques courantes et comment vous en protéger.',
+    description: 'Consultez nos guides et articles pour en savoir plus sur les Escroqueries courantes et comment vous en protéger.',
   },
   {
     icon:        '🔍',
     title:       'Analyseur de messages',
-    description: 'Analysez un message suspect grâce à notre outil intelligent qui détecte les signes d\'arnaque.',
+    description: 'Analysez un message suspect grâce à notre outil intelligent qui détecte les signes d\'Escroquerie.',
   },
   {
     icon:        '📖',
     title:       'Guides et conseils',
-    description: 'Des guides complets et des conseils pratiques pour reconnaître et éviter les arnaques les plus courantes.',
+    description: 'Des guides complets et des conseils pratiques pour reconnaître et éviter les Escroqueries les plus courantes.',
   },
 ] as const;
 
 const HOW_STEPS = [
-  { num: '01', icon: '📝', title: 'Signalez',   body: 'Décrivez l\'arnaque en quelques minutes via notre formulaire sécurisé.'       },
+  { num: '01', icon: '📝', title: 'Signalez',   body: 'Décrivez l\'Escroquerie en quelques minutes via notre formulaire sécurisé.'       },
   { num: '02', icon: '🔍', title: 'On analyse', body: 'Nous analysons et traitons chaque signalement reçu.'                      },
   { num: '03', icon: '📢', title: 'On protège', body: 'Les données aident à améliorer nos outils de détection pour protéger les autres.' },
 ] as const;
@@ -79,7 +79,7 @@ const TESTIMONIALS = [
     id: 2,
     name: 'Jean-Pierre',
     city: 'Bordeaux',
-    scamType: 'Arnaque sentimentale',
+    scamType: 'Escroquerie sentimentale',
     content: "Après des semaines de conversation sur un site de rencontre, on m'a demandé de l'argent pour un billet d'avion. Ma fille m'a mis en garde avant que je ne tombe dans le piège.",
     avatar: '👨',
   },
@@ -148,7 +148,7 @@ export default function HomePage(): React.JSX.Element {
     "name": "Anti-Pépins",
     "url": "https://anti-pepins.biscuits-ia.com",
     "logo": "https://anti-pepins.biscuits-ia.com/logo.webp",
-    "description": "Collectif contre les arnaques en ligne. Signalez les escroqueries, analysez les messages suspects et protégez-vous avec nos outils gratuits.",
+    "description": "Collectif contre les Escroqueries en ligne. Signalez les escroqueries, analysez les messages suspects et protégez-vous avec nos outils gratuits.",
     "sameAs": [
       "https://twitter.com/antipepins",
       "https://github.com/AlexisTak/Anti-pepins"
@@ -161,10 +161,10 @@ export default function HomePage(): React.JSX.Element {
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "Comment signaler une arnaque ?",
+        "name": "Comment signaler une Escroquerie ?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Vous pouvez signaler une arnaque en utilisant notre formulaire de signalement. Il vous suffit de décrire l'arnaque et de fournir autant de détails que possible."
+          "text": "Vous pouvez signaler une Escroquerie en utilisant notre formulaire de signalement. Il vous suffit de décrire l'Escroquerie et de fournir autant de détails que possible."
         }
       },
       {
@@ -177,10 +177,10 @@ export default function HomePage(): React.JSX.Element {
       },
       {
         "@type": "Question",
-        "name": "Comment puis-je me protéger des arnaques ?",
+        "name": "Comment puis-je me protéger des Escroqueries ?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Consultez nos guides et articles dans la section blog, utilisez notre outil d'analyse de messages suspects, et restez informé des dernières arnaques."
+          "text": "Consultez nos guides et articles dans la section blog, utilisez notre outil d'analyse de messages suspects, et restez informé des dernières Escroqueries."
         }
       }
     ]
@@ -204,16 +204,16 @@ export default function HomePage(): React.JSX.Element {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
               <h1 id="hero-heading" className="text-4xl lg:text-5xl font-bold text-slate-900 mb-6 leading-tight">
-                Ensemble contre les arnaques
+                Ensemble contre les Escroqueries
               </h1>
               <p className="text-lg text-slate-600 mb-8 leading-relaxed">
-                Notre collectif vous accompagne pour lutter contre les arnaques en ligne.
+                Notre collectif vous accompagne pour lutter contre les Escroqueries en ligne.
                 Partagez vos expériences, apprenez des autres et protégez-vous ensemble
                 grâce à notre communauté solidaire. Une initiative de l&apos;association Biscuits IA.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <LinkButton href="/blog" variant="primary" size="lg">
-                  Vous informer sur les arnaques
+                  Vous informer sur les Escroqueries
                 </LinkButton>
                 <LinkButton href="/volunteer" variant="outline" size="lg">
                   Devenir bénévole
@@ -252,7 +252,7 @@ export default function HomePage(): React.JSX.Element {
               <div className="flex-1">
                 <h2 className="text-2xl font-bold text-slate-900 mb-2">Vous ne maîtrisez pas l'informatique ?</h2>
                 <p className="text-slate-600 mb-4">
-                  Pas de panique ! Voici un guide très simple qui explique comment signaler une arnaque, pas à pas, sans jargon technique.
+                  Pas de panique ! Voici un guide très simple qui explique comment signaler une Escroquerie, pas à pas, sans jargon technique.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3">
                   <LinkButton href="/beginners" variant="primary">
@@ -316,7 +316,7 @@ export default function HomePage(): React.JSX.Element {
               Ils ont partagé leur expérience
             </h2>
             <p className="text-slate-500 max-w-xl mx-auto">
-              Ces témoignages aident des milliers de personnes à reconnaître les arnaques.
+              Ces témoignages aident des milliers de personnes à reconnaître les Escroqueries.
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
@@ -335,7 +335,7 @@ export default function HomePage(): React.JSX.Element {
       <section className="py-20 bg-emerald-600" aria-labelledby="cta-heading">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 id="cta-heading" className="text-3xl font-bold text-white mb-4">
-            Vous avez été victime ou témoin d&apos;une arnaque&nbsp;?
+            Vous avez été victime ou témoin d&apos;une Escroquerie&nbsp;?
           </h2>
           <p className="text-emerald-100 text-lg mb-8 leading-relaxed">
             Votre témoignage peut sauver quelqu&apos;un d&apos;autre.
@@ -345,7 +345,7 @@ export default function HomePage(): React.JSX.Element {
             href="/report"
             className="inline-flex items-center justify-center gap-1 font-medium transition-colors bg-emerald-500 text-white hover:bg-emerald-700 border-[3px] border-slate-900 shadow-[4px_4px_0_0_#171717] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#171717] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none font-bold uppercase tracking-wide px-6 py-3 text-lg"
           >
-            Signaler une arnaque
+            Signaler une Escroquerie
           </Link>
         </div>
       </section>
