@@ -23,13 +23,18 @@ SUPABASE_SERVICE_ROLE_KEY
 UPSTASH_REDIS_REST_URL
 UPSTASH_REDIS_REST_TOKEN
 MISTRAL_API_KEY          # optional — enables AI analysis in lib/analyzer/ai.ts
-NEXT_PUBLIC_SENTRY_DSN   # optional — error tracking & monitoring
-SENTRY_ORG               # optional — Sentry organization for source maps
-SENTRY_PROJECT           # optional — Sentry project name
-SENTRY_AUTH_TOKEN        # optional — Sentry API token for uploads
 ```
 
-Sanity CMS variables are also needed for the blog (`/blog`). Without Upstash vars, rate limiting falls back to "allow all" in dev only (see `lib/ratelimit/index.ts`). See [SENTRY.md](SENTRY.md) for Sentry setup instructions.
+NEXT_PUBLIC_SUPABASE_URL
+NEXT_PUBLIC_SUPABASE_ANON_KEY
+SUPABASE_SERVICE_ROLE_KEY
+UPSTASH_REDIS_REST_URL
+UPSTASH_REDIS_REST_TOKEN
+MISTRAL_API_KEY # optional — enables AI analysis in lib/analyzer/ai.ts
+// Sentry variables removed
+
+Sanity CMS variables are also needed for the blog (`/blog`). Without Upstash vars, rate limiting falls back to "allow all" in dev only (see `lib/ratelimit/index.ts`).
+// Sentry setup instructions removed.
 
 ## Architecture overview
 
@@ -38,6 +43,7 @@ Sanity CMS variables are also needed for the blog (`/blog`). Without Upstash var
 ### Public surface
 
 The site is an anti-scam platform. Key user flows:
+
 - `/analyze` — paste a URL, email, phone, or message to check for scams
 - `/report` — submit a scam report (saved to Supabase `reports` table)
 - `/temoignage` — submit a testimonial (saved to `temoignages`, requires moderation)
@@ -52,13 +58,15 @@ Protected server-side by `proxy.ts` — requires a Supabase user with `profiles.
 ### Volunteer dashboard (`/volunteer-dashboard`)
 
 Protected server-side by `proxy.ts` — requires a Supabase user with `profiles.role === 'volunteer'`. The dashboard (`app/volunteer-dashboard/page.tsx`) allows volunteers to:
+
 - **Chat**: Receive and respond to visitor messages in real-time via Supabase Realtime
 - **Quizzes**: View existing quizzes and create new ones (add only, no modify/delete)
 
 To promote a user to volunteer, run in Supabase SQL Editor:
+
 ```sql
-UPDATE public.profiles 
-SET role = 'volunteer' 
+UPDATE public.profiles
+SET role = 'volunteer'
 WHERE id = '<user_id>';
 ```
 
@@ -67,6 +75,7 @@ Note: If you get "violates check constraint", first run the migration script in 
 ### Analyzer (`lib/analyzer/`)
 
 Self-contained analysis engine. Entry point: `lib/analyzer/index.ts`. Internally:
+
 - **Regex rules** per type (`url.ts`, `email.ts`, `phone.ts`, `message.ts`)
 - **Scoring** combines regex + optional Mistral AI results (`ai.ts`)
 - **In-memory database** (`database.ts`) — blacklist, whitelist, history. **This state resets on every cold start in serverless.**
@@ -76,6 +85,7 @@ Exposed via `POST /api/analyze` (public) with admin-gated actions (`manage-list`
 ### Chat system (Supabase Realtime)
 
 Two channel types:
+
 - `chat:session:{id}` — per-visitor session, carries messages and typing indicators
 - `chat:admin-presence` — shared channel using **Supabase Presence** (not broadcast) so admin online status survives late-joins
 
@@ -90,12 +100,12 @@ Messages are broadcast over realtime first, then persisted via `POST /api/chat/m
 
 ### Supabase clients
 
-| File | Key used | Purpose |
-|---|---|---|
-| `lib/supabase.ts` | anon | Browser realtime channels |
-| `lib/supabase/server.ts` | service role | Server-side DB writes (singleton) |
-| `app/admin/server.ts` | anon + cookies | SSR auth session for admin pages |
-| `lib/supabase/auth.ts` | anon + cookies | `isAdminRequest()` helper for API routes |
+| File                     | Key used       | Purpose                                  |
+| ------------------------ | -------------- | ---------------------------------------- |
+| `lib/supabase.ts`        | anon           | Browser realtime channels                |
+| `lib/supabase/server.ts` | service role   | Server-side DB writes (singleton)        |
+| `app/admin/server.ts`    | anon + cookies | SSR auth session for admin pages         |
+| `lib/supabase/auth.ts`   | anon + cookies | `isAdminRequest()` helper for API routes |
 
 ### Validation pattern
 

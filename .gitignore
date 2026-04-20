@@ -12,6 +12,7 @@
 /.next/
 /out/
 
+.env.sentry-build-plugin
 # production
 /build
 
