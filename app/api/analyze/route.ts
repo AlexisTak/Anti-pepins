@@ -13,11 +13,10 @@
  *  - Constantes Cloudflare typées (CloudflareRequestMeta)
  */
 
-// Pour l'OCR, on doit utiliser le runtime Node.js
-export const runtime = 'nodejs';
+// ✅ Edge Runtime — compatible Cloudflare Pages & Workers
+export const runtime = 'edge';
 
 import { NextRequest, NextResponse } from 'next/server';
-import { extractTextFromImage } from '@/lib/analyzer/ocr';
 import {
   analyze,
   detectType,
@@ -179,8 +178,7 @@ type GetAction =
   | 'whitelist'
   | 'export'
   | 'detect-type'
-  | 'verify-siret'
-  | 'seclog';
+  | 'verify-siret';
 
 interface AnalyzeBody {
   readonly action?: 'analyze';
@@ -215,6 +213,7 @@ interface ImportBody {
   readonly data: string;
 }
 
+type PostBody = AnalyzeBody | ReportBody | ManageListBody | ImportBody;
 
 // ─── Type Guards exhaustifs ───────────────────────────────────────────────────
 
@@ -523,19 +522,15 @@ function buildInseeActiveResult(
   const hasMismatch     = nameMatch?.level === 'mismatch';
   const hasPartialMatch = nameMatch?.level === 'partial';
 
-  let adjustedScore = result.score;
-  if (hasMismatch) {
-    adjustedScore = Math.max(result.score, 70);
-  } else if (hasPartialMatch) {
-    adjustedScore = Math.max(result.score, 40);
-  }
+  const adjustedScore =
+    hasMismatch      ? Math.max(result.score, 70) :
+    hasPartialMatch  ? Math.max(result.score, 40) :
+    result.score;
 
-  let adjustedRisk: AnalysisResult['risk'] = result.risk;
-  if (hasMismatch) {
-    adjustedRisk = 'dangerous';
-  } else if (hasPartialMatch && result.score < 40) {
-    adjustedRisk = 'suspicious';
-  }
+  const adjustedRisk: AnalysisResult['risk'] =
+    hasMismatch                               ? 'dangerous' :
+    hasPartialMatch && result.score < 40      ? 'suspicious' :
+    result.risk;
 
   const adjustedScamTypes: ScamType[] = hasMismatch
     ? [...new Set([...result.scamTypes, 'impersonation' as ScamType])] as ScamType[]
@@ -586,146 +581,121 @@ function buildInseeActiveResult(
 
 // ─── Handlers POST ────────────────────────────────────────────────────────────
 
-
-function validateAnalyzeBody(body: Record<string, unknown>): string | null {
+async function handleAnalyze(body: unknown): Promise<NextResponse> {
   if (!isAnalyzeBody(body)) {
-    return "Le champ 'value' est requis et doit être une chaîne";
+    return err("Le champ 'value' est requis et doit être une chaîne");
   }
+
   if (body.value.length > MAX_VALUE_LENGTH) {
-    return `Le contenu ne doit pas dépasser ${MAX_VALUE_LENGTH} caractères`;
+    return err(`Le contenu ne doit pas dépasser ${MAX_VALUE_LENGTH} caractères`);
   }
   if (body.context && body.context.length > MAX_CONTEXT_LENGTH) {
-    return `Le contexte ne doit pas dépasser ${MAX_CONTEXT_LENGTH} caractères`;
-  }
-  return null;
-}
-
-function getAnalyzeType(body: Record<string, unknown>): AnalyzableType {
-  const type = body.type;
-  const value = typeof body.value === 'string' ? body.value : '';
-  return isAnalyzableType(type) ? type : detectType(value);
-}
-
-function getSafeContextFields(body: Record<string, unknown>) {
-  if (body.contextFields === undefined) return undefined;
-  return sanitizeContextFields(body.contextFields);
-}
-
-function getSafeEmailLinks(body: Record<string, unknown>) {
-  const links = Array.isArray(body.emailLinks) ? body.emailLinks : [];
-  return links
-    .filter((l: unknown): l is string => typeof l === 'string' && URL_REGEX.test(l.trim()))
-    .map((l: string) => l.trim())
-    .slice(0, MAX_ANALYZED_LINKS);
-}
-
-function getSafeCompanyName(body: Record<string, unknown>) {
-  return typeof body.claimedCompanyName === 'string'
-    ? body.claimedCompanyName.trim().slice(0, MAX_COMPANY_NAME_LEN)
-    : undefined;
-}
-
-async function handleAnalyze(body: unknown): Promise<NextResponse> {
-  const b = body as Record<string, unknown>;
-  let value = typeof b.value === 'string' ? b.value : '';
-  const context = typeof b.context === 'string' ? b.context : undefined;
-
-  // Si une image est présente, extraire le texte et le concaténer à value
-  if (b.image instanceof File) {
-    try {
-      const ocrText = await extractTextFromImage(b.image);
-      value = value ? `${value}\n${ocrText}` : ocrText;
-    } catch (e) {
-      // On ignore l'erreur OCR, mais on log
-      console.error('Erreur OCR:', e);
-    }
+    return err(`Le contexte ne doit pas dépasser ${MAX_CONTEXT_LENGTH} caractères`);
   }
 
-  const validationError = validateAnalyzeBody({ ...b, value });
-  if (validationError) return err(validationError);
+  const type: AnalyzableType = isAnalyzableType(body.type)
+    ? body.type
+    : detectType(body.value);
 
-  const type = getAnalyzeType(b);
   if (!VALID_TYPES.has(type)) {
     return err(`Type invalide. Types acceptés : ${[...VALID_TYPES].join(', ')}`);
   }
-  if (b.quick === true) {
-    return ok(analyzeQuick(value, type), { quick: true });
+
+  if (body.quick === true) {
+    return ok(analyzeQuick(body.value, type), { quick: true });
   }
-  const safeContextFields = getSafeContextFields(b);
+
+  const safeContextFields = body.contextFields !== undefined
+    ? sanitizeContextFields(body.contextFields)
+    : undefined;
+
   const hasContextFields =
     safeContextFields !== undefined &&
     Object.values(safeContextFields).some((v) => typeof v === 'string' && v.trim().length > 0);
-  const safeEmailLinks = getSafeEmailLinks(b);
-  const safeCompanyName = getSafeCompanyName(b);
+
+  const safeEmailLinks = (body.emailLinks ?? [])
+    .filter((l): l is string => typeof l === 'string' && URL_REGEX.test(l.trim()))
+    .map((l) => l.trim())
+    .slice(0, MAX_ANALYZED_LINKS);
+
+  const safeCompanyName = body.claimedCompanyName?.trim().slice(0, MAX_COMPANY_NAME_LEN);
 
   let result: AnalysisResult;
   try {
     result = await analyze({
       type,
-      value,
-      context,
+      value:         body.value,
+      context:       body.context,
       contextFields: hasContextFields ? safeContextFields : undefined,
     });
   } catch (error: unknown) {
     if (error instanceof SanitizationError) return err(error.message);
     throw error;
   }
-  const previousCount = await getPreviousVerificationCount(value, type);
+
+  // Récupérer le nombre de vérifications précédentes
+  const previousCount = await getPreviousVerificationCount(body.value, type);
+
   if (type === 'siret') {
-    result = await enrichSiretResult(result, value, safeCompanyName);
+    result = await enrichSiretResult(result, body.value, safeCompanyName);
     await saveToHistory(result);
-    return ok(result, {
-      quick: false,
+    return ok(result, { 
+      quick: false, 
       aiConfigured: isAIConfigured(),
       verificationCount: previousCount,
-      verificationMessage: previousCount > 0
+      verificationMessage: previousCount > 0 
         ? `✓ Ces données ont déjà été vérifiées ${previousCount} fois par les utilisateurs`
         : undefined,
     });
   }
-  const explicitSet = new Set(safeEmailLinks);
-  const contextLinks = context ? extractLinksFromContext(context) : [];
-  const allLinks = [
+
+  const explicitSet  = new Set(safeEmailLinks);
+  const contextLinks = body.context ? extractLinksFromContext(body.context) : [];
+  const allLinks     = [
     ...safeEmailLinks,
-    ...contextLinks.filter((l: string) => !explicitSet.has(l)),
+    ...contextLinks.filter((l) => !explicitSet.has(l)),
   ].slice(0, MAX_ANALYZED_LINKS);
+
   if (allLinks.length === 0) {
     await saveToHistory(result);
-    return ok(result, {
-      quick: false,
+    return ok(result, { 
+      quick: false, 
       aiConfigured: isAIConfigured(),
       verificationCount: previousCount,
-      verificationMessage: previousCount > 0
+      verificationMessage: previousCount > 0 
         ? `✓ Ces données ont déjà été vérifiées ${previousCount} fois par les utilisateurs`
         : undefined,
     });
   }
-  const linkResults = await analyzeContextLinks(allLinks);
+
+  const linkResults     = await analyzeContextLinks(allLinks);
   const suspiciousLinks = linkResults.filter((r) => r.risk !== 'safe' && r.risk !== 'low');
+
   if (suspiciousLinks.length === 0) {
     const safeLinks: LinkSummary[] = linkResults.map((r) => ({
-      url: r.inputValue,
-      risk: r.risk,
-      scamTypes: r.scamTypes,
+      url:            r.inputValue,
+      risk:           r.risk,
+      scamTypes:      r.scamTypes,
       recommendation: r.recommendation,
     }));
     await saveToHistory(result);
-    return ok({ ...result, linkAnalysis: safeLinks }, {
-      quick: false,
+    return ok({ ...result, linkAnalysis: safeLinks }, { 
+      quick: false, 
       aiConfigured: isAIConfigured(),
       verificationCount: previousCount,
-      verificationMessage: previousCount > 0
+      verificationMessage: previousCount > 0 
         ? `✓ Ces données ont déjà été vérifiées ${previousCount} fois par les utilisateurs`
         : undefined,
     });
   }
+
   const mergedResult = mergeWithSuspiciousLinks(result, suspiciousLinks, linkResults);
   await saveToHistory(mergedResult);
-  return ok(mergedResult, {
-    quick: false,
+  return ok(mergedResult, { 
+    quick: false, 
     aiConfigured: isAIConfigured(),
     verificationCount: previousCount,
-    verificationMessage: previousCount > 0
+    verificationMessage: previousCount > 0 
       ? `✓ Ces données ont déjà été vérifiées ${previousCount} fois par les utilisateurs`
       : undefined,
   });
@@ -888,18 +858,6 @@ function buildInseeVerdict(
 type GetHandler = (params: URLSearchParams) => NextResponse | Promise<NextResponse>;
 
 const GET_HANDLERS: Readonly<Record<GetAction, GetHandler>> = {
-  seclog: async () => {
-    // Récupère les logs de sécurité (admin only)
-    const supabase = createServerSupabaseClient();
-    const { data, error } = await supabase
-      .from('admin_audit_log')
-      .select('*')
-      .eq('action', 'security:upload-blocked')
-      .order('created_at', { ascending: false })
-      .limit(100);
-    if (error) return err('Erreur lecture log sécurité');
-    return ok(data);
-  },
   stats: () =>
     NextResponse.json({
       success:     true,
@@ -939,88 +897,57 @@ const POST_HANDLERS: Readonly<Record<PostAction, PostHandler>> = {
 
 // ─── Points d'entrée HTTP ─────────────────────────────────────────────────────
 
-
-async function parseRequestBody(request: NextRequest): Promise<Record<string, unknown> | null> {
-  const contentType = request.headers.get('content-type') || '';
-  if (contentType.startsWith('multipart/form-data')) {
-    try {
-      const formData = await request.formData();
-      const body: Record<string, unknown> = {};
-      for (const [key, value] of formData.entries()) {
-        if (typeof value === 'string') {
-          body[key] = value;
-        } else if (value instanceof File) {
-          // On ne gère qu'un seul fichier image pour l'instant
-          if (key === 'image' || key === 'file' || key === 'uploadedFile') {
-            body['image'] = value;
-          } else {
-            // Si d'autres fichiers, on les ignore ou on les ajoute sous leur clé
-            body[key] = value;
-          }
-        }
-      }
-      return body;
-    } catch {
-      return null;
-    }
-  }
-  try {
-    return await request.json();
-  } catch {
-    return null;
-  }
-}
-
-async function checkCaptcha(body: Record<string, unknown>, ip: string): Promise<NextResponse | null> {
-  const token = body['turnstileToken'];
-  const requiresCaptcha = isAnalyzeBody(body) || isReportBody(body);
-  if (requiresCaptcha) {
-    if (!isTurnstileToken(token)) {
-      return err('Captcha Turnstile requis.', 400);
-    }
-    const verification = await verifyTurnstileToken(token, ip);
-    if (!verification.success) {
-      return err('Captcha Turnstile invalide ou expiré.', 403);
-    }
-  }
-  return null;
-}
-
-async function checkAdmin(action: string, ip: string): Promise<NextResponse | null> {
-  if (ADMIN_POST_ACTIONS.has(action as PostAction)) {
-    if (!(await isAdminRequest())) return err('Non autorisé.', 401);
-    const adminRL = await applyRateLimit({ key: `admin:${ip}`, max: 5, windowMs: 60_000 });
-    if (adminRL) return adminRL;
-  }
-  return null;
-}
-
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  console.log('[API/analyze] POST called');
   try {
     await loadListsFromSupabase();
+
     const ip = getClientIp(request);
+
     const rateLimitResponse = await applyRateLimit({
-      key: `analyze:${ip}`,
-      max: 20,
+      key:      `analyze:${ip}`,
+      max:      20,
       windowMs: 60_000,
     });
     if (rateLimitResponse) return rateLimitResponse;
 
-    const body = await parseRequestBody(request);
-    if (!body || !isRecord(body)) return err('Corps de requête invalide');
+    // Parsing du corps — une seule fois
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return err('Corps de requête JSON invalide');
+    }
 
-    const captchaRes = await checkCaptcha(body, ip);
-    if (captchaRes) return captchaRes;
+    if (!isRecord(body)) return err('Corps de requête invalide');
 
+    const token = body['turnstileToken'];
+    const requiresCaptcha = isAnalyzeBody(body) || isReportBody(body);
+    if (requiresCaptcha) {
+      if (!isTurnstileToken(token)) {
+        return err('Captcha Turnstile requis.', 400);
+      }
+
+      const verification = await verifyTurnstileToken(token, ip);
+      if (!verification.success) {
+        return err('Captcha Turnstile invalide ou expiré.', 403);
+      }
+    }
+
+    // Détermination de l'action — PostAction uniquement
     const rawAction = body['action'] ?? 'analyze';
     const action = isPostAction(rawAction) ? rawAction : 'analyze';
 
-    const adminRes = await checkAdmin(action, ip);
-    if (adminRes) return adminRes;
+    // Vérification admin avant d'appeler le handler
+    if (ADMIN_POST_ACTIONS.has(action)) {
+      if (!(await isAdminRequest())) return err('Non autorisé.', 401);
+
+      const adminRL = await applyRateLimit({ key: `admin:${ip}`, max: 5, windowMs: 60_000 });
+      if (adminRL) return adminRL;
+    }
 
     const handler = POST_HANDLERS[action];
     return await handler(body, ip);
+
   } catch (error: unknown) {
     console.error('Erreur API POST /analyze :', error);
     return err('Erreur interne du serveur', 500);

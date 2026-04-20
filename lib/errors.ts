@@ -14,7 +14,7 @@ export class ValidationError extends AppError {
   constructor(
     public readonly field: string,
     message: string,
-    public readonly code = "VALIDATION_ERROR",
+    public readonly code = "VALIDATION_ERROR"
   ) {
     super(message);
     this.name = "ValidationError";
@@ -29,7 +29,7 @@ export class NotFoundError extends AppError {
     super(
       id
         ? `Resource "${resource}" with id "${id}" not found`
-        : `Resource "${resource}" not found`,
+        : `Resource "${resource}" not found`
     );
     this.name = "NotFoundError";
     Object.setPrototypeOf(this, NotFoundError.prototype);
@@ -69,10 +69,7 @@ export class ServerError extends AppError {
 export class NetworkError extends AppError {
   declare readonly name: "NetworkError";
 
-  constructor(
-    message = "Network error",
-    public readonly status?: number,
-  ) {
+  constructor(message = "Network error", public readonly status?: number) {
     super(message);
     this.name = "NetworkError";
     Object.setPrototypeOf(this, NetworkError.prototype);
@@ -91,9 +88,7 @@ export function isNotFoundError(error: unknown): error is NotFoundError {
   return error instanceof NotFoundError;
 }
 
-export function isUnauthorizedError(
-  error: unknown,
-): error is UnauthorizedError {
+export function isUnauthorizedError(error: unknown): error is UnauthorizedError {
   return error instanceof UnauthorizedError;
 }
 
@@ -117,15 +112,13 @@ export function isRetryableError(error: unknown): boolean {
 }
 
 export function formatError(error: unknown): string {
-  if (error instanceof ValidationError)
-    return `Validation — ${error.field}: ${error.message}`;
-  if (error instanceof NotFoundError) return `Not found: ${error.message}`;
-  if (error instanceof UnauthorizedError)
-    return `Unauthorized: ${error.message}`;
-  if (error instanceof ForbiddenError) return `Forbidden: ${error.message}`;
-  if (error instanceof ServerError) return `Server error: ${error.message}`;
-  if (error instanceof NetworkError) return `Network error: ${error.message}`;
-  if (error instanceof Error) return `${error.name}: ${error.message}`;
+  if (error instanceof ValidationError) return `Validation — ${error.field}: ${error.message}`;
+  if (error instanceof NotFoundError)   return `Not found: ${error.message}`;
+  if (error instanceof UnauthorizedError) return `Unauthorized: ${error.message}`;
+  if (error instanceof ForbiddenError)  return `Forbidden: ${error.message}`;
+  if (error instanceof ServerError)     return `Server error: ${error.message}`;
+  if (error instanceof NetworkError)    return `Network error: ${error.message}`;
+  if (error instanceof Error)           return `${error.name}: ${error.message}`;
   return "An unknown error occurred";
 }
 
@@ -144,14 +137,19 @@ export function logError(error: unknown, context?: ErrorContext): void {
 
   console.error("[ERROR]", JSON.stringify(entry, null, 2));
 
-  // Sentry logging removed
+  if (process.env.NODE_ENV === "production") {
+    const sentry = (globalThis as Record<string, unknown>)["Sentry"] as
+      | { captureException?: (e: unknown, ctx?: unknown) => void }
+      | undefined;
+    sentry?.captureException?.(error, { extra: entry });
+  }
 }
 
 type AnyAsyncFn = (...args: never[]) => Promise<unknown>;
 
 export function withErrorHandling<T extends AnyAsyncFn>(
   fn: T,
-  onError?: (error: unknown) => void,
+  onError?: (error: unknown) => void
 ): (...args: Parameters<T>) => Promise<unknown> {
   return async (...args: Parameters<T>) => {
     try {
@@ -165,15 +163,15 @@ export function withErrorHandling<T extends AnyAsyncFn>(
 }
 
 export function createValidationErrors(
-  errors: Record<string, string>,
+  errors: Record<string, string>
 ): ValidationError[] {
   return Object.entries(errors).map(
-    ([field, message]) => new ValidationError(field, message),
+    ([field, message]) => new ValidationError(field, message)
   );
 }
 
 export function getFirstValidationError(
-  errors: ValidationError[],
+  errors: ValidationError[]
 ): ValidationError | null {
   return errors[0] ?? null;
 }
