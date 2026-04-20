@@ -2542,7 +2542,15 @@ export default function AnalyzeClient(): React.JSX.Element {
 
     let shouldResetTurnstile = false;
 
+    let timeoutId: NodeJS.Timeout | null = null;
+    let didTimeout = false;
     try {
+      // Timeout de 15s pour afficher une erreur si le backend ne répond pas
+      timeoutId = setTimeout(() => {
+        didTimeout = true;
+        setError("Le serveur met trop de temps à répondre. Veuillez réessayer plus tard ou vérifier votre connexion.");
+        setStatus("error");
+      }, 15000);
       const requestBody = buildRequestBody(finalValue);
       requestBody.turnstileToken = turnstileToken;
       shouldResetTurnstile = true;
@@ -2591,12 +2599,17 @@ export default function AnalyzeClient(): React.JSX.Element {
         throw new Error("Réponse inattendue du serveur");
       }
 
-      setResult(rawData.data);
-      setStatus("success");
+      if (!didTimeout) {
+        setResult(rawData.data);
+        setStatus("success");
+      }
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Une erreur est survenue");
-      setStatus("error");
+      if (!didTimeout) {
+        setError(e instanceof Error ? e.message : "Une erreur est survenue");
+        setStatus("error");
+      }
     } finally {
+      if (timeoutId) clearTimeout(timeoutId);
       if (shouldResetTurnstile) {
         resetTurnstile();
       }

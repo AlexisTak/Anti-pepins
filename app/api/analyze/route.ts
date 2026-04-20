@@ -996,6 +996,7 @@ async function checkAdmin(action: string, ip: string): Promise<NextResponse | nu
 }
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
+  console.log('[API/analyze] POST called');
   try {
     await loadListsFromSupabase();
     const ip = getClientIp(request);
