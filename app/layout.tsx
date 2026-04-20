@@ -5,6 +5,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Toaster, type ToasterProps } from "react-hot-toast";
 import { Analytics } from "@vercel/analytics/next";
 import CookieBanner from "@/components/CookieBanner";
+import '@/components/faro';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
