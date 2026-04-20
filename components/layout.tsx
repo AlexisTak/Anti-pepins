@@ -70,7 +70,7 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
   return (
       <header className="bg-white border-b-4 border-slate-300 sticky top-0 z-50 shadow-[0_4px_0_0_#d1d5db]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
+        <div className="flex justify-center items-center h-16 gap-3 w-full">
 
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group shrink-0">
@@ -80,7 +80,7 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex space-x-0.5" aria-label="Navigation principale">
+          <nav className="hidden lg:flex items-center space-x-3 flex-shrink-0" aria-label="Navigation principale">
             {NAV_LINKS.map((link) => {
               const isActive = pathname === link.href;
               return (
@@ -89,7 +89,7 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
                   href={link.href}
                   aria-current={isActive ? 'page' : undefined}
                   className={[
-                    'px-2 py-2 text-xs font-bold uppercase tracking-tight transition-all border-2 border-transparent',
+                    'px-2 py-2 text-base font-bold uppercase tracking-tight transition-all border-2 border-transparent',
                     'max-w-fit',
                     isActive
                       ? 'bg-primary-50 text-primary-700 border-slate-300 shadow-[2px_2px_0_0_#d1d5db]'
@@ -103,11 +103,11 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
           </nav>
 
           {/* Desktop CTA */}
-          <div className="hidden lg:flex gap-10 shrink-0">
-            <LinkButton href="/report" variant="primary">
+          <div className="hidden lg:flex items-center gap-6 shrink-0 flex-shrink-0">
+            <LinkButton href="/report" variant="primary" className="text-base px-3 py-2 min-w-[unset] h-auto">
               Signaler une Escroquerie
             </LinkButton>
-            <LinkButton href="/volunteer/login" variant="outline">
+            <LinkButton href="/volunteer/login" variant="outline" className="text-base px-3 py-2 min-w-[unset] h-auto">
               Espace bénévole
             </LinkButton>
           </div>
@@ -128,7 +128,7 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
       {/* Mobile Navigation */}
       {isMenuOpen && (
         <nav id="mobile-menu" className="lg:hidden border-t-4 border-slate-300 bg-white shadow-[0_4px_0_0_#d1d5db]" aria-label="Navigation mobile">
-          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+          <div className="px-2 pt-2 pb-3 space-y-2 sm:px-4">
             {NAV_LINKS.map((link) => {
               const isActive = pathname === link.href;
               return (
@@ -137,7 +137,7 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
                   href={link.href}
                   aria-current={isActive ? 'page' : undefined}
                   className={[
-                    'block px-3 py-2 border-2 border-transparent text-base font-bold uppercase tracking-wide',
+                    'block px-4 py-3 border-2 border-transparent text-lg font-bold uppercase tracking-wide',
                     isActive
                       ? 'bg-primary-50 text-primary-700 border-slate-300 shadow-[2px_2px_0_0_#d1d5db]'
                       : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 hover:border-slate-300 hover:shadow-[2px_2px_0_0_#d1d5db]',
@@ -148,11 +148,11 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
                 </Link>
               );
             })}
-            <div className="pt-4 pb-2 border-t border-slate-200 flex flex-col gap-2">
-              <LinkButton href="/report" className="w-full justify-center">
+            <div className="pt-4 pb-2 border-t border-slate-200 flex flex-col gap-3">
+              <LinkButton href="/report" className="w-full justify-center text-lg px-4 py-3">
                 Signaler une Escroquerie
               </LinkButton>
-              <LinkButton href="/volunteer/login" variant="outline" className="w-full justify-center">
+              <LinkButton href="/volunteer/login" variant="outline" className="w-full justify-center text-lg px-4 py-3">
                 Espace bénévole
               </LinkButton>
             </div>
