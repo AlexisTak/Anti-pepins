@@ -2552,13 +2552,20 @@ export default function AnalyzeClient(): React.JSX.Element {
       if (form.analysisType === "message" && imageFile) {
         const formData = new FormData();
         Object.entries(requestBody).forEach(([key, value]) => {
-          if (typeof value === "object") {
+          if (key === "turnstileToken" && typeof value === "string") {
+            // Ajoute explicitement le token (sécurité)
+            formData.append("turnstileToken", value);
+          } else if (typeof value === "object") {
             formData.append(key, JSON.stringify(value));
           } else if (value !== undefined) {
             formData.append(key, String(value));
           }
         });
         formData.append("image", imageFile);
+        // Sécurité : si jamais le token n'est pas passé ci-dessus
+        if (!formData.has("turnstileToken") && turnstileToken) {
+          formData.append("turnstileToken", turnstileToken);
+        }
         response = await fetch("/api/analyze", {
           method: "POST",
           body: formData,
