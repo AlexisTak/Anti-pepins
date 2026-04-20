@@ -20,8 +20,10 @@ export function ImageDropZone({
   const [dragActive, setDragActive] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
+
   function handleDrop(e: React.DragEvent<HTMLDivElement>) {
     e.preventDefault();
+    e.stopPropagation();
     setDragActive(false);
     if (disabled) return;
     const droppedFile = e.dataTransfer.files?.[0] || null;
@@ -34,11 +36,19 @@ export function ImageDropZone({
 
   function handleDragOver(e: React.DragEvent<HTMLDivElement>) {
     e.preventDefault();
+    e.stopPropagation();
+    if (!disabled) setDragActive(true);
+  }
+
+  function handleDragEnter(e: React.DragEvent<HTMLDivElement>) {
+    e.preventDefault();
+    e.stopPropagation();
     if (!disabled) setDragActive(true);
   }
 
   function handleDragLeave(e: React.DragEvent<HTMLDivElement>) {
     e.preventDefault();
+    e.stopPropagation();
     setDragActive(false);
   }
 
@@ -63,6 +73,7 @@ export function ImageDropZone({
       onClick={handleClick}
       onDrop={handleDrop}
       onDragOver={handleDragOver}
+      onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
       tabIndex={0}
       aria-disabled={disabled}

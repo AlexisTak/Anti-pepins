@@ -17,6 +17,7 @@
 export const runtime = 'nodejs';
 
 import { NextRequest, NextResponse } from 'next/server';
+import { extractTextFromImage } from '@/lib/analyzer/ocr';
 import {
   analyze,
   detectType,
@@ -178,7 +179,8 @@ type GetAction =
   | 'whitelist'
   | 'export'
   | 'detect-type'
-  | 'verify-siret';
+  | 'verify-siret'
+  | 'seclog';
 
 interface AnalyzeBody {
   readonly action?: 'analyze';
@@ -625,9 +627,21 @@ function getSafeCompanyName(body: Record<string, unknown>) {
 
 async function handleAnalyze(body: unknown): Promise<NextResponse> {
   const b = body as Record<string, unknown>;
-  const value = typeof b.value === 'string' ? b.value : '';
+  let value = typeof b.value === 'string' ? b.value : '';
   const context = typeof b.context === 'string' ? b.context : undefined;
-  const validationError = validateAnalyzeBody(b);
+
+  // Si une image est présente, extraire le texte et le concaténer à value
+  if (b.image instanceof File) {
+    try {
+      const ocrText = await extractTextFromImage(b.image);
+      value = value ? `${value}\n${ocrText}` : ocrText;
+    } catch (e) {
+      // On ignore l'erreur OCR, mais on log
+      console.error('Erreur OCR:', e);
+    }
+  }
+
+  const validationError = validateAnalyzeBody({ ...b, value });
   if (validationError) return err(validationError);
 
   const type = getAnalyzeType(b);
@@ -874,6 +888,18 @@ function buildInseeVerdict(
 type GetHandler = (params: URLSearchParams) => NextResponse | Promise<NextResponse>;
 
 const GET_HANDLERS: Readonly<Record<GetAction, GetHandler>> = {
+  seclog: async () => {
+    // Récupère les logs de sécurité (admin only)
+    const supabase = createServerSupabaseClient();
+    const { data, error } = await supabase
+      .from('admin_audit_log')
+      .select('*')
+      .eq('action', 'security:upload-blocked')
+      .order('created_at', { ascending: false })
+      .limit(100);
+    if (error) return err('Erreur lecture log sécurité');
+    return ok(data);
+  },
   stats: () =>
     NextResponse.json({
       success:     true,
@@ -917,8 +943,26 @@ const POST_HANDLERS: Readonly<Record<PostAction, PostHandler>> = {
 async function parseRequestBody(request: NextRequest): Promise<Record<string, unknown> | null> {
   const contentType = request.headers.get('content-type') || '';
   if (contentType.startsWith('multipart/form-data')) {
-    // multipart non supporté
-    return null;
+    try {
+      const formData = await request.formData();
+      const body: Record<string, unknown> = {};
+      for (const [key, value] of formData.entries()) {
+        if (typeof value === 'string') {
+          body[key] = value;
+        } else if (value instanceof File) {
+          // On ne gère qu'un seul fichier image pour l'instant
+          if (key === 'image' || key === 'file' || key === 'uploadedFile') {
+            body['image'] = value;
+          } else {
+            // Si d'autres fichiers, on les ignore ou on les ajoute sous leur clé
+            body[key] = value;
+          }
+        }
+      }
+      return body;
+    } catch {
+      return null;
+    }
   }
   try {
     return await request.json();
