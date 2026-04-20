@@ -2566,11 +2566,13 @@ export default function AnalyzeClient(): React.JSX.Element {
         if (!formData.has("turnstileToken") && turnstileToken) {
           formData.append("turnstileToken", turnstileToken);
         }
+        console.log('[AnalyzeClient] POST /api/analyze (FormData)', formData, imageFile);
         response = await fetch("/api/analyze", {
           method: "POST",
           body: formData,
         });
       } else {
+        console.log('[AnalyzeClient] POST /api/analyze (JSON)', requestBody);
         response = await fetch("/api/analyze", {
           method: "POST",
           headers: { "Content-Type": "application/json" },

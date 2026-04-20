@@ -27,6 +27,7 @@ export function ImageDropZone({
     setDragActive(false);
     if (disabled) return;
     const droppedFile = e.dataTransfer.files?.[0] || null;
+    console.log('[ImageDropZone] handleDrop file:', droppedFile);
     if (droppedFile && droppedFile.size > maxSizeMB * 1024 * 1024) {
       onFile(null);
     } else {
