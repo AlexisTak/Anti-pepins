@@ -248,7 +248,7 @@ export default function HomePage(): React.JSX.Element {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-white rounded-2xl p-8 border-2 border-red-200">
             <div className="flex items-start gap-4">
-              <div className="text-4xl flex-shrink-0">🆘</div>
+              <div className="text-4xl shrink-0">🆘</div>
               <div className="flex-1">
                 <h2 className="text-2xl font-bold text-slate-900 mb-2">Vous ne maîtrisez pas l'informatique ?</h2>
                 <p className="text-slate-600 mb-4">
@@ -343,7 +343,7 @@ export default function HomePage(): React.JSX.Element {
           </p>
           <Link
             href="/report"
-            className="inline-flex items-center justify-center gap-1 font-medium transition-colors bg-emerald-500 text-white hover:bg-emerald-700 border-[3px] border-slate-900 shadow-[4px_4px_0_0_#171717] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#171717] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none font-bold uppercase tracking-wide px-6 py-3 text-lg"
+            className="inline-flex items-center justify-center gap-1 font-bold transition-colors bg-emerald-500 text-white hover:bg-emerald-700 border-[3px] border-slate-900 shadow-[4px_4px_0_0_#171717] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#171717] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none uppercase tracking-wide px-6 py-3 text-lg"
           >
             Signaler une arnaque
           </Link>

@@ -1,4 +1,8 @@
 "use client";
+import { MainLayout } from "@/components/layout";
+const MAX_IMAGE_SIZE_MB = 5;
+
+const IMAGE_ACCEPT = '.jpg,.jpeg,.png,.webp';
 
 /**
  * @file src/app/analyze/page.tsx
@@ -21,7 +25,7 @@ import React, {
   useState,
   memo,
 } from "react";
-import { MainLayout } from "@/components/layout";
+import { ImageDropZone } from "@/components/ImageDropZone";
 import { Button, TextArea, Select, Input } from "@/components/ui";
 import { CloudflareTurnstile } from "@/components/CloudflareTurnstile";
 import type {
@@ -1180,6 +1184,8 @@ const EmailForm = memo(function EmailForm({
 interface MessageFormProps extends BaseFormProps {
   readonly fields: AnalysisContextFields;
   readonly body: string;
+  readonly value: string;
+  readonly onChange: (v: string) => void;
   readonly onFieldChange: <K extends keyof AnalysisContextFields>(
     k: K,
     v: string,
@@ -1192,42 +1198,62 @@ const MessageForm = memo(function MessageForm({
   body,
   onFieldChange,
   onBodyChange,
+  value,
+  onChange,
+  hasError,
   enriched,
   onEnrichedChange,
-  hasError,
-}: MessageFormProps) {
+  imageFile,
+  onImageChange,
+  imageError,
+}: MessageFormProps & {
+  imageFile: File | null;
+  onImageChange: (file: File | null) => void;
+  imageError?: string;
+}) {
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <FormField
-          label="Qui vous a écrit ?"
-          htmlFor="msg-sender-name"
-          hint="Le nom affiché de la personne"
-        >
-          <Input
-            id="msg-sender-name"
-            value={fields.senderName ?? ""}
-            onChange={(v) => {
-              onFieldChange("senderName", v);
-            }}
-            placeholder="Ex : Jean Dupont, inconnu…"
-          />
-        </FormField>
-        <FormField
-          label="Sur quelle application ?"
-          htmlFor="msg-platform"
-          hint="D'où vient ce message ?"
-        >
-          <Select
-            id="msg-platform"
-            value={fields.platform ?? ""}
-            onChange={(v) => {
-              onFieldChange("platform", v);
-            }}
-            options={PLATFORM_OPTIONS}
-          />
-        </FormField>
-      </div>
+      <FormField
+        label="Collez le message ici"
+        htmlFor="input-message"
+        hint="Copiez le message suspect reçu (SMS, WhatsApp, Messenger, etc.) OU importez une capture d'écran."
+        required
+      >
+        <TextArea
+          id="input-message"
+          value={value}
+          onChange={onChange}
+          placeholder="Exemple : Bonjour, c'est votre banque..."
+          hasError={hasError}
+        />
+      </FormField>
+      <FormField
+        label="Ou importez une capture d'écran (optionnel)"
+        htmlFor="input-image"
+        hint={`Formats acceptés : JPG, PNG, WEBP. Taille max : ${MAX_IMAGE_SIZE_MB} Mo.`}
+      >
+        <ImageDropZone
+          onFile={onImageChange}
+          accept={IMAGE_ACCEPT}
+          maxSizeMB={MAX_IMAGE_SIZE_MB}
+          file={imageFile}
+          error={imageError}
+        />
+      </FormField>
+      <FormField
+        label="Sur quelle application ?"
+        htmlFor="msg-platform"
+        hint="D'où vient ce message ?"
+      >
+        <Select
+          id="msg-platform"
+          value={fields.platform ?? ""}
+          onChange={(v) => {
+            onFieldChange("platform", v);
+          }}
+          options={PLATFORM_OPTIONS}
+        />
+      </FormField>
       <FormField
         label="Le texte du message"
         htmlFor="msg-body"
@@ -2338,6 +2364,7 @@ export default function AnalyzeClient(): React.JSX.Element {
   const [error, setError] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState("");
   const [turnstileWidgetKey, setTurnstileWidgetKey] = useState(0);
+  const [imageFile, setImageFile] = useState<File | null>(null);
 
   const resultRef = useRef<HTMLDivElement>(null);
   const { copied, copy } = useClipboard();
@@ -2520,11 +2547,29 @@ export default function AnalyzeClient(): React.JSX.Element {
       requestBody.turnstileToken = turnstileToken;
       shouldResetTurnstile = true;
 
-      const response = await fetch("/api/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(requestBody),
-      });
+      let response;
+      // Si analyseType === "message" et image jointe, on envoie en multipart/form-data
+      if (form.analysisType === "message" && imageFile) {
+        const formData = new FormData();
+        Object.entries(requestBody).forEach(([key, value]) => {
+          if (typeof value === "object") {
+            formData.append(key, JSON.stringify(value));
+          } else if (value !== undefined) {
+            formData.append(key, String(value));
+          }
+        });
+        formData.append("image", imageFile);
+        response = await fetch("/api/analyze", {
+          method: "POST",
+          body: formData,
+        });
+      } else {
+        response = await fetch("/api/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(requestBody),
+        });
+      }
 
       const rawData: unknown = await response.json().catch(() => null);
 
@@ -2628,9 +2673,13 @@ export default function AnalyzeClient(): React.JSX.Element {
           <MessageForm
             fields={contextFields}
             body={mainValue}
+            value={mainValue}
+            onChange={handleMainValueChange}
             onFieldChange={setField}
             onBodyChange={handleMainValueChange}
             hasError={isError}
+            imageFile={imageFile}
+            onImageChange={setImageFile}
             {...sharedFormProps}
           />
         );
