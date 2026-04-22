@@ -13,7 +13,13 @@ export async function POST(req: NextRequest, { params }: RouteParams): Promise<N
     const isAdmin = await isAdminRequest();
     if (!isAdmin) return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
 
-    await checkRateLimit(getClientIp(req), { max: 100, windowMs: 60_000 });
+    const rl = await checkRateLimit(getClientIp(req), { max: 100, windowMs: 60_000 });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: 'Trop de requêtes.' },
+        { status: 429, headers: { 'Retry-After': String(Math.ceil((rl.resetAt - Date.now()) / 1000)) } },
+      );
+    }
 
     const { sessionId } = await params;
     if (!sessionId?.trim()) {
@@ -21,10 +27,15 @@ export async function POST(req: NextRequest, { params }: RouteParams): Promise<N
     }
 
     const body = await req.json();
-    const text = typeof body?.text === 'string' ? body.text.trim() : '';
-    if (!text) {
-      return NextResponse.json({ error: 'Message vide' }, { status: 400 });
+    const { text: rawText } = body;
+    const rawTextTrimmed = typeof rawText === 'string' ? rawText.trim() : '';
+    if (!rawTextTrimmed || rawTextTrimmed.length > 2000) {
+      return NextResponse.json({ error: 'Message vide ou trop long' }, { status: 400 });
     }
+    const text = rawTextTrimmed
+      .replace(/</g, '')
+      .replace(/>/g, '')
+      .replace(/[\x00-\x1F\x7F]/g, '');
 
     const supabase = createServerSupabaseClient();
     const timestamp = new Date().toISOString();
@@ -53,9 +64,6 @@ export async function POST(req: NextRequest, { params }: RouteParams): Promise<N
     return NextResponse.json({ data: message });
   } catch (error) {
     console.error('[admin/chat/session/[sessionId]/reply POST]', error);
-    return NextResponse.json(
-      { error: 'Erreur serveur', message: error instanceof Error ? error.message : 'Unknown' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Erreur serveur.' }, { status: 500 });
   }
 }

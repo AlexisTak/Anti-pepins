@@ -939,7 +939,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     // Vérification admin avant d'appeler le handler
     if (ADMIN_POST_ACTIONS.has(action)) {
-      if (!(await isAdminRequest())) return err('Non autorisé.', 401);
+      if (!(await isAdminRequest())) return err('Accès refusé.', 403);
 
       const adminRL = await applyRateLimit({ key: `admin:${ip}`, max: 5, windowMs: 60_000 });
       if (adminRL) return adminRL;
@@ -975,7 +975,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     }
 
     if (ADMIN_GET_ACTIONS.has(rawAction)) {
-      if (!(await isAdminRequest())) return err('Non autorisé.', 401);
+      if (!(await isAdminRequest())) return err('Accès refusé.', 403);
     }
 
     const handler = GET_HANDLERS[rawAction];

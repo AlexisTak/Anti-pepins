@@ -51,7 +51,7 @@ function errorResponse(message: string, status: number, extra?: Record<string, u
 
 function sanitizeUserAgent(raw: string | null): string | null {
   if (raw === null) return null;
-  return raw.replaceAll(/[^-]/g, '').slice(0, 512) || null;
+  return raw.replaceAll(/[^\x20-\x7E]/g, '').slice(0, 512) || null;
 }
 
 export async function POST(request: Request): Promise<NextResponse> {

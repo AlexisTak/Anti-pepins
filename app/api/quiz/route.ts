@@ -14,10 +14,16 @@ const createQuizSchema = z.object({
 
 export async function GET(req: NextRequest) {
   try {
-    await checkRateLimit(getClientIp(req), {
+    const rl = await checkRateLimit(getClientIp(req), {
       max: 100,
       windowMs: 60 * 1000,
     });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: 'Trop de requêtes.' },
+        { status: 429, headers: { 'Retry-After': String(Math.ceil((rl.resetAt - Date.now()) / 1000)) } },
+      );
+    }
 
     const supabase = createServerSupabaseClient();
     const { data, error } = await supabase
@@ -39,13 +45,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ data });
   } catch (error) {
     console.error("GET /api/quiz:", error);
-    return NextResponse.json(
-      {
-        error: "Failed to fetch quizzes",
-        message: error instanceof Error ? error.message : "Unknown error",
-      },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Erreur serveur.' }, { status: 500 });
   }
 }
 
@@ -61,10 +61,16 @@ export async function POST(req: NextRequest) {
     }
 
     // Rate limit
-    await checkRateLimit(getClientIp(req), {
+    const rl2 = await checkRateLimit(getClientIp(req), {
       max: 10,
       windowMs: 60 * 1000,
     });
+    if (!rl2.allowed) {
+      return NextResponse.json(
+        { error: 'Trop de requêtes.' },
+        { status: 429, headers: { 'Retry-After': String(Math.ceil((rl2.resetAt - Date.now()) / 1000)) } },
+      );
+    }
 
     const contentType = req.headers.get("content-type");
     if (!contentType?.includes("application/json")) {
@@ -103,12 +109,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    return NextResponse.json(
-      {
-        error: "Failed to create quiz",
-        message: error instanceof Error ? error.message : "Unknown error",
-      },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Erreur serveur.' }, { status: 500 });
   }
 }

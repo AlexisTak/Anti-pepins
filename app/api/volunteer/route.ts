@@ -21,7 +21,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export async function POST(request: Request): Promise<NextResponse> {
   const ip = getClientIp(request);
-  const rl = await checkRateLimit(`volunteer:${ip}`, { max: 5, windowMs: 60_000 });
+  const rl = await checkRateLimit(`volunteer:${ip}`, { max: 3, windowMs: 60 * 60 * 1000 });
   if (!rl.allowed) {
     return json(
       { error: 'Trop de requêtes. Veuillez patienter avant de réessayer.' },

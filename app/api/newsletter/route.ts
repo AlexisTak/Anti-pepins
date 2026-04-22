@@ -37,6 +37,10 @@ export async function POST(request: Request): Promise<NextResponse> {
       );
     }
 
+    if (!request.headers.get('content-type')?.includes('application/json')) {
+      return NextResponse.json({ error: 'Content-Type invalide. Attendu : application/json' }, { status: 415 });
+    }
+
     const body = await request.json();
     const turnstileToken = body?.turnstileToken;
     if (!isTurnstileToken(turnstileToken)) {

@@ -13,7 +13,13 @@ export async function PATCH(req: NextRequest, { params }: RouteParams): Promise<
     const isAdmin = await isAdminRequest();
     if (!isAdmin) return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
 
-    await checkRateLimit(getClientIp(req), { max: 50, windowMs: 60_000 });
+    const rlPatch = await checkRateLimit(getClientIp(req), { max: 50, windowMs: 60_000 });
+    if (!rlPatch.allowed) {
+      return NextResponse.json(
+        { error: 'Trop de requêtes.' },
+        { status: 429, headers: { 'Retry-After': String(Math.ceil((rlPatch.resetAt - Date.now()) / 1000)) } },
+      );
+    }
 
     const { id } = await params;
     const numId = Number(id);
@@ -22,7 +28,7 @@ export async function PATCH(req: NextRequest, { params }: RouteParams): Promise<
     const body = await req.json();
     const { status } = body;
 
-    if (!status) {
+    if (!status || typeof status !== 'string' || status.length > 50) {
       return NextResponse.json({ error: 'Statut requis' }, { status: 400 });
     }
 
@@ -38,10 +44,7 @@ export async function PATCH(req: NextRequest, { params }: RouteParams): Promise<
     return NextResponse.json({ message: 'Statut mis à jour.' });
   } catch (error) {
     console.error('[admin/temoignages/[id] PATCH]', error);
-    return NextResponse.json(
-      { error: 'Erreur serveur', message: error instanceof Error ? error.message : 'Unknown' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Erreur serveur.' }, { status: 500 });
   }
 }
 
@@ -50,7 +53,13 @@ export async function DELETE(req: NextRequest, { params }: RouteParams): Promise
     const isAdmin = await isAdminRequest();
     if (!isAdmin) return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
 
-    await checkRateLimit(getClientIp(req), { max: 50, windowMs: 60_000 });
+    const rlDelete = await checkRateLimit(getClientIp(req), { max: 50, windowMs: 60_000 });
+    if (!rlDelete.allowed) {
+      return NextResponse.json(
+        { error: 'Trop de requêtes.' },
+        { status: 429, headers: { 'Retry-After': String(Math.ceil((rlDelete.resetAt - Date.now()) / 1000)) } },
+      );
+    }
 
     const { id } = await params;
     const numId = Number(id);
@@ -64,9 +73,6 @@ export async function DELETE(req: NextRequest, { params }: RouteParams): Promise
     return NextResponse.json({ message: 'Témoignage supprimé.' });
   } catch (error) {
     console.error('[admin/temoignages/[id] DELETE]', error);
-    return NextResponse.json(
-      { error: 'Erreur serveur', message: error instanceof Error ? error.message : 'Unknown' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Erreur serveur.' }, { status: 500 });
   }
 }

@@ -9,7 +9,13 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     const isAdmin = await isAdminRequest();
     if (!isAdmin) return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
 
-    await checkRateLimit(getClientIp(req), { max: 100, windowMs: 60_000 });
+    const rl = await checkRateLimit(getClientIp(req), { max: 100, windowMs: 60_000 });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: 'Trop de requêtes.' },
+        { status: 429, headers: { 'Retry-After': String(Math.ceil((rl.resetAt - Date.now()) / 1000)) } },
+      );
+    }
 
     const supabase = createServerSupabaseClient();
     const { data, error } = await supabase
@@ -21,10 +27,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ data });
   } catch (error) {
     console.error('[admin/newsletter GET]', error);
-    return NextResponse.json(
-      { error: 'Erreur serveur', message: error instanceof Error ? error.message : 'Unknown' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Erreur serveur.' }, { status: 500 });
   }
 }
 
@@ -33,7 +36,13 @@ export async function PATCH(req: NextRequest): Promise<NextResponse> {
     const isAdmin = await isAdminRequest();
     if (!isAdmin) return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
 
-    await checkRateLimit(getClientIp(req), { max: 50, windowMs: 60_000 });
+    const rl2 = await checkRateLimit(getClientIp(req), { max: 50, windowMs: 60_000 });
+    if (!rl2.allowed) {
+      return NextResponse.json(
+        { error: 'Trop de requêtes.' },
+        { status: 429, headers: { 'Retry-After': String(Math.ceil((rl2.resetAt - Date.now()) / 1000)) } },
+      );
+    }
 
     const body = await req.json();
     const { id, is_active } = body;
@@ -54,10 +63,7 @@ export async function PATCH(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ message: is_active ? 'Abonnement réactivé.' : 'Abonnement désactivé.' });
   } catch (error) {
     console.error('[admin/newsletter PATCH]', error);
-    return NextResponse.json(
-      { error: 'Erreur serveur', message: error instanceof Error ? error.message : 'Unknown' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Erreur serveur.' }, { status: 500 });
   }
 }
 
@@ -66,7 +72,13 @@ export async function DELETE(req: NextRequest): Promise<NextResponse> {
     const isAdmin = await isAdminRequest();
     if (!isAdmin) return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
 
-    await checkRateLimit(getClientIp(req), { max: 50, windowMs: 60_000 });
+    const rl3 = await checkRateLimit(getClientIp(req), { max: 50, windowMs: 60_000 });
+    if (!rl3.allowed) {
+      return NextResponse.json(
+        { error: 'Trop de requêtes.' },
+        { status: 429, headers: { 'Retry-After': String(Math.ceil((rl3.resetAt - Date.now()) / 1000)) } },
+      );
+    }
 
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');
@@ -83,9 +95,6 @@ export async function DELETE(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ message: 'Abonné supprimé.' });
   } catch (error) {
     console.error('[admin/newsletter DELETE]', error);
-    return NextResponse.json(
-      { error: 'Erreur serveur', message: error instanceof Error ? error.message : 'Unknown' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Erreur serveur.' }, { status: 500 });
   }
 }

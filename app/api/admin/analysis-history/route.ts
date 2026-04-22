@@ -8,7 +8,13 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     const isAdmin = await isAdminRequest();
     if (!isAdmin) return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
 
-    await checkRateLimit(getClientIp(req), { max: 100, windowMs: 60_000 });
+    const rl = await checkRateLimit(getClientIp(req), { max: 100, windowMs: 60_000 });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: 'Trop de requêtes.' },
+        { status: 429, headers: { 'Retry-After': String(Math.ceil((rl.resetAt - Date.now()) / 1000)) } },
+      );
+    }
 
     const { searchParams } = new URL(req.url);
     const limit = Math.min(Number(searchParams.get('limit') ?? '100'), 500);
@@ -25,9 +31,6 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ data });
   } catch (error) {
     console.error('[admin/analysis-history GET]', error);
-    return NextResponse.json(
-      { error: 'Erreur serveur', message: error instanceof Error ? error.message : 'Unknown' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Erreur serveur.' }, { status: 500 });
   }
 }
