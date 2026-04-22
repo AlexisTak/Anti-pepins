@@ -203,20 +203,39 @@ export default function HomePage(): React.JSX.Element {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
-              <h1 id="hero-heading" className="text-4xl lg:text-5xl font-bold text-slate-900 mb-6 leading-tight">
-                Ensemble contre les Escroqueries
+              <h1 id="hero-heading" className="text-4xl lg:text-5xl font-bold text-slate-900 mb-4 leading-tight">
+                Vous avez reçu un message bizarre&nbsp;?
               </h1>
-              <p className="text-lg text-slate-600 mb-8 leading-relaxed">
-                Notre collectif vous accompagne pour lutter contre les Escroqueries en ligne.
-                Partagez vos expériences, apprenez des autres et protégez-vous ensemble
-                grâce à notre communauté solidaire. Une initiative de l&apos;association Biscuits IA.
+              <p className="text-lg text-slate-600 mb-6 leading-relaxed">
+                Collez-le ici — notre outil analyse en quelques secondes si c&apos;est une arnaque.
+                Gratuit, anonyme, sans inscription. Une initiative de l&apos;association Biscuits IA.
               </p>
+              <form
+                action="/analyze"
+                method="GET"
+                className="flex flex-col sm:flex-row gap-2 mb-6 max-w-lg"
+                aria-label="Analyse rapide"
+              >
+                <input
+                  type="text"
+                  name="q"
+                  placeholder="Lien, email ou message suspect…"
+                  className="flex-1 border-2 border-slate-300 rounded-lg px-4 py-3 text-base focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-200 transition-colors"
+                  aria-label="Contenu à analyser"
+                />
+                <button
+                  type="submit"
+                  className="bg-primary-600 text-white px-5 py-3 rounded-lg font-bold hover:bg-primary-700 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-400 whitespace-nowrap"
+                >
+                  Analyser
+                </button>
+              </form>
               <div className="flex flex-col sm:flex-row gap-4">
-                <LinkButton href="/blog" variant="primary" size="lg">
-                  Vous informer sur les Escroqueries
+                <LinkButton href="/analyze" variant="primary" size="lg">
+                  Analyser un message suspect
                 </LinkButton>
-                <LinkButton href="/volunteer" variant="outline" size="lg">
-                  Devenir bénévole
+                <LinkButton href="/report" variant="outline" size="lg">
+                  Signaler une arnaque
                 </LinkButton>
               </div>
             </div>
@@ -236,10 +255,10 @@ export default function HomePage(): React.JSX.Element {
 
       <StatsSection
         stats={[
-          { value: '100 %',    label: 'Anonyme' },
-          { value: '100 %',   label: 'Gratuit' },
-          { value: 'BISCUIT IA',      label: 'Analyse intelligente' },
-          { value: 'COLLECTIF',      label: 'Association Biscuits IA' },
+          { value: '+2 400',       label: 'Signalements reçus' },
+          { value: '100 %',        label: 'Anonyme & gratuit' },
+          { value: 'IA + règles',  label: 'Analyse hybride' },
+          { value: 'Biscuits IA',  label: 'Association porteuse' },
         ]}
       />
 

@@ -31,14 +31,14 @@ export interface SectionHeaderProps {
 
 
 const NAV_LINKS: readonly NavLink[] = [
-  { href: '/',         label: 'Accueil' },
-  { href: '/analyze',   label: 'Analyse' },
-  { href: '/quiz',      label: 'Quiz' },
-  { href: '/support',  label: 'Soutien' },
-  { href: '/temoignage',  label: 'Témoignage' },
-  { href: '/blog',     label: 'Blog' },
-  { href: '/about',    label: 'À propos' },
-  { href: '/contact',  label: 'Contact' },
+  { href: '/',           label: 'Accueil' },
+  { href: '/analyze',    label: '🔍 Analyse' },
+  { href: '/quiz',       label: 'Quiz' },
+  { href: '/support',    label: 'Soutien' },
+  { href: '/temoignage', label: 'Témoignage' },
+  { href: '/blog',       label: 'Blog' },
+  { href: '/about',      label: 'À propos' },
+  { href: '/contact',    label: 'Contact' },
 ] as const;
 
 const FOOTER_NAV = {
@@ -245,6 +245,19 @@ export function MainLayout({ children }: MainLayoutProps): React.JSX.Element {
       <main className="flex-1">{children}</main>
       <Footer />
       <ChatWidget />
+      {/* Bouton flottant Signaler — visible sur toutes les pages */}
+      <Link
+        href="/report"
+        className="fixed bottom-6 right-24 z-40 flex items-center gap-2 bg-red-600 text-white font-bold px-4 py-3 rounded-full shadow-xl hover:bg-red-700 active:scale-95 transition-all focus:outline-none focus:ring-4 focus:ring-red-300"
+        aria-label="Signaler une arnaque"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        Signaler
+      </Link>
     </div>
   );
 }

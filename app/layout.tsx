@@ -1,24 +1,23 @@
 import type { Metadata } from "next/types";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Space_Grotesk, DM_Sans } from "next/font/google";
 import "./globals.css";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Toaster, type ToasterProps } from "react-hot-toast";
 import { Analytics } from "@vercel/analytics/next";
 import CookieBanner from "@/components/CookieBanner";
-import '@/components/faro';
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-heading",
   subsets: ["latin"],
   display: "swap",
   preload: true,
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const dmSans = DM_Sans({
+  variable: "--font-body",
   subsets: ["latin"],
   display: "swap",
-  preload: false, // Mono uniquement pour le code, pas critique
+  preload: true,
 });
 
 // ─── Constantes réutilisables ────────────────────────────────────────────────
@@ -188,7 +187,7 @@ export default function RootLayout({
     <html
       lang="fr"
       dir="ltr"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${dmSans.variable} h-full antialiased`}
       data-theme="light"
     >
       <head>

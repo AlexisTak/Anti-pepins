@@ -14,16 +14,16 @@
   --color-primary-900: #7c2d12;
 
   /* Gold / Trust */
-  --color-gold-50: #fef2f2;
-  --color-gold-100: #fee2e2;
-  --color-gold-200: #fecaca;
-  --color-gold-300: #fca5a5;
-  --color-gold-400: #f87171;
-  --color-gold-500: #f23129;
-  --color-gold-600: #dc2626;
-  --color-gold-700: #b91c1c;
-  --color-gold-800: #991b1b;
-  --color-gold-900: #7f1d1d;
+  --color-gold-50:  #fffbeb;
+  --color-gold-100: #fef3c7;
+  --color-gold-200: #fde68a;
+  --color-gold-300: #fcd34d;
+  --color-gold-400: #fbbf24;
+  --color-gold-500: #f59e0b;
+  --color-gold-600: #d97706;
+  --color-gold-700: #b45309;
+  --color-gold-800: #92400e;
+  --color-gold-900: #78350f;
 
   /* CTA: Brand Orange (same as primary) */
   --color-cta-50: #fff8ed;
@@ -51,7 +51,14 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body), 'DM Sans', Arial, sans-serif;
+  line-height: 1.65;
+  font-size: 1rem;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading), 'Space Grotesk', Arial, sans-serif;
+  line-height: 1.25;
 }
 
 @keyframes fadeIn {

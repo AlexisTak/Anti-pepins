@@ -11,32 +11,44 @@ interface CookiePreferences {
 type ConsentStatus = 'idle' | 'accepted' | 'refused' | 'custom';
 
 const STORAGE_KEY = 'cookie-consent';
+const COOKIE_MAX_AGE = 365 * 24 * 3600; // 1 an
+
+function readConsentCookie(): { status: ConsentStatus; preferences: CookiePreferences } | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie.split('; ').find((c) => c.startsWith(`${STORAGE_KEY}=`));
+  if (!match) return null;
+  try {
+    return JSON.parse(decodeURIComponent(match.slice(STORAGE_KEY.length + 1)));
+  } catch {
+    return null;
+  }
+}
+
+function writeConsentCookie(payload: { status: ConsentStatus; preferences: CookiePreferences }) {
+  document.cookie = `${STORAGE_KEY}=${encodeURIComponent(JSON.stringify(payload))}; max-age=${COOKIE_MAX_AGE}; path=/; SameSite=Lax`;
+}
 
 function useCookieConsent() {
-  const [status, setStatus]       = React.useState<ConsentStatus>('idle');
+  const [status, setStatus]             = React.useState<ConsentStatus>('idle');
   const [preferences, setPreferences]   = React.useState<CookiePreferences>({ analytics: false, marketing: false });
-  const [visible, setVisible]     = React.useState(false);
+  const [visible, setVisible]           = React.useState(false);
 
   React.useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = readConsentCookie();
     if (stored == null) {
       setVisible(true);
     } else {
-      try {
-        const parsed = JSON.parse(stored);
-        setStatus(parsed.status as ConsentStatus);
-      } catch {
-        localStorage.removeItem(STORAGE_KEY);
-        setVisible(true);
-      }
+      setStatus(stored.status);
+      setPreferences(stored.preferences ?? { analytics: false, marketing: false });
     }
   }, []);
 
   function save(s: ConsentStatus, prefs?: CookiePreferences) {
     const payload = { status: s, preferences: prefs ?? preferences };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    writeConsentCookie(payload);
     setStatus(s);
     setVisible(false);
+
   }
 
   return { visible, status, preferences, setPreferences, save };
