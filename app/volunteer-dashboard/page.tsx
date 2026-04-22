@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
 import { useVolunteerChat } from '@/hooks/useVolunteerChat';
@@ -56,9 +56,25 @@ export default function VolunteerDashboard() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  const supabase = supabaseUrl && supabaseAnonKey 
-    ? createBrowserClient(supabaseUrl, supabaseAnonKey)
-    : null;
+  const supabase = useMemo(
+    () =>
+      supabaseUrl && supabaseAnonKey
+        ? createBrowserClient(supabaseUrl, supabaseAnonKey)
+        : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
+  // Redirect to login if the session is revoked / refresh token is invalid
+  useEffect(() => {
+    if (!supabase) return;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') {
+        router.replace('/volunteer/login');
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [supabase, router]);
 
   // Check user authentication and load data
   useEffect(() => {

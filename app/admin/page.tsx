@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createBrowserClient } from '@supabase/ssr';
@@ -476,19 +476,34 @@ export default function AdminPage() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [activeSession?.messages]);
 
-  const handleLogout = useCallback(async (): Promise<void> => {
+  // Stable browser client — uniquement pour la gestion de session (signOut + onAuthStateChange)
+  const authClient = useMemo(() => {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!supabaseUrl || !supabaseAnonKey) return null;
+    return createBrowserClient(supabaseUrl, supabaseAnonKey);
+  }, []);
 
-    if (!supabaseUrl || !supabaseAnonKey) {
+  // Redirect to login if the session is revoked / refresh token is invalid
+  useEffect(() => {
+    if (!authClient) return;
+    const { data: { subscription } } = authClient.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') {
+        router.replace('/admin/login');
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [authClient, router]);
+
+  const handleLogout = useCallback(async (): Promise<void> => {
+    if (!authClient) {
       console.error('Supabase URL or Anon Key is missing');
       return;
     }
 
-    const supabase = createBrowserClient(supabaseUrl, supabaseAnonKey);
-    await supabase.auth.signOut();
+    await authClient.auth.signOut();
     router.replace('/admin/login');
-  }, [router]);
+  }, [authClient, router]);
 
   const handleClearSessions = useCallback((): void => {
     if (confirm('Vider tout l\'historique des conversations ?')) {

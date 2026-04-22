@@ -11,7 +11,17 @@ if (!supabaseUrl || !supabaseAnonKey) {
 }
 
 export const supabase = supabaseUrl && supabaseAnonKey
-  ? createClient<Database>(supabaseUrl, supabaseAnonKey)
+  ? createClient<Database>(supabaseUrl, supabaseAnonKey, {
+      auth: {
+        // Ce client est uniquement utilisé pour le Realtime (canaux broadcast/presence).
+        // La session est gérée côté serveur via cookies (@supabase/ssr).
+        // On désactive le refresh automatique pour éviter l'erreur
+        // "Invalid Refresh Token: Refresh Token Not Found" au démarrage.
+        autoRefreshToken: false,
+        persistSession: false,
+        detectSessionInUrl: false,
+      },
+    })
   : {
       auth: {},
       from: () => ({ select: () => [], insert: () => [], update: () => [], delete: () => [] }),
