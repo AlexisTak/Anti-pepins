@@ -150,6 +150,17 @@ export async function analyzeWithAI(text: string): Promise<AIResult> {
       return result;
     } catch (err) {
       lastError = err;
+      
+      // Si c'est une erreur rate limit, attendre le temps spécifié
+      if (err && typeof err === 'object' && 'isRateLimit' in err) {
+        const waitMs = (err as { waitMs?: number }).waitMs ?? 5000;
+        console.warn(`[ai] Rate limit (HTTP 429), attente de ${waitMs}ms avant la prochaine tentative`);
+        if (attempt < cfg.maxRetries) {
+          await sleep(waitMs);
+        }
+        continue;
+      }
+      
       if (attempt < cfg.maxRetries) {
         // Backoff exponentiel avec jitter : ~200 ms, ~400 ms, ~800 ms…
         await sleep(200 * 2 ** (attempt - 1) + Math.random() * 100);
@@ -206,6 +217,12 @@ async function callMistralWithTimeout(text: string, cfg: MistralRuntimeConfig): 
 
     if (!response.ok) {
       const body = await response.text().catch(() => "");
+      if (response.status === 429) {
+        const retryAfter = response.headers.get("Retry-After");
+        const waitMs = retryAfter ? parseInt(retryAfter, 10) * 1000 : 5000;
+        console.warn(`[ai] Rate limit exceeded (HTTP 429), retrying in ${waitMs}ms`);
+        throw { isRateLimit: true, waitMs };
+      }
       throw new Error(`Mistral HTTP ${response.status}: ${body.substring(0, 200)}`);
     }
 
@@ -263,6 +280,18 @@ async function callMistralAgent(text: string, cfg: MistralRuntimeConfig): Promis
     if (!content) throw new Error("Réponse Mistral Agent vide");
 
     return parseAIResponse(content);
+  } catch (err) {
+    // Gestion explicite des erreurs 429 (rate limit)
+    if (err && typeof err === 'object') {
+      const e = err as { status?: number; response?: { status?: number } };
+      if (e.status === 429 || e.response?.status === 429) {
+        // Extraire le délai de retry depuis les headers ou utiliser un délai par défaut
+        const waitMs = 5000; // 5 secondes par défaut
+        console.warn(`[ai] Rate limit (HTTP 429) from Mistral Agent, retrying in ${waitMs}ms`);
+        throw { isRateLimit: true, waitMs };
+      }
+    }
+    throw err;
   } finally {
     clearTimeout(timer);
   }
