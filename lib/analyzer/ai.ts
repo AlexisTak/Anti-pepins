@@ -31,6 +31,8 @@ interface MistralRuntimeConfig {
   readonly temperature: number;
   readonly timeoutMs: number;
   readonly maxRetries: number;
+  readonly agentId?: string;
+  readonly agentVersion?: number;
 }
 
 function loadConfig(): MistralRuntimeConfig {
@@ -42,11 +44,18 @@ function loadConfig(): MistralRuntimeConfig {
     temperature: 0.1,
     timeoutMs:   10_000,
     maxRetries:  3,
+    agentId:     process.env.MISTRAL_AGENT_ID ?? undefined,
+    agentVersion: process.env.MISTRAL_AGENT_VERSION ? parseInt(process.env.MISTRAL_AGENT_VERSION, 10) : undefined,
   };
 }
 
 let _config: MistralRuntimeConfig | null = null;
 const getConfig = (): MistralRuntimeConfig => (_config ??= loadConfig());
+
+const isAgentConfigured = (): boolean => {
+  const cfg = loadConfig();
+  return !!cfg.agentId && !!cfg.agentVersion;
+};
 
 const SYSTEM_PROMPT = `Tu es un expert en cybersécurité spécialisé dans la détection d'Escroqueries.
 
@@ -165,6 +174,11 @@ export function getAICacheStats(): { size: number; maxSize: number; ttlMs: numbe
 }
 
 async function callMistralWithTimeout(text: string, cfg: MistralRuntimeConfig): Promise<AIResult> {
+  // Si un agent est configuré, utiliser l'API conversations.start
+  if (isAgentConfigured() && cfg.agentId && cfg.agentVersion) {
+    return callMistralAgent(text, cfg);
+  }
+  
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), cfg.timeoutMs);
 
@@ -203,6 +217,90 @@ async function callMistralWithTimeout(text: string, cfg: MistralRuntimeConfig): 
   } finally {
     clearTimeout(timer);
   }
+}
+
+interface AgentResponse {
+  data?: {
+    choices?: Array<{
+      message?: {
+        content?: string;
+      };
+    }>;
+  };
+  choices?: Array<{
+    message?: {
+      content?: string;
+    };
+  }>;
+  output?: {
+    content?: string;
+  };
+  content?: string;
+}
+
+async function callMistralAgent(text: string, cfg: MistralRuntimeConfig): Promise<AIResult> {
+  const { Mistral } = await import('@mistralai/mistralai');
+  const client = new Mistral({ apiKey: cfg.apiKey });
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), cfg.timeoutMs);
+
+  const safeText = text.replace(/<<<|>>>/g, "");
+
+  try {
+    // Pour l'API conversations, on utilise "user" comme premier rôle (l'agent gère le contexte)
+    const response = await client.beta.conversations.start({
+      agentId: cfg.agentId!,
+      agentVersion: cfg.agentVersion!,
+      inputs: [
+        { role: "user" as const, content: `<<ANALYZE>>\n${safeText}\n</ANALYZE>` },
+      ],
+    });
+
+    // Extrait le contenu de la réponse
+    // La structure de réponse peut varier, on cherche le message de l'agent
+    const content = extractContentFromAgentResponse(response);
+    if (!content) throw new Error("Réponse Mistral Agent vide");
+
+    return parseAIResponse(content);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Extrait le contenu JSON de la réponse de l'agent Mistral.
+ * @param response La réponse de l'API conversations.start
+ */
+function extractContentFromAgentResponse(response: unknown): string | null {
+  const resp = response as AgentResponse;
+  
+  // Essaie plusieurs patterns de structure de réponse
+  if (resp.data?.choices?.[0]?.message?.content) {
+    return resp.data.choices[0].message.content;
+  }
+  if (resp.choices?.[0]?.message?.content) {
+    return resp.choices[0].message.content;
+  }
+  if (resp.output?.content) {
+    return resp.output.content;
+  }
+  if (resp.content) {
+    return resp.content;
+  }
+  if (resp && typeof resp === 'object') {
+    // Essaye de convertir en JSON et d'extraire le contenu
+    try {
+      const jsonStr = JSON.stringify(resp);
+      // Recherche un objet JSON dans la chaîne
+      const jsonMatch = jsonStr.match(/\{[\s\S]*\}/);
+      if (jsonMatch) return jsonMatch[0];
+    } catch {
+      // Ignorer les erreurs
+    }
+  }
+  
+  return null;
 }
 
 const JSON_OBJECT_RE = /\{[\s\S]*\}/;
