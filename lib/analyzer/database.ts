@@ -81,13 +81,28 @@ function normalizeKey(value: string): string {
     .replace(/\/$/, "");
 }
 
+/**
+ * Vérifie si `value` correspond exactement à `entry`, ou en est un sous-domaine
+ * (ex : "mail.google.com" correspond à l'entrée "google.com").
+ *
+ * Volontairement strict : une simple sous-chaîne ne suffit pas. Avec un test
+ * `includes()` naïf, un texte qui mentionne juste "paypal.com" en passant
+ * (par ex. un message d'Escroquerie qui cite la marque usurpée, ou une URL
+ * du type "paypal.com.faux-domaine.ru") matchait la whitelist/blacklist et
+ * court-circuitait TOUTE l'analyse (regex + IA), renvoyant instantanément un
+ * résultat "safe" ou "critical" sans jamais appeler l'IA.
+ */
+function isDomainSuffixMatch(value: string, entry: string): boolean {
+  return value === entry || value.endsWith(`.${entry}`);
+}
+
 // ─── Blacklist ────────────────────────────────────────────────────────────────
 
 export function isInBlacklist(value: string): boolean {
   const key = normalizeKey(value);
   if (db.blacklist.has(key)) return true;
   for (const k of db.blacklist.keys()) {
-    if (key.includes(k) || k.includes(key)) return true;
+    if (isDomainSuffixMatch(key, k)) return true;
   }
   return false;
 }
@@ -127,7 +142,7 @@ export function isInWhitelist(value: string): boolean {
   const key = normalizeKey(value);
   if (db.whitelist.has(key)) return true;
   for (const k of db.whitelist.keys()) {
-    if (key.includes(k)) return true;
+    if (isDomainSuffixMatch(key, k)) return true;
   }
   return false;
 }
