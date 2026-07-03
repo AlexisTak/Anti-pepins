@@ -311,6 +311,7 @@ const PLATFORM_OPTIONS = [
   { value: "Instagram", label: "Instagram" },
   { value: "WhatsApp", label: "WhatsApp" },
   { value: "Telegram", label: "Telegram" },
+  { value: "Snapchat", label: "Snapchat"},
   { value: "SMS", label: "SMS (texto)" },
   { value: "Email", label: "Email" },
   { value: "Tinder", label: "Tinder / site de rencontre" },
