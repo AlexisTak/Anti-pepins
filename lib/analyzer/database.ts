@@ -393,8 +393,12 @@ async function _doLoadLists(): Promise<void> {
       supabase.from('analyzer_blacklist').select('value,type,reason,added_by,added_at'),
       supabase.from('analyzer_whitelist').select('value,type,reason,added_by,added_at'),
     ]);
-    if (bl.error) console.error('[database] Erreur lecture blacklist:', bl.error);
-    if (wl.error) console.error('[database] Erreur lecture whitelist:', wl.error);
+    if (bl.error) {
+      console.error(`[database] Erreur lecture blacklist:`, formatSupabaseError(bl.error));
+    }
+    if (wl.error) {
+      console.error(`[database] Erreur lecture whitelist:`, formatSupabaseError(wl.error));
+    }
     if (bl.data) {
       for (const row of bl.data) {
         db.blacklist.set(row.value, {
@@ -418,9 +422,19 @@ async function _doLoadLists(): Promise<void> {
       }
     }
   } catch (err) {
-    console.error('[database] Erreur chargement listes depuis Supabase:', err);
+    console.error(`[database] Erreur chargement listes depuis Supabase:`, err);
     // Continuer avec les données par défaut en mémoire
   }
+}
+
+/** Formate une erreur Supabase pour le logging */
+function formatSupabaseError(error: { message?: string; details?: string; hint?: string; code?: string }): string {
+  const parts: string[] = [];
+  if (error.message) parts.push(`message: ${error.message}`);
+  if (error.details) parts.push(`details: ${error.details}`);
+  if (error.hint) parts.push(`hint: ${error.hint}`);
+  if (error.code) parts.push(`code: ${error.code}`);
+  return parts.length > 0 ? parts.join(' | ') : 'Erreur Supabase inconnue';
 }
 
 /**

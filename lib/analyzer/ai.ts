@@ -52,10 +52,10 @@ function loadConfig(): MistralRuntimeConfig {
 let _config: MistralRuntimeConfig | null = null;
 const getConfig = (): MistralRuntimeConfig => (_config ??= loadConfig());
 
-const isAgentConfigured = (): boolean => {
-  const cfg = loadConfig();
-  return !!cfg.agentId && !!cfg.agentVersion;
-};
+/** Un agent est configuré si `agentId` est présent et `agentVersion` est un nombre valide (0 inclus). */
+function hasAgentConfig(cfg: MistralRuntimeConfig): cfg is MistralRuntimeConfig & { agentId: string; agentVersion: number } {
+  return !!cfg.agentId && typeof cfg.agentVersion === "number" && Number.isFinite(cfg.agentVersion);
+}
 
 const SYSTEM_PROMPT = `Tu es un expert en cybersécurité spécialisé dans la détection d'Escroqueries.
 
@@ -150,7 +150,7 @@ export async function analyzeWithAI(text: string): Promise<AIResult> {
       return result;
     } catch (err) {
       lastError = err;
-      
+
       // Si c'est une erreur rate limit, attendre le temps spécifié
       if (err && typeof err === 'object' && 'isRateLimit' in err) {
         const waitMs = (err as { waitMs?: number }).waitMs ?? 5000;
@@ -160,7 +160,7 @@ export async function analyzeWithAI(text: string): Promise<AIResult> {
         }
         continue;
       }
-      
+
       if (attempt < cfg.maxRetries) {
         // Backoff exponentiel avec jitter : ~200 ms, ~400 ms, ~800 ms…
         await sleep(200 * 2 ** (attempt - 1) + Math.random() * 100);
@@ -186,10 +186,10 @@ export function getAICacheStats(): { size: number; maxSize: number; ttlMs: numbe
 
 async function callMistralWithTimeout(text: string, cfg: MistralRuntimeConfig): Promise<AIResult> {
   // Si un agent est configuré, utiliser l'API conversations.start
-  if (isAgentConfigured() && cfg.agentId && cfg.agentVersion) {
+  if (hasAgentConfig(cfg)) {
     return callMistralAgent(text, cfg);
   }
-  
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), cfg.timeoutMs);
 
@@ -228,7 +228,17 @@ async function callMistralWithTimeout(text: string, cfg: MistralRuntimeConfig): 
 
     const data = await response.json() as { choices?: { message?: { content?: string } }[] };
     const content = data?.choices?.[0]?.message?.content;
-    if (!content) throw new Error("Réponse Mistral vide");
+    if (!content) throw new Error("Réponse Mistral vide - aucun contenu dans choices[0].message.content");
+
+    // Vérifier que content n'est pas un tableau vide
+    if (Array.isArray(content)) {
+      throw new Error(`Réponse Mistral invalide : tableau reçu au lieu d'objet JSON (${content.length} éléments)`);
+    }
+
+    // Vérifier que content est une chaîne non vide
+    if (typeof content !== 'string' || content.trim().length === 0) {
+      throw new Error(`Réponse Mistral invalide : contenu attendu comme chaîne, reçu ${typeof content}`);
+    }
 
     return parseAIResponse(content);
   } finally {
@@ -255,9 +265,37 @@ interface AgentResponse {
   content?: string;
 }
 
-async function callMistralAgent(text: string, cfg: MistralRuntimeConfig): Promise<AIResult> {
-  const { Mistral } = await import('@mistralai/mistralai');
-  const client = new Mistral({ apiKey: cfg.apiKey });
+/** Chemin de repli observé sur certaines réponses de l'API conversations (non documenté officiellement). */
+interface AgentOutputFallback {
+  data?: {
+    output?:
+      | Array<{ content?: Array<{ text?: string }> }>
+      | { content?: string };
+  };
+}
+
+// Le client Mistral est créé une seule fois puis réutilisé pour tous les appels agent
+// (évite un import dynamique + une instanciation à chaque analyse).
+let _mistralClientPromise: Promise<import("@mistralai/mistralai").Mistral> | null = null;
+
+async function getMistralClient(apiKey: string): Promise<import("@mistralai/mistralai").Mistral> {
+  if (!_mistralClientPromise) {
+    _mistralClientPromise = import('@mistralai/mistralai')
+      .then(({ Mistral }) => new Mistral({ apiKey }))
+      .catch((err) => {
+        // En cas d'échec d'import/instanciation, on réinitialise pour permettre un nouvel essai
+        _mistralClientPromise = null;
+        throw err;
+      });
+  }
+  return _mistralClientPromise;
+}
+
+async function callMistralAgent(
+  text: string,
+  cfg: MistralRuntimeConfig & { agentId: string; agentVersion: number },
+): Promise<AIResult> {
+  const client = await getMistralClient(cfg.apiKey);
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), cfg.timeoutMs);
@@ -266,13 +304,18 @@ async function callMistralAgent(text: string, cfg: MistralRuntimeConfig): Promis
 
   try {
     // Pour l'API conversations, on utilise "user" comme premier rôle (l'agent gère le contexte)
-    const response = await client.beta.conversations.start({
-      agentId: cfg.agentId!,
-      agentVersion: cfg.agentVersion!,
-      inputs: [
-        { role: "user" as const, content: `<<ANALYZE>>\n${safeText}\n</ANALYZE>` },
-      ],
-    });
+    const response = await client.beta.conversations.start(
+      {
+        agentId: cfg.agentId,
+        agentVersion: cfg.agentVersion,
+        inputs: [
+          { role: "user" as const, content: `<<ANALYZE>>\n${safeText}\n</ANALYZE>` },
+        ],
+      },
+      // Le timeout n'était auparavant jamais appliqué : le signal doit être transmis
+      // explicitement au SDK via fetchOptions pour que cfg.timeoutMs soit respecté.
+      { fetchOptions: { signal: controller.signal } },
+    );
 
     // Extrait le contenu de la réponse
     // La structure de réponse peut varier, on cherche le message de l'agent
@@ -281,6 +324,10 @@ async function callMistralAgent(text: string, cfg: MistralRuntimeConfig): Promis
 
     return parseAIResponse(content);
   } catch (err) {
+    if (controller.signal.aborted) {
+      throw new Error(`Mistral Agent timeout après ${cfg.timeoutMs}ms`);
+    }
+
     // Gestion explicite des erreurs 429 (rate limit)
     if (err && typeof err === 'object') {
       const e = err as { status?: number; response?: { status?: number } };
@@ -303,7 +350,7 @@ async function callMistralAgent(text: string, cfg: MistralRuntimeConfig): Promis
  */
 function extractContentFromAgentResponse(response: unknown): string | null {
   const resp = response as AgentResponse;
-  
+
   // Essaie plusieurs patterns de structure de réponse
   if (resp.data?.choices?.[0]?.message?.content) {
     return resp.data.choices[0].message.content;
@@ -317,18 +364,28 @@ function extractContentFromAgentResponse(response: unknown): string | null {
   if (resp.content) {
     return resp.content;
   }
+
+  // Tentative d'extraction via des chemins spécifiques à l'API conversations (pattern Mistral commun)
+  const fallback = resp as unknown as AgentOutputFallback;
+  const output = fallback.data?.output;
+  if (Array.isArray(output)) {
+    const text = output[0]?.content?.[0]?.text;
+    if (text) return text;
+  } else if (output?.content) {
+    return output.content;
+  }
+
+  // Dernier recours : cherche un objet JSON n'importe où dans la réponse sérialisée
   if (resp && typeof resp === 'object') {
-    // Essaye de convertir en JSON et d'extraire le contenu
     try {
       const jsonStr = JSON.stringify(resp);
-      // Recherche un objet JSON dans la chaîne
       const jsonMatch = jsonStr.match(/\{[\s\S]*\}/);
       if (jsonMatch) return jsonMatch[0];
     } catch {
       // Ignorer les erreurs
     }
   }
-  
+
   return null;
 }
 
@@ -336,18 +393,30 @@ const JSON_OBJECT_RE = /\{[\s\S]*\}/;
 
 function parseAIResponse(content: string): AIResult {
   const jsonMatch = JSON_OBJECT_RE.exec(content);
-  if (!jsonMatch) throw new Error("Aucun JSON dans la réponse Mistral");
+  if (!jsonMatch) {
+    console.error(`[ai] Aucun objet JSON trouvé dans la réponse, contenu brut : ${content.substring(0, 200)}`);
+    throw new Error("Aucun JSON valide dans la réponse Mistral");
+  }
 
   let raw: unknown;
   try {
     raw = JSON.parse(jsonMatch[0]);
-  } catch {
-    throw new Error("JSON invalide dans la réponse Mistral");
+  } catch (err) {
+    console.error(`[ai] Erreur parse JSON : ${String(err)}`);
+    throw new Error(`JSON invalide dans la réponse Mistral : ${String(err)}`);
+  }
+
+  // Vérifier que raw est un objet (pas un tableau, pas null)
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+    console.error(`[ai] Réponse n'est pas un objet : ${typeof raw}, tableau: ${Array.isArray(raw)}`);
+    throw new Error(`Réponse Mistral invalide : attendu objet, reçu ${Array.isArray(raw) ? "array" : typeof raw}`);
   }
 
   const result = AIResponseSchema.safeParse(raw);
   if (!result.success) {
-    throw new Error(`Réponse Mistral invalide : ${result.error.message}`);
+    const errors = result.error.issues.map(e => `${e.path.join('.')}: ${e.message}`).join(', ');
+    console.error(`[ai] Validation Zod échouée :`, result.error.issues);
+    throw new Error(`Réponse Mistral invalide : ${errors}`);
   }
 
   const d = result.data;
