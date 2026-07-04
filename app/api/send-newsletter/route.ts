@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { client } from '@/sanity/client';
 import nodemailer from 'nodemailer';
 import { Redis } from '@upstash/redis';
 import { getRequiredEnv, hasRequiredEnv } from '@/lib/env';
@@ -126,28 +125,12 @@ const transporter = nodemailer.createTransport({
 });
 
 // ---------------------------------------------------------------------------
-// Sanity — récupération du dernier article
+// Sanity — récupération du dernier article (DISABLED - Sanity removed)
 // ---------------------------------------------------------------------------
 
 async function getLatestPost(): Promise<Post | null> {
-  try {
-    const post = await client.fetch<Post>(`
-      *[_type == "post"] | order(publishedAt desc)[0] {
-        _id,
-        title,
-        slug,
-        publishedAt,
-        "excerpt": pt::text(body)[0..200],
-        mainImage { asset->{ url } },
-        "author": author->{ name },
-        "categories": categories[]->{ title, slug }
-      }
-    `);
-    return post ?? null;
-  } catch (err) {
-    console.error('[Newsletter] Erreur Sanity:', err);
-    return null;
-  }
+  // Sanity integration removed
+  return null;
 }
 
 // ---------------------------------------------------------------------------

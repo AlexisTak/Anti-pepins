@@ -6,9 +6,7 @@
 //   - SEO = objet "seo" avec metaTitle, metaDescription, noIndex, ogImage, twitterCard
 
 import { toPlainText } from '@portabletext/react'
-import type { PortableTextBlock } from '@sanity/types'
 import type { Metadata } from 'next'
-import { urlFor } from '@/sanity/image'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -20,7 +18,7 @@ export interface SeoPost {
   lastUpdated?: string           // Champ éditorial Sanity (signal fraîcheur)
   mainImage?: Record<string, unknown>
   excerpt?: string
-  content?: PortableTextBlock[]  // Portable Text — champ "content" dans le schéma
+  content?: any[]  // Portable Text — champ "content" dans le schéma
   author?: { name?: string; slug?: { current?: string } }
   categories?: { title: string; slug?: { current?: string } }[]
   dangerLevel?: 'low' | 'medium' | 'high' | 'critical'
@@ -127,58 +125,24 @@ export function buildKeywords(post: SeoPost): string[] {
  * Priorité : seo.ogImage → mainImage → image par défaut
  */
 export function buildOgImageUrl(post: SeoPost): string {
-  const source = post.seo?.ogImage ?? post.mainImage
-  if (!source) return DEFAULT_IMAGE
-  try {
-    return urlFor(source as Parameters<typeof urlFor>[0])
-      .width(1200)
-      .height(630)
-      .format('webp')
-      .quality(85)
-      .fit('crop')
-      .auto('format')
-      .url()
-  } catch {
-    return DEFAULT_IMAGE
-  }
+  // Sanity integration removed - return default image
+  return DEFAULT_IMAGE
 }
 
 /**
  * URL image Twitter (1200×675).
  */
 export function buildTwitterImageUrl(post: SeoPost): string {
-  const source = post.seo?.ogImage ?? post.mainImage
-  if (!source) return DEFAULT_IMAGE
-  try {
-    return urlFor(source as Parameters<typeof urlFor>[0])
-      .width(1200)
-      .height(675)
-      .format('webp')
-      .quality(85)
-      .fit('crop')
-      .url()
-  } catch {
-    return DEFAULT_IMAGE
-  }
+  // Sanity integration removed - return default image
+  return DEFAULT_IMAGE
 }
 
 /**
  * URL image hero (LCP, qualité maximale).
  */
 export function buildHeroImageUrl(post: SeoPost, width = 1200, height = 630): string {
-  if (!post.mainImage) return DEFAULT_IMAGE
-  try {
-    return urlFor(post.mainImage as Parameters<typeof urlFor>[0])
-      .width(width)
-      .height(height)
-      .format('webp')
-      .quality(90)
-      .fit('crop')
-      .auto('format')
-      .url()
-  } catch {
-    return DEFAULT_IMAGE
-  }
+  // Sanity integration removed - return default image
+  return DEFAULT_IMAGE
 }
 
 // ─── 3. Metadata Next.js ──────────────────────────────────────────────────────
@@ -321,9 +285,8 @@ export function buildHowToJsonLd(
     steps?.map((s) => ({
       name: s.name,
       text: s.text,
-      ...(s.image
-        ? { image: urlFor(s.image as Parameters<typeof urlFor>[0]).width(800).format('webp').quality(85).url() }
-        : {}),
+      // Sanity integration removed - images not transformed
+      ...(s.image ? { image: s.image as string } : {}),
       ...(s.url ? { url: s.url } : {}),
     })) ??
     post.checklistPrevention?.map((item, i) => ({

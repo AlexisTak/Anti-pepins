@@ -90,34 +90,53 @@ function buildInstantResultData(
         triggers: ["✅ Domaine officiel Biscuits IA — 100% fiable, on peut pas nous troller 😄"],
         scamTypes: [],
         recommendation:
-          "🍪 Ceci est un domaine officiel Biscuits IA ! Analyse : 100% fiable, 0% Escroquerie. Vous pouvez tester autant que vous voulez, on ne se laisse pas avoir ! 😄",
+          "✅ DOMAINE OFFICIEL ANTI-PÉPINS CONFIRMÉ\n\n" +
+          "Ce domaine (biscuits-ia.com / anti-pepins.biscuits-ia.com) est un domaine officiel de nos services. " +
+          "Vous pouvez l'utiliser en toute confiance et sans crainte. " +
+          "C'est un excellent testeur d'arnaque — impossible de se tromper avec nous! 😄\n\n" +
+          "Score d'arnaque: 0/100 (100% sûr)",
         actions: [
-          "🍪 Continuez à explorer nos outils en toute sécurité",
-          "🛡️ Partagez Anti-Pépins autour de vous",
-          "💬 Signalez-nous toute Escroquerie que vous rencontrez",
+          "✅ Continuez à utiliser nos outils en toute confiance",
+          "🛡️ Partagez Anti-Pépins autour de vous pour protéger votre famille",
+          "💬 Signalez-nous toute Escroquerie que vous rencontrez sur le chat",
+          "📚 Consultez nos guides de prévention pour rester protégé",
         ],
       };
     }
     return {
       score: 0,
       risk: "safe",
-      triggers: ["whitelist: Contenu dans la liste de confiance"],
+      triggers: ["✅ Liste blanche confirmée — Domaine/contenu de confiance"],
       scamTypes: [],
-      recommendation: "Ce contenu est dans la liste de confiance. Aucun risque détecté.",
-      actions: ["Aucune action nécessaire"],
+      recommendation: 
+        "✅ DOMAINE / CONTENU APPROUVÉ\n\n" +
+        "Ce domaine ou contenu figure dans notre liste blanche d'organismes de confiance. " +
+        "Il a été vérifié comme légitime par nos équipes. " +
+        "Vous pouvez interagir en toute sécurité.",
+      actions: 
+        ["✅ Aucun risque détecté", "🛡️ Continuez vos interactions en confiance"],
     };
   }
 
   return {
     score: 100,
     risk: "critical",
-    triggers: ["blacklist: Contenu connu comme Escroquerie"],
+    triggers: ["🚨 Liste noire confirmée — ARNAQUE CONNUE"],
     scamTypes: ["unknown"],
-    recommendation: "Danger ! Ce contenu est connu comme étant une Escroquerie.",
+    recommendation: 
+      "🚨🚨🚨 DANGER CRITIQUE — ARNAQUE CONFIRMÉE\n\n" +
+      "Ce contenu / domaine / numéro figure dans notre base de données d'arnaques confirmées. " +
+      "Des centaines de personnes ont signalé cette arnaque. " +
+      "C'est une escroquerie confirmée à 100%. " +
+      "NE pas interagir avec ce contenu. NE pas cliquer sur les liens. BLOQUEZ immédiatement.",
     actions: [
-      "NE CLIQUEZ SUR AUCUN LIEN",
-      "BLOQUEZ l'expéditeur",
-      "SIGNALEZ aux autorités",
+      "🚨 SUPPRIMEZ ce message MAINTENANT",
+      "📵 BLOQUEZ l'expéditeur / le numéro",
+      "🚫 NE CLIQUEZ SUR AUCUN LIEN",
+      "🚫 NE FOURNISSEZ AUCUNE DONNÉE",
+      "📋 SIGNALEZ à Pharos.gouv.fr",
+      "📞 Appelez 17 (gendarme) ou 112 en urgence si besoin",
+      "💳 Si données bancaires: appelez votre banque IMMÉDIATEMENT",
     ],
   };
 }

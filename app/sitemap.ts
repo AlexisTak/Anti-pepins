@@ -1,5 +1,4 @@
 import type { MetadataRoute } from 'next'
-import { client } from '@/sanity/client'
 
 // ─── Types Sanity ─────────────────────────────────────────────────────────────
 
@@ -95,46 +94,8 @@ const staticPages: MetadataRoute.Sitemap = [
 // ─── Sitemap principal ────────────────────────────────────────────────────────
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  try {
-    // Fetch parallèle pour ne pas bloquer
-    const [posts, categories] = await Promise.all([
-      client.fetch<SitemapPost[]>(SITEMAP_POSTS_QUERY),
-      client.fetch<SitemapCategory[]>(SITEMAP_CATEGORIES_QUERY),
-    ])
-
-    // ── Articles ────────────────────────────────────────────────────────────
-    const postUrls: MetadataRoute.Sitemap = posts.map((post) => ({
-      url: `${SITE_URL}/blog/${post.slug}`,
-      // lastModified = _updatedAt Sanity → reflète les mises à jour éditoriales
-      lastModified: post._updatedAt
-        ? new Date(post._updatedAt)
-        : new Date(post.publishedAt),
-      // Les Escroqueries critiques sont mises à jour souvent (nouvelles variantes)
-      changeFrequency:
-        post.dangerLevel === 'critical' || post.dangerLevel === 'high'
-          ? 'weekly'
-          : 'monthly',
-      priority: DANGER_PRIORITY[post.dangerLevel ?? 'low'] ?? 0.8,
-    }))
-
-    // ── Catégories ──────────────────────────────────────────────────────────
-    const categoryUrls: MetadataRoute.Sitemap = categories.map((cat) => ({
-      url: `${SITE_URL}/blog/categorie/${cat.slug}`,
-      lastModified: new Date(cat._updatedAt),
-      changeFrequency: 'weekly',
-      priority: 0.7,
-    }))
-
-    return [
-      ...staticPages,
-      ...postUrls,
-      ...categoryUrls,
-    ]
-  } catch (error) {
-    console.error('Erreur génération sitemap:', error)
-    // Fallback : ne retourner que les pages statiques en cas d'erreur Sanity
-    return staticPages
-  }
+  // Sanity integration removed - only static pages
+  return staticPages
 }
 
 // ─── robots.ts (à placer dans app/robots.ts) ──────────────────────────────────

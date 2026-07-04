@@ -387,6 +387,8 @@ function generateAnalysisId(): string {
  *
  * Seuil abaissé à 20 (vs 30 précédemment) pour que l'IA s'exprime
  * même quand son score est modéré, offrant plus de transparence.
+ * 
+ * v4.2: Verdicts plus clairs et explications plus détaillées.
  */
 function buildAiVerdict(
   aiResult: AIResult | null,
@@ -395,13 +397,20 @@ function buildAiVerdict(
 
   if (aiResult.type !== "unknown" && aiResult.score >= 20) {
     const scamDesc = SCAM_TYPE_DESCRIPTIONS[aiResult.type] ?? "type inconnu";
+    const confidenceLevel = 
+      aiResult.confidence >= 80 ? "TRÈS FORTE" :
+      aiResult.confidence >= 60 ? "FORTE" :
+      aiResult.confidence >= 40 ? "MODÉRÉE" :
+      "FAIBLE";
+    
     return {
       isScam:     true,
       scamType:   aiResult.type,
       confidence: aiResult.confidence,
       text:
-        `L'IA estime à ${aiResult.confidence}% de confiance que ce contenu correspond à ` +
-        `une Escroquerie de type "${scamDesc}".`,
+        `🚨 Verdict IA: ${confidenceLevel} probabilité d'Escroquerie (${aiResult.confidence}%). ` +
+        `Type détecté: ${aiResult.type.toUpperCase()}. ` +
+        `${scamDesc.substring(0, 150)}...`,
     } satisfies AnalysisResult["aiVerdict"];
   }
 
@@ -411,8 +420,8 @@ function buildAiVerdict(
       scamType:   "unknown",
       confidence: aiResult.confidence,
       text:
-        `L'IA ne détecte pas d'Escroquerie spécifique ` +
-        `(${aiResult.confidence}% de confiance).`,
+        `✅ Verdict IA: Aucune Escroquerie détectée (confiance: ${aiResult.confidence}%). ` +
+        `Ce contenu semble légitime.`,
     } satisfies AnalysisResult["aiVerdict"];
   }
 
