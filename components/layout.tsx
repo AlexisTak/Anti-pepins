@@ -37,6 +37,7 @@ const NAV_LINKS: readonly NavLink[] = [
   { href: '/support',    label: 'Soutien' },
   { href: '/temoignage', label: 'Témoignage' },
   { href: '/about',      label: 'À propos' },
+  { href: 'https://biscuits-ia.com/blog',     label: 'blog' },
   { href: '/contact',    label: 'Contact' },
 ] as const;
 
