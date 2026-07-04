@@ -72,7 +72,7 @@ async function fetchSessionHistory(sessionId: string, sessionSecret: string | nu
 }
 
 export function useChat(): UseChatReturn {
-  const [sessionId, setSessionId] = useState<string>(() => getOrCreateSessionId());
+  const [sessionId] = useState<string>(() => getOrCreateSessionId());
   const [sessionSecret, setSessionSecretState] = useState<string | null>(() => getOrCreateSessionSecret());
 
   const [state, setState] = useState<ChatState>({

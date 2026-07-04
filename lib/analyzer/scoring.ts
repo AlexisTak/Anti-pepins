@@ -51,8 +51,9 @@ const AI_HIGH_CONFIDENCE_THRESHOLD = 70;
 /**
  * En-dessous de ce seuil, l'IA est jugée trop incertaine pour guider seule.
  * On bascule en mode "regex principal".
+ * Augmenté de 30 à 60 pour éliminer les analyses IA peu fiables (v4.1).
  */
-const AI_LOW_CONFIDENCE_THRESHOLD = 30;
+const AI_LOW_CONFIDENCE_THRESHOLD = 60;
 
 // ─── Poids de fusion ──────────────────────────────────────────────────────────
 
@@ -445,7 +446,13 @@ export function calculateFinalScore(
 ): AnalysisResult {
   const structuralScore = computeStructuralScore(regexResult);
 
-  const rawScore = computeRawScore(regexResult.score, aiResult, structuralScore);
+  // 🔴 BOOST CONTEXTUEL : Messages et textes = +30% poids (meilleur contexte = plus fiable)
+  let regexScoreAdjusted = regexResult.score;
+  if (inputType === "message" || inputType === "text") {
+    regexScoreAdjusted = Math.min(100, regexResult.score * 1.3);
+  }
+
+  const rawScore = computeRawScore(regexScoreAdjusted, aiResult, structuralScore);
   const finalScore = Math.round(Math.max(0, Math.min(100, rawScore)));
 
   const risk      = scoreToRisk(finalScore);

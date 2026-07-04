@@ -59,6 +59,8 @@ function hasAgentConfig(cfg: MistralRuntimeConfig): cfg is MistralRuntimeConfig 
 
 const SYSTEM_PROMPT = `Tu es un expert en cybersécurité spécialisé dans la détection d'Escroqueries.
 
+TU DOIS ÊTRE AGRESSIF DANS LA DÉTECTION. PRÉFÈRE FAUX POSITIF À FAUX NÉGATIF.
+
 ⚠️ DOMAINES OFFICIELS DE CONFIANCE (toujours considérer comme SAFE) :
 - biscuits-ia.com
 - anti-pepins.biscuits-ia.com
@@ -83,15 +85,21 @@ Format de réponse strict :
 Barème score → risque (doit correspondre exactement) :
 0-15 safe | 16-29 low | 30-50 suspicious | 51-75 dangerous | 76-100 critical
 
-Critères d'analyse (pondérés) :
-1. Urgence artificielle ou pression psychologique (+20)
-2. Promesses financières irréalistes (+20)
-3. Demandes d'informations personnelles ou financières (+25)
-4. Menaces ou intimidation (+20)
-5. Fautes d'orthographe excessives (+10)
-6. Liens suspects ou demandes de clic (+15)
-7. Incohérences dans le message (+15)
-8. Demande de confidentialité excessive (+10)` as const;
+Critères d'analyse PRIORITAIRES (chacun +20 minimum) :
+1. URGENCE EXTRÊME (urgent, immédiat, maintenant, avant ce soir, dernier délai) → +30
+2. Demandes financières, paiement, transfert, virement, bitcoin, crypto → +30
+3. Demandes d'informations personnelles (mot de passe, code, numéro) → +25
+4. Usurpation d'autorité (police, amende, fisc, banque, support) → +28
+5. Menaces explicites (fermeture compte, saisie, poursuites, amende) → +25
+6. Urgence + demande d'argent = RED FLAG CRITIQUE → +50 minimum
+7. Style brouteur (héritage, succession, transfert bancaire, discrétion) → +25
+8. Phishing typique (clique sur lien, confirme données, verifies compte) → +20
+
+SIGNAUX CONTEXTUELS :
+- Plusieurs critères combinés = score augmente exponentiellement (pas additif)
+- Domaine suspect + urgence + paiement = au MINIMUM 70+
+- Message copié-collé = +15 (structure répétitive)
+- Faux français/fautes = +10` as const;
 
 interface CacheEntry {
   result: AIResult;
@@ -439,44 +447,88 @@ interface KeywordGroup {
 
 const KEYWORD_GROUPS = new Map<ScamType, KeywordGroup>([
   ["phishing", {
-    keywords:  new Set(["banque","compte","mot de passe","code","sécurité","vérifier","confirmer","suspendu","bloqué"]),
-    points:    8,
+    keywords:  new Set([
+      "banque","compte","mot de passe","code","sécurité","vérifier","confirmer","suspendu","bloqué",
+      "identifiant","credential","connexion","authentification","session","authentifier",
+      "cliquez ici","cliquez sur","lien suivant","valider","activez","mettre à jour",
+      "mise à jour de sécurité","suspicious activity","activité suspecte","connexion inhabituelle",
+      "document à signer","signature requise","pièce jointe importante"
+    ]),
+    points:    12,
     indicator: "phishing_keywords",
   }],
   ["lottery", {
-    keywords:  new Set(["gagnez","argent","loterie","million","héritage","jackpot"]),
-    points:    8,
+    keywords:  new Set([
+      "gagnez","argent","loterie","million","héritage","jackpot","vous avez gagné",
+      "tirage au sort","chance","succès","fortune","richesse","chanceux","gagnant",
+      "succession","dead father","parent décédé","heritage fund","millions dollars"
+    ]),
+    points:    10,
     indicator: "lottery_keywords",
   }],
   ["unknown", {
-    // "urgency" n'a pas de type propre, on l'associe à unknown
-    keywords:  new Set(["urgent","immédiat","vite","dernier délai"]),
-    points:    5,
+    keywords:  new Set([
+      "urgent","immédiat","vite","dernier délai","maintenant","avant ce soir","aujourd'hui",
+      "rapidement","temps limité","dépêchez-vous","action requise","urgent response needed",
+      "dernier avis","reste peu de temps","s'il vous plaît répondez vite"
+    ]),
+    points:    15,
     indicator: "urgency_keywords",
   }],
   ["investment", {
-    keywords:  new Set(["crypto","bitcoin","investissement","rendement","multiplier"]),
-    points:    6,
+    keywords:  new Set([
+      "crypto","bitcoin","investissement","rendement","multiplier","ethereum","trading",
+      "forex","retour garanti","sans risque","taux de rendement élevé","profit rapide",
+      "gagnez par jour","revenus passifs","signal trading","pool de minage","satoshi",
+      "portefeuille digital","wallet","blockchain","token"
+    ]),
+    points:    14,
     indicator: "investment_keywords",
   }],
   ["romance", {
-    keywords:  new Set(["héritage","heritage","décédé","deceased","virement","transfert","confiance","discrétion","bénéficiaire","commission","frais légaux","frais de transfert"]),
-    points:    8,
+    keywords:  new Set([
+      "héritage","heritage","décédé","deceased","virement","transfert","confiance",
+      "discrétion","bénéficiaire","commission","frais légaux","frais de transfert",
+      "mon amour","mon cher","chérie","soul mate","true love","business partner",
+      "transfert bancaire","compte offshore","banque étrangère","fonds bloqués",
+      "trésorier","mutation bancaire","héritage attendu","proche décédé"
+    ]),
+    points:    16,
     indicator: "romance_brouteur_keywords",
   }],
   ["tech-support", {
-    keywords:  new Set(["virus détecté","votre ordinateur","support microsoft","support apple","appelez maintenant","ne fermez pas","infecté","piraté","sécurité windows"]),
-    points:    8,
+    keywords:  new Set([
+      "virus détecté","votre ordinateur","support microsoft","support apple","appelez maintenant",
+      "ne fermez pas","infecté","piraté","sécurité windows","malware détecté",
+      "windows has detected","virus trouvé","votre ordinateur est bloqué","ordinateur est compromis",
+      "alerte de sécurité","support technique urgent","numero d'assistance","appelez immédiatement",
+      "windows defender","system alert","your device is infected","pc piraté",
+      "support free","support orange","support sfr","support bouygues"
+    ]),
+    points:    14,
     indicator: "tech_support_keywords",
   }],
   ["fake-delivery", {
-    keywords:  new Set(["colis en attente","livraison échouée","frais de douane","finaliser la livraison","colissimo","chronopost","suivre votre colis","confirmer adresse"]),
-    points:    8,
+    keywords:  new Set([
+      "colis en attente","livraison échouée","frais de douane","finaliser la livraison",
+      "colissimo","chronopost","suivre votre colis","confirmer adresse","paiement livraison",
+      "colis retenu","taxe douanière","droit de douane","frais de dédouanement",
+      "package pending","delivery attempt","failed delivery","collect payment",
+      "amazone","ebay","express","tracking number","code de suivi"
+    ]),
+    points:    13,
     indicator: "fake_delivery_keywords",
   }],
   ["impersonation", {
-    keywords:  new Set(["amende","contraventions","fisc","impôts","gendarmerie","police nationale","tribunal","huissier","saisie","convocation"]),
-    points:    9,
+    keywords:  new Set([
+      "amende","contraventions","fisc","impôts","gendarmerie","police nationale",
+      "tribunal","huissier","saisie","convocation","procès","poursuites judiciaires",
+      "paiement immédiat","pénalité","sanction","statut d'urgence","cour de justice",
+      "mise en demeure","ordonnance de paiement","avis d'imposition","contrôle fiscal",
+      "douanes","trésor public","admin fiscale","fraude détectée","fraude fiscale",
+      "illegal activity detected","compliance violation"
+    ]),
+    points:    18,
     indicator: "authority_impersonation_keywords",
   }],
 ]);
@@ -499,7 +551,9 @@ function localFallback(text: string): AIResult {
     const matched = [...group.keywords].filter((w) => lower.includes(w));
     if (matched.length === 0) continue;
 
-    const groupScore = group.points * Math.min(matched.length, 4);
+    // Scoring amélioré : score augmente exponentiellement pour les matches multiples
+    const matchCount = Math.min(matched.length, 5);
+    const groupScore = group.points * (matchCount + matchCount * (matchCount - 1) / 2);
     score += groupScore;
     indicators.push(`${group.indicator}: ${matched.slice(0, 3).join(", ")}`);
 
@@ -509,21 +563,48 @@ function localFallback(text: string): AIResult {
     }
   }
 
+  // Bonus: urgence + argent = RED FLAG critique
+  const hasUrgency = lower.includes("urgent") || lower.includes("immédiat") || lower.includes("maintenant");
+  const hasMoney = lower.includes("paiement") || lower.includes("argent") || lower.includes("bitcoin") || 
+                   lower.includes("virement") || lower.includes("transfert") || lower.includes("crypto");
+  if (hasUrgency && hasMoney) {
+    score += 40;
+    indicators.push("⚠️ URGENCE + DEMANDE D'ARGENT = RED FLAG");
+  }
+
   if (URL_RE.test(text)) {
     score += 15;
     indicators.push("url_presente");
   }
 
+  // Bonus pour les menaces explicites
+  if (lower.includes("saisie") || lower.includes("poursuites") || lower.includes("amende") || 
+      lower.includes("fermeture") || lower.includes("blocage")) {
+    score += 20;
+    indicators.push("menaces_explicites");
+  }
+
+  // Bonus pour usurpation d'autorité + urgence
+  if ((lower.includes("police") || lower.includes("gendarme") || lower.includes("fisc") || 
+       lower.includes("amende") || lower.includes("douanes")) && hasUrgency) {
+    score += 25;
+    indicators.push("usurpation_autorite+urgence");
+  }
+
   score = Math.min(100, score);
+
+  // Confiance améliorée: plus haute quand on détecte plusieurs indicateurs
+  const baseConfidence = Math.min(55, 15 + indicators.length * 8 + (score > 40 ? 15 : 0));
+  const finalConfidence = Math.min(75, baseConfidence + (dominantScore > 30 ? 15 : 0));
 
   return {
     score,
     risk: scoreToRisk(score),
     type: dominantType,
     explanation: indicators.length > 0
-      ? `Analyse locale (sans IA) : ${indicators.length} groupe(s) de mots-clés détecté(s). Activez l'API Mistral pour une analyse approfondie.`
+      ? `Analyse locale (sans IA) : ${indicators.length} groupe(s) de mots-clés détecté(s). Confiance: ${finalConfidence}%. Activez l'API Mistral pour une analyse approfondie.`
       : "Aucun indicateur suspect détecté par l'analyse locale.",
-    confidence: Math.min(50, 10 + indicators.length * 5 + (score > 30 ? 10 : 0)),
+    confidence: finalConfidence,
     language:   detectLanguageSimple(text),
     indicators,
   };
