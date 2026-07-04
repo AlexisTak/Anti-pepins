@@ -78,7 +78,7 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center space-x-3 flex-shrink-0" aria-label="Navigation principale">
+          <nav className="hidden lg:flex items-center space-x-3 shrink-0" aria-label="Navigation principale">
             {NAV_LINKS.map((link) => {
               const isActive = pathname === link.href;
               return (
@@ -101,7 +101,7 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
           </nav>
 
           {/* Desktop CTA */}
-          <div className="hidden lg:flex items-center gap-6 shrink-0 flex-shrink-0">
+          <div className="hidden lg:flex items-center gap-6 shrink-0">
             <LinkButton href="/report" variant="primary" className="text-base px-3 py-2 min-w-[unset] h-auto">
               Signaler une Escroquerie
             </LinkButton>
@@ -296,7 +296,7 @@ export function StatsSection({ stats }: StatsSectionProps): React.JSX.Element {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           {stats.map((stat) => (
             <div key={stat.label} className="text-center p-4 border-[3px] border-slate-300 shadow-[4px_4px_0_0_#d1d5db] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#d1d5db] transition-all">
-              <div className="text-xl sm:text-3xl font-bold text-primary-500 mb-2 break-words">{stat.value}</div>
+              <div className="text-xl sm:text-3xl font-bold text-primary-500 mb-2 wrap-break-word">{stat.value}</div>
               <div className="text-sm font-medium text-slate-600 uppercase tracking-wide">
                 {stat.icon != null && <span aria-hidden="true">{stat.icon} </span>}
                 {stat.label}
