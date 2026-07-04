@@ -73,13 +73,6 @@ export default function MentionsLegalesPage() {
                 https://supabase.com
               </a>
             </p>
-            <p className="text-slate-700 mt-3">
-              Le contenu du blog est géré par :<br />
-              <strong>Sanity</strong> (CMS, basé aux États-Unis, conforme RGPD)<br />
-              <a href="https://www.sanity.io" className="text-emerald-600 hover:underline" target="_blank" rel="noopener noreferrer">
-                https://www.sanity.io
-              </a>
-            </p>
           </div>
 
           <div>

@@ -36,7 +36,6 @@ const NAV_LINKS: readonly NavLink[] = [
   { href: '/quiz',       label: 'Quiz' },
   { href: '/support',    label: 'Soutien' },
   { href: '/temoignage', label: 'Témoignage' },
-  { href: '/blog',       label: 'Blog' },
   { href: '/about',      label: 'À propos' },
   { href: '/contact',    label: 'Contact' },
 ] as const;
@@ -46,7 +45,6 @@ const FOOTER_NAV = {
     { name: 'Accueil',              href: '/' },
     { name: 'Quiz',              href: '/quiz' },
     { name: 'Signaler une Escroquerie', href: '/report' },
-    { name: 'Blog',                 href: '/blog' },
   ],
   legal: [
     { name: 'Contact',              href: '/contact' },

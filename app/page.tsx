@@ -180,7 +180,7 @@ export default function HomePage(): React.JSX.Element {
         "name": "Comment puis-je me protéger des Escroqueries ?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Consultez nos guides et articles dans la section blog, utilisez notre outil d'analyse de messages suspects, et restez informé des dernières Escroqueries."
+          "text": "Utilisez notre outil d'analyse de messages suspects, consultez nos guides pratiques, et restez informé des dernières Escroqueries."
         }
       }
     ]

@@ -1,48 +1,8 @@
 import type { MetadataRoute } from 'next'
 
-// ─── Types Sanity ─────────────────────────────────────────────────────────────
-
-type SitemapPost = {
-  slug: { current: string }
-  publishedAt: string
-  _updatedAt: string
-  dangerLevel?: 'low' | 'medium' | 'high' | 'critical'
-}
-
-type SitemapCategory = {
-  slug: { current: string }
-  _updatedAt: string
-}
-
-// ─── Queries ──────────────────────────────────────────────────────────────────
-
-const SITEMAP_POSTS_QUERY = `
-  *[_type == "post" && defined(slug.current) && !seo.noIndex] | order(publishedAt desc) {
-    "slug": slug.current,
-    publishedAt,
-    _updatedAt,
-    dangerLevel
-  }
-`
-
-const SITEMAP_CATEGORIES_QUERY = `
-  *[_type == "category" && defined(slug.current)] {
-    "slug": slug.current,
-    _updatedAt
-  }
-`
-
 // ─── Constantes ───────────────────────────────────────────────────────────────
 
 const SITE_URL = 'https://anti-pepins.biscuits-ia.com'
-
-// Les articles critiques méritent une priorité maximale — contenu urgent
-const DANGER_PRIORITY: Record<string, number> = {
-  critical: 0.95,
-  high: 0.9,
-  medium: 0.85,
-  low: 0.8,
-}
 
 // ─── Pages statiques ─────────────────────────────────────────────────────────
 
@@ -52,12 +12,6 @@ const staticPages: MetadataRoute.Sitemap = [
     lastModified: new Date(),
     changeFrequency: 'daily',
     priority: 1.0,
-  },
-  {
-    url: `${SITE_URL}/blog`,
-    lastModified: new Date(),
-    changeFrequency: 'daily',   // Nouvelle publication fréquente
-    priority: 0.9,
   },
   {
     url: `${SITE_URL}/signalement`,

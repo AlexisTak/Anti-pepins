@@ -64,22 +64,14 @@ export default function PolitiqueCookiesClient(): React.JSX.Element {
         </section>
 
         <section className="mb-10">
-          <h2 className="text-xl font-semibold text-slate-800 mb-4">4. Sanity CMS (Blog)</h2>
-          <p className="text-slate-600 leading-relaxed">
-            Sanity, notre système de gestion de contenu pour le blog, ne dépose <strong>aucun cookie</strong> pour l&apos;affichage des articles.
-            Le contenu du blog est servi de manière statique. Exempté de consentement (CNIL).
-          </p>
-        </section>
-
-        <section className="mb-10">
           <h2 className="text-xl font-semibold text-slate-800 mb-4">5. Newsletter</h2>
           <p className="text-slate-600 leading-relaxed">
-            L&apos;inscription à la newsletter utilise un système de <strong>double opt-in</strong> conforme aux normes CNIL :
+            L'inscription à la newsletter utilise un système de <strong>double opt-in</strong> conforme aux normes CNIL :
           </p>
           <ul className="list-disc pl-6 text-slate-600 space-y-2 mt-2">
             <li>Vous recevrez un email de confirmation à votre adresse.</li>
             <li>Vous devez cliquer sur le lien de confirmation pour être inscrit.</li>
-            <li>Votre email est utilisé uniquement pour l&apos;envoi de la newsletter.</li>
+            <li>Votre email est utilisé uniquement pour l'envoi de la newsletter.</li>
             <li>Vous pouvez vous désinscrire à tout moment en cliquant sur le lien dans chaque email.</li>
           </ul>
         </section>

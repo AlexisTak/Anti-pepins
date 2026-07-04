@@ -5,7 +5,7 @@
 //   - date de MAJ = "lastUpdated" (pas "_updatedAt")
 //   - SEO = objet "seo" avec metaTitle, metaDescription, noIndex, ogImage, twitterCard
 
-import { toPlainText } from '@portabletext/react'
+import { toPlainText, type PortableTextBlock } from '@portabletext/react'
 import type { Metadata } from 'next'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -18,7 +18,7 @@ export interface SeoPost {
   lastUpdated?: string           // Champ éditorial Sanity (signal fraîcheur)
   mainImage?: Record<string, unknown>
   excerpt?: string
-  content?: any[]  // Portable Text — champ "content" dans le schéma
+  content?: PortableTextBlock[]  // Portable Text — champ "content" dans le schéma
   author?: { name?: string; slug?: { current?: string } }
   categories?: { title: string; slug?: { current?: string } }[]
   dangerLevel?: 'low' | 'medium' | 'high' | 'critical'
@@ -124,7 +124,7 @@ export function buildKeywords(post: SeoPost): string[] {
  * URL image Open Graph (1200×630, WebP).
  * Priorité : seo.ogImage → mainImage → image par défaut
  */
-export function buildOgImageUrl(post: SeoPost): string {
+export function buildOgImageUrl(_post: SeoPost): string {
   // Sanity integration removed - return default image
   return DEFAULT_IMAGE
 }
@@ -132,7 +132,7 @@ export function buildOgImageUrl(post: SeoPost): string {
 /**
  * URL image Twitter (1200×675).
  */
-export function buildTwitterImageUrl(post: SeoPost): string {
+export function buildTwitterImageUrl(_post: SeoPost): string {
   // Sanity integration removed - return default image
   return DEFAULT_IMAGE
 }
@@ -140,7 +140,7 @@ export function buildTwitterImageUrl(post: SeoPost): string {
 /**
  * URL image hero (LCP, qualité maximale).
  */
-export function buildHeroImageUrl(post: SeoPost, width = 1200, height = 630): string {
+export function buildHeroImageUrl(_post: SeoPost, _width = 1200, _height = 630): string {
   // Sanity integration removed - return default image
   return DEFAULT_IMAGE
 }
@@ -286,7 +286,7 @@ export function buildHowToJsonLd(
       name: s.name,
       text: s.text,
       // Sanity integration removed - images not transformed
-      ...(s.image ? { image: s.image as string } : {}),
+      ...(s.image ? { image: s.image as unknown as string } : {}),
       ...(s.url ? { url: s.url } : {}),
     })) ??
     post.checklistPrevention?.map((item, i) => ({

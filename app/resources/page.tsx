@@ -55,32 +55,32 @@ const GUIDE_CATEGORIES = [
     title: 'Phishing & e-mails frauduleux',
     icon: '📧',
     guides: [
-      { icon: '📋', title: '5 signes qu\'un e-mail est frauduleux', desc: 'Repérer les faux e-mails en 2 minutes', href: '/blog' },
-      { icon: '🏦', title: 'Faux e-mails de banque', desc: 'Comment votre banque ne vous contacte jamais', href: '/blog' },
+      { icon: '📋', title: '5 signes qu\'un e-mail est frauduleux', desc: 'Repérer les faux e-mails en 2 minutes', href: '/resources' },
+      { icon: '🏦', title: 'Faux e-mails de banque', desc: 'Comment votre banque ne vous contacte jamais', href: '/resources' },
     ],
   },
   {
     title: 'Arnaques sentimentales',
     icon: '💔',
     guides: [
-      { icon: '💌', title: 'Sites de rencontres : le script type', desc: 'Reconnaître un faux profil romantique', href: '/blog' },
-      { icon: '✈️', title: '"Je suis bloqué à l\'étranger"', desc: 'L\'arnaque au billet d\'avion expliquée', href: '/blog' },
+      { icon: '💌', title: 'Sites de rencontres : le script type', desc: 'Reconnaître un faux profil romantique', href: '/resources' },
+      { icon: '✈️', title: '"Je suis bloqué à l\'étranger"', desc: 'L\'arnaque au billet d\'avion expliquée', href: '/resources' },
     ],
   },
   {
     title: 'Faux sites e-commerce',
     icon: '🛒',
     guides: [
-      { icon: '🔍', title: 'Vérifier un site en 2 minutes', desc: 'HTTPS, mentions légales, avis vérifiés', href: '/blog' },
-      { icon: '📦', title: 'Colis jamais reçu : que faire ?', desc: 'Démarches et recours disponibles', href: '/blog' },
+      { icon: '🔍', title: 'Vérifier un site en 2 minutes', desc: 'HTTPS, mentions légales, avis vérifiés', href: '/resources' },
+      { icon: '📦', title: 'Colis jamais reçu : que faire ?', desc: 'Démarches et recours disponibles', href: '/resources' },
     ],
   },
   {
     title: 'Arnaques administratives',
     icon: '🏛️',
     guides: [
-      { icon: '💰', title: 'Faux remboursements impôts / CAF', desc: 'L\'État ne demande jamais votre RIB par SMS', href: '/blog' },
-      { icon: '🚗', title: 'Faux avis de contravention', desc: 'Comment identifier l\'arnaque ANTAI', href: '/blog' },
+      { icon: '💰', title: 'Faux remboursements impôts / CAF', desc: 'L\'État ne demande jamais votre RIB par SMS', href: '/resources' },
+      { icon: '🚗', title: 'Faux avis de contravention', desc: 'Comment identifier l\'arnaque ANTAI', href: '/resources' },
     ],
   },
 ] as const;
@@ -155,7 +155,7 @@ export default function ResourcesPage(): React.JSX.Element {
             <GuideCard icon="🔍" title="Analyser un message suspect" desc="URL, e-mail, SMS ou numéro de téléphone" href="/analyze" />
             <GuideCard icon="📝" title="Signaler une arnaque" desc="Anonyme, sans inscription, en 3 minutes" href="/report" />
             <GuideCard icon="💬" title="Chat avec un bénévole" desc="Disponible en bas à droite sur toutes les pages" href="/contact" />
-            <GuideCard icon="📖" title="Tous nos guides" desc="Articles de blog classés par type d'arnaque" href="/blog" />
+            <GuideCard icon="📖" title="Tous nos guides" desc="Guides classés par type d'arnaque" href="/resources" />
           </div>
         </section>
 

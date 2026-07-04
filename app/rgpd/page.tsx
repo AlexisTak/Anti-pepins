@@ -230,11 +230,6 @@ export default function RGPDPage(): React.JSX.Element {
                 et le <strong>Data Processing Addendum</strong> de Vercel.
               </li>
               <li>
-                <strong>Sanity</strong> (gestion des articles du blog) —
-                plateforme CMS hébergée aux États-Unis. Les transferts sont encadrés par les CCT
-                et le <strong>Data Processing Addendum</strong> de Sanity.
-              </li>
-              <li>
                 <strong>Mistral AI</strong> (analyse textuelle optionnelle) —
                 API hébergée en France. Les données ne sortent pas de l&apos;UE pour cette fonction.
               </li>
