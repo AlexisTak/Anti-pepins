@@ -279,7 +279,7 @@ export { analyzeMessage, analyzeConversation, detectLanguage } from "./message";
 export type { MessageAnalysisDetails } from "./message";
 export { analyzePhone, isEmergencyNumber, isPremiumRateNumber, identifyCountry } from "./phone";
 export type { PhoneAnalysisDetails } from "./phone";
-export { analyzeWithAI, isAIConfigured, clearAICache, getAICacheStats } from "./ai";
+export { analyzeWithAI, isAIConfigured, clearAICache, getAICacheStats, analyzeImageWithAI } from "./ai";
 export { calculateFinalScore, getScamTypeDescription, getRecommendations, calculateConfidence } from "./scoring";
 export {
   isInBlacklist,

@@ -1,7 +1,23 @@
 /**
  * @file src/app/api/analyze/route.ts
  *
- * v3 — Cloudflare Workers / Edge Runtime
+ * v3.1 — Cloudflare Workers / Edge Runtime + analyse d'image
+ *
+ * ⚠️ CHANGEMENT REQUIS AILLEURS DANS LE PROJET (obligatoire pour compiler) :
+ *  - Ajoutez 'image' à l'union `AnalyzableType` dans votre fichier de types
+ *    (probablement src/lib/analyzer/types.ts).
+ *  - Exportez `analyzeImageWithAI` depuis le barrel src/lib/analyzer/index.ts
+ *    (à côté de `analyzeWithAI`/`isAIConfigured` etc.) pour que l'import
+ *    ci-dessous fonctionne.
+ *
+ * Changements v3.1 vs v3 :
+ *  - Nouveau type analysable 'image' : reçoit une image en data URL base64,
+ *    la fait analyser par le modèle de vision Mistral (OCR + jugement de
+ *    risque en un seul appel), puis réinjecte le texte extrait dans le
+ *    pipeline regex existant (`analyze()`) pour bénéficier des mêmes
+ *    triggers/scam-types que pour du texte classique.
+ *  - Aucune image n'est persistée : seul le texte extrait + le verdict sont
+ *    sauvegardés dans l'historique, comme pour les autres types.
  *
  * Changements clés vs v2 :
  *  - `export const runtime = 'edge'` → compatible Cloudflare Pages Functions
@@ -36,6 +52,7 @@ import {
   exportDatabase,
   importDatabase,
   isAIConfigured,
+  analyzeImageWithAI,
   SanitizationError,
   addToHistory,
 } from '@/lib/analyzer';
@@ -128,7 +145,8 @@ function getClientIp(request: NextRequest): string {
 
 // ─── Constantes ───────────────────────────────────────────────────────────────
 
-const VALID_TYPES = new Set<AnalyzableType>(['url', 'email', 'message', 'phone', 'text', 'siret']);
+// ⚠️ 'image' doit exister dans l'union AnalyzableType (voir note en haut du fichier)
+const VALID_TYPES = new Set<AnalyzableType>(['url', 'email', 'message', 'phone', 'text', 'siret', 'image']);
 
 const MAX_ANALYZED_LINKS   = 10;
 const MAX_VALUE_LENGTH     = 10_000;
@@ -190,6 +208,8 @@ interface AnalyzeBody {
   readonly emailLinks?: string[];
   readonly claimedCompanyName?: string;
   readonly turnstileToken?: string;
+  /** Data URL base64 de l'image à analyser (ex: "data:image/jpeg;base64,...") — requis si type === 'image' */
+  readonly imageBase64?: string;
 }
 
 interface ReportBody {
@@ -213,7 +233,7 @@ interface ImportBody {
   readonly data: string;
 }
 
-type PostBody = AnalyzeBody | ReportBody | ManageListBody | ImportBody;
+// Union discriminée de tous les corps POST valides (utilisé pour la documentation des types)
 
 // ─── Type Guards exhaustifs ───────────────────────────────────────────────────
 
@@ -579,6 +599,70 @@ function buildInseeActiveResult(
   };
 }
 
+// ─── Enrichissement Image (vision Mistral + regex) ───────────────────────────
+
+/**
+ * Traite une analyse de type 'image' :
+ *  1. Envoie l'image au modèle de vision Mistral (OCR + jugement de risque).
+ *  2. Réanalyse le texte extrait avec le pipeline regex existant (`analyze`)
+ *     pour bénéficier des mêmes triggers/scam-types que pour du texte.
+ *  3. Fusionne les deux verdicts (score max, union des scamTypes).
+ *
+ * Aucune image n'est conservée : seul le texte extrait et le résultat final
+ * sont retournés / sauvegardés.
+ */
+async function handleImageAnalyze(imageBase64: string): Promise<NextResponse> {
+  let visionResult: Awaited<ReturnType<typeof analyzeImageWithAI>>;
+  try {
+    visionResult = await analyzeImageWithAI(imageBase64);
+  } catch (error: unknown) {
+    return err(
+      error instanceof Error ? error.message : "Échec de l'analyse d'image",
+      422,
+    );
+  }
+
+  const extractedText = visionResult.extractedText.trim();
+  const baseValue = extractedText.length > 0 ? extractedText : '[image sans texte détecté]';
+
+  let result: AnalysisResult;
+  try {
+    // Réutilise le pipeline texte existant (regex/triggers/scamTypes) sur le
+    // texte extrait par la vision, afin de ne pas dupliquer cette logique.
+    result = await analyze({ type: 'text', value: baseValue });
+  } catch (error: unknown) {
+    if (error instanceof SanitizationError) return err(error.message);
+    throw error;
+  }
+
+  const finalScore = Math.max(result.score, visionResult.score);
+  const mergedScamTypes: ScamType[] = [
+    ...new Set([...result.scamTypes, visionResult.type as ScamType]),
+  ];
+
+  const mergedResult: AnalysisResult = {
+    ...result,
+    score:      finalScore,
+    risk:       scoreToRisk(finalScore),
+    scamTypes:  mergedScamTypes,
+    ai:         visionResult,
+    inputType:  'image',
+    inputValue: baseValue.slice(0, 200),
+  };
+
+  const previousCount = await getPreviousVerificationCount(mergedResult.inputValue, 'image');
+
+  await saveToHistory(mergedResult);
+  return ok(mergedResult, {
+    quick: false,
+    aiConfigured: isAIConfigured(),
+    verificationCount: previousCount,
+    verificationMessage: previousCount > 0
+      ? `✓ Ces données ont déjà été vérifiées ${previousCount} fois par les utilisateurs`
+      : undefined,
+  });
+}
+
 // ─── Handlers POST ────────────────────────────────────────────────────────────
 
 async function handleAnalyze(body: unknown): Promise<NextResponse> {
@@ -599,6 +683,14 @@ async function handleAnalyze(body: unknown): Promise<NextResponse> {
 
   if (!VALID_TYPES.has(type)) {
     return err(`Type invalide. Types acceptés : ${[...VALID_TYPES].join(', ')}`);
+  }
+
+  // ── Type 'image' : chemin dédié (vision Mistral + réinjection dans le pipeline texte) ──
+  if (type === 'image') {
+    if (typeof body.imageBase64 !== 'string' || body.imageBase64.trim().length === 0) {
+      return err("Aucune image fournie (champ 'imageBase64' requis pour le type 'image')");
+    }
+    return handleImageAnalyze(body.imageBase64);
   }
 
   if (body.quick === true) {

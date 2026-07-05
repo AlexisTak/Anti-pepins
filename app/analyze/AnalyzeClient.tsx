@@ -1,10 +1,23 @@
 "use client";
 
 /**
- * @file src/app/analyze/page.tsx
- * v3 — Cloudflare + typage strict + optimisations React
+ * @file src/app/analyze/page.tsx (AnalyzeClient)
+ * v3.1 — Cloudflare + typage strict + optimisations React + analyse d'image
  *
- * Changements clés :
+ * ⚠️ CHANGEMENT REQUIS AILLEURS DANS LE PROJET (obligatoire pour compiler) :
+ *  - Ajoutez 'image' à l'union `AnalyzableType` dans src/lib/analyzer/types.ts
+ *    (le même changement que pour route.ts / ai.ts).
+ *
+ * Changements v3.1 vs v3 :
+ *  - Nouveau type d'analyse "image" : upload d'une capture d'écran/photo,
+ *    conversion en data URL base64 côté client, envoyée à /api/analyze avec
+ *    type: "image" + imageBase64.
+ *  - Nouveau composant `ImageUploadForm` (choix de fichier, prévisualisation,
+ *    validation taille/format côté client).
+ *  - Affichage du texte extrait par l'IA (OCR) dans le résultat, quand
+ *    disponible.
+ *
+ * Changements clés (v3) :
  *  - useReducer pour l'état formulaire (évite les cascades de setState)
  *  - Type guards exhaustifs : isApiSuccessResponse, isAnalyzableType,
  *    isScoringMode, isNameMatchLevel — plus aucun cast `as`
@@ -112,6 +125,10 @@ interface FormState {
   readonly emailLinks: readonly LinkEntry[];
   readonly enrichedFields: EnrichedFields;
   readonly siretCompanyName: string;
+  /** Data URL base64 de l'image sélectionnée (type "image" uniquement) */
+  readonly imageBase64: string;
+  /** Nom du fichier image sélectionné, pour affichage et comme valeur de secours */
+  readonly imageFileName: string;
 }
 
 type FormAction =
@@ -127,6 +144,8 @@ type FormAction =
       payload: { key: keyof EnrichedFields; value: string | boolean };
     }
   | { type: "SET_SIRET_COMPANY"; payload: string }
+  | { type: "SET_IMAGE"; payload: { base64: string; fileName: string } }
+  | { type: "CLEAR_IMAGE" }
   | { type: "RESET" };
 
 const FORM_INITIAL_STATE: FormState = {
@@ -136,6 +155,8 @@ const FORM_INITIAL_STATE: FormState = {
   emailLinks: [],
   enrichedFields: {},
   siretCompanyName: "",
+  imageBase64: "",
+  imageFileName: "",
 };
 
 function formReducer(state: FormState, action: FormAction): FormState {
@@ -164,6 +185,14 @@ function formReducer(state: FormState, action: FormAction): FormState {
       };
     case "SET_SIRET_COMPANY":
       return { ...state, siretCompanyName: action.payload };
+    case "SET_IMAGE":
+      return {
+        ...state,
+        imageBase64: action.payload.base64,
+        imageFileName: action.payload.fileName,
+      };
+    case "CLEAR_IMAGE":
+      return { ...state, imageBase64: "", imageFileName: "" };
     case "RESET":
       return FORM_INITIAL_STATE;
     default:
@@ -215,7 +244,8 @@ function isAnalyzableType(value: unknown): value is AnalyzableType {
     value === "message" ||
     value === "phone" ||
     value === "text" ||
-    value === "siret"
+    value === "siret" ||
+    value === "image"
   );
 }
 
@@ -268,6 +298,12 @@ const ANALYSIS_TYPES = [
     icon: "🏢",
     label: "Un SIRET",
     description: "Numéro d'entreprise français",
+  },
+  {
+    value: "image" as const,
+    icon: "📷",
+    label: "Une image",
+    description: "Capture d'écran, photo…",
   },
   {
     value: "text" as const,
@@ -388,6 +424,12 @@ const SMS_RELATED_SCAM_TYPES = new Set<string>([
   "impersonation",
 ]);
 
+/** Formats d'image acceptés pour l'upload */
+const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+
+/** Taille maximale d'image acceptée côté client (doit rester cohérente avec ai.ts) */
+const MAX_IMAGE_SIZE_BYTES = 8 * 1024 * 1024; // 8 Mo
+
 // ─── Config d'affichage ───────────────────────────────────────────────────────
 
 interface DisplayConfig {
@@ -502,6 +544,18 @@ function getScoringMode(result: ExtendedResult): ScoringMode {
   if (confidence >= 70) return "ai-led";
   if (confidence >= 30) return "mixed";
   return "regex-led";
+}
+
+/**
+ * Lit le texte extrait par la vision (champ `extractedText` renvoyé par
+ * analyzeImageWithAI côté serveur). Ce champ n'existe pas dans le type
+ * AIResult "générique" partagé avec l'analyse texte, d'où la lecture prudente
+ * via un cast local plutôt que d'étendre le type partagé.
+ */
+function getExtractedText(result: ExtendedResult): string | undefined {
+  const ai = result.ai as unknown as { extractedText?: string } | undefined;
+  const text = ai?.extractedText?.trim();
+  return text ? text : undefined;
 }
 
 function buildEnrichedContext(params: {
@@ -1542,6 +1596,136 @@ const SiretForm = memo(function SiretForm({
   );
 });
 
+interface ImageUploadFormProps {
+  readonly imageBase64: string;
+  readonly imageFileName: string;
+  readonly onImageChange: (base64: string, fileName: string) => void;
+  readonly onImageClear: () => void;
+  readonly hasError: boolean;
+}
+
+const ImageUploadForm = memo(function ImageUploadForm({
+  imageBase64,
+  imageFileName,
+  onImageChange,
+  onImageClear,
+  hasError,
+}: ImageUploadFormProps) {
+  const [localError, setLocalError] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleFile = useCallback(
+    (file: File | undefined) => {
+      setLocalError(null);
+      if (!file) return;
+
+      if (!(ACCEPTED_IMAGE_TYPES as readonly string[]).includes(file.type)) {
+        setLocalError("Format non supporté. Utilisez une image JPEG, PNG ou WEBP.");
+        return;
+      }
+      if (file.size > MAX_IMAGE_SIZE_BYTES) {
+        setLocalError("Image trop volumineuse (8 Mo maximum).");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = reader.result;
+        if (typeof result === "string") {
+          onImageChange(result, file.name);
+        } else {
+          setLocalError("Impossible de lire cette image.");
+        }
+      };
+      reader.onerror = () => {
+        setLocalError("Impossible de lire cette image.");
+      };
+      reader.readAsDataURL(file);
+    },
+    [onImageChange],
+  );
+
+  return (
+    <div className="space-y-4">
+      <FormField
+        label="Ajoutez une capture d'écran ou une photo"
+        htmlFor="image-input"
+        hint="Screenshot d'un SMS, d'un email, d'un site suspect… (JPEG, PNG ou WEBP, 8 Mo max)"
+        required
+      >
+        {imageBase64 ? (
+          <div className="relative rounded-2xl border-2 border-slate-200 overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={imageBase64}
+              alt={imageFileName || "Image à analyser"}
+              className="w-full max-h-96 object-contain bg-slate-50"
+            />
+            <div className="flex items-center justify-between p-3 bg-slate-50 border-t-2 border-slate-200">
+              <span className="text-sm text-slate-600 truncate">
+                {imageFileName}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  onImageClear();
+                  if (inputRef.current) inputRef.current.value = "";
+                }}
+                className="shrink-0 px-4 py-2 text-sm font-bold text-red-700 bg-red-50 border-2 border-red-200 rounded-xl hover:bg-red-100 transition-colors"
+              >
+                Retirer l&apos;image
+              </button>
+            </div>
+          </div>
+        ) : (
+          <label
+            htmlFor="image-input"
+            className={[
+              "flex flex-col items-center justify-center gap-3 p-8 rounded-2xl border-2 border-dashed cursor-pointer transition-colors min-h-40",
+              hasError
+                ? "border-red-300 bg-red-50"
+                : "border-slate-200 hover:border-orange-300 hover:bg-orange-50",
+            ].join(" ")}
+          >
+            <span className="text-4xl" aria-hidden="true">
+              📷
+            </span>
+            <span className="text-base font-semibold text-slate-600">
+              Appuyez ici pour choisir une image
+            </span>
+            <span className="text-sm text-slate-400">
+              JPEG, PNG ou WEBP — 8 Mo max
+            </span>
+          </label>
+        )}
+        <input
+          ref={inputRef}
+          id="image-input"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(e) => {
+            handleFile(e.target.files?.[0]);
+          }}
+          className="sr-only"
+        />
+      </FormField>
+      {localError !== null && (
+        <p role="alert" className="text-base text-red-700 font-semibold">
+          {localError}
+        </p>
+      )}
+      <div className="p-4 bg-blue-50 border-2 border-blue-200 rounded-xl">
+        <p className="text-sm text-blue-800">
+          Notre IA lit le texte visible dans l&apos;image et repère les
+          éléments visuels suspects (faux logos, formulaires trompeurs, QR
+          codes…). L&apos;image n&apos;est jamais conservée : seul le résultat
+          de l&apos;analyse est enregistré.
+        </p>
+      </div>
+    </div>
+  );
+});
+
 interface TextFormProps extends BaseFormProps {
   readonly value: string;
   readonly onChange: (v: string) => void;
@@ -1815,6 +1999,23 @@ function AIAnalysis({ result }: Readonly<{ result: AnalysisResult }>) {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function ExtractedTextPanel({
+  result,
+}: Readonly<{ result: ExtendedResult }>) {
+  const text = getExtractedText(result);
+  if (!text) return null;
+  return (
+    <div className="p-5 bg-slate-50 border-2 border-slate-200 rounded-xl space-y-2">
+      <h4 className="text-base font-bold text-slate-700 flex items-center gap-2">
+        <span aria-hidden="true">🔎</span> Texte détecté dans l&apos;image
+      </h4>
+      <p className="text-base text-slate-800 whitespace-pre-wrap leading-relaxed">
+        {text}
+      </p>
     </div>
   );
 }
@@ -2311,6 +2512,7 @@ function AnalysisResultCard({ result, onCopy }: AnalysisResultCardProps) {
           <SiretResultDisplay result={result} />
         ) : (
           <>
+            {result.inputType === "image" && <ExtractedTextPanel result={result} />}
             <ScamTypes scamTypes={result.scamTypes} />
             <RegexTriggers result={result} />
             <AIAnalysis result={result} />
@@ -2389,6 +2591,15 @@ export default function AnalyzeClient(): React.JSX.Element {
     dispatch({ type: "SET_SIRET_COMPANY", payload: v });
   }, []);
 
+  const handleImageChange = useCallback((base64: string, fileName: string) => {
+    dispatch({ type: "SET_IMAGE", payload: { base64, fileName } });
+    setError(null);
+  }, []);
+
+  const handleImageClear = useCallback(() => {
+    dispatch({ type: "CLEAR_IMAGE" });
+  }, []);
+
   const resetTurnstile = useCallback(() => {
     setTurnstileToken("");
     setTurnstileWidgetKey((currentKey) => currentKey + 1);
@@ -2405,6 +2616,7 @@ export default function AnalyzeClient(): React.JSX.Element {
         mainValue,
         emailLinks,
         siretCompanyName,
+        imageBase64,
       } = form;
       const body: Record<string, unknown> = { value: primaryValue };
 
@@ -2428,6 +2640,10 @@ export default function AnalyzeClient(): React.JSX.Element {
         body["claimedCompanyName"] = siretCompanyName.trim();
       }
 
+      if (analysisType === "image" && imageBase64) {
+        body["imageBase64"] = imageBase64;
+      }
+
       const enrichedContext = buildEnrichedContext({
         analysisType,
         enrichedFields,
@@ -2449,7 +2665,7 @@ export default function AnalyzeClient(): React.JSX.Element {
   );
 
   const getPrimaryValue = useCallback((): string => {
-    const { analysisType, contextFields, mainValue } = form;
+    const { analysisType, contextFields, mainValue, imageFileName } = form;
     if (analysisType === "email") {
       return (
         contextFields.senderEmail?.trim() ??
@@ -2460,6 +2676,8 @@ export default function AnalyzeClient(): React.JSX.Element {
     }
     if (analysisType === "phone")
       return (contextFields.senderPhone ?? "").trim();
+    if (analysisType === "image")
+      return imageFileName.trim() || "capture-ecran";
     return mainValue.trim();
   }, [form]);
 
@@ -2469,6 +2687,8 @@ export default function AnalyzeClient(): React.JSX.Element {
       return "Veuillez entrer un numéro de téléphone";
     if (analysisType === "email")
       return "Veuillez remplir au moins l'adresse de l'expéditeur ou le corps de l'email";
+    if (analysisType === "image")
+      return "Veuillez ajouter une image à analyser";
     return "Veuillez remplir le champ principal avant de continuer";
   }, [form]);
 
@@ -2491,10 +2711,15 @@ export default function AnalyzeClient(): React.JSX.Element {
   // ─── Analyse ────────────────────────────────────────────────────────────────
 
   const handleAnalyze = useCallback(async () => {
-    const { analysisType, mainValue } = form;
+    const { analysisType, mainValue, imageBase64 } = form;
     const primaryValue = getPrimaryValue();
     const hasEmailBody =
       analysisType === "email" && mainValue.trim().length > 0;
+
+    if (analysisType === "image" && !imageBase64) {
+      setError(getErrorMessage());
+      return;
+    }
 
     if (!primaryValue && !hasEmailBody) {
       setError(getErrorMessage());
@@ -2599,6 +2824,8 @@ export default function AnalyzeClient(): React.JSX.Element {
       contextFields,
       emailLinks,
       siretCompanyName,
+      imageBase64,
+      imageFileName,
     } = form;
 
     switch (analysisType) {
@@ -2656,6 +2883,16 @@ export default function AnalyzeClient(): React.JSX.Element {
             onCompanyNameChange={handleSiretCompanyChange}
           />
         );
+      case "image":
+        return (
+          <ImageUploadForm
+            imageBase64={imageBase64}
+            imageFileName={imageFileName}
+            onImageChange={handleImageChange}
+            onImageClear={handleImageClear}
+            hasError={isError}
+          />
+        );
       case "text":
         return (
           <TextForm
@@ -2684,6 +2921,8 @@ export default function AnalyzeClient(): React.JSX.Element {
     handleMainValueChange,
     handleEmailLinksChange,
     handleSiretCompanyChange,
+    handleImageChange,
+    handleImageClear,
   ]);
 
   // ─── Rendu ──────────────────────────────────────────────────────────────────
@@ -2700,7 +2939,9 @@ export default function AnalyzeClient(): React.JSX.Element {
             <p className="text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed">
               Notre IA analyse en priorité votre contenu, renforcée par des
               règles de détection spécialisées. Les numéros SIRET/SIREN sont
-              vérifiés en temps réel dans le répertoire SIRENE officiel.
+              vérifiés en temps réel dans le répertoire SIRENE officiel, et les
+              images (captures d&apos;écran, photos) sont lues et analysées
+              directement par notre IA.
             </p>
             <p className="text-base text-slate-400">
               Gratuit · Confidentiel · Sans inscription
@@ -2792,11 +3033,11 @@ export default function AnalyzeClient(): React.JSX.Element {
 
               <p className="p-4 text-sm text-slate-500 border-t text-center border-slate-200 bg-slate-50">
                 Toutes les recherches sont anonymes et confidentielles. Nous ne
-                stockons aucune donnée personnelle identifiable. Les analyses
-                utilisent également des données publiques fournies par le
-                gouvernement (ex. : données SIREN / SIRET) ainsi que des listes
-                de menaces connues (ex. : URL de phishing référencées par les
-                autorités).
+                stockons aucune donnée personnelle identifiable (les images
+                envoyées ne sont jamais conservées). Les analyses utilisent
+                également des données publiques fournies par le gouvernement
+                (ex. : données SIREN / SIRET) ainsi que des listes de menaces
+                connues (ex. : URL de phishing référencées par les autorités).
               </p>
             </div>
 

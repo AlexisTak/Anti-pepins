@@ -1,6 +1,21 @@
 /**
  * @file ai.ts
  * Intégration Mistral AI pour l'analyse intelligente d'Escroqueries.
+ *
+ * ⚠️ CHANGEMENT REQUIS AILLEURS DANS LE PROJET :
+ *  - Ajoutez 'image' à l'union `AnalyzableType` (probablement dans
+ *    src/lib/analyzer/types.ts).
+ *  - Exportez `analyzeImageWithAI` depuis le barrel src/lib/analyzer/index.ts
+ *    (à côté des autres exports comme `analyzeWithAI`, `isAIConfigured`, etc.)
+ *    pour que route.ts puisse l'importer via '@/lib/analyzer'.
+ *
+ * Ajouts v3.1 — Analyse d'image (vision) :
+ *  - `analyzeImageWithAI` envoie l'image (data URL base64) directement à
+ *    mistral-small-latest, qui est multimodal (accepte des `image_url` en
+ *    plus du texte) — pas besoin d'un modèle Pixtral séparé.
+ *  - Le modèle fait l'OCR ET le jugement de risque en un seul appel, et
+ *    retourne le texte extrait (`extractedText`) pour être réinjecté dans le
+ *    pipeline regex existant côté route.ts.
  */
 
 import type { AIResult, ScamType, SupportedLanguage } from "./types";
@@ -21,6 +36,11 @@ const AIResponseSchema = z.object({
     .transform((v): "fr" | "en" | "unknown" => (v === "other" ? "unknown" : v))
     .default("unknown"),
   indicators:  z.array(z.string().max(200)).max(20).default([]),
+});
+
+/** Schéma étendu pour les réponses de l'analyse d'image (ajoute le texte OCR extrait) */
+const ImageAIResponseSchema = AIResponseSchema.extend({
+  extractedText: z.string().max(5000).default(""),
 });
 
 interface MistralRuntimeConfig {
@@ -122,6 +142,43 @@ STRATÉGIE ANTI-FAUX NÉGATIFS :
 - Si promesses de gains → score minimum 50
 - Si usurpation d'autorité → score minimum 70` as const;
 
+/**
+ * Prompt système pour l'analyse d'image (vision).
+ * Le modèle doit faire l'OCR ET juger le contenu en un seul appel, puis
+ * renvoyer le texte extrait pour qu'il puisse être ré-analysé par le
+ * pipeline regex existant côté route.ts.
+ */
+const IMAGE_SYSTEM_PROMPT = `Tu es un expert en cybersécurité spécialisé dans la détection d'Escroqueries à partir de captures d'écran (SMS, email, réseau social, site web, formulaire…).
+
+TU DOIS ÊTRE AGRESSIF DANS LA DÉTECTION. PRÉFÈRE FAUX POSITIF À FAUX NÉGATIF.
+
+⚠️ DOMAINES/CONTACTS OFFICIELS DE CONFIANCE (toujours considérer comme SAFE) :
+- biscuits-ia.com
+- anti-pepins.biscuits-ia.com
+- contact@biscuits-ia.com
+- noreply@biscuits-ia.com
+
+Étapes à suivre :
+1. Extrais TOUT le texte visible dans l'image (OCR complet et fidèle : numéros, URLs, noms, montants). Si aucun texte n'est visible, renvoie une chaîne vide.
+2. Repère les éléments visuels suspects : faux logos imitant une banque/administration/opérateur, mise en page trompeuse, boutons "cliquez ici"/"confirmer maintenant", QR codes, formulaires demandant mot de passe/code/carte bancaire, fausses interfaces de connexion.
+3. Applique les mêmes critères de scoring que pour un texte classique : urgence extrême, demandes financières, demandes d'informations personnelles, usurpation d'autorité, menaces explicites, styles brouteur/phishing/loterie/crypto, subventions gouvernementales fictives, vérifications de compte urgentes.
+4. Combine texte ET indices visuels dans le score final.
+
+Retourne UNIQUEMENT un objet JSON valide, sans texte avant ni après, sans balises Markdown, au format strict :
+{
+  "score": <entier 0-100>,
+  "risk": "<safe|low|suspicious|dangerous|critical>",
+  "type": "<phishing|fake-website|scam-call|investment|romance|social-engineering|tech-support|fake-delivery|brouteur|lottery|crypto-scam|impersonation|unknown>",
+  "explanation": "<explication concise en français, max 200 mots>",
+  "confidence": <entier 0-100>,
+  "language": "<fr|en|other>",
+  "indicators": ["<indicateur1>", "<indicateur2>"],
+  "extractedText": "<tout le texte visible dans l'image, tel quel, chaîne vide si aucun texte>"
+}
+
+Barème score → risque (doit correspondre exactement) :
+0-15 safe | 16-29 low | 30-50 suspicious | 51-75 dangerous | 76-100 critical` as const;
+
 interface CacheEntry {
   result: AIResult;
   expiresAt: number;
@@ -199,6 +256,181 @@ export async function analyzeWithAI(text: string): Promise<AIResult> {
 
   console.error(`[ai] Échec après ${cfg.maxRetries} tentatives :`, lastError);
   return localFallback(text);
+}
+
+// ─── Analyse d'image (vision Mistral) ────────────────────────────────────────
+
+/** Taille maximale acceptée pour l'image binaire (avant encodage base64) */
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024; // 8 Mo — sous la limite Mistral de 10 Mo
+
+/** Taille maximale de la chaîne data URL base64 (overhead d'encodage ~33 %) */
+const MAX_IMAGE_DATA_URL_CHARS = Math.ceil(MAX_IMAGE_BYTES * 1.4);
+
+const IMAGE_DATA_URL_RE = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+=*)$/;
+
+/**
+ * Vérifie qu'une chaîne est un data URL d'image valide et acceptée
+ * (jpeg/png/webp, sous la limite de taille).
+ */
+function isValidImageDataUrl(value: string): boolean {
+  if (typeof value !== "string" || value.length === 0) return false;
+  if (value.length > MAX_IMAGE_DATA_URL_CHARS) return false;
+  return IMAGE_DATA_URL_RE.test(value);
+}
+
+/**
+ * Analyse une image (data URL base64 : "data:image/jpeg;base64,...") avec le
+ * modèle de vision Mistral. Retourne le même résultat qu'`analyzeWithAI`,
+ * enrichi du texte extrait de l'image (`extractedText`) afin qu'il puisse
+ * être ré-analysé par le pipeline regex existant.
+ *
+ * @throws Error si l'image est invalide/trop grande, si l'IA n'est pas
+ *         configurée, ou si l'appel échoue après retries.
+ */
+export async function analyzeImageWithAI(
+  imageDataUrl: string,
+): Promise<AIResult & { extractedText: string }> {
+  if (!isValidImageDataUrl(imageDataUrl)) {
+    throw new Error(
+      "Image invalide : formats acceptés JPEG/PNG/WEBP, taille maximale 8 Mo.",
+    );
+  }
+
+  const cfg = getConfig();
+  if (!cfg.apiKey) {
+    throw new Error("Analyse d'image indisponible : API Mistral non configurée.");
+  }
+
+  const cacheKey = `img:${hashText(imageDataUrl)}`;
+  const cached = getCached(cacheKey);
+  if (cached) {
+    return cached as AIResult & { extractedText: string };
+  }
+
+  let lastError: unknown;
+
+  for (let attempt = 1; attempt <= cfg.maxRetries; attempt++) {
+    try {
+      const result = await callMistralVisionWithTimeout(imageDataUrl, cfg);
+      setCached(cacheKey, result);
+      return result;
+    } catch (err) {
+      lastError = err;
+
+      if (err && typeof err === 'object' && 'isRateLimit' in err) {
+        const waitMs = (err as { waitMs?: number }).waitMs ?? 5000;
+        console.warn(`[ai] Rate limit vision (HTTP 429), attente de ${waitMs}ms`);
+        if (attempt < cfg.maxRetries) {
+          await sleep(waitMs);
+        }
+        continue;
+      }
+
+      if (attempt < cfg.maxRetries) {
+        await sleep(200 * 2 ** (attempt - 1) + Math.random() * 100);
+      }
+    }
+  }
+
+  console.error(`[ai] Échec analyse image après ${cfg.maxRetries} tentatives :`, lastError);
+  throw new Error(
+    "L'analyse de l'image a échoué. Réessayez, ou décrivez le contenu suspect sous forme de texte.",
+  );
+}
+
+async function callMistralVisionWithTimeout(
+  imageDataUrl: string,
+  cfg: MistralRuntimeConfig,
+): Promise<AIResult & { extractedText: string }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), cfg.timeoutMs);
+
+  try {
+    const response = await fetch(cfg.endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${cfg.apiKey}`,
+      },
+      body: JSON.stringify({
+        model:           cfg.model, // mistral-small-latest est multimodal (vision incluse)
+        max_tokens:      800,
+        temperature:     0.1,
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: IMAGE_SYSTEM_PROMPT },
+          {
+            role: "user",
+            content: [
+              { type: "text", text: "Analyse cette image et détecte une éventuelle Escroquerie :" },
+              { type: "image_url", image_url: imageDataUrl },
+            ],
+          },
+        ],
+      }),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      const body = await response.text().catch(() => "");
+      if (response.status === 429) {
+        const retryAfter = response.headers.get("Retry-After");
+        const waitMs = retryAfter ? parseInt(retryAfter, 10) * 1000 : 5000;
+        console.warn(`[ai] Rate limit vision exceeded (HTTP 429), retrying in ${waitMs}ms`);
+        throw { isRateLimit: true, waitMs };
+      }
+      throw new Error(`Mistral Vision HTTP ${response.status}: ${body.substring(0, 200)}`);
+    }
+
+    const data = await response.json() as { choices?: { message?: { content?: string } }[] };
+    const content = data?.choices?.[0]?.message?.content;
+
+    if (!content || typeof content !== 'string' || content.trim().length === 0) {
+      throw new Error("Réponse Mistral Vision vide ou invalide");
+    }
+
+    return parseImageAIResponse(content);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function parseImageAIResponse(content: string): AIResult & { extractedText: string } {
+  const jsonMatch = JSON_OBJECT_RE.exec(content);
+  if (!jsonMatch) {
+    console.error(`[ai] Aucun objet JSON trouvé dans la réponse vision, contenu brut : ${content.substring(0, 200)}`);
+    throw new Error("Aucun JSON valide dans la réponse Mistral Vision");
+  }
+
+  let raw: unknown;
+  try {
+    raw = JSON.parse(jsonMatch[0]);
+  } catch (err) {
+    throw new Error(`JSON invalide dans la réponse Mistral Vision : ${String(err)}`);
+  }
+
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new Error(`Réponse Mistral Vision invalide : attendu objet, reçu ${Array.isArray(raw) ? "array" : typeof raw}`);
+  }
+
+  const result = ImageAIResponseSchema.safeParse(raw);
+  if (!result.success) {
+    const errors = result.error.issues.map(e => `${e.path.join('.')}: ${e.message}`).join(', ');
+    console.error(`[ai] Validation Zod (vision) échouée :`, result.error.issues);
+    throw new Error(`Réponse Mistral Vision invalide : ${errors}`);
+  }
+
+  const d = result.data;
+  return {
+    score:         clamp(d.score,      0, 100),
+    risk:          d.risk,
+    type:          d.type,
+    explanation:   d.explanation,
+    confidence:    clamp(d.confidence, 0, 100),
+    language:      d.language,
+    indicators:    d.indicators,
+    extractedText: d.extractedText,
+  };
 }
 
 export function isAIConfigured(): boolean {
