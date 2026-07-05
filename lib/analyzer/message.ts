@@ -3,7 +3,7 @@
  * Analyse sémantique des messages pour la détection d'Escroqueries.
  */
 
-import type { RegexResult, ScamType, RiskLevel } from "./types";
+import type { RegexResult, ScamType, RiskLevel, ConversationAnalysis } from "./types";
 import { analyzeWithRegex } from "./regex";
 import { scoreToRisk } from "./constants";
 
