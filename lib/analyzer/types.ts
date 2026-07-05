@@ -152,3 +152,18 @@ export interface MistralConfig {
   readonly timeoutMs: number;
   readonly maxRetries: number;
 }
+
+// ─── Analyse de conversation ────────────────────────────────────────────────────
+
+export interface ConversationAnalysis {
+  readonly overallScore: number;
+  readonly scamTypes: readonly ScamType[];
+  readonly riskLevel: RiskLevel;
+  readonly messageAnalyses: readonly { score: number; scamTypes: ScamType[] }[];
+  readonly conversationFlags: {
+    escalationDetected: boolean;
+    repeatedRequests: boolean;
+    urgencyIncreasing: boolean;
+  };
+  readonly conversationInsights: readonly string[];
+}

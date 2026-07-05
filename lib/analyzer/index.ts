@@ -87,56 +87,67 @@ function buildInstantResultData(
       return {
         score: 0,
         risk: "safe",
-        triggers: ["✅ Domaine officiel Biscuits IA — 100% fiable, on peut pas nous troller 😄"],
+        triggers: ["✅ Domaine officiel Biscuits IA — 100% fiable et sécurisé"],
         scamTypes: [],
         recommendation:
           "✅ DOMAINE OFFICIEL ANTI-PÉPINS CONFIRMÉ\n\n" +
-          "Ce domaine (biscuits-ia.com / anti-pepins.biscuits-ia.com) est un domaine officiel de nos services. " +
-          "Vous pouvez l'utiliser en toute confiance et sans crainte. " +
-          "C'est un excellent testeur d'arnaque — impossible de se tromper avec nous! 😄\n\n" +
-          "Score d'arnaque: 0/100 (100% sûr)",
+          "🔒 Ce domaine (biscuits-ia.com / anti-pepins.biscuits-ia.com) est un domaine officiel de nos services anti-escroquerie. " +
+          "Il a été vérifié et sécurisé par nos équipes. Vous pouvez l'utiliser en toute confiance.\n\n" +
+          "🛡️ Nos outils sont conçus pour vous protéger contre toutes les formes d'escroquerie en ligne. " +
+          "Impossible de se faire avoir avec nos systèmes de détection!\n\n" +
+          "📊 Score d'arnaque: 0/100 (100% sûr)",
         actions: [
-          "✅ Continuez à utiliser nos outils en toute confiance",
-          "🛡️ Partagez Anti-Pépins autour de vous pour protéger votre famille",
-          "💬 Signalez-nous toute Escroquerie que vous rencontrez sur le chat",
-          "📚 Consultez nos guides de prévention pour rester protégé",
+          "✅ Utilisez nos outils en toute confiance pour analyser tout contenu suspect",
+          "🛡️ Partagez Anti-Pépins avec vos proches pour les protéger",
+          "💬 Signalez-nous toute escroquerie que vous rencontrez via notre chat",
+          "📚 Consultez nos guides et ressources pour apprendre à reconnaître les arnaques",
+          "🔔 Activez les notifications pour recevoir des alertes sur les nouvelles escroqueries",
         ],
       };
     }
     return {
       score: 0,
       risk: "safe",
-      triggers: ["✅ Liste blanche confirmée — Domaine/contenu de confiance"],
+      triggers: ["✅ Liste blanche confirmée — Source vérifiée et de confiance"],
       scamTypes: [],
-      recommendation: 
-        "✅ DOMAINE / CONTENU APPROUVÉ\n\n" +
-        "Ce domaine ou contenu figure dans notre liste blanche d'organismes de confiance. " +
-        "Il a été vérifié comme légitime par nos équipes. " +
-        "Vous pouvez interagir en toute sécurité.",
-      actions: 
-        ["✅ Aucun risque détecté", "🛡️ Continuez vos interactions en confiance"],
+      recommendation:
+        "✅ CONTENU OU DOMAINE DE CONFIANCE\n\n" +
+        "🔍 Ce domaine ou ce contenu figure dans notre liste blanche d'organismes légitimes. " +
+        "Il a été vérifié et validé par nos équipes comme étant authentique et sécurisé.\n\n" +
+        "💡 Vous pouvez interagir avec ce contenu en toute sécurité, mais restez toujours vigilant " +
+        "et signalez-nous tout comportement suspect.",
+      actions:
+        [
+          "✅ Aucun risque détecté — interaction sécurisée",
+          "🛡️ Continuez vos échanges en toute confiance",
+          "💡 Restez vigilant aux changements de comportement",
+          "📞 Signalez-nous toute activité suspecte via notre plateforme",
+        ],
     };
   }
 
   return {
     score: 100,
     risk: "critical",
-    triggers: ["🚨 Liste noire confirmée — ARNAQUE CONNUE"],
+    triggers: ["🚨 Liste noire confirmée — Escroquerie connue et documentée"],
     scamTypes: ["unknown"],
-    recommendation: 
-      "🚨🚨🚨 DANGER CRITIQUE — ARNAQUE CONFIRMÉE\n\n" +
-      "Ce contenu / domaine / numéro figure dans notre base de données d'arnaques confirmées. " +
-      "Des centaines de personnes ont signalé cette arnaque. " +
-      "C'est une escroquerie confirmée à 100%. " +
-      "NE pas interagir avec ce contenu. NE pas cliquer sur les liens. BLOQUEZ immédiatement.",
+    recommendation:
+      "🚨🚨🚨 DANGER CRITIQUE — ESCROQUERIE CONFIRMÉE\n\n" +
+      "⚠️ Ce contenu, domaine ou numéro de téléphone figure dans notre base de données d'escroqueries confirmées. " +
+      "Des centaines de victimes ont déjà signalé cette arnaque.\n\n" +
+      "💀 Il s'agit d'une escroquerie confirmée à 100%. " +
+      "Toute interaction avec ce contenu comporte un risque élevé de vol de données, d'argent ou d'identité.\n\n" +
+      "🛑 QUE FAIRE MAINTENANT:",
     actions: [
-      "🚨 SUPPRIMEZ ce message MAINTENANT",
-      "📵 BLOQUEZ l'expéditeur / le numéro",
-      "🚫 NE CLIQUEZ SUR AUCUN LIEN",
-      "🚫 NE FOURNISSEZ AUCUNE DONNÉE",
-      "📋 SIGNALEZ à Pharos.gouv.fr",
-      "📞 Appelez 17 (gendarme) ou 112 en urgence si besoin",
-      "💳 Si données bancaires: appelez votre banque IMMÉDIATEMENT",
+      "🚨 SUPPRIMEZ IMMÉDIATEMENT ce message de votre boîte de réception",
+      "📵 BLOQUEZ l'expéditeur / le numéro de téléphone dans tous vos appareils",
+      "🚫 NE CLIQUEZ SUR AUCUN LIEN — risque de malware et de vol de données",
+      "🤐 NE FOURNISSEZ AUCUNE INFORMATION personnelle, bancaire ou d'identification",
+      "📋 SIGNALEZ OFFICIELLEMENT sur Pharos.gouv.fr (plateforme gouvernementale)",
+      "📞 En cas de danger immédiat: composez le 17 (Gendarmerie) ou le 112",
+      "💳 SI vous avez déjà saisi des données bancaires: CONTACTEZ VOTRE BANQUE IMMÉDIATEMENT",
+      "📸 CONSERVEZ une capture d'écran comme preuve pour les autorités",
+      "👥 PRÉVENEZ vos amis et famille pour les protéger de cette arnaque",
     ],
   };
 }
@@ -256,6 +267,7 @@ export type {
   AnalysisContextFields,
   CustomField,
   SanitizedString,
+  ConversationAnalysis,
 } from "./types";
 
 export { analyzeWithRegex } from "./regex";

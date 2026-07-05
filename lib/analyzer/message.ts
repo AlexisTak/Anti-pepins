@@ -320,17 +320,7 @@ function detectPlatforms(lower: string, context?: string): string[] {
 
 // ─── Analyse de conversation ──────────────────────────────────────────────────
 
-export function analyzeConversation(messages: readonly string[]): {
-  overallScore: number;
-  scamTypes: ScamType[];
-  riskLevel: RiskLevel;
-  messageAnalyses: readonly { score: number; scamTypes: ScamType[] }[];
-  conversationFlags: {
-    escalationDetected: boolean;
-    repeatedRequests: boolean;
-    urgencyIncreasing: boolean;
-  };
-} {
+export function analyzeConversation(messages: readonly string[]): ConversationAnalysis {
   const analyses = messages.map((msg) => analyzeMessage(msg));
   const scores   = analyses.map((a) => a.score);
 
@@ -346,6 +336,35 @@ export function analyzeConversation(messages: readonly string[]): {
 
   const urgencyCount    = analyses.filter((a) => a.details.hasUrgency).length;
   const financialCount  = analyses.filter((a) => a.details.hasFinancialRequest).length;
+  const threatCount     = analyses.filter((a) => a.details.hasThreats).length;
+  const infoRequestCount = analyses.filter((a) => a.details.hasPersonalInfoRequest).length;
+
+  // Generate insights based on conversation patterns
+  const insights: string[] = [];
+
+  if (urgencyCount > messages.length * 0.7) {
+    insights.push("🚨 URGENCE ARTIFICIELLE: La grande majorité des messages créent un sentiment d'urgence pour vous faire agir rapidement sans réfléchir.");
+  }
+
+  if (financialCount > messages.length * 0.5) {
+    insights.push("💰 DEMANDES FINANCIÈRES RÉPÉTÉES: Plusieurs messages demandent de l'argent ou des informations bancaires, signe caractéristique d'une escroquerie.");
+  }
+
+  if (threatCount > 0) {
+    insights.push("⚠️ MENACES DÉTECTÉES: Un ou plusieurs messages contiennent des menaces ou des conséquences négatives si vous ne réagissez pas.");
+  }
+
+  if (infoRequestCount > messages.length * 0.3) {
+    insights.push("🔍 DEMANDES D'INFORMATIONS PERSONNELLES: Plusieurs tentatives pour obtenir vos données sensibles (mot de passe, numéro de carte, etc.).");
+  }
+
+  if (messages.length > 5 && overallScore > 70) {
+    insights.push("📈 ESCALADE DE L'ESCROQUERIE: L'analyse montre une augmentation progressive de la pression et des demandes, typique des arnaques sophistiquées.");
+  }
+
+  if (insights.length === 0) {
+    insights.push("💡 ANALYSE EN COURS: La conversation est surveillée pour détecter tout comportement suspect.");
+  }
 
   return {
     overallScore,
@@ -358,6 +377,7 @@ export function analyzeConversation(messages: readonly string[]): {
       urgencyIncreasing:  messages.length >= 3 &&
         analyses.slice(-2).every((a) => a.details.hasUrgency),
     },
+    conversationInsights: insights,
   };
 }
 
