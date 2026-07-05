@@ -40,6 +40,7 @@ export const VALID_SCAM_TYPES = new Set<ScamType>([
   "phishing", "fake-website", "scam-call", "investment", "romance",
   "social-engineering", "tech-support", "fake-delivery", "brouteur",
   "lottery", "crypto-scam", "impersonation", "unknown", "fake-company",
+  "gaming-scam",
 ]);
 
 export const VALID_RISK_LEVELS = new Set<RiskLevel>([
@@ -158,6 +159,7 @@ export const SCAM_TYPE_DESCRIPTIONS: Readonly<Record<ScamType, string>> = {
   "crypto-scam":        "₿ ARNAQUE CRYPTOMONNAIE — Escroquerie liée aux cryptomonnaies (Bitcoin, Ethereum). VARIANTES: Faux giveaway ('Envoyez 0.1 BTC, recevez 1 BTC!'), plateforme de trading fictive, mining cloud frauduleux. TECHNIQUES: Faux témoignages, fausses célébrités, promesses de rendements impossibles. RISQUES: Perte totale et irréversible des fonds (les transactions crypto sont définitives). CONSEIL: Méfiez-vous des opportunités 'trop belles' et utilisez uniquement des plateformes réglementées.",
   "impersonation":      "🎭 USURPATION D'IDENTITÉ — Escroc se faisant passer pour une autorité ou une personne de confiance. CIBLES: Police, gendarmerie, fisc, banque, huissier, collègue, ami. MÉTHODES: Email/SMS/AppeL avec menace ('amende', 'procès', 'compte bloqué'). OBJECTIF: Paiement immédiat par virement, carte cadeau ou cryptomonnaie. RISQUES: Perte d'argent, stress intense. CONSEIL: Vérifiez toujours l'identité par un canal officiel indépendant.",
   "fake-company":       "🏢 FAUSSE ENTREPRISE — Entreprise fictive proposant des opportunités ou remboursements. INDICATEURS: Site web professionnel mais récent, numéro de SIRET invalide, adresse fictive. OFFRES: 'Opportunité d'affaires exclusive', 'Remboursement dû', 'Partenariat lucratif'. RISQUES: Vol d'argent, usurpation d'identité pour d'autres arnaques. CONSEIL: Vérifiez l'ancienneté du domaine (whois) et les avis en ligne.",
+  "gaming-scam":        "🎮 ARNAQUE AUX JEUX VIDÉO — Vente de comptes, skins ou monnaie virtuelle frauduleuse. MÉTHODES: Faux sites de vente de comptes Fortnite, FIFA, Roblox avec des prix trop beaux. Promesses de skins rares ou de monnaie virtuelle gratuite. RISQUES: Vol d'argent, vol de compte, installation de malware. CONSEIL: N'achetez jamais de comptes ou de skins en dehors des plateformes officielles.",
   "unknown":            "❓ TYPE D'ESCROQUERIE NON IDENTIFIÉ — Notre analyse a détecté des éléments suspects mais n'a pas pu déterminer le type exact d'escroquerie. Cela peut indiquer une nouvelle technique ou une combinaison de méthodes. RISQUES: Inconnus mais potentiellement élevés. CONSEIL: Signalez ce cas pour nous aider à améliorer nos outils de détection et restez extrêmement prudent.",
 } as const;
 

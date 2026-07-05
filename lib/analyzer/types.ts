@@ -25,6 +25,7 @@ export type ScamType =
   | "crypto-scam"
   | "impersonation"
   | "fake-company"
+  | "gaming-scam"
   | "unknown";
 
 export type TriggerSeverity = "low" | "medium" | "high" | "critical";

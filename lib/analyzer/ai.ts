@@ -95,11 +95,32 @@ Critères d'analyse PRIORITAIRES (chacun +20 minimum) :
 7. Style brouteur (héritage, succession, transfert bancaire, discrétion) → +25
 8. Phishing typique (clique sur lien, confirme données, verifies compte) → +20
 
+NOUVEAUX CRITÈRES 2026 (Escroqueries modernes) :
+9. Mention de NFT, airdrop, giveaway crypto → +35
+10. Vente de comptes de jeux (Fortnite, FIFA, Roblox) → +30
+11. Fausses subventions gouvernementales → +40
+12. Vérification de compte urgente (Facebook, Instagram) → +35
+13. Offres d'influenceur/ambassadeur → +25
+14. URL raccourcies (bit.ly, tinyurl) → +20
+15. Générateurs de monnaie virtuelle → +30
+
 SIGNAUX CONTEXTUELS :
 - Plusieurs critères combinés = score augmente exponentiellement (pas additif)
 - Domaine suspect + urgence + paiement = au MINIMUM 70+
 - Message copié-collé = +15 (structure répétitive)
-- Faux français/fautes = +10` as const;
+- Faux français/fautes = +10
+
+EXEMPLES DE RÉPONSES ATTENDUES :
+- Escroquerie crypto: score 85+, type 'crypto-scam', confidence 80+
+- Phishing bancaire: score 90+, type 'phishing', confidence 85+
+- Fausse subvention: score 80+, type 'impersonation', confidence 75+
+- Contenu sûr: score 5-15, type 'unknown', confidence 60-70%
+
+STRATÉGIE ANTI-FAUX NÉGATIFS :
+- Si urgence + financier → score minimum 60
+- Si URL raccourcie → score minimum 40
+- Si promesses de gains → score minimum 50
+- Si usurpation d'autorité → score minimum 70` as const;
 
 interface CacheEntry {
   result: AIResult;
@@ -547,6 +568,29 @@ function localFallback(text: string): AIResult {
   let dominantType: ScamType = "unknown";
   let dominantScore = 0;
 
+  // Détection des nouveaux types d'escroqueries (2026)
+  const NEW_SCAM_KEYWORDS = [
+    { type: "crypto-scam" as const, keywords: ["airdrop", "giveaway", "free crypto", "mint nft", "staking", "crypto giveaway"], weight: 30 },
+    { type: "gaming-scam" as const, keywords: ["fortnite", "fifa coins", "game account", "cheap skins", "buy account", "roblox"], weight: 25 },
+    { type: "impersonation" as const, keywords: ["subvention", "remboursement caf", "aide gouvernementale", "prime état", "remboursement impots"], weight: 35 },
+    { type: "social-engineering" as const, keywords: ["vérification compte", "ambassadeur", "influenceur", "partenaire", "vérifiez votre identité"], weight: 25 },
+    { type: "phishing" as const, keywords: ["url raccourcie", "bit.ly", "tinyurl", "goo.gl", "cliquez ici", "lien sécurisé"], weight: 20 },
+  ];
+
+  for (const { type, keywords, weight } of NEW_SCAM_KEYWORDS) {
+    const matched = keywords.filter(kw => lower.includes(kw));
+    if (matched.length > 0) {
+      const groupScore = weight * matched.length;
+      score += groupScore;
+      indicators.push(`${type}_keywords: ${matched.join(", ")}`);
+      if (groupScore > dominantScore) {
+        dominantType = type;
+        dominantScore = groupScore;
+      }
+    }
+  }
+
+  // Détection des types classiques
   for (const [scamType, group] of KEYWORD_GROUPS) {
     const matched = [...group.keywords].filter((w) => lower.includes(w));
     if (matched.length === 0) continue;
@@ -585,25 +629,52 @@ function localFallback(text: string): AIResult {
   }
 
   // Bonus pour usurpation d'autorité + urgence
-  if ((lower.includes("police") || lower.includes("gendarme") || lower.includes("fisc") || 
+  if ((lower.includes("police") || lower.includes("gendarme") || lower.includes("fisc") ||
        lower.includes("amende") || lower.includes("douanes")) && hasUrgency) {
     score += 25;
     indicators.push("usurpation_autorite+urgence");
   }
 
+  // Bonus pour les nouvelles escroqueries critiques
+  if (lower.includes("airdrop") || lower.includes("giveaway") || lower.includes("free crypto")) {
+    score += 20;
+    indicators.push("crypto_scam_detected");
+  }
+
+  if (lower.includes("subvention") || lower.includes("remboursement") || lower.includes("aide gouvernementale")) {
+    score += 20;
+    indicators.push("government_scam_detected");
+  }
+
   score = Math.min(100, score);
 
   // Confiance améliorée: plus haute quand on détecte plusieurs indicateurs
-  const baseConfidence = Math.min(55, 15 + indicators.length * 8 + (score > 40 ? 15 : 0));
-  const finalConfidence = Math.min(75, baseConfidence + (dominantScore > 30 ? 15 : 0));
+  const baseConfidence = Math.min(60, 20 + indicators.length * 9 + (score > 40 ? 20 : 0));
+  const finalConfidence = Math.min(80, baseConfidence + (dominantScore > 30 ? 20 : 0));
+
+  // Générer une explication plus détaillée
+  let explanation = "";
+  if (indicators.length > 0) {
+    const scamTypes = [...new Set(indicators.map(i => i.split('_')[0]))];
+    explanation = `Analyse locale améliorée (${finalConfidence}% confiance) : ${indicators.length} indicateurs détectés ` +
+                  `(types: ${scamTypes.join(", ")}). `;
+
+    if (score >= 70) {
+      explanation += "Haute probabilité d'escroquerie. ";
+    } else if (score >= 40) {
+      explanation += "Risque modéré détecté. ";
+    }
+
+    explanation += "Activez l'API Mistral pour une analyse IA approfondie.";
+  } else {
+    explanation = "Aucun indicateur suspect détecté par l'analyse locale. Contenu probablement légitime.";
+  }
 
   return {
     score,
     risk: scoreToRisk(score),
     type: dominantType,
-    explanation: indicators.length > 0
-      ? `Analyse locale (sans IA) : ${indicators.length} groupe(s) de mots-clés détecté(s). Confiance: ${finalConfidence}%. Activez l'API Mistral pour une analyse approfondie.`
-      : "Aucun indicateur suspect détecté par l'analyse locale.",
+    explanation,
     confidence: finalConfidence,
     language:   detectLanguageSimple(text),
     indicators,

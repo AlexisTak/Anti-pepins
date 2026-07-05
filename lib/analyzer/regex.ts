@@ -190,10 +190,38 @@ const URL_PATTERNS: readonly PatternDef[] = [
   },
   {
     // TLDs à risque élevé
-    re: /\.(?:xyz|top|tk|ml|ga|cf|gq|buzz|icu|shop|store|site|online|space|win|loan|bid|stream)(?:[/?#]|$)/i,
+    re: /\.(?:xyz|top|tk|ml|ga|cf|gq|buzz|icu|shop|store|site|online|space|win|loan|bid|stream|work|date|faith|guru)(?:[/?#]|$)/i,
     severity: "low",
     description: "TLD à risque dans l'URL",
     type: "suspicious-tld",
+  },
+  {
+    // URL raccourcies (masquent la destination réelle)
+    re: /bit\.ly\/|tinyurl\.com\/|goo\.gl\/|t\.co\/|ow\.ly\/|is\.gd\/|cutt\.ly\/|rebrand\.ly\//i,
+    severity: "medium",
+    description: "URL raccourcie suspecte (masque la destination réelle)",
+    type: "shortened-url",
+  },
+  {
+    // URL avec adresse IP littérale
+    re: /https?:\/\/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(?:\/|\?|#|$)/,
+    severity: "high",
+    description: "URL avec adresse IP littérale (technique de phishing courante)",
+    type: "ip-url",
+  },
+  {
+    // Paramètres de redirection encodés
+    re: /(?:redirect|forward|goto|out|link)=https?%3A%2F%2F/i,
+    severity: "high",
+    description: "Paramètre de redirection encodé dans l'URL",
+    type: "encoded-redirect",
+  },
+  {
+    // Paths d'administration exposés
+    re: /\/(?:wp-admin|wp-login|admin|login|signin|auth)\b/i,
+    severity: "medium",
+    description: "Path d'administration exposé (potentiel phishing)",
+    type: "admin-path",
   },
 ] as const;
 
@@ -220,6 +248,27 @@ const EMAIL_PATTERNS: readonly PatternDef[] = [
     severity: "medium",
     description: "Mot-clé frauduleux dans l'email",
     type: "fraud-keyword",
+  },
+  {
+    // Partie locale d'email anormalement longue
+    re: /[a-z0-9._%+-]{30,}@/i,
+    severity: "medium",
+    description: "Partie locale d'email anormalement longue (potentiel spoofing)",
+    type: "long-email-local",
+  },
+  {
+    // Email avec TLD très court
+    re: /@[a-z0-9-]+\.\w{1,2}$/i,
+    severity: "low",
+    description: "Email avec TLD très court (potentiel domaine frauduleux)",
+    type: "short-tld-email",
+  },
+  {
+    // Email avec sous-domaines excessifs
+    re: /@(?:\w+\.){3,}[a-z]{2,}$/i,
+    severity: "medium",
+    description: "Email avec sous-domaines excessifs (technique de masquage)",
+    type: "excessive-subdomains",
   },
 ] as const;
 // NOTE: l'ancien pattern "email-spoofing" (/g[0o]ma?i?l{1,2}\.c[0o]m/i etc.)
@@ -446,6 +495,72 @@ const MESSAGE_PATTERNS: readonly PatternDef[] = [
     severity: "medium",
     description: "Phrase d'Escroquerie en anglais ciblant des francophones",
     type: "english-scam-phrase",
+  },
+  {
+    re: /\b(?:airdrop|giveaway|drop)\s+(?:gratuit|free)\s*(?:bitcoin|ethereum|crypto|btc|eth)\b/gi,
+    severity: "high",
+    description: "Faux airdrop ou giveaway crypto",
+    type: "crypto-giveaway",
+  },
+  {
+    re: /\b(?:staking|mining|yield\s+farming)\s+(?:pool|platform|service)\b/gi,
+    severity: "medium",
+    description: "Plateforme de staking/mining suspecte",
+    type: "crypto-staking-scam",
+  },
+  {
+    re: /\b(?:nft|token)\s+(?:free|gratuit|giveaway|drop|mint)\b/gi,
+    severity: "medium",
+    description: "Escroquerie NFT gratuite",
+    type: "nft-scam",
+  },
+  {
+    re: /\b(?:v[eé3]rifi[e3]z?\s+v[o0]tre\s+c[o0]mpte|v[eé3]rifi[e3]z?\s+v[o0]tre\s+identit[eé3]|c[o0]nfirmez?\s+v[o0]tre\s+c[o0]mpte)\s+(?:sin[o0]n\s+[a@]ttendre|sous\s+24h|urgent)\b/gi,
+    severity: "high",
+    description: "Fausse vérification de compte (phishing)",
+    type: "social-verification-scam",
+  },
+  {
+    re: /\b(?:v[o0]us\s+[a@]vez\s+[eé3]t[eé3]\s+s[eé3]lectionn[eé3]|v[o0]us\s+[a@]vez\s+gagn[eé3]|f[eé3]licitat[i0o]ns)\s+(?:influenc[eé3]ur|ambassadeur|partenaire)\b/gi,
+    severity: "medium",
+    description: "Fausse offre d'influenceur/ambassadeur",
+    type: "influencer-scam",
+  },
+  {
+    re: /\b(?:skin|compte|account)\s+(?:fortnite|fifa|call\s+of\s+duty|cs:go|valorant|league\s+of\s+legends|roblox)\s+(?:gratuit|free|pas\s+cher|low\s+price)\b/gi,
+    severity: "medium",
+    description: "Vente de comptes/skins de jeux suspects",
+    type: "gaming-scam",
+  },
+  {
+    re: /\b(?:g[eé3]n[eé3]rateur\s+de\s+(?:skin|v-bucks|robux)|triche|cheat|hack)\b/gi,
+    severity: "medium",
+    description: "Générateur de monnaie virtuelle (arnaque)",
+    type: "game-cheat-scam",
+  },
+  {
+    re: /\b(?:m[eé3]dicament|traitement|pilule|viagra|cialis)\s+(?:gratuit|pas\s+cher|sans\s+ordonnance|livraison\s+rapide)\b/gi,
+    severity: "medium",
+    description: "Vente de médicaments non réglementés",
+    type: "medicine-scam",
+  },
+  {
+    re: /\b(?:perte\s+de\s+poids|maigrir|br[ûu]leur\s+de\s+graisse)\s+(?:rapide|miracle|garanti|sans\s+effort)\b/gi,
+    severity: "low",
+    description: "Produit amaigrissant miracle (arnaque)",
+    type: "weightloss-scam",
+  },
+  {
+    re: /\b(?:prime|subvention|aide\s+financi[eè3]re)\s+(?:de\s+l'[eé3]tat|gouvernementale|europ[eé3]enne)\s+(?:sans\s+condition|pour\s+tous)\b/gi,
+    severity: "high",
+    description: "Fausse subvention gouvernementale",
+    type: "government-grant-scam",
+  },
+  {
+    re: /\b(?:remboursement|r[eé3]duction)\s+(?:d'imp[oô]t|de\s+taxe|caf|p[oô]le\s+emploi)\s+(?:automatique|sans\s+demande)\b/gi,
+    severity: "high",
+    description: "Faux remboursement d'impôts ou d'aides sociales",
+    type: "tax-refund-scam",
   },
 ] as const;
 
