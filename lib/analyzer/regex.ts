@@ -611,6 +611,7 @@ const PATTERNS_BY_TYPE: Readonly<Record<AnalyzableType, readonly PatternDef[]>> 
   text:    MESSAGE_PATTERNS,
   phone:   PHONE_PATTERNS,
   siret:   [], // SIRET uses dedicated analyzer (Luhn + API INSEE)
+  image:   [], // Images use vision AI (OCR + risk judgment) - no regex patterns
 };
 
 // ─── Moteur d'analyse ───────────────────────────────────────────────────────────
