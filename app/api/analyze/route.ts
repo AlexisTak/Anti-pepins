@@ -755,7 +755,7 @@ async function handleAnalyze(body: unknown): Promise<NextResponse> {
       aiConfigured: isAIConfigured(),
       verificationCount: previousCount,
       verificationMessage: previousCount > 0 
-        ? `✓ Ces données ont déjà été vérifiées ${previousCount} fois par les utilisateurs`
+        ? `Ces données ont déjà été vérifiées ${previousCount} fois par les utilisateurs`
         : undefined,
     });
   }
@@ -1019,7 +1019,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         return err('Captcha Turnstile requis.', 400);
       }
 
-      const verification = await verifyTurnstileToken(token, ip);
+      const verification = await verifyTurnstileToken(token, ip, request);
       if (!verification.success) {
         return err('Captcha Turnstile invalide ou expiré.', 403);
       }

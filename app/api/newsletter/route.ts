@@ -47,7 +47,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       return NextResponse.json({ error: 'Captcha Turnstile requis.' }, { status: 400 });
     }
 
-    const turnstileVerification = await verifyTurnstileToken(turnstileToken, clientIp);
+    const turnstileVerification = await verifyTurnstileToken(turnstileToken, clientIp, request);
     if (!turnstileVerification.success) {
       return NextResponse.json(
         { error: 'Captcha invalide ou expiré.', details: turnstileVerification.errorCodes },

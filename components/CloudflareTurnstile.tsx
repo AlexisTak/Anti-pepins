@@ -19,6 +19,17 @@ export function CloudflareTurnstile({
   style,
 }: CloudflareTurnstileProps): React.ReactElement {
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  const [isClient, setIsClient] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  React.useEffect(() => {
+    if (isClient && typeof window !== 'undefined' && window.location.hostname === 'localhost') {
+      onSuccess('localhost-development-token');
+    }
+  }, [isClient, onSuccess]);
 
   if (!siteKey) {
     return (
@@ -26,6 +37,16 @@ export function CloudflareTurnstile({
         <p className="text-sm text-red-600">
           La clé Cloudflare Turnstile n'est pas configurée. Vérifiez la variable
           d'environnement `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
+        </p>
+      </div>
+    );
+  }
+
+  if (isClient && typeof window !== 'undefined' && window.location.hostname === 'localhost') {
+    return (
+      <div className={className} style={style}>
+        <p className="text-sm text-blue-600 bg-blue-50 p-2 rounded">
+          🔓 CAPTCHA désactivé en localhost pour faciliter le développement.
         </p>
       </div>
     );
