@@ -18,6 +18,7 @@ const MAX_LENGTHS: Readonly<Record<AnalyzableType, number>> = {
   message: 10_000,
   text:    10_000,
   siret:      30,
+  image:  8_000_000, // 8 Mo - corresponds to MAX_IMAGE_SIZE_BYTES in client code
 };
 
 // ─── Erreurs métier ───────────────────────────────────────────────────────────
