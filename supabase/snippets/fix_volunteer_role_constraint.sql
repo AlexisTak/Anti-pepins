@@ -15,9 +15,9 @@ CHECK (role in ('user', 'moderator', 'admin', 'volunteer'));
 
 -- Étape 3: Vérifier que la contrainte est bien appliquée
 -- (Optionnel - juste pour vérifier)
-SELECT constraint_name, constraint_definition
-FROM information_schema.table_constraints
-WHERE table_name = 'profiles' AND constraint_type = 'CHECK';
+SELECT conname AS constraint_name, pg_get_constraintdef(oid) AS constraint_definition
+FROM pg_constraint
+WHERE conrelid = 'profiles'::regclass AND contype = 'c';
 
 -- Étape 4: Vous pouvez maintenant changer le rôle à 'volunteer'
 -- Décommentez et modifiez avec votre user_id:
