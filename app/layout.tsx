@@ -24,7 +24,7 @@ const dmSans = DM_Sans({
 const BASE_URL = "https://anti-pepins.biscuits-ia.com";
 const SITE_NAME = "Anti-Pépins";
 const DESCRIPTION =
-  "Signalez et analysez les Escroqueriesen ligne gratuitement. Anti-Pépins protège les citoyens français contre les escroqueries, phishing et fraudes.";
+  "Signalez et analysez les escroqueries en ligne gratuitement. Anti-Pépins protège les citoyens français contre les escroqueries, phishing et fraudes.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
@@ -71,9 +71,9 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     images: [
       {
-        url: "/og-image.png", // 1200×630 recommandé
-        width: 1200,
-        height: 630,
+        url: "/logo.webp", // TODO: remplacer par une vraie og-image.png 1200×630
+        width: 512,
+        height: 512,
         alt: `${SITE_NAME} — Plateforme de signalement d'escroquerie`,
       },
     ],
@@ -81,22 +81,17 @@ export const metadata: Metadata = {
 
   // ── Twitter / X ──────────────────────────────────────────────────────────────
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     site: "@AntiPepins",
     creator: "@AntiPepins",
     title: `${SITE_NAME} — Signalement d'escroquerie en ligne`,
     description: DESCRIPTION,
-    images: ["/og-image.png"],
+    images: ["/logo.webp"],
   },
 
   // ── Icônes ───────────────────────────────────────────────────────────────────
   icons: {
-    icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/icon.svg", type: "image/svg+xml" }, // SVG scalable
-    ],
-    apple: "/apple-touch-icon.png", // 180×180
-    shortcut: "/favicon-32x32.png",
+    icon: [{ url: "/favicon.ico", sizes: "any" }],
   },
 
   // ── Manifest PWA ─────────────────────────────────────────────────────────────
@@ -116,11 +111,10 @@ export const metadata: Metadata = {
     },
   },
 
-  // ── Vérification Search Console / Bing ───────────────────────────────────────
-    verification: {
+  // ── Vérification Search Console ──────────────────────────────────────────────
+  verification: {
     google: "RgBuILYHQpTI3BBydduFxtS11wi6UOeC7VTzwr33w6k",
-    other: { "msvalidate.01": "VOTRE_TOKEN_BING" },
-    },
+  },
 
   // ── Catégorie du site ─────────────────────────────────────────────────────────
   category: "security",
@@ -146,8 +140,8 @@ const ORGANIZATION_SCHEMA = {
     addressCountry: "FR",
   },
   sameAs: [
-    "https://twitter.com/biscuits-ia",
-    "https://github.com/Biscuits-Dev",
+    "https://twitter.com/antipepins",
+    "https://github.com/AlexisTak/Anti-pepins",
   ],
 };
 
@@ -157,14 +151,6 @@ const WEBSITE_SCHEMA = {
   name: SITE_NAME,
   url: BASE_URL,
   inLanguage: "fr-FR",
-  potentialAction: {
-    "@type": "SearchAction",
-    target: {
-      "@type": "EntryPoint",
-      urlTemplate: `${BASE_URL}/recherche?q={search_term_string}`,
-    },
-    "query-input": "required name=search_term_string",
-  },
 };
 
 const TOASTER_OPTIONS: ToasterProps["toastOptions"] = {
@@ -191,9 +177,6 @@ export default function RootLayout({
       data-theme="light"
     >
       <head>
-        {/* Préconnexion aux origines tierces critiques */}
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-
         {/* Schema.org — Organization */}
         <script
           id="schema-organization"

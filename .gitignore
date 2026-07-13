@@ -25,6 +25,11 @@
 .DS_Store
 *.pem
 
+# artefacts / scripts de démo locaux
+lighthouse-report.html
+demo-response-improvements.mjs
+test-improvements.mjs
+
 # debug
 npm-debug.log*
 yarn-debug.log*

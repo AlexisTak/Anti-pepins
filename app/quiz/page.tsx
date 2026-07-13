@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: 'Quiz Anti-Escroquerie | Testez vos connaissances - Anti-Pépins',
   description: 'Testez vos connaissances sur les techniques d\'Escroquerie et apprenez à vous protéger. Quiz gratuit et interactif pour tous les niveaux.',
   keywords: ['quiz Escroquerie', 'quiz anti-Escroquerie', 'éducation anti-Escroquerie', 'test Escroquerie', 'apprentissage'],
+  alternates: { canonical: '/quiz' },
   openGraph: {
     title: 'Quiz Anti-Escroquerie — Anti-Pépins',
     description: 'Testez vos connaissances et apprenez à reconnaître les techniques d\'Escroquerie grâce à nos quiz interactifs.',

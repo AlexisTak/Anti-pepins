@@ -2,10 +2,16 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import { LinkButton } from '@/components/ui';
-import { ChatWidget } from '@/components/chat';
+
+// Chargé en lazy : seul consommateur de framer-motion, inutile dans le bundle initial
+const ChatWidget = dynamic(
+  () => import('@/components/chat').then((m) => m.ChatWidget),
+  { ssr: false },
+);
 
 export interface HeaderProps {
   readonly logoText?: string;

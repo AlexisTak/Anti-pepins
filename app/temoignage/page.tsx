@@ -7,6 +7,7 @@ import { TestimonialsList } from './TestimonialsList';
 export const metadata: Metadata = {
   title: 'Témoignages — Anti-Pépins',
   description: 'Découvrez les témoignages de personnes qui ont été confrontées à des Escroqueries en ligne et qui ont choisi de partager leur expérience.',
+  alternates: { canonical: '/temoignage' },
 };
 
 interface Testimonial {

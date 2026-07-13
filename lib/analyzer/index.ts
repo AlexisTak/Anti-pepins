@@ -293,6 +293,7 @@ export {
   addToHistory,
   getHistory,
   getHistoryEntry,
+  getHistoryById,
   markAsReported,
   clearHistory,
   addReportedScam,

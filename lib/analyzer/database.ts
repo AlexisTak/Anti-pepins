@@ -257,6 +257,40 @@ export function getHistoryEntry(id: string): AnalysisHistory | undefined {
   return db.history.get(id);
 }
 
+export async function getHistoryById(id: string): Promise<AnalysisHistory | undefined> {
+  const cached = db.history.get(id);
+  if (cached) return cached;
+
+  try {
+    const supabase = createServerSupabaseClient();
+    const { data, error } = await supabase
+      .from('analysis_history')
+      .select('id,input_type,input_value,score,risk,scam_types,reported,created_at')
+      .eq('id', id)
+      .maybeSingle();
+
+    if (error) {
+      console.error('[database] Erreur lecture history par id:', error);
+      return undefined;
+    }
+    if (!data) return undefined;
+
+    return {
+      id:         data.id,
+      inputType:  data.input_type as AnalyzableType,
+      inputValue: data.input_value,
+      score:      data.score,
+      risk:       data.risk as RiskLevel,
+      scamTypes:  (data.scam_types ?? []) as ScamType[],
+      timestamp:  data.created_at,
+      reported:   data.reported,
+    };
+  } catch (err) {
+    console.error('[database] Erreur lecture history par id:', err);
+    return undefined;
+  }
+}
+
 export async function markAsReported(id: string): Promise<boolean> {
   const entry = db.history.get(id);
   if (entry) entry.reported = true;
@@ -281,13 +315,13 @@ export function clearHistory(): void {
 
 // ─── Signalements ─────────────────────────────────────────────────────────────
 
-export function addReportedScam(
+export async function addReportedScam(
   value: string,
   type: AnalyzableType,
   score: number,
   scamTypes: readonly ScamType[],
   details: string,
-): ReportedScam {
+): Promise<ReportedScam> {
   const id = `scam_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 8)}`;
   const scam: ReportedScam = {
     id,
@@ -299,10 +333,56 @@ export function addReportedScam(
     details,
   };
   db.reportedScams.set(id, scam);
+
+  try {
+    const supabase = createServerSupabaseClient();
+    const { error } = await supabase.from('reported_scams').insert({
+      id,
+      value:       scam.value,
+      type,
+      score,
+      scam_types:  [...scamTypes],
+      details,
+      reported_at: scam.reportedAt,
+    });
+    if (error) console.error('[database] Erreur insert reported_scams:', error);
+  } catch (err) {
+    console.error('[database] Erreur insert reported_scams:', err);
+  }
+
   return scam;
 }
 
-export function getReportedScams(limit = 50): ReportedScam[] {
+export async function getReportedScams(limit = 50): Promise<ReportedScam[]> {
+  try {
+    const supabase = createServerSupabaseClient();
+    const { data, error } = await supabase
+      .from('reported_scams')
+      .select('id,value,type,score,scam_types,details,reported_at')
+      .order('reported_at', { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      console.error('[database] Erreur lecture reported_scams:', error);
+      return getReportedScamsFromMemory(limit);
+    }
+
+    return (data ?? []).map((row) => ({
+      id:         row.id,
+      value:      row.value,
+      type:       row.type as AnalyzableType,
+      score:      row.score,
+      scamTypes:  (row.scam_types ?? []) as ScamType[],
+      reportedAt: row.reported_at,
+      details:    row.details,
+    }));
+  } catch (err) {
+    console.error('[database] Erreur lecture reported_scams:', err);
+    return getReportedScamsFromMemory(limit);
+  }
+}
+
+function getReportedScamsFromMemory(limit: number): ReportedScam[] {
   return Array.from(db.reportedScams.values())
     .sort((a, b) => b.reportedAt.localeCompare(a.reportedAt))
     .slice(0, limit);
@@ -319,7 +399,49 @@ interface DbStats {
   readonly scamRate: number;
 }
 
-export function getDatabaseStats(): DbStats {
+export async function getDatabaseStats(): Promise<DbStats> {
+  const oneDayAgoIso = new Date(Date.now() - 86_400_000).toISOString();
+
+  try {
+    const supabase = createServerSupabaseClient();
+    const [historyRes, reportedRes, recentRes, scamRes] = await Promise.all([
+      supabase.from('analysis_history').select('id', { count: 'exact', head: true }),
+      supabase.from('reported_scams').select('id', { count: 'exact', head: true }),
+      supabase
+        .from('analysis_history')
+        .select('id', { count: 'exact', head: true })
+        .gt('created_at', oneDayAgoIso),
+      supabase
+        .from('analysis_history')
+        .select('id', { count: 'exact', head: true })
+        .gte('score', 50),
+    ]);
+
+    const firstError =
+      historyRes.error ?? reportedRes.error ?? recentRes.error ?? scamRes.error;
+    if (firstError) {
+      console.error('[database] Erreur stats Supabase:', firstError);
+      return getDatabaseStatsFromMemory();
+    }
+
+    const historyCount = historyRes.count ?? 0;
+    const scamCount    = scamRes.count ?? 0;
+
+    return {
+      blacklistCount:     db.blacklist.size,
+      whitelistCount:     db.whitelist.size,
+      historyCount,
+      reportedScamsCount: reportedRes.count ?? 0,
+      recentAnalyses:     recentRes.count ?? 0,
+      scamRate: historyCount > 0 ? Math.round((scamCount / historyCount) * 100) : 0,
+    };
+  } catch (err) {
+    console.error('[database] Erreur stats Supabase:', err);
+    return getDatabaseStatsFromMemory();
+  }
+}
+
+function getDatabaseStatsFromMemory(): DbStats {
   const history = Array.from(db.history.values());
   const oneDayAgo = Date.now() - 86_400_000;
 
@@ -349,7 +471,7 @@ export async function exportDatabase(): Promise<string> {
     blacklist:     getBlacklist(),
     whitelist:     getWhitelist(),
     history:       await getHistory(1_000),
-    reportedScams: getReportedScams(1_000),
+    reportedScams: await getReportedScams(1_000),
     exportedAt:    new Date().toISOString(),
   }, null, 2);
 }

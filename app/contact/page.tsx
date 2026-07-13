@@ -5,25 +5,26 @@ export const metadata: Metadata = {
   title: 'Contactez-nous - Anti Pepins',
   description: "Une question, une suggestion, ou besoin d'aide ? Notre collectif est là pour vous accompagner.",
   keywords: ['contact anti Escroquerie', 'signaler Escroquerie', 'aide Escroquerie', 'support anti Escroquerie', 'collectif anti Escroquerie'],
+  alternates: { canonical: '/contact' },
   openGraph: {
     title: 'Contactez-nous - Anti Pepins',
     description: "Une question, une suggestion, ou besoin d'aide ? Notre collectif est là pour vous accompagner.",
-    url: 'https://anti-pepins.fr/contact',
+    url: 'https://anti-pepins.biscuits-ia.com/contact',
     type: 'website',
     images: [
       {
-        url: 'https://anti-pepins.fr/logo.webp',
-        width: 1200,
-        height: 630,
+        url: 'https://anti-pepins.biscuits-ia.com/logo.webp',
+        width: 512,
+        height: 512,
         alt: 'Contact Anti Pepins',
       },
     ],
   },
   twitter: {
-    card: 'summary_large_image',
+    card: 'summary',
     title: 'Contactez-nous - Anti Pepins',
     description: "Une question, une suggestion, ou besoin d'aide ? Notre collectif est là pour vous accompagner.",
-    images: ['https://anti-pepins.fr/logo.webp'],
+    images: ['https://anti-pepins.biscuits-ia.com/logo.webp'],
   },
 };
 

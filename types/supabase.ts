@@ -481,6 +481,36 @@ export type Database = {
           },
         ]
       }
+      reported_scams: {
+        Row: {
+          details: string
+          id: string
+          reported_at: string
+          scam_types: string[]
+          score: number
+          type: string
+          value: string
+        }
+        Insert: {
+          details?: string
+          id: string
+          reported_at?: string
+          scam_types?: string[]
+          score: number
+          type: string
+          value: string
+        }
+        Update: {
+          details?: string
+          id?: string
+          reported_at?: string
+          scam_types?: string[]
+          score?: number
+          type?: string
+          value?: string
+        }
+        Relationships: []
+      }
       reports: {
         Row: {
           amount: number | null

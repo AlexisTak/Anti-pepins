@@ -5,6 +5,8 @@ import QuizResultsClient from './QuizResultsClient';
 export const metadata: Metadata = {
   title: 'Mes Résultats de Quiz — Anti-Pépins',
   description: 'Consultez vos résultats de quiz et suivez votre progression en matière de connaissance des Escroqueries.',
+  alternates: { canonical: '/quiz/results' },
+  robots: { index: false },
 };
 
 export default function QuizResultsPage() {

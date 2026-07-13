@@ -14,13 +14,61 @@ const staticPages: MetadataRoute.Sitemap = [
     priority: 1.0,
   },
   {
-    url: `${SITE_URL}/signalement`,
+    url: `${SITE_URL}/analyze`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly',
+    priority: 0.9,
+  },
+  {
+    url: `${SITE_URL}/report`,
     lastModified: new Date(),
     changeFrequency: 'monthly',
     priority: 0.8,
   },
   {
-    url: `${SITE_URL}/a-propos`,
+    url: `${SITE_URL}/quiz`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly',
+    priority: 0.7,
+  },
+  {
+    url: `${SITE_URL}/faq`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly',
+    priority: 0.7,
+  },
+  {
+    url: `${SITE_URL}/beginners`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly',
+    priority: 0.6,
+  },
+  {
+    url: `${SITE_URL}/resources`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly',
+    priority: 0.6,
+  },
+  {
+    url: `${SITE_URL}/temoignage`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly',
+    priority: 0.6,
+  },
+  {
+    url: `${SITE_URL}/volunteer`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly',
+    priority: 0.5,
+  },
+  {
+    url: `${SITE_URL}/about`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly',
+    priority: 0.5,
+  },
+  {
+    url: `${SITE_URL}/support`,
     lastModified: new Date(),
     changeFrequency: 'monthly',
     priority: 0.5,
@@ -32,13 +80,31 @@ const staticPages: MetadataRoute.Sitemap = [
     priority: 0.4,
   },
   {
+    url: `${SITE_URL}/accessibilite`,
+    lastModified: new Date(),
+    changeFrequency: 'yearly',
+    priority: 0.3,
+  },
+  {
     url: `${SITE_URL}/mentions-legales`,
     lastModified: new Date(),
     changeFrequency: 'yearly',
     priority: 0.2,
   },
   {
-    url: `${SITE_URL}/politique-confidentialite`,
+    url: `${SITE_URL}/cgu`,
+    lastModified: new Date(),
+    changeFrequency: 'yearly',
+    priority: 0.2,
+  },
+  {
+    url: `${SITE_URL}/politique-cookies`,
+    lastModified: new Date(),
+    changeFrequency: 'yearly',
+    priority: 0.2,
+  },
+  {
+    url: `${SITE_URL}/rgpd`,
     lastModified: new Date(),
     changeFrequency: 'yearly',
     priority: 0.2,
@@ -48,25 +114,5 @@ const staticPages: MetadataRoute.Sitemap = [
 // ─── Sitemap principal ────────────────────────────────────────────────────────
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // Sanity integration removed - only static pages
   return staticPages
 }
-
-// ─── robots.ts (à placer dans app/robots.ts) ──────────────────────────────────
-// Exporté ici pour référence — à déplacer dans app/robots.ts
-
-export const robotsTxt = `
-User-agent: *
-Allow: /
-
-# Bloque les URLs privées ou inutiles pour le SEO
-Disallow: /api/
-Disallow: /studio/
-Disallow: /_next/
-Disallow: /admin/
-
-# Fréquence de crawl recommandée
-Crawl-delay: 1
-
-Sitemap: https://anti-pepins.biscuits-ia.com/sitemap.xml
-`

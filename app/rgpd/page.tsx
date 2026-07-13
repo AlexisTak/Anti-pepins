@@ -4,6 +4,7 @@ import { MainLayout, SectionHeader } from '@/components/layout';
 export const metadata: Metadata = {
   title:       'Politique de Confidentialité - Anti Pepins',
   description: 'Découvrez comment Anti Pepins protège vos données conformément au RGPD.',
+  alternates: { canonical: '/rgpd' },
 };
 
 const CONTACT_EMAIL = 'contact@biscuits-ia.com' as const;

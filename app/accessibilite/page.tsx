@@ -4,6 +4,7 @@ import { MainLayout } from "@/components/layout";
 export const metadata: Metadata = {
   title: "Déclaration d'accessibilité",
   description: "Déclaration d'accessibilité RGAA 4.1 d'Anti-Pépins. État de conformité partielle et voies de recours.",
+  alternates: { canonical: "/accessibilite" },
 };
 
 export default function AccessibilitePage(): React.JSX.Element {

@@ -39,6 +39,7 @@ import {
   analyzeQuick,
   loadListsFromSupabase,
   getHistory,
+  getHistoryById,
   getReportedScams,
   getDatabaseStats,
   addToBlacklist,
@@ -83,9 +84,9 @@ async function getPreviousVerificationCount(
 ): Promise<number> {
   try {
     const supabase = createServerSupabaseClient();
-    const { data, error } = await supabase
+    const { count, error } = await supabase
       .from('analysis_history')
-      .select('id', { count: 'exact' })
+      .select('id', { count: 'exact', head: true })
       .eq('input_value', inputValue)
       .eq('input_type', inputType);
 
@@ -94,7 +95,7 @@ async function getPreviousVerificationCount(
       return 0;
     }
 
-    return data ? data.length : 0;
+    return count ?? 0;
   } catch (err) {
     console.error('[getPreviousVerificationCount] Error:', err);
     return 0;
@@ -800,11 +801,10 @@ async function handleReport(body: unknown): Promise<NextResponse> {
 
   await markAsReported(body.analysisId);
 
-  const history  = await getHistory(100);
-  const analysis = history.find((h) => h.id === body.analysisId);
+  const analysis = await getHistoryById(body.analysisId);
 
   if (analysis !== undefined) {
-    addReportedScam(
+    await addReportedScam(
       analysis.inputValue,
       analysis.inputType,
       analysis.score,
@@ -950,15 +950,15 @@ function buildInseeVerdict(
 type GetHandler = (params: URLSearchParams) => NextResponse | Promise<NextResponse>;
 
 const GET_HANDLERS: Readonly<Record<GetAction, GetHandler>> = {
-  stats: () =>
+  stats: async () =>
     NextResponse.json({
       success:     true,
-      data:        getDatabaseStats(),
+      data:        await getDatabaseStats(),
       aiConfigured: isAIConfigured(),
     }),
 
   history:   async (p) => ok(await getHistory(Number.parseInt(p.get('limit') ?? '50', 10))),
-  reported:  (p)       => ok(getReportedScams(Number.parseInt(p.get('limit') ?? '50', 10))),
+  reported:  async (p) => ok(await getReportedScams(Number.parseInt(p.get('limit') ?? '50', 10))),
   blacklist: ()        => ok(getBlacklist()),
   whitelist: ()        => ok(getWhitelist()),
   export:    async ()  => ok(await exportDatabase()),

@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 type CookieToSet = Parameters<NonNullable<CookieMethodsServer['setAll']>>[0][number];
 
 const ADMIN_PREFIX = '/admin';
+const ADMIN_API_PREFIX = '/api/admin';
 const VOLUNTEER_PREFIX = '/volunteer-dashboard';
 const ADMIN_LOGIN_PATH = '/admin/login';
 const VOLUNTEER_LOGIN_PATH = '/volunteer/login';
@@ -11,11 +12,17 @@ const VOLUNTEER_LOGIN_PATH = '/volunteer/login';
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  const isAdminPath = pathname.startsWith(ADMIN_PREFIX) && pathname !== ADMIN_LOGIN_PATH;
+  const isAdminApiPath = pathname.startsWith(ADMIN_API_PREFIX);
+  const isAdminPath =
+    (pathname.startsWith(ADMIN_PREFIX) && pathname !== ADMIN_LOGIN_PATH) || isAdminApiPath;
   const isVolunteerPath = pathname.startsWith(VOLUNTEER_PREFIX) && pathname !== VOLUNTEER_LOGIN_PATH;
   const isProtected = isAdminPath || isVolunteerPath;
 
   if (!isProtected) return NextResponse.next();
+
+  // Les routes API renvoient 401 JSON au lieu d'une redirection vers le login
+  const unauthorized = () =>
+    NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   // 🛡️ 1. BOT PROTECTION (Vercel BotID)
   const botScore = request.headers.get('x-vercel-bot-score');
@@ -29,6 +36,7 @@ export async function proxy(request: NextRequest) {
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!supabaseUrl || !supabaseAnonKey) {
+    if (isAdminApiPath) return unauthorized();
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = isAdminPath ? ADMIN_LOGIN_PATH : VOLUNTEER_LOGIN_PATH;
     return NextResponse.redirect(loginUrl);
@@ -56,6 +64,7 @@ export async function proxy(request: NextRequest) {
     } = await supabase.auth.getUser();
 
     if (error || !user) {
+      if (isAdminApiPath) return unauthorized();
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = isAdminPath ? ADMIN_LOGIN_PATH : VOLUNTEER_LOGIN_PATH;
       loginUrl.searchParams.set('next', pathname);
@@ -70,6 +79,7 @@ export async function proxy(request: NextRequest) {
 
     if (profileError) {
       console.error('Proxy profile lookup error:', profileError);
+      if (isAdminApiPath) return unauthorized();
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = isAdminPath ? ADMIN_LOGIN_PATH : VOLUNTEER_LOGIN_PATH;
       return NextResponse.redirect(loginUrl);
@@ -82,6 +92,7 @@ export async function proxy(request: NextRequest) {
       (isVolunteerPath && profile?.role === 'volunteer');
 
     if (!isAuthorized) {
+      if (isAdminApiPath) return unauthorized();
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = isAdminPath ? ADMIN_LOGIN_PATH : VOLUNTEER_LOGIN_PATH;
       loginUrl.searchParams.set('error', 'unauthorized');
@@ -89,6 +100,7 @@ export async function proxy(request: NextRequest) {
     }
   } catch (err) {
     console.error('Proxy auth error:', err);
+    if (isAdminApiPath) return unauthorized();
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = isAdminPath ? ADMIN_LOGIN_PATH : VOLUNTEER_LOGIN_PATH;
     return NextResponse.redirect(loginUrl);
@@ -98,5 +110,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin', '/admin/:path*', '/volunteer-dashboard', '/volunteer-dashboard/:path*', '/volunteer', '/volunteer/:path*'],
+  matcher: ['/admin', '/admin/:path*', '/api/admin/:path*', '/volunteer-dashboard', '/volunteer-dashboard/:path*', '/volunteer', '/volunteer/:path*'],
 };

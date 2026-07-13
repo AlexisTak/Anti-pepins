@@ -4,6 +4,7 @@ import { MainLayout, SectionHeader } from '@/components/layout';
 export const metadata: Metadata = {
   title: 'Mentions légales - Anti Pepins',
   description: "Mentions légales du site Anti Pepins, une initiative de l'association Biscuits IA.",
+  alternates: { canonical: '/mentions-legales' },
 };
 
 export default function MentionsLegalesPage() {

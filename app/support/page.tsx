@@ -102,6 +102,7 @@ const resources = [
 export const metadata: Metadata = {
   title: 'Soutien & Assistance - Anti Pepins',
   description: 'Besoin d\'aide immédiate ? Notre équipe intervient 48h/24 pour vous aider à faire face aux Escroqueries en cours.',
+  alternates: { canonical: '/support' },
 };
 
 export default function SupportPage() {

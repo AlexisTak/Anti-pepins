@@ -4,6 +4,7 @@ import { MainLayout, SectionHeader } from '@/components/layout';
 export const metadata: Metadata = {
   title: 'Conditions Générales d&apos;Utilisation - Anti Pepins',
   description: 'Conditions générales d&apos;utilisation du site Anti Pepins.',
+  alternates: { canonical: '/cgu' },
 };
 
 export default function CGUPage() {
