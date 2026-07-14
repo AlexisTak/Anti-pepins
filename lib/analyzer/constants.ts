@@ -223,7 +223,7 @@ export const RECOMMENDATIONS: Readonly<Record<RiskLevel, { text: string; actions
       "SIGNALEZ OFFICIELLEMENT sur Pharos.gouv.fr et signal-escroqueries.gouv.fr",
       "AGISSEZ RAPIDEMENT: les escrocs peuvent vider vos comptes en quelques minutes",
       "CONSERVEZ TOUTES LES PREUVES (messages, emails, captures, relevés bancaires)",
-      "Appelez la plateforme Signal-Escroqueries au 0 805 805 817 pour assistance",
+      "Appelez Info Escroqueries au 0 805 805 817 pour assistance (gratuit, lun-ven 9h-18h30)",
       "SIGNALEZ l'escroquerie sur les réseaux sociaux pour protéger les autres",
       "CHANGEZ VOS MOTS DE PASSE si vous avez utilisé les mêmes identifiants ailleurs",
     ],
