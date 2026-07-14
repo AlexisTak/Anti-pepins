@@ -5,7 +5,6 @@ import {
   ArrowRight,
   Banknote,
   Building2,
-  CheckCircle2,
   CircleHelp,
   Clock,
   CreditCard,
@@ -18,7 +17,7 @@ import {
 } from 'lucide-react';
 import { MainLayout, SectionHeader } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
-import { ActionPlan, PHONE_17, PHONE_33700 } from '@/components/ds';
+import { ActionPlan, PHONE_17 } from '@/components/ds';
 import type { ActionStep } from '@/components/ds';
 
 export const metadata: Metadata = {
@@ -286,7 +285,7 @@ export default function DejaCliquePage(): React.JSX.Element {
                         href={s.cta.href}
                         target={s.cta.external ? '_blank' : undefined}
                         rel={s.cta.external ? 'noopener noreferrer' : undefined}
-                        className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 rounded"
+                        className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 rounded px-3 py-1"
                       >
                         {s.cta.label}
                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -318,7 +317,7 @@ export default function DejaCliquePage(): React.JSX.Element {
                   href={`tel:${h.phone.replace(/\s/g, '')}`}
                   className="group flex items-start gap-4 rounded-xl border border-slate-200 bg-white p-5 transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700 group-hover:bg-brand-100">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white group-hover:bg-brand-700">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -377,7 +376,7 @@ export default function DejaCliquePage(): React.JSX.Element {
             Aidez la communauté en signalant l&apos;arnaque. 3 minutes.
           </p>
           <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <LinkButton href="/report" variant="secondary" size="lg">
+            <LinkButton href="/report" variant="primary" size="lg">
               Faire un signalement
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </LinkButton>

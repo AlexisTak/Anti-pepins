@@ -43,11 +43,13 @@ const variantClasses: Record<ButtonVariant, string> = {
   primary:
     "bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:bg-brand-800",
   secondary:
-    "bg-slate-100 text-slate-900 border border-slate-200 hover:bg-slate-200 active:bg-slate-300",
+    "bg-brand-100 text-brand-900 border border-brand-200 hover:bg-brand-200 active:bg-brand-300",
   outline:
-    "border-2 border-brand-300 text-brand-700 bg-white hover:bg-brand-50 hover:border-brand-400 active:bg-brand-100",
+    "border-2 border-brand-700 text-brand-700 bg-white hover:bg-brand-50 hover:border-brand-800 active:bg-brand-100 focus-visible:border-brand-700 focus-visible:ring-2 focus-visible:ring-brand-700/50",
+  // Note: Pour les cas où le bouton outline est sur fond sombre (comme dans hero),
+  // ajouter une classe personnalisée: "text-white border-white/30 hover:bg-white/10"
   ghost:
-    "text-slate-700 hover:bg-slate-100 active:bg-slate-200",
+    "text-slate-900 hover:bg-slate-100 active:bg-slate-200 focus-visible:text-slate-900",
   danger:
     "bg-danger-600 text-white shadow-sm hover:bg-danger-700 active:bg-danger-700",
 };

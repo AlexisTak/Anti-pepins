@@ -414,7 +414,7 @@ export default function HomePage(): React.JSX.Element {
                 </p>
                 <div className="mt-5 flex flex-col gap-2 sm:flex-row">
                   <LinkButton href="/deja-clique" variant="primary" size="lg">
-                    Voir les 6 étapes
+                    <div className="mt-3">Voir les 6 étapes</div>
                     <ArrowRight
                       className="h-4 w-4"
                       aria-hidden="true"
