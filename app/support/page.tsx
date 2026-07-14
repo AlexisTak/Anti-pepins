@@ -377,11 +377,11 @@ export default function SupportPage(): React.JSX.Element {
             rapidement, plus on peut vous aider.
           </p>
           <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <LinkButton href="/contact" variant="secondary" size="lg">
+            <LinkButton href="/contact" variant="primary" size="lg">
               Parler à un bénévole
             </LinkButton>
-            <LinkButton href="/deja-clique" variant="outline" size="lg" className="border-white/30 text-white hover:bg-white/10">
-              Voir le parcours d&apos;urgence
+            <LinkButton href="/deja-clique" variant="outline" size="lg" className="border-white/30 text-white hover:bg-white/10 hover:text-white focus-visible:text-white">
+              Voir le parcours d&rsquo;urgence
             </LinkButton>
           </div>
         </div>

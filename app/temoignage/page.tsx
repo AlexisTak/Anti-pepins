@@ -187,7 +187,7 @@ export default function TestimonialsPage(): React.JSX.Element {
               href="/report"
               variant="secondary"
               size="lg"
-              className="bg-white text-brand-600 hover:bg-brand-50"
+              className="bg-white text-brand-900 hover:bg-brand-50"
             >
               Signaler une arnaque
             </LinkButton>
