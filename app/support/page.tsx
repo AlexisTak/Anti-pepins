@@ -181,9 +181,6 @@ export default function SupportPage(): React.JSX.Element {
                 <LinkButton href="/deja-clique" variant="primary" size="lg">
                   Voir les 6 étapes
                 </LinkButton>
-                <LinkButton href="/contact" variant="outline" size="lg">
-                  Échanger avec un bénévole
-                </LinkButton>
               </div>
             </div>
             <div className="flex justify-center">
@@ -377,10 +374,7 @@ export default function SupportPage(): React.JSX.Element {
             rapidement, plus on peut vous aider.
           </p>
           <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <LinkButton href="/contact" variant="inverse" size="lg">
-              Parler à un bénévole
-            </LinkButton>
-            <LinkButton href="/deja-clique" variant="outline-inverse" size="lg">
+            <LinkButton href="/deja-clique" variant="inverse" size="lg">
               Voir le parcours d&rsquo;urgence
             </LinkButton>
           </div>
