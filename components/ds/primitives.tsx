@@ -29,7 +29,13 @@ export type ButtonVariant =
   | "secondary"
   | "outline"
   | "ghost"
-  | "danger";
+  | "danger"
+  // Variants pour les CTA posés sur un fond sombre (bandeaux, hero).
+  // Ne surchargez pas `outline`/`secondary` avec `text-white` en className :
+  // ces variants portent `bg-white`, et Tailwind n'annule pas le fond pour
+  // autant — on obtient du blanc sur blanc.
+  | "inverse"
+  | "outline-inverse";
 export type ButtonSize = "sm" | "md" | "lg" | "xl";
 
 const baseButton =
@@ -46,12 +52,14 @@ const variantClasses: Record<ButtonVariant, string> = {
     "bg-brand-100 text-brand-900 border border-brand-200 hover:bg-brand-200 active:bg-brand-300",
   outline:
     "border-2 border-brand-700 text-brand-700 bg-white hover:bg-brand-50 hover:border-brand-800 active:bg-brand-100 focus-visible:border-brand-700 focus-visible:ring-2 focus-visible:ring-brand-700/50",
-  // Note: Pour les cas où le bouton outline est sur fond sombre (comme dans hero),
-  // ajouter une classe personnalisée: "text-white border-white/30 hover:bg-white/10"
   ghost:
     "text-slate-900 hover:bg-slate-100 active:bg-slate-200 focus-visible:text-slate-900",
   danger:
     "bg-danger-600 text-white shadow-sm hover:bg-danger-700 active:bg-danger-700",
+  inverse:
+    "bg-white text-brand-700 shadow-sm hover:bg-brand-50 active:bg-brand-100 focus-visible:ring-white",
+  "outline-inverse":
+    "border-2 border-white/70 bg-transparent text-white hover:bg-white/10 hover:border-white active:bg-white/20 focus-visible:ring-white",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
