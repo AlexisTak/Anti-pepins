@@ -2,32 +2,32 @@
 
 /* ============================================================================
    DESIGN SYSTEM v2 — Anti-Pépins
-   Direction : "Institutional Tech" (bleu confiance + cyan IA + risk scale)
+   Direction : "Institutional Tech" (vert confiance + jaune IA + risk scale)
    ============================================================================ */
 
 @theme {
-  /* ─── Brand : bleu institutionnel (confiance, sécurité, État) ────────── */
-  --color-brand-50:  #EFF6FF;
-  --color-brand-100: #DBEAFE;
-  --color-brand-200: #BFDBFE;
-  --color-brand-300: #93C5FD;
-  --color-brand-400: #60A5FA;
-  --color-brand-500: #3B82F6;
-  --color-brand-600: #2563EB;  /* Boutons primaires, liens */
-  --color-brand-700: #1D4ED8;
-  --color-brand-800: #1E40AF;
-  --color-brand-900: #1E3A8A;
-  --color-brand-950: #172554;
+  /* ─── Brand : vert institutionnel (confiance, sécurité, État) ────────── */
+  --color-brand-50:  #F0FDF4;
+  --color-brand-100: #DCFCE7;
+  --color-brand-200: #BBF7D0;
+  --color-brand-300: #86EFAC;
+  --color-brand-400: #4ADE80;
+  --color-brand-500: #22C55E;
+  --color-brand-600: #16A34A;  /* Boutons primaires, liens */
+  --color-brand-700: #15803D;
+  --color-brand-800: #166534;
+  --color-brand-900: #14532D;
+  --color-brand-950: #052E16;
 
-  /* ─── Signal : cyan (réservé à l'IA, traçable) ───────────────────────── */
-  --color-signal-50:  #ECFEFF;
-  --color-signal-100: #CFFAFE;
-  --color-signal-200: #A5F3FC;
-  --color-signal-300: #67E8F9;
-  --color-signal-400: #22D3EE;
-  --color-signal-500: #06B6D4;
-  --color-signal-600: #0891B2;
-  --color-signal-700: #0E7490;
+  /* ─── Signal : jaune (réservé à l'IA, traçable) ──────────────────────── */
+  --color-signal-50:  #FEFCE8;
+  --color-signal-100: #FEF9C3;
+  --color-signal-200: #FEF08A;
+  --color-signal-300: #FDE047;
+  --color-signal-400: #FACC15;
+  --color-signal-500: #EAB308;
+  --color-signal-600: #CA8A04;
+  --color-signal-700: #A16207;
 
   /* ─── Sémantique (success, warning, danger, info) ─────────────────────── */
   --color-success-500: #10B981;
@@ -39,8 +39,8 @@
   --color-danger-500:  #EF4444;
   --color-danger-600:  #DC2626;
   --color-danger-700:  #B91C1C;
-  --color-info-500:    #3B82F6;
-  --color-info-600:    #2563EB;
+  --color-info-500:    #22C55E;
+  --color-info-600:    #16A34A;
 
   /* ─── Neutres (slate) — corps de texte à 17px lisible ─────────────────── */
   --color-slate-50:  #F8FAFC;
@@ -96,7 +96,7 @@
   --text-primary:      #0F172A;
   --text-secondary:    #475569;
   --text-muted:        #64748B;
-  --focus-ring:        #2563EB;
+  --focus-ring:        #16A34A;
 
   /* Risk scale (réservée aux verdicts) */
   --risk-safe-fg:        #065F46;
@@ -128,7 +128,7 @@
   --text-primary:      #F8FAFC;
   --text-secondary:    #CBD5E1;
   --text-muted:        #94A3B8;
-  --focus-ring:        #60A5FA;
+  --focus-ring:        #4ADE80;
 }
 
 /* ============================================================================
@@ -211,8 +211,8 @@ a:hover {
 }
 
 @keyframes pulse-ring {
-  0%   { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.5); }
-  100% { box-shadow: 0 0 0 12px rgba(37, 99, 235, 0); }
+  0%   { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.5); }
+  100% { box-shadow: 0 0 0 12px rgba(22, 163, 74, 0); }
 }
 
 /* Jauge de risque (components/ds/RiskGauge.tsx).
@@ -243,7 +243,7 @@ a:hover {
   animation: pulse-ring 1.5s ease-out infinite;
 }
 
-/* Scan line cyan — utilisation dans l'analyse IA */
+/* Scan line jaune — utilisation dans l'analyse IA */
 .scan-line {
   position: relative;
   overflow: hidden;
@@ -253,7 +253,7 @@ a:hover {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.3), transparent);
+  background: linear-gradient(90deg, transparent, rgba(234, 179, 8, 0.3), transparent);
   animation: scan 1.6s linear infinite;
 }
 

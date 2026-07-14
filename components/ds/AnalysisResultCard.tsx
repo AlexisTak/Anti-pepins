@@ -202,9 +202,9 @@ export function AnalysisResultCard({
   return (
     <Card className="overflow-hidden">
       {/* Header sticky avec actions */}
-      <CardHeader className="flex flex-col gap-4 bg-slate-900 text-white sm:flex-row sm:items-center sm:justify-between">
+      <CardHeader className="flex flex-col gap-4 bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-3">
-          <h3 className="text-xl font-bold">Résultat de l&apos;analyse</h3>
+          <h3 className="text-xl text-white font-bold">Résultat de l&apos;analyse</h3>
           {ai ? (
             <Badge tone="signal" className="border-signal-400/50 bg-signal-500/20 text-signal-100">
               <Bot className="mr-1 inline h-3 w-3" aria-hidden="true" />
