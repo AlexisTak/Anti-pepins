@@ -183,20 +183,10 @@ export default function TestimonialsPage(): React.JSX.Element {
             pas à nous contacter.
           </p>
           <div className="flex flex-col justify-center gap-4 sm:flex-row">
-            <LinkButton
-              href="/report"
-              variant="secondary"
-              size="lg"
-              className="bg-white text-brand-900 hover:bg-brand-50"
-            >
+            <LinkButton href="/report" variant="inverse" size="lg">
               Signaler une arnaque
             </LinkButton>
-            <LinkButton
-              href="/contact"
-              variant="outline"
-              size="lg"
-              className="border-2 border-white text-white hover:bg-white hover:text-brand-600"
-            >
+            <LinkButton href="/contact" variant="outline-inverse" size="lg">
               Nous contacter
             </LinkButton>
           </div>

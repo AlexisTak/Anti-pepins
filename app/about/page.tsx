@@ -246,15 +246,15 @@ export default function AboutPage(): React.JSX.Element {
             personnes.
           </p>
           <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <LinkButton href="/report" variant="secondary" size="lg">
+            <LinkButton href="/report" variant="inverse" size="lg">
               <Megaphone className="h-5 w-5" aria-hidden="true" />
               Faire un signalement
             </LinkButton>
-            <LinkButton href="/analyze" variant="outline" size="lg" className="border-white/30 text-white hover:bg-white/10">
+            <LinkButton href="/analyze" variant="outline-inverse" size="lg">
               <ScanSearch className="h-5 w-5" aria-hidden="true" />
               Analyser un message
             </LinkButton>
-            <LinkButton href="/contact" variant="outline" size="lg" className="border-white/30 text-white hover:bg-white/10">
+            <LinkButton href="/contact" variant="outline-inverse" size="lg">
               <Mail className="h-5 w-5" aria-hidden="true" />
               Nous contacter
             </LinkButton>

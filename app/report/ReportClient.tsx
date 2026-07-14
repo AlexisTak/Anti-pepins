@@ -449,21 +449,11 @@ export default function ReportClient(): React.JSX.Element {
             à protéger des milliers de personnes et à rendre internet plus sûr.
           </p>
           <div className="flex flex-col justify-center gap-4 sm:flex-row">
-            <LinkButton
-              href="/analyze"
-              variant="secondary"
-              size="lg"
-              className="bg-white text-brand-600 hover:bg-brand-50"
-            >
+            <LinkButton href="/analyze" variant="inverse" size="lg">
               <Search className="h-4 w-4" aria-hidden="true" />
               Analyser un message suspect
             </LinkButton>
-            <LinkButton
-              href="/faq"
-              variant="outline"
-              size="lg"
-              className="border-2 border-white text-white hover:bg-white hover:text-brand-600"
-            >
+            <LinkButton href="/faq" variant="outline-inverse" size="lg">
               Consulter la FAQ
             </LinkButton>
           </div>
