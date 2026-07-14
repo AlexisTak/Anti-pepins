@@ -81,13 +81,13 @@ export function NewsletterForm() {
   return (
     <div className="newsletter-form">
       <h3 className="text-lg font-semibold mb-4">Abonnez-vous à notre newsletter</h3>
-      <p className="text-sm text-gray-600 mb-4">
-        Recevez les dernières mises à jour sur les Escroqueries et les conseils de sécurité directement dans votre boîte mail.
+      <p className="text-sm text-slate-600 mb-4">
+        Recevez les dernières mises à jour sur les arnaques et les conseils de sécurité directement dans votre boîte mail.
       </p>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
-          <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1">
             Adresse e-mail
           </label>
           <input
@@ -95,7 +95,7 @@ export function NewsletterForm() {
             type="email"
             {...register('email')}
             className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-              errors.email ? 'border-red-500' : 'border-gray-300'
+              errors.email ? 'border-red-500' : 'border-slate-300'
             }`}
             placeholder="votre@email.com"
             disabled={isSubmitting}

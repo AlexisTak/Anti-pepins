@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createBrowserClient } from '@supabase/ssr';
+import { BarChart3, LogOut, Target } from 'lucide-react';
 import { endAdminSessionFromClient } from '@/hooks/useAdminSessionHeartbeat';
 import type { Database } from '@/types/supabase';
 
@@ -145,7 +146,7 @@ function AdminRecordPanel({
             <button
               type="button"
               onClick={onStartReply}
-              className="rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 transition-colors"
+              className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 transition-colors"
             >
               Répondre
             </button>
@@ -197,21 +198,21 @@ function AdminRecordPanel({
             value={replySubject}
             onChange={(e) => onReplySubjectChange(e.target.value)}
             placeholder="Sujet"
-            className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+            className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
           />
           <textarea
             value={replyMessage}
             onChange={(e) => onReplyMessageChange(e.target.value)}
             placeholder="Votre réponse"
             rows={7}
-            className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+            className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
           />
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={onReplySubmit}
               disabled={actionState === 'loading' || !replySubject.trim() || !replyMessage.trim()}
-              className="rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 transition-colors disabled:opacity-50"
+              className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 transition-colors disabled:opacity-50"
             >
               {actionState === 'loading' ? 'Envoi…' : 'Envoyer la réponse'}
             </button>
@@ -752,7 +753,7 @@ export default function AdminPage() {
               aria-current={activeSection === section.id ? 'page' : undefined}
               className={`w-full rounded-xl px-4 py-2.5 text-left text-sm font-semibold transition-colors ${
                 activeSection === section.id
-                  ? 'bg-emerald-600 text-white shadow-sm'
+                  ? 'bg-brand-600 text-white shadow-sm'
                   : 'text-slate-700 hover:bg-slate-100'
               }`}
             >
@@ -764,21 +765,24 @@ export default function AdminPage() {
         <div className="border-t border-slate-100 p-3 space-y-1">
           <Link
             href="/admin/stats"
-            className="block rounded-xl px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+            className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
           >
-            📊 Statistiques
+            <BarChart3 className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+            Statistiques
           </Link>
           <Link
             href="/admin/quiz"
-            className="block rounded-xl px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+            className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
           >
-            🎯 Quiz
+            <Target className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+            Quiz
           </Link>
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full rounded-xl px-4 py-2 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+            className="flex w-full items-center gap-2 rounded-xl px-4 py-2 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
           >
+            <LogOut className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
             Déconnexion
           </button>
         </div>
@@ -1121,12 +1125,12 @@ export default function AdminPage() {
                       onChange={(e) => setNewsletterFormEmail(e.target.value)}
                       placeholder="Adresse e-mail"
                       required
-                      className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                      className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
                     />
                     <button
                       type="submit"
                       disabled={newsletterFormStatus === 'loading'}
-                      className="rounded-2xl bg-emerald-600 px-4 py-3 text-white font-semibold hover:bg-emerald-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="rounded-2xl bg-brand-600 px-4 py-3 text-white font-semibold hover:bg-brand-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {newsletterFormStatus === 'loading' ? 'En cours…' : 'Créer'}
                     </button>

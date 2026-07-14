@@ -2,6 +2,7 @@
 
 import React, { type CSSProperties, useCallback } from 'react';
 import { Turnstile } from '@marsidev/react-turnstile';
+import { ShieldOff } from 'lucide-react';
 
 interface CloudflareTurnstileProps {
   readonly onSuccess: (token: string) => void;
@@ -31,6 +32,16 @@ export function CloudflareTurnstile({
     }
   }, [isClient, onSuccess]);
 
+  // Déclaré avant les retours anticipés ci-dessous : un hook placé après eux
+  // n'est pas appelé sur les rendus qui empruntent ces branches, et React
+  // rejette le composant ("Rendered fewer hooks than expected").
+  const handleError = useCallback(
+    (error: string) => {
+      onError?.(error);
+    },
+    [onError],
+  );
+
   if (!siteKey) {
     return (
       <div className={className} style={style}>
@@ -45,19 +56,13 @@ export function CloudflareTurnstile({
   if (isClient && typeof window !== 'undefined' && window.location.hostname === 'localhost') {
     return (
       <div className={className} style={style}>
-        <p className="text-sm text-blue-600 bg-blue-50 p-2 rounded">
-          🔓 CAPTCHA désactivé en localhost pour faciliter le développement.
+        <p className="flex items-center gap-2 rounded-lg bg-brand-50 p-2 text-sm text-brand-700">
+          <ShieldOff className="h-4 w-4 shrink-0" aria-hidden="true" />
+          CAPTCHA désactivé en localhost pour faciliter le développement.
         </p>
       </div>
     );
   }
-
-  const handleError = useCallback(
-    (error: string) => {
-      onError?.(error);
-    },
-    [onError],
-  );
 
   return (
     <div className={className} style={style}>

@@ -2,6 +2,16 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import {
+  HandHeart,
+  LifeBuoy,
+  Mail,
+  MessageSquareWarning,
+  Phone,
+  ShieldCheck,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 
 /**
  * Widget d'orientation vers les associations et services spécialisés.
@@ -22,43 +32,44 @@ interface HelpResource {
   readonly detail: string;
   /** Lien externe, ou `tel:` pour un numéro. */
   readonly href: string;
-  readonly icon: string;
+  readonly icon: LucideIcon;
   /** Mise en avant pour l'urgence (perte d'argent en cours). */
   readonly urgent?: boolean;
 }
 
 const HELP_RESOURCES: readonly HelpResource[] = [
   {
+    // Nom officiel du service public — ne pas reformuler.
     name: 'Info Escroqueries',
     detail: '0 805 805 817 — gratuit, lun-ven 9h–18h30',
     href: 'tel:0805805817',
-    icon: '📞',
+    icon: Phone,
     urgent: true,
   },
   {
     name: 'France Victimes',
     detail: '116 006 — aide aux victimes, gratuit, 7j/7',
     href: 'tel:116006',
-    icon: '🤝',
+    icon: HandHeart,
     urgent: true,
   },
   {
     name: 'Cybermalveillance.gouv.fr',
     detail: 'Assistance officielle aux victimes de cybercriminalité',
     href: 'https://www.cybermalveillance.gouv.fr',
-    icon: '🛡️',
+    icon: ShieldCheck,
   },
   {
     name: 'SMS frauduleux : 33700',
     detail: 'Transférez le SMS suspect — gratuit, tous opérateurs',
     href: 'sms:33700',
-    icon: '📲',
+    icon: MessageSquareWarning,
   },
   {
     name: 'Signal Spam',
     detail: 'Signaler un spam ou un phishing aux autorités',
     href: 'https://www.signal-spam.fr',
-    icon: '📧',
+    icon: Mail,
   },
 ];
 
@@ -119,7 +130,7 @@ export function HelpWidget(): React.JSX.Element {
                 Besoin d&apos;aide ?
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                Nous ne traitons pas les dossiers individuels. Ces services, si — ils sont
+                Nous ne traitons pas les dossiers individuels. Ces services, oui — ils sont
                 gratuits et tenus au secret professionnel.
               </p>
             </div>
@@ -132,16 +143,14 @@ export function HelpWidget(): React.JSX.Element {
               aria-label="Fermer"
               className="shrink-0 rounded-full p-1 text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-700"
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
+              <X className="h-[18px] w-[18px]" aria-hidden="true" />
             </button>
           </div>
 
           <ul className="max-h-[22rem] divide-y divide-slate-100 overflow-y-auto">
             {HELP_RESOURCES.map((resource) => {
               const isExternal = resource.href.startsWith('http');
+              const Icon = resource.icon;
 
               return (
                 <li key={resource.name}>
@@ -154,8 +163,15 @@ export function HelpWidget(): React.JSX.Element {
                       resource.urgent ? 'bg-red-50/60' : ''
                     }`}
                   >
-                    <span className="text-xl leading-none" aria-hidden="true">
-                      {resource.icon}
+                    <span
+                      aria-hidden="true"
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+                        resource.urgent
+                          ? 'bg-red-100 text-red-700'
+                          : 'bg-brand-100 text-brand-700'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" />
                     </span>
                     <span className="min-w-0">
                       <span className="block text-sm font-semibold text-slate-900">
@@ -194,10 +210,7 @@ export function HelpWidget(): React.JSX.Element {
         aria-haspopup="dialog"
         className="flex items-center gap-2 rounded-full bg-slate-900 px-5 py-3.5 text-sm font-semibold text-white shadow-xl transition-all hover:scale-105 hover:bg-slate-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-400"
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-        </svg>
+        <LifeBuoy className="h-[18px] w-[18px]" aria-hidden="true" />
         Besoin d&apos;aide ?
       </button>
     </div>

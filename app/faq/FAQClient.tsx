@@ -20,7 +20,7 @@ const FAQ_DATA: readonly FaqCategory[] = [
     category: 'Signalements',
     items: [
       {
-        question: 'Comment signaler une Escroquerie ?',
+        question: 'Comment signaler une arnaque ?',
         answer: (
           <>
             <p className="mb-2">

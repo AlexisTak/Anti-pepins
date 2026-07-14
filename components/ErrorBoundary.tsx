@@ -50,9 +50,9 @@ export class ErrorBoundary extends Component<Props, State> {
     }
 
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white  -lg shadow-xl p-6 text-center">
-          <div className="w-16 h-16 bg-red-100  -full flex items-center justify-center mx-auto mb-4">
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white rounded-lg shadow-xl p-6 text-center">
+          <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <svg
               className="w-8 h-8 text-red-600"
               fill="none"
@@ -68,16 +68,16 @@ export class ErrorBoundary extends Component<Props, State> {
             </svg>
           </div>
 
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">
+          <h2 className="text-2xl font-bold text-slate-900 mb-2">
             Une erreur est survenue
           </h2>
 
-          <p className="text-gray-600 mb-6">
+          <p className="text-slate-600 mb-6">
             Nous sommes désolés, quelque chose s&apos;est mal passé. Nous travaillons à résoudre ce problème.
           </p>
 
           {process.env.NODE_ENV === "development" && (
-            <div className="bg-gray-100   p-4 mb-6 text-left text-sm text-gray-700 overflow-auto max-h-60">
+            <div className="bg-slate-100   p-4 mb-6 text-left text-sm text-slate-700 overflow-auto max-h-60">
               <h3 className="font-bold mb-2">Error Details:</h3>
               <p className="mb-2">{this.state.error?.message}</p>
               <p className="mb-2">{this.state.error?.name}</p>
@@ -94,19 +94,19 @@ export class ErrorBoundary extends Component<Props, State> {
 
           <button
             onClick={this.handleReset}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4  -lg transition-colors duration-200"
+            className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200"
           >
             Réessayer
           </button>
 
           <button
             onClick={() => globalThis.location.reload()}
-            className="mt-3 text-blue-600 hover:text-blue-700 font-medium py-2 px-4  -lg transition-colors duration-200"
+            className="mt-3 text-blue-600 hover:text-blue-700 font-medium py-2 px-4 rounded-lg transition-colors duration-200"
           >
             Recharger la page
           </button>
 
-          <p className="mt-4 text-sm text-gray-500">
+          <p className="mt-4 text-sm text-slate-500">
             Si le problème persiste, n&apos;hésitez pas à nous contacter pour que nous puissions vous aider.
           </p>
         </div>

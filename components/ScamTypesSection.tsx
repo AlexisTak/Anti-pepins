@@ -27,8 +27,8 @@ export default function ScamTypesSection() {
   return (
     <section className="py-12 bg-white">
       <SectionHeader
-        title="Voici les types d'Escroquerie que vous pouriez subir"
-        subtitle="Les 3 Escroqueries les plus fréquentes sont affichées par défaut"
+        title="Voici les types d'arnaque que vous pourriez subir"
+        subtitle="Les 3 arnaques les plus fréquentes sont affichées par défaut"
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 transition-all duration-600">
@@ -37,7 +37,7 @@ export default function ScamTypesSection() {
             return (
               <div
                 key={type.id}
-                className={`p-6 border-[3px] border-slate-900 shadow-[4px_4px_0_0_#171717] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#171717] transition-all duration-300 overflow-hidden ${
+                className={`overflow-hidden rounded-2xl border-2 border-slate-200 bg-white p-6 transition-all duration-300 hover:border-brand-300 hover:shadow-md ${
                   isVisible
                     ? 'opacity-100 scale-100 max-h-96'
                     : 'opacity-0 scale-95 max-h-0'
@@ -71,7 +71,9 @@ export default function ScamTypesSection() {
         <div className="text-center mt-6">
           <button
             onClick={handleToggle}
-            className="inline-flex items-center gap-2 px-6 py-3 border-[3px] border-slate-900 shadow-[4px_4px_0_0_#171717] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0_0_#171717] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none text-slate-700 font-bold uppercase tracking-wide transition-all duration-200"
+            className="inline-flex items-center gap-2 rounded-xl border-2 border-slate-200 bg-white px-6 py-3 font-bold uppercase tracking-wide text-slate-700 transition-colors hover:border-brand-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+            type="button"
+            aria-expanded={showAll}
           >
             {showAll ? (
               <>
@@ -81,7 +83,7 @@ export default function ScamTypesSection() {
             ) : (
               <>
                 {' '}
-                {'Voir tous les types d\u0027Escroqueries (' + reportTypes.length + ')'}
+                {`Voir tous les types d’arnaques (${reportTypes.length})`}
               </>
             )}
           </button>

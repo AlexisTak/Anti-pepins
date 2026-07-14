@@ -1,229 +1,387 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import {
+  AlertTriangle,
+  Banknote,
+  Bell,
+  Camera,
+  FileText,
+  Hand,
+  HandHeart,
+  Heart,
+  Megaphone,
+  MessageCircle,
+  ScanSearch,
+  ShieldCheck,
+  Siren,
+  XCircle,
+  type LucideIcon,
+} from 'lucide-react';
 import { MainLayout, SectionHeader } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
 
-const emergencySteps = [
+export const metadata: Metadata = {
+  title: "Soutien aux victimes — Anti-Pépins",
+  description:
+    "Vous êtes en train de vous faire arnaquer, ou vous l'avez été ? Voici qui contacter en urgence, comment limiter les dégâts, et où trouver de l'aide.",
+  alternates: { canonical: '/support' },
+};
+
+interface EmergencyStep {
+  step: string;
+  title: string;
+  description: string;
+  icon: LucideIcon;
+}
+
+const EMERGENCY_STEPS: readonly EmergencyStep[] = [
   {
     step: '1',
     title: 'Arrêtez toute communication',
-    description: 'Cessez immédiatement tout contact avec la personne ou l\'organisation suspectée d\'être une Escroquerie.',
-    icon: '✋',
+    description:
+      "Cessez immédiatement tout contact avec la personne ou l'organisation suspectée. Ne rappelez pas, ne répondez plus.",
+    icon: Hand,
   },
   {
     step: '2',
     title: 'Ne transférez rien',
-    description: 'Ne versez aucun argent, ne donnez aucun code de carte bancaire ou informations personnelles.',
-    icon: '🚫',
+    description:
+      "Ne versez aucun argent, ne donnez aucun code de carte bancaire, aucun mot de passe, aucune information personnelle.",
+    icon: XCircle,
   },
   {
     step: '3',
     title: 'Conservez les preuves',
-    description: 'Gardez tous les messages, emails, captures d\'écran et informations de contact.',
-    icon: '📸',
+    description:
+      "Gardez tous les messages, e-mails, captures d'écran et informations de contact. Ne supprimez rien.",
+    icon: Camera,
   },
   {
     step: '4',
     title: 'Signalez rapidement',
-    description: 'Contactez-nous immédiatement ou appelez les autorités compétentes.',
-    icon: '🚨',
+    description:
+      "Contactez-nous ou appelez les autorités compétentes. Plus vite vous signalez, plus on peut protéger d'autres personnes.",
+    icon: Siren,
   },
 ];
 
-const supportServices = [
+interface SupportService {
+  icon: LucideIcon;
+  title: string;
+  description: string;
+  availability: string;
+}
+
+const SUPPORT_SERVICES: readonly SupportService[] = [
   {
-    id: 'immediate',
-    icon: '🆘',
+    icon: Siren,
     title: 'Assistance immédiate',
-    description: 'Équipe d\'intervention rapide pour les cas urgents en cours.',
-    color: 'text-emerald-600',
-    bgColor: 'bg-emerald-50',
-    borderColor: 'border-emerald-200',
+    description: "Pour les cas urgents en cours : on vous indique les bons réflexes dans l'heure.",
+    availability: 'Sous 1 heure',
   },
   {
-    id: 'investigation',
-    icon: '🔍',
-    title: 'Enquête approfondie',
-    description: 'Analyse détaillée de l\'Escroquerie et recherche de solutions pour éviter la récidive.',
-    availability: 'Sur demande',
-    color: 'text-emerald-600',
-    bgColor: 'bg-emerald-50',
-    borderColor: 'border-emerald-200',
+    icon: ScanSearch,
+    title: 'Analyse approfondie',
+    description: "On analyse votre cas en détail (message, site, e-mail) et on vous dit quoi faire.",
+    availability: 'Sous 24 heures',
   },
   {
-    id: 'prevention',
-    icon: '🛡️',
+    icon: ShieldCheck,
     title: 'Prévention personnalisée',
-    description: 'Conseils et outils pour éviter les futures Escroqueries.',
+    description: 'Conseils et outils pour éviter les futures tentatives (alertes, blocages, surveillance).',
     availability: 'Permanent',
-    color: 'text-emerald-600',
-    bgColor: 'bg-emerald-50',
-    borderColor: 'border-emerald-200',
   },
   {
-    id: 'legal',
-    icon: '⚖️',
-    title: 'Aide juridique',
-    description: 'Orientation vers les services légaux et démarches à suivre.',
+    icon: FileText,
+    title: 'Aide aux démarches',
+    description: "Orientation vers les services légaux, dépôt de plainte, opposition bancaire.",
     availability: 'Sur rendez-vous',
-    color: 'text-emerald-600',
-    bgColor: 'bg-emerald-50',
-    borderColor: 'border-emerald-200',
   },
 ];
 
-const resources = [
+interface ResourceItem {
+  title: string;
+  description: string;
+  link: string;
+  icon: LucideIcon;
+}
+
+const RESOURCES: readonly ResourceItem[] = [
+  { title: "Guide d'auto-défense numérique",  description: '10 leçons pour reconnaître et éviter les arnaques.', link: '/resources',  icon: ShieldCheck },
+  { title: 'Vérificateur de message',           description: "Vérifiez la fiabilité d'un message ou d'une offre suspecte.", link: '/analyze',  icon: ScanSearch },
+  { title: 'Témoignages de victimes',           description: 'Des histoires vraies pour mieux comprendre les arnaques.',         link: '/temoignage', icon: MessageCircle },
+  { title: "Parcours d'urgence",                description: "Vous avez déjà cliqué ? Les 6 étapes détaillées.",               link: '/deja-clique', icon: AlertTriangle },
+];
+
+interface HelpLine {
+  name: string;
+  number: string;
+  hours: string;
+  description: string;
+  icon: LucideIcon;
+}
+
+const HELP_LINES: readonly HelpLine[] = [
   {
-    title: 'Guide d\'auto-défense numérique',
-    description: 'Apprenez à reconnaître et éviter les Escroqueries en 10 leçons.',
-    link: '/resources/guide',
-    icon: '📚',
+    name: 'Urgence vitale',
+    number: '17',
+    hours: '24h/24 · 7j/7',
+    description: 'Police secours. Si vous êtes en danger immédiat ou si vous êtes victime d\'une agression.',
+    icon: Siren,
   },
   {
-    title: 'Vérificateur d\'Escroquerie',
-    description: 'Vérifiez la fiabilité d\'un message ou d\'une offre suspecte.',
-    link: '/verifier',
-    icon: '🔍',
+    name: 'Opposition carte bancaire',
+    number: '0 805 805 817',
+    hours: '24h/24 · 7j/7',
+    description: 'Serveur interbancaire. Faites opposition sur vos moyens de paiement en cas de fraude.',
+    icon: Banknote,
   },
   {
-    title: 'Témoignages de victimes',
-    description: 'Des histoires vraies pour mieux comprendre les Escroqueries.',
-    link: '/temoignages',
-    icon: '💬',
+    name: 'SMS frauduleux',
+    number: '33700',
+    hours: '24h/24 · 7j/7',
+    description: 'Numéro gratuit pour signaler les SMS et appels frauduleux.',
+    icon: Megaphone,
   },
   {
-    title: 'Alertes en temps réel',
-    description: 'Restez informé des nouvelles Escroqueries repérées.',
-    link: '/alertes',
-    icon: '⚠️',
+    name: 'Info Escroqueries',
+    number: '0 805 805 100',
+    hours: 'Lun-ven 9h-18h30',
+    description: "Assistance aux victimes du ministère de l'Intérieur.",
+    icon: Bell,
   },
 ];
 
-export const metadata: Metadata = {
-  title: 'Soutien & Assistance - Anti Pepins',
-  description: 'Besoin d\'aide immédiate ? Notre équipe intervient 48h/24 pour vous aider à faire face aux Escroqueries en cours.',
-  alternates: { canonical: '/support' },
-};
-
-export default function SupportPage() {
+export default function SupportPage(): React.JSX.Element {
   return (
     <MainLayout>
-      <section className="bg-gradient-to-br from-emerald-50 via-slate-50 to-emerald-50 py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      {/* Hero */}
+      <section
+        className="border-b border-amber-200 bg-amber-50 py-12 sm:py-16"
+        aria-labelledby="support-heading"
+      >
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
             <div>
-            <h1 className="text-4xl lg:text-5xl font-bold text-slate-900 mb-4">
-              Assistance anti pepins
-            </h1>
-            <p className="text-lg text-slate-700 mb-6 leading-relaxed">
-              Vous êtes en train de vous faire Escroquerier ? Notre collectif d&apos;intervention rapide est là pour vous aider immédiatement.
-              Nous intervenons du lundi au vendredi de 9h00 à 18h00 pour stopper les escrocs et vous protéger.
-            </p>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <LinkButton href="/report" variant="primary" size="lg">
-                  Signaler une Escroquerie
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-300 bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-800">
+                <HandHeart className="h-3.5 w-3.5" aria-hidden="true" />
+                Soutien aux victimes
+              </div>
+              <h1
+                id="support-heading"
+                className="text-3xl font-bold leading-tight text-slate-900 sm:text-4xl lg:text-5xl"
+              >
+                Vous êtes en train de vous faire arnaquer&nbsp;?
+              </h1>
+              <p className="mt-4 text-lg text-slate-700">
+                Pas de panique. Voici les bons réflexes, les numéros à appeler,
+                et les associations qui peuvent vous accompagner.
+              </p>
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                <LinkButton href="/deja-clique" variant="primary" size="lg">
+                  Voir les 6 étapes
                 </LinkButton>
                 <LinkButton href="/contact" variant="outline" size="lg">
-                  Échanger avec un membre
+                  Échanger avec un bénévole
                 </LinkButton>
               </div>
             </div>
             <div className="flex justify-center">
               <div className="relative">
-                <div className="absolute inset-0 bg-emerald-200  -full blur-xl opacity-20"></div>
-                  <Image src="/logo.webp" alt="Logo Anti Pepins" width={200} height={200} className="mb-4" />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-full bg-amber-200 opacity-30 blur-2xl"
+                />
+                <Image
+                  src="/logo.webp"
+                  alt="Anti-Pépins — logo"
+                  width={220}
+                  height={220}
+                  className="relative object-contain"
+                  priority={false}
+                />
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="py-16 bg-white">
-      <SectionHeader
-        title="Que faire en cas d'Escroquerie en cours ?"
-        subtitle="Suivez ces étapes cruciales pour vous protéger et limiter les dégâts"
-      />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {emergencySteps.map((step) => (
-              <div key={step.step} className="bg-slate-50  -xl p-6 border border-slate-200 hover:shadow-lg transition-all">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 bg-emerald-100  -full flex items-center justify-center text-emerald-600 font-bold text-lg">
-                    {step.step}
+      {/* Numéros d'urgence — toujours visibles */}
+      <section className="bg-white py-12" aria-labelledby="numbers-heading">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <SectionHeader
+            id="numbers-heading"
+            title="4 numéros à connaître par cœur"
+            align="left"
+          />
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {HELP_LINES.map((h) => {
+              const Icon = h.icon;
+              return (
+                <li key={h.name}>
+                  <a
+                    href={`tel:${h.number.replace(/\s/g, '')}`}
+                    className="group flex items-start gap-4 rounded-xl border-2 border-slate-200 bg-white p-5 transition-shadow hover:border-amber-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700 group-hover:bg-amber-200"
+                    >
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-slate-900">{h.name}</p>
+                      <p className="mt-0.5 text-2xl font-bold tabular-nums text-amber-700">
+                        {h.number}
+                      </p>
+                      <p className="mt-0.5 text-xs text-slate-500">{h.hours}</p>
+                      <p className="mt-2 text-sm text-slate-600">{h.description}</p>
+                    </div>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+
+      {/* Que faire en cas d'arnaque en cours */}
+      <section
+        className="bg-slate-50 py-16"
+        aria-labelledby="emergency-heading"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeader
+            id="emergency-heading"
+            title="Que faire en cas d'arnaque en cours&nbsp;?"
+            subtitle="Suivez ces 4 étapes cruciales pour vous protéger et limiter les dégâts."
+          />
+          <ol className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {EMERGENCY_STEPS.map((step) => {
+              const Icon = step.icon;
+              return (
+                <li
+                  key={step.step}
+                  className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
+                >
+                  <div className="mb-4 flex items-center justify-between">
+                    <span
+                      aria-hidden="true"
+                      className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-base font-bold text-amber-700"
+                    >
+                      {step.step}
+                    </span>
+                    <Icon className="h-7 w-7 text-amber-600" aria-hidden="true" />
                   </div>
-                  <div className="text-3xl">{step.icon}</div>
-                </div>
-                <h3 className="font-bold text-slate-900 mb-2">{step.title}</h3>
-                <p className="text-slate-600 text-sm leading-relaxed">{step.description}</p>
-              </div>
-            ))}
+                  <h3 className="font-bold text-slate-900">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    {step.description}
+                  </p>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </section>
+
+      {/* Services d'assistance */}
+      <section className="bg-white py-16" aria-labelledby="services-heading">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeader
+            id="services-heading"
+            title="Nos services d'assistance"
+            subtitle="Une équipe spécialisée pour chaque type de situation."
+          />
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {SUPPORT_SERVICES.map((service) => {
+              const Icon = service.icon;
+              return (
+                <article
+                  key={service.title}
+                  className="rounded-2xl border-2 border-brand-200 bg-brand-50 p-8 transition-shadow hover:shadow-md"
+                >
+                  <div className="mb-4 flex items-center justify-between">
+                    <span
+                      aria-hidden="true"
+                      className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-100 text-brand-700"
+                    >
+                      <Icon className="h-6 w-6" />
+                    </span>
+                    <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-brand-700">
+                      {service.availability}
+                    </span>
+                  </div>
+                  <h3 className="text-2xl font-bold text-slate-900">
+                    {service.title}
+                  </h3>
+                  <p className="mt-2 text-slate-700">{service.description}</p>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      <section className="py-16 bg-slate-50">
-      <SectionHeader
-        title="Nos services d'assistance"
-        subtitle="Une équipe spécialisée pour chaque type de situation"
-      />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {supportServices.map((service) => (
-              <div key={service.id} className={` -xl p-8 border-2 ${service.borderColor} ${service.bgColor} hover:shadow-xl transition-all`}>
-                <div className="flex items-center justify-between mb-4">
-                  <div className={`text-4xl ${service.color}`}>{service.icon}</div>
-                  <div className="text-right">
-                    <div className="text-sm font-medium text-slate-600">{service.availability}</div>
-                  </div>
-                </div>
-                <h3 className="text-2xl font-bold text-slate-900 mb-3">{service.title}</h3>
-                <p className="text-slate-700 mb-6 leading-relaxed">{service.description}</p>
-              </div>
-            ))}
-          </div>
+      {/* Ressources */}
+      <section className="bg-slate-50 py-16" aria-labelledby="resources-heading">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeader
+            id="resources-heading"
+            title="Ressources utiles"
+            subtitle="Des outils et guides pour renforcer votre protection."
+          />
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {RESOURCES.map((resource) => {
+              const Icon = resource.icon;
+              return (
+                <li key={resource.title}>
+                  <LinkButton
+                    href={resource.link}
+                    variant="ghost"
+                    className="!flex w-full !h-auto items-center gap-4 !rounded-xl !border-2 !border-slate-200 !bg-white !p-5 !text-left transition-shadow hover:!border-brand-300 hover:!shadow-md"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700"
+                    >
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="flex-1">
+                      <span className="block font-bold text-slate-900">
+                        {resource.title}
+                      </span>
+                      <span className="mt-0.5 block text-sm text-slate-600">
+                        {resource.description}
+                      </span>
+                    </span>
+                  </LinkButton>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
 
-      <section className="py-16 bg-slate-50">
-
-      <SectionHeader
-        title="Ressources utiles"
-        subtitle="Des outils et guides pour renforcer votre protection"
-      />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {resources.map((resource) => (
-              <div key={resource.title} className="bg-white  -xl p-6 border border-slate-200 hover:shadow-lg transition-all">
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="w-12 h-12 bg-slate-100  -full flex items-center justify-center text-2xl">
-                    {resource.icon}
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-slate-900">{resource.title}</h3>
-                    <p className="text-sm text-slate-600">{resource.description}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="py-16 bg-gradient-to-r from-emerald-600 to-emerald-700">
-        <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl lg:text-4xl font-bold text-white mb-4">
-            Besoin d&apos;aide immédiate ?
+      {/* CTA */}
+      <section
+        className="bg-amber-700 py-14 text-white"
+        aria-labelledby="cta-heading"
+      >
+        <div className="mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
+          <Heart className="mx-auto mb-4 h-10 w-10 text-amber-200" aria-hidden="true" />
+          <h2 id="cta-heading" className="text-3xl font-bold sm:text-4xl">
+            Besoin d&apos;aide immédiate&nbsp;?
           </h2>
-          <p className="text-lg text-white/90 mb-8 leading-relaxed">
-            Notre collectif est prêt à intervenir dès maintenant. Plus vous agissez rapidement,
-            plus nous avons de chances de stopper les escrocs et de limiter les dégâts.
+          <p className="mt-3 text-amber-100">
+            Notre collectif est prêt à intervenir. Plus vous agissez
+            rapidement, plus on peut vous aider.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <LinkButton href="/report" variant="secondary" size="lg" className="bg-white text-emerald-600 hover:bg-emerald-50">
-              🚨 Signaler une Escroquerie en cours
+          <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <LinkButton href="/contact" variant="secondary" size="lg">
+              Parler à un bénévole
             </LinkButton>
-            <LinkButton href="/contact" variant="outline" size="lg" className="border-2 border-white text-white hover:bg-white hover:text-emerald-600">
-              Échanger avec un membre
+            <LinkButton href="/deja-clique" variant="outline" size="lg" className="border-white/30 text-white hover:bg-white/10">
+              Voir le parcours d&apos;urgence
             </LinkButton>
           </div>
         </div>

@@ -1,23 +1,36 @@
 import type { Metadata } from "next/types";
-import { Space_Grotesk, DM_Sans } from "next/font/google";
+import { Lexend, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Toaster, type ToasterProps } from "react-hot-toast";
 import { Analytics } from "@vercel/analytics/next";
 import CookieBanner from "@/components/CookieBanner";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-heading",
+// Lexend : conçu pour réduire la charge de lecture (séniors, dyslexie).
+const lexend = Lexend({
+  variable: "--font-lexend",
   subsets: ["latin"],
   display: "swap",
   preload: true,
+  weight: ["400", "500", "600", "700"],
 });
 
-const dmSans = DM_Sans({
-  variable: "--font-body",
+// Inter : hauteur d'x élevée, chiffres tabulaires, rendu en petites tailles.
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
   display: "swap",
   preload: true,
+  weight: ["400", "500", "600", "700"],
+});
+
+// JetBrains Mono : scores, IDs, hashs dans les résultats techniques.
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-mono",
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+  weight: ["400", "500"],
 });
 
 // ─── Constantes réutilisables ────────────────────────────────────────────────
@@ -41,13 +54,13 @@ export const metadata: Metadata = {
   // ── Mots-clés (signal faible mais utile pour Bing/DuckDuckGo) ───────────────
   keywords: [
     "Escroquerie en ligne",
-    "signalement Escroquerie",
-    "anti-Escroquerie",
+    "signalement arnaque",
+    "anti-arnaque",
     "escroquerie internet",
     "phishing",
     "fraude en ligne",
     "protection consommateurs",
-    "signaler une Escroquerie",
+    "signaler une arnaque",
   ],
 
   // ── Auteur / éditeur ─────────────────────────────────────────────────────────
@@ -154,7 +167,7 @@ const WEBSITE_SCHEMA = {
 };
 
 const TOASTER_OPTIONS: ToasterProps["toastOptions"] = {
-  className: "bg-white border border-gray-200 shadow-lg",
+  className: "bg-white border border-slate-200 shadow-lg",
   duration: 5000,
   success: {
     icon: "✓",
@@ -173,7 +186,7 @@ export default function RootLayout({
     <html
       lang="fr"
       dir="ltr"
-      className={`${spaceGrotesk.variable} ${dmSans.variable} h-full antialiased`}
+      className={`${lexend.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
       data-theme="light"
     >
       <head>

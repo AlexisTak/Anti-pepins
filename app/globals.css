@@ -1,77 +1,308 @@
 @import "tailwindcss";
 
+/* ============================================================================
+   DESIGN SYSTEM v2 — Anti-Pépins
+   Direction : "Institutional Tech" (bleu confiance + cyan IA + risk scale)
+   ============================================================================ */
+
 @theme {
-  /* Primary: Brand Orange */
-  --color-primary-50: #fff8ed;
-  --color-primary-100: #ffedd5;
-  --color-primary-200: #fed7aa;
-  --color-primary-300: #fdba74;
-  --color-primary-400: #fb923c;
-  --color-primary-500: #f59528;
-  --color-primary-600: #ea580c;
-  --color-primary-700: #c2410c;
-  --color-primary-800: #9a3412;
-  --color-primary-900: #7c2d12;
+  /* ─── Brand : bleu institutionnel (confiance, sécurité, État) ────────── */
+  --color-brand-50:  #EFF6FF;
+  --color-brand-100: #DBEAFE;
+  --color-brand-200: #BFDBFE;
+  --color-brand-300: #93C5FD;
+  --color-brand-400: #60A5FA;
+  --color-brand-500: #3B82F6;
+  --color-brand-600: #2563EB;  /* Boutons primaires, liens */
+  --color-brand-700: #1D4ED8;
+  --color-brand-800: #1E40AF;
+  --color-brand-900: #1E3A8A;
+  --color-brand-950: #172554;
 
-  /* Gold / Trust */
-  --color-gold-50:  #fffbeb;
-  --color-gold-100: #fef3c7;
-  --color-gold-200: #fde68a;
-  --color-gold-300: #fcd34d;
-  --color-gold-400: #fbbf24;
-  --color-gold-500: #f59e0b;
-  --color-gold-600: #d97706;
-  --color-gold-700: #b45309;
-  --color-gold-800: #92400e;
-  --color-gold-900: #78350f;
+  /* ─── Signal : cyan (réservé à l'IA, traçable) ───────────────────────── */
+  --color-signal-50:  #ECFEFF;
+  --color-signal-100: #CFFAFE;
+  --color-signal-200: #A5F3FC;
+  --color-signal-300: #67E8F9;
+  --color-signal-400: #22D3EE;
+  --color-signal-500: #06B6D4;
+  --color-signal-600: #0891B2;
+  --color-signal-700: #0E7490;
 
-  /* CTA: Brand Orange (same as primary) */
-  --color-cta-50: #fff8ed;
-  --color-cta-100: #ffedd5;
-  --color-cta-200: #fed7aa;
-  --color-cta-300: #fdba74;
-  --color-cta-400: #fb923c;
-  --color-cta-500: #f59528;
-  --color-cta-600: #ea580c;
-  --color-cta-700: #c2410c;
-  --color-cta-800: #9a3412;
-  --color-cta-900: #7c2d12;
+  /* ─── Sémantique (success, warning, danger, info) ─────────────────────── */
+  --color-success-500: #10B981;
+  --color-success-600: #059669;
+  --color-success-700: #047857;
+  --color-warning-500: #F59E0B;
+  --color-warning-600: #D97706;
+  --color-warning-700: #B45309;
+  --color-danger-500:  #EF4444;
+  --color-danger-600:  #DC2626;
+  --color-danger-700:  #B91C1C;
+  --color-info-500:    #3B82F6;
+  --color-info-600:    #2563EB;
 
-  /* Font families */
-  --font-heading: 'Space Grotesk', sans-serif;
-  --font-body: 'DM Sans', sans-serif;
+  /* ─── Neutres (slate) — corps de texte à 17px lisible ─────────────────── */
+  --color-slate-50:  #F8FAFC;
+  --color-slate-100: #F1F5F9;
+  --color-slate-200: #E2E8F0;
+  --color-slate-300: #CBD5E1;
+  --color-slate-400: #94A3B8;
+  --color-slate-500: #64748B;  /* muted */
+  --color-slate-600: #475569;  /* secondary text — AA */
+  --color-slate-700: #334155;
+  --color-slate-800: #1E293B;
+  --color-slate-900: #0F172A;  /* primary text — AAA */
+  --color-slate-950: #020617;
+
+  /* ─── Typographie ─────────────────────────────────────────────────────── */
+  --font-heading: var(--font-lexend), 'Lexend', system-ui, sans-serif;
+  --font-body:    var(--font-inter),  'Inter',  system-ui, sans-serif;
+  --font-mono:    var(--font-mono),   'JetBrains Mono', ui-monospace, monospace;
+
+  /* ─── Radius ──────────────────────────────────────────────────────────── */
+  --radius-xs:   4px;
+  --radius-sm:   6px;
+  --radius-md:   8px;
+  --radius-lg:   12px;
+  --radius-xl:   16px;
+  --radius-2xl:  24px;
+
+  /* ─── Espacement cohérent (4pt grid) ─────────────────────────────────── */
+  --spacing-1:  4px;
+  --spacing-2:  8px;
+  --spacing-3:  12px;
+  --spacing-4:  16px;
+  --spacing-6:  24px;
+  --spacing-8:  32px;
+  --spacing-12: 48px;
+  --spacing-16: 64px;
+  --spacing-24: 96px;
 }
 
-/* Force light mode for Anti-Pépins theme */
+/* ============================================================================
+   THÈMES — light par défaut, .dark en option
+   ============================================================================ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background:        #FFFFFF;
+  --foreground:        #0F172A;
+  --surface:           #FFFFFF;
+  --surface-raised:    #FFFFFF;
+  --surface-subtle:    #F8FAFC;
+  --surface-muted:     #F1F5F9;
+  --border:            #E2E8F0;
+  --border-strong:     #CBD5E1;
+  --text-primary:      #0F172A;
+  --text-secondary:    #475569;
+  --text-muted:        #64748B;
+  --focus-ring:        #2563EB;
+
+  /* Risk scale (réservée aux verdicts) */
+  --risk-safe-fg:        #065F46;
+  --risk-safe-bg:        #ECFDF5;
+  --risk-safe-border:    #A7F3D0;
+  --risk-low-fg:         #854D0E;
+  --risk-low-bg:         #FEFCE8;
+  --risk-low-border:     #FDE68A;
+  --risk-suspicious-fg:  #9A3412;
+  --risk-suspicious-bg:  #FFF7ED;
+  --risk-suspicious-border: #FDBA74;
+  --risk-danger-fg:      #991B1B;
+  --risk-danger-bg:      #FEF2F2;
+  --risk-danger-border:  #FCA5A5;
+  --risk-critical-fg:    #FEF2F2;  /* inversé : fond plein rouge */
+  --risk-critical-bg:    #7F1D1D;
+  --risk-critical-border: #991B1B;
+}
+
+.dark {
+  --background:        #0B1120;
+  --foreground:        #F8FAFC;
+  --surface:           #1E293B;
+  --surface-raised:    #273449;
+  --surface-subtle:    #0F172A;
+  --surface-muted:     #1E293B;
+  --border:            #334155;
+  --border-strong:     #475569;
+  --text-primary:      #F8FAFC;
+  --text-secondary:    #CBD5E1;
+  --text-muted:        #94A3B8;
+  --focus-ring:        #60A5FA;
+}
+
+/* ============================================================================
+   BASE
+   ============================================================================ */
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-body), 'DM Sans', Arial, sans-serif;
+  color: var(--text-primary);
+  font-family: var(--font-body);
   line-height: 1.65;
-  font-size: 1rem;
+  font-size: 17px;  /* 17px = confort senior, pas 16px */
+  font-feature-settings: "cv11", "ss01", "ss03";  /* Inter : 1, I, f */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading), 'Space Grotesk', Arial, sans-serif;
-  line-height: 1.25;
+  font-family: var(--font-heading);
+  line-height: 1.2;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+  font-weight: 600;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
+h1 { font-size: clamp(2.25rem, 1.8rem + 2vw, 3.5rem);  font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.25rem); }
+h3 { font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem); }
+h4 { font-size: 1.125rem; }
+
+p {
+  text-wrap: pretty;
+  max-width: 70ch;  /* limite la longueur de ligne */
+}
+
+a {
+  color: var(--color-brand-600);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--color-brand-700);
+}
+
+/* Focus visible global — WCAG 2.4.7 + 2.4.11 */
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Cibles tactiles minimales — WCAG 2.5.8 */
+@media (max-width: 768px) {
+  button, a, [role="button"] {
+    min-height: 44px;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+}
+
+/* ============================================================================
+   ANIMATIONS — respect de prefers-reduced-motion
+   ============================================================================ */
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scan {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes pulse-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.5); }
+  100% { box-shadow: 0 0 0 12px rgba(37, 99, 235, 0); }
+}
+
+/* Jauge de risque (components/ds/RiskGauge.tsx).
+   L'arc part vide et se remplit jusqu'à --risk-gauge-offset, posé en style
+   inline par le composant. Défini ici plutôt qu'en styled-jsx : le paquet
+   n'est pas installé, et l'importer fait boucler Turbopack au build. */
+@keyframes risk-gauge-fill {
+  from { stroke-dashoffset: var(--risk-gauge-circumference); }
+  to   { stroke-dashoffset: var(--risk-gauge-offset); }
+}
+
+.risk-gauge-arc {
+  animation: risk-gauge-fill 1.2s cubic-bezier(0.16, 1, 0.3, 1) var(--risk-gauge-delay, 0ms) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .risk-gauge-arc {
+    animation: none;
+    stroke-dashoffset: var(--risk-gauge-offset);
   }
 }
 
 .animate-fade-in {
   animation: fadeIn 0.4s ease-out;
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 1.5s ease-out infinite;
+}
+
+/* Scan line cyan — utilisation dans l'analyse IA */
+.scan-line {
+  position: relative;
+  overflow: hidden;
+}
+
+.scan-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.3), transparent);
+  animation: scan 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================================
+   UTILITAIRES — long reading & content density
+   ============================================================================ */
+
+.text-balance { text-wrap: balance; }
+.text-pretty  { text-wrap: pretty; }
+
+/* Longue lecture — limite à 70ch (WCAG 1.4.8) */
+.prose-narrow { max-width: 70ch; }
+
+/* Tabular numbers — montants, scores, statistiques */
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
+/* Visually hidden — accessible label sans affichage */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Scrollbar discrète (UX) */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--surface-subtle); }
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* Selection color */
+::selection {
+  background: var(--color-brand-200);
+  color: var(--color-brand-900);
 }

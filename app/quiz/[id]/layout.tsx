@@ -8,7 +8,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   return {
-    title: 'Quiz Anti-Escroquerie — Anti-Pépins',
+    title: 'Quiz Anti-arnaque — Anti-Pépins',
     description:
       'Répondez aux questions du quiz et apprenez à reconnaître les techniques d’escroquerie en ligne.',
     alternates: { canonical: `/quiz/${id}` },

@@ -3,6 +3,9 @@
 import React, { useEffect } from "react";
 import { useAppStore, selectNotification } from "../store";
 import { toast } from "react-hot-toast";
+import { AlertTriangle } from "lucide-react";
+
+const WARNING_ICON = <AlertTriangle className="h-5 w-5 text-amber-500" aria-hidden="true" />;
 
 interface NotificationProps {
   message: string;
@@ -29,7 +32,7 @@ const Notification: React.FC<NotificationProps> = ({
         toastId = toast(message, { duration });
         break;
       case "warning":
-        toastId = toast(message, { duration, icon: "⚠️" });
+        toastId = toast(message, { duration, icon: WARNING_ICON });
         break;
     }
 
@@ -63,7 +66,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
           toastId = toast(notification.message);
           break;
         case "warning":
-          toastId = toast(notification.message, { icon: "⚠️" });
+          toastId = toast(notification.message, { icon: WARNING_ICON });
           break;
       }
 

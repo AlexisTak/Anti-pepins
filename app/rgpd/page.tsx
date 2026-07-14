@@ -113,7 +113,7 @@ export default function RGPDPage(): React.JSX.Element {
           <RgpdSection title="2. Données personnelles collectées">
             <P>Nous collectons les catégories de données suivantes :</P>
             <Ul>
-              <li><strong>Signalements</strong> : titre, description, type d&apos;Escroquerie, date de l&apos;incident, montant perdu (optionnel), preuves fournies. Si publiés, les signalements sont anonymisés.</li>
+              <li><strong>Signalements</strong> : titre, description, type d&apos;arnaque, date de l&apos;incident, montant perdu (optionnel), preuves fournies. Si publiés, les signalements sont anonymisés.</li>
               <li><strong>Données de contact</strong> (optionnel) : adresse email, si vous souhaitez un suivi de votre signalement.</li>
               <li><strong>Témoignages</strong> : récit d&apos;expérience, prénom, email (optionnel), statut de modération. Avant publication, tous les témoignages sont approuvés par l&apos;équipe de modération.</li>
               <li><strong>Formulaire de contact</strong> : nom, email, sujet et message.</li>
@@ -139,7 +139,7 @@ export default function RGPDPage(): React.JSX.Element {
                 <tbody>
                   <tr className="border-b border-slate-100">
                     <td className="px-4 py-3">Traitement et modération des signalements</td>
-                    <td className="px-4 py-3">Intérêt légitime (lutte contre les Escroqueries, protection du public)</td>
+                    <td className="px-4 py-3">Intérêt légitime (lutte contre les arnaques, protection du public)</td>
                   </tr>
                   <tr className="border-b border-slate-100">
                     <td className="px-4 py-3">Réponse aux demandes via le formulaire de contact</td>
@@ -252,7 +252,7 @@ export default function RGPDPage(): React.JSX.Element {
                   <tr className="border-b border-slate-100">
                     <td className="px-4 py-3">Signalements approuvés (anonymisés)</td>
                     <td className="px-4 py-3">5 ans, renouvelable</td>
-                    <td className="px-4 py-3">Intérêt public (prévention des Escroqueries récurrentes)</td>
+                    <td className="px-4 py-3">Intérêt public (prévention des arnaques récurrentes)</td>
                   </tr>
                   <tr className="border-b border-slate-100">
                     <td className="px-4 py-3">Signalements rejetés</td>
@@ -480,7 +480,7 @@ export default function RGPDPage(): React.JSX.Element {
               Anti Pepins fonctionne avec une équipe de modérateurs bénévoles qui :
             </P>
             <Ul>
-              <li>Examinent et valident les signalements d&apos;Escroqueries avant publication.</li>
+              <li>Examinent et valident les signalements d&apos;arnaques avant publication.</li>
               <li>Modèrent les témoignages avant publication.</li>
               <li>Répondent aux demandes reçues via le formulaire de contact.</li>
               <li>Gèrent les listes de prévention (listes blanches et noires).</li>

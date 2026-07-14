@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { z } from 'zod';
+import { AlertTriangle, CheckCircle2, Send } from 'lucide-react';
 import { Button, Input, TextArea, Select } from '@/components/ui';
 import { CloudflareTurnstile } from '@/components/CloudflareTurnstile';
 
@@ -20,7 +21,7 @@ type FieldErrors = Partial<Record<
 
 const ClientSchema = z.object({
   email:        z.union([z.string().email(), z.literal('')]).optional(),
-  scamType:     z.string().min(1, 'Veuillez sélectionner un type d\'Escroquerie'),
+  scamType:     z.string().min(1, 'Veuillez sélectionner un type d\'arnaque'),
   incidentDate: z.string().min(1, 'La date est requise').refine(
     (v) => {
       const d = new Date(v);
@@ -34,15 +35,15 @@ const ClientSchema = z.object({
 // ─── Options ──────────────────────────────────────────────────────────────────
 
 const SCAM_TYPE_OPTIONS = [
-  { value: '',              label: 'Sélectionnez le type d\'Escroquerie *' },
+  { value: '',              label: 'Sélectionnez le type d\'arnaque *' },
   { value: 'phishing',     label: 'Hameçonnage (Phishing)' },
-  { value: 'romance',      label: 'Escroquerie sentimentale' },
+  { value: 'romance',      label: 'Arnaque sentimentale' },
   { value: 'fake-shop',    label: 'Faux site e-commerce' },
-  { value: 'investment',   label: 'Escroquerie à l\'investissement' },
+  { value: 'investment',   label: 'Arnaque à l\'investissement' },
   { value: 'tech-support', label: 'Faux support technique' },
   { value: 'sms-livraison',label: 'SMS de livraison' },
   { value: 'lottery',      label: 'Loterie / Gain frauduleux' },
-  { value: 'fake-job',     label: 'Escroquerie à l\'emploi' },
+  { value: 'fake-job',     label: 'Arnaque à l\'emploi' },
   { value: 'identity',     label: 'Usurpation d\'identité' },
   { value: 'harassment',   label: 'Harcèlement' },
   { value: 'autre',        label: 'Autre' },
@@ -135,23 +136,33 @@ export function TemoignageForm({ onSuccess }: TemoignageFormProps): React.JSX.El
   }
 
   return (
-    <div id="temoignage-form" className="bg-white border-2 border-slate-900 shadow-[4px_4px_0_0_#171717] p-6 sm:p-8">
+    <div id="temoignage-form" className="rounded-2xl border-2 border-slate-200 bg-white p-6 sm:p-8">
       <h2 className="text-2xl font-bold text-slate-900 mb-2">Partager votre témoignage</h2>
       <p className="text-slate-600 mb-6">
-        Votre expérience peut aider d&apos;autres personnes à éviter cette Escroquerie.
+        Votre expérience peut aider d&apos;autres personnes à éviter cette arnaque.
         Tous les champs sont obligatoires.
       </p>
 
       {globalError && (
-        <div className="mb-6 p-4 bg-red-50 border border-red-200" role="alert" aria-live="assertive">
-          <p className="text-sm font-semibold text-red-800">⚠️ {globalError}</p>
+        <div
+          className="mb-6 flex items-start gap-3 rounded-lg border-l-4 border-red-400 bg-red-50 p-4"
+          role="alert"
+          aria-live="assertive"
+        >
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" aria-hidden="true" />
+          <p className="text-sm font-semibold text-red-900">{globalError}</p>
         </div>
       )}
 
       {success && (
-        <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200" role="status" aria-live="polite">
-          <p className="text-sm font-semibold text-emerald-800">
-            ✅ Témoignage enregistré avec succès ! Il sera publié après modération.
+        <div
+          className="mb-6 flex items-start gap-3 rounded-lg border-l-4 border-emerald-400 bg-emerald-50 p-4"
+          role="status"
+          aria-live="polite"
+        >
+          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
+          <p className="text-sm font-semibold text-emerald-900">
+            Témoignage enregistré. Il sera publié après modération.
           </p>
         </div>
       )}
@@ -176,10 +187,10 @@ export function TemoignageForm({ onSuccess }: TemoignageFormProps): React.JSX.El
           <p className="text-xs text-slate-500 mt-1">Votre email ne sera pas publié avec votre témoignage</p>
         </div>
 
-        {/* Type d'Escroquerie */}
+        {/* Type d'arnaque */}
         <div>
           <label htmlFor="temoignage-scam-type" className="block text-sm font-semibold text-slate-700 mb-2">
-            Type d&apos;Escroquerie *
+            Type d&apos;arnaque *
           </label>
           <Select
             id="temoignage-scam-type"
@@ -222,7 +233,7 @@ export function TemoignageForm({ onSuccess }: TemoignageFormProps): React.JSX.El
             value={content}
             onChange={setContent}
             rows={8}
-            placeholder="Décrivez ce qui s'est passé : comment avez-vous été contacté(e), ce qui vous a mis la puce à l'oreille, comment l'Escroquerie a été découverte..."
+            placeholder="Décrivez ce qui s'est passé : comment avez-vous été contacté(e), ce qui vous a mis la puce à l'oreille, comment l'arnaque a été découverte..."
             aria-describedby="content-counter"
             required
           />
@@ -256,7 +267,14 @@ export function TemoignageForm({ onSuccess }: TemoignageFormProps): React.JSX.El
 
         <div className="flex flex-col sm:flex-row gap-4 pt-4">
           <Button type="submit" variant="primary" size="lg" isLoading={isSubmitting} disabled={isSubmitting}>
-            {isSubmitting ? 'Envoi en cours...' : '📤 Envoyer mon témoignage'}
+            {isSubmitting ? (
+              'Envoi en cours…'
+            ) : (
+              <>
+                <Send className="h-4 w-4" aria-hidden="true" />
+                Envoyer mon témoignage
+              </>
+            )}
           </Button>
         </div>
 

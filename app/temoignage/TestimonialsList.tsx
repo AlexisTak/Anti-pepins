@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui';
 
 interface Testimonial {
@@ -12,7 +13,6 @@ interface Testimonial {
   readonly date: string;
   readonly content: string;
   readonly outcome: string;
-  readonly avatar: string;
 }
 
 interface TestimonialsListProps {
@@ -20,18 +20,31 @@ interface TestimonialsListProps {
 }
 
 const SCAM_TYPE_COLORS: Record<string, string> = {
-  Phishing: 'bg-blue-100 text-blue-800 border-blue-200',
-  'Escroquerie sentimentale': 'bg-pink-100 text-pink-800 border-pink-200',
-  'Faux site e-commerce': 'bg-primary-100 text-primary-800 border-primary-200',
-  Investissement: 'bg-amber-100 text-amber-800 border-amber-200',
-  'Faux support technique': 'bg-red-100 text-red-800 border-red-200',
-  'SMS de livraison': 'bg-orange-100 text-orange-800 border-orange-200',
-  Loterie: 'bg-yellow-100 text-yellow-800 border-yellow-200',
-  Emploi: 'bg-green-100 text-green-800 border-green-200',
-  'Usurpation identite': 'bg-indigo-100 text-indigo-800 border-indigo-200',
+  Phishing:                'bg-blue-100 text-blue-800 border-blue-200',
+  'Arnaque sentimentale': 'bg-pink-100 text-pink-800 border-pink-200',
+  'Faux site e-commerce':  'bg-cyan-100 text-cyan-800 border-cyan-200',
+  Investissement:          'bg-amber-100 text-amber-800 border-amber-200',
+  'Faux support technique':'bg-red-100 text-red-800 border-red-200',
+  'SMS de livraison':      'bg-orange-100 text-orange-800 border-orange-200',
+  Loterie:                 'bg-yellow-100 text-yellow-800 border-yellow-200',
+  Emploi:                  'bg-emerald-100 text-emerald-800 border-emerald-200',
+  'Usurpation identite':   'bg-indigo-100 text-indigo-800 border-indigo-200',
 };
 
+const AVATAR_COLORS = [
+  'bg-brand-100 text-brand-700',
+  'bg-cyan-100 text-cyan-700',
+  'bg-violet-100 text-violet-700',
+  'bg-emerald-100 text-emerald-700',
+  'bg-amber-100 text-amber-700',
+  'bg-rose-100 text-rose-700',
+];
+
 const PAGE_SIZE = 4;
+
+function avatarColor(seed: number): string {
+  return AVATAR_COLORS[seed % AVATAR_COLORS.length] ?? AVATAR_COLORS[0]!;
+}
 
 function TestimonialCard({ testimonial }: Readonly<{ testimonial: Testimonial }>) {
   const formattedDate = new Date(testimonial.date).toLocaleDateString('fr-FR', {
@@ -40,30 +53,40 @@ function TestimonialCard({ testimonial }: Readonly<{ testimonial: Testimonial }>
     year: 'numeric',
   });
 
+  const initials = testimonial.name
+    .split(' ')
+    .map((part) => part.charAt(0))
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
-    <article className="bg-white border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+    <article className="rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
       <div className="p-6 sm:p-8">
-        <div className="flex items-start gap-4 mb-4">
-          <div className="text-4xl shrink-0" aria-hidden="true">
-            {testimonial.avatar}
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-2 mb-1">
+        <div className="mb-4 flex items-start gap-4">
+          <span
+            aria-hidden="true"
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-base font-bold ${avatarColor(testimonial.id)}`}
+          >
+            {initials}
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="mb-1 flex flex-wrap items-center gap-2">
               <h3 className="text-lg font-bold text-slate-900">
                 {testimonial.name}, {testimonial.age} ans
               </h3>
-              <span className="text-slate-400">•</span>
+              <span className="text-slate-300" aria-hidden="true">•</span>
               <span className="text-sm text-slate-500">{testimonial.city}</span>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span
-                className={`inline-flex items-center px-2.5 py-0.5 text-xs font-semibold border ${
-                  SCAM_TYPE_COLORS[testimonial.scamType] ?? 'bg-slate-100 text-slate-800 border-slate-200'
+                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                  SCAM_TYPE_COLORS[testimonial.scamType] ?? 'border-slate-200 bg-slate-100 text-slate-800'
                 }`}
               >
                 {testimonial.scamType}
               </span>
-              <span className="text-slate-400">•</span>
+              <span className="text-slate-300" aria-hidden="true">•</span>
               <time dateTime={testimonial.date} className="text-slate-500">
                 {formattedDate}
               </time>
@@ -71,13 +94,16 @@ function TestimonialCard({ testimonial }: Readonly<{ testimonial: Testimonial }>
           </div>
         </div>
 
-        <blockquote className="text-slate-700 leading-relaxed mb-4">
+        <blockquote className="mb-4 leading-relaxed text-slate-700">
           {testimonial.content}
         </blockquote>
 
-        <div className="bg-emerald-50 border border-emerald-100 p-4">
-          <p className="text-sm font-semibold text-emerald-800 mb-1">💡 Issue</p>
-          <p className="text-sm text-emerald-700 leading-relaxed">{testimonial.outcome}</p>
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+          <p className="mb-1 flex items-center gap-1.5 text-sm font-semibold text-emerald-800">
+            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+            Issue
+          </p>
+          <p className="text-sm leading-relaxed text-emerald-700">{testimonial.outcome}</p>
         </div>
       </div>
     </article>
@@ -100,15 +126,18 @@ export function TestimonialsList({ testimonials }: TestimonialsListProps): React
         Page {currentPage} sur {totalPages}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         {visibleTestimonials.map((testimonial) => (
           <TestimonialCard key={testimonial.id} testimonial={testimonial} />
         ))}
       </div>
 
-      {totalPages > 1 && (
-        <nav className="mt-10 flex flex-col items-center gap-4" aria-label="Pagination des témoignages">
-          <p className="text-sm text-slate-600 text-center">
+      {totalPages > 1 ? (
+        <nav
+          className="mt-10 flex flex-col items-center gap-4"
+          aria-label="Pagination des témoignages"
+        >
+          <p className="text-center text-sm text-slate-600">
             Affichage de {startIndex + 1} à {Math.min(startIndex + PAGE_SIZE, testimonials.length)} sur {testimonials.length} témoignages
           </p>
 
@@ -153,7 +182,7 @@ export function TestimonialsList({ testimonials }: TestimonialsListProps): React
             </Button>
           </div>
         </nav>
-      )}
+      ) : null}
     </div>
   );
 }

@@ -1,6 +1,21 @@
 'use client';
 
 import { useState } from 'react';
+import {
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  FileText,
+  Lock,
+  Paperclip,
+  PartyPopper,
+  Search,
+  Send,
+  ShieldAlert,
+  ShieldCheck,
+  Siren,
+  type LucideIcon,
+} from 'lucide-react';
 import { MainLayout, SectionHeader } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
 import ScamTypesSection from '@/components/ScamTypesSection';
@@ -17,12 +32,19 @@ interface FormData {
   needHelp:     boolean;
 }
 
-const STEPS = [
-  { step: '1', title: "Décrivez l'Escroquerie",       description: "Expliquez en détail comment l'Escroquerie s'est produite, les messages reçus et les méthodes utilisées.", icon: '📝' },
-  { step: '2', title: 'Joignez les preuves',       description: "Ajoutez des captures d'écran, emails, messages ou tout autre élément pertinent.",                    icon: '📎' },
-  { step: '3', title: 'Soumettez votre signalement', description: 'Notre équipe analysera votre cas et vous répondra dans les plus brefs délais.',                    icon: '📤' },
-  { step: '4', title: 'Suivi et actions',           description: 'Vous recevrez un retour sur votre signalement et les actions entreprises.',                         icon: '🔍' },
-] as const;
+interface ReportStep {
+  step: string;
+  title: string;
+  description: string;
+  icon: LucideIcon;
+}
+
+const STEPS: readonly ReportStep[] = [
+  { step: '1', title: 'Décrivez l\'arnaque',        description: 'Expliquez en détail comment l\'arnaque s\'est produite, les messages reçus et les méthodes utilisées.', icon: FileText },
+  { step: '2', title: 'Joignez les preuves',        description: 'Ajoutez des captures d\'écran, emails, messages ou tout autre élément pertinent.',                    icon: Paperclip },
+  { step: '3', title: 'Soumettez votre signalement', description: 'Notre équipe analysera votre cas et vous répondra dans les plus brefs délais.',                    icon: Send },
+  { step: '4', title: 'Suivi et actions',          description: 'Vous recevrez un retour sur votre signalement et les actions entreprises.',                         icon: Search },
+];
 
 const INITIAL_FORM: FormData = {
   scamType:     '',
@@ -33,6 +55,12 @@ const INITIAL_FORM: FormData = {
   receiveCopy:  false,
   needHelp:     false,
 };
+
+const TRUST_BULLETS: ReadonlyArray<{ label: string; emphasis: string; tail: string }> = [
+  { label: '100% anonyme',   emphasis: 'pas d\'inscription, pas d\'e-mail requis', tail: '' },
+  { label: '3 minutes',      emphasis: 'suffisent pour remplir le formulaire',     tail: '' },
+  { label: 'Détection auto', emphasis: 'Chaque signalement', tail: ' améliore notre détection automatique' },
+];
 
 export default function ReportClient(): React.JSX.Element {
   const [formData,     setFormData]     = useState<FormData>(INITIAL_FORM);
@@ -59,7 +87,7 @@ export default function ReportClient(): React.JSX.Element {
 
     if (!formData.scamType) {
       setSubmitStatus('error');
-      setErrorMessage("Veuillez sélectionner un type d'Escroquerie.");
+      setErrorMessage("Veuillez sélectionner un type d'arnaque.");
       setIsSubmitting(false);
       return;
     }
@@ -88,9 +116,9 @@ export default function ReportClient(): React.JSX.Element {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify({
-        ...formData,
-        turnstileToken,
-      }),
+          ...formData,
+          turnstileToken,
+        }),
       });
 
       const data = await response.json();
@@ -104,7 +132,6 @@ export default function ReportClient(): React.JSX.Element {
 
       setSubmitStatus('success');
       setFormData(INITIAL_FORM);
-
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       setSubmitStatus('error');
@@ -116,31 +143,30 @@ export default function ReportClient(): React.JSX.Element {
 
   return (
     <MainLayout>
-      <section className="bg-emerald-50 py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      {/* Hero */}
+      <section className="bg-brand-50 py-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
             <div>
-              <h1 className="text-4xl lg:text-5xl font-bold text-slate-900 mb-4">
+              <h1 className="mb-4 text-4xl font-bold text-slate-900 lg:text-5xl">
                 Signaler une arnaque
               </h1>
-              <p className="text-lg text-slate-700 mb-3 leading-relaxed">
+              <p className="mb-3 text-lg leading-relaxed text-slate-700">
                 Votre signalement aide des milliers de personnes à éviter la même arnaque.
               </p>
-              <ul className="text-sm text-slate-600 space-y-1 mb-6">
-                <li className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                  <strong>100 % anonyme</strong> — pas d&apos;inscription, pas d&apos;e-mail requis
-                </li>
-                <li className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                  <strong>3 minutes</strong> suffisent pour remplir le formulaire
-                </li>
-                <li className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                  Chaque signalement <strong>améliore notre détection automatique</strong>
-                </li>
+              <ul className="mb-6 space-y-2 text-sm text-slate-600">
+                {TRUST_BULLETS.map((b) => (
+                  <li key={b.label} className="flex items-center gap-2">
+                    <Check className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+                    <span>
+                      <strong>{b.emphasis || b.label}</strong>
+                      {b.tail}
+                      {b.label !== 'Détection auto' ? ` — ${b.label}` : ''}
+                    </span>
+                  </li>
+                ))}
               </ul>
-              <div className="flex flex-col sm:flex-row gap-4">
+              <div className="flex flex-col gap-4 sm:flex-row">
                 <LinkButton href="#report-form" variant="primary" size="lg">
                   Remplir le formulaire
                 </LinkButton>
@@ -151,11 +177,22 @@ export default function ReportClient(): React.JSX.Element {
             </div>
             <div className="flex justify-center">
               <div className="relative">
-                <div className="absolute inset-0 bg-emerald-200 rounded-full blur-xl opacity-50 animate-pulse" />
-                <div className="relative bg-white rounded-full p-8 shadow-2xl border-4 border-emerald-300 text-center">
-                  <div className="text-8xl mb-4">🚨</div>
-                  <div className="text-3xl font-bold text-emerald-600 mb-2">Signalement</div>
-                  <div className="text-sm text-slate-600">Anonyme &amp; Sécurisé</div>
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-full bg-brand-200 opacity-50 blur-2xl"
+                />
+                <div className="relative rounded-full border-2 border-brand-200 bg-white p-8 text-center shadow-xl">
+                  <span
+                    aria-hidden="true"
+                    className="mb-4 inline-flex h-20 w-20 items-center justify-center rounded-full bg-brand-100 text-brand-700"
+                  >
+                    <Siren className="h-10 w-10" />
+                  </span>
+                  <div className="mb-1 text-2xl font-bold text-brand-600">Signalement</div>
+                  <div className="flex items-center justify-center gap-1.5 text-sm text-slate-600">
+                    <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                    Anonyme &amp; sécurisé
+                  </div>
                 </div>
               </div>
             </div>
@@ -165,34 +202,46 @@ export default function ReportClient(): React.JSX.Element {
 
       <ScamTypesSection />
 
-      <section id="report-form" className="py-12 bg-slate-50">
+      <section id="report-form" className="bg-slate-50 py-12">
         <SectionHeader
           title="Formulaire de signalement"
           subtitle="Remplissez ce formulaire pour nous aider à comprendre votre situation"
         />
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-lg">
-
-            <p className="text-center text-slate-500 text-sm mb-6 bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-3">
-              🔒 <strong>Anonymat garanti</strong> — Aucune donnée personnelle n&apos;est requise. Nous ne collectons pas votre adresse IP.
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+          <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
+            <p className="mb-6 flex items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-center text-sm text-slate-700">
+              <Lock className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+              <span>
+                <strong className="text-emerald-900">Anonymat garanti</strong> — aucune
+                donnée personnelle n&apos;est requise. Nous ne collectons pas votre adresse IP.
+              </span>
             </p>
 
-            {submitStatus === 'success' && (
-              <div role="alert" className="mb-6 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-md">
-                ✅ Votre signalement a été envoyé avec succès ! Nous l&apos;analyserons dans les plus brefs délais.
+            {submitStatus === 'success' ? (
+              <div
+                role="alert"
+                className="mb-6 flex items-start gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-800"
+              >
+                <PartyPopper className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span>
+                  Votre signalement a été envoyé avec succès. Nous l&apos;analyserons dans les plus brefs délais.
+                </span>
               </div>
-            )}
-            {submitStatus === 'error' && (
-              <div role="alert" className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md">
-                ❌ {errorMessage}
+            ) : null}
+            {submitStatus === 'error' ? (
+              <div
+                role="alert"
+                className="mb-6 flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-red-800"
+              >
+                <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span>{errorMessage}</span>
               </div>
-            )}
+            ) : null}
 
             <form onSubmit={handleSubmit} noValidate className="space-y-6">
-
               <div>
-                <label htmlFor="scamType" className="block text-sm font-semibold text-slate-700 mb-2">
-                  Type d&apos;Escroquerie <span className="text-red-500">*</span>
+                <label htmlFor="scamType" className="mb-2 block text-sm font-semibold text-slate-700">
+                  Type d&apos;arnaque <span className="text-red-500">*</span>
                 </label>
                 <select
                   id="scamType"
@@ -200,9 +249,9 @@ export default function ReportClient(): React.JSX.Element {
                   required
                   value={formData.scamType}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white text-slate-900 hover:border-slate-400 transition-colors cursor-pointer"
+                  className="w-full cursor-pointer rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 transition-colors hover:border-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500"
                 >
-                  <option value="">Sélectionnez le type d&apos;Escroquerie</option>
+                  <option value="">Sélectionnez le type d&apos;arnaque</option>
                   {reportTypes.map((type) => (
                     <option key={type.id} value={type.id}>{type.title}</option>
                   ))}
@@ -210,7 +259,7 @@ export default function ReportClient(): React.JSX.Element {
               </div>
 
               <div>
-                <label htmlFor="incidentDate" className="block text-sm font-semibold text-slate-700 mb-2">
+                <label htmlFor="incidentDate" className="mb-2 block text-sm font-semibold text-slate-700">
                   Date de l&apos;incident <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -221,12 +270,12 @@ export default function ReportClient(): React.JSX.Element {
                   max={new Date().toISOString().split('T')[0]}
                   value={formData.incidentDate}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-slate-900 hover:border-slate-400 transition-colors cursor-pointer"
+                  className="w-full cursor-pointer rounded-lg border border-slate-300 px-4 py-3 text-slate-900 transition-colors hover:border-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500"
                 />
               </div>
 
               <div>
-                <label htmlFor="description" className="block text-sm font-semibold text-slate-700 mb-2">
+                <label htmlFor="description" className="mb-2 block text-sm font-semibold text-slate-700">
                   Description détaillée <span className="text-red-500">*</span>
                 </label>
                 <textarea
@@ -238,19 +287,19 @@ export default function ReportClient(): React.JSX.Element {
                   placeholder="Décrivez ce qui s'est passé, comment vous avez été contacté, ce qui vous a été demandé…"
                   value={formData.description}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 resize-none text-slate-900 hover:border-slate-400 transition-colors"
+                  className="w-full resize-none rounded-lg border border-slate-300 px-4 py-3 text-slate-900 transition-colors hover:border-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500"
                 />
-                <p className="text-xs text-slate-400 mt-1 text-right">
+                <p className="mt-1 text-right text-xs text-slate-400">
                   {formData.description.trim().length} / 20 min.
                 </p>
               </div>
 
               <div>
-                <label htmlFor="amount" className="block text-sm font-semibold text-slate-700 mb-2">
+                <label htmlFor="amount" className="mb-2 block text-sm font-semibold text-slate-700">
                   Montant perdu (si applicable)
                 </label>
                 <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none">€</span>
+                  <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-slate-500">€</span>
                   <input
                     id="amount"
                     name="amount"
@@ -260,14 +309,14 @@ export default function ReportClient(): React.JSX.Element {
                     placeholder="0"
                     value={formData.amount}
                     onChange={handleChange}
-                    className="w-full pl-8 pr-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-slate-900 hover:border-slate-400 transition-colors"
+                    className="w-full rounded-lg border border-slate-300 px-4 py-3 pl-8 pr-4 text-slate-900 transition-colors hover:border-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500"
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="contactEmail" className="block text-sm font-semibold text-slate-700 mb-2">
-                  Email de contact <span className="text-slate-400 font-normal">(optionnel)</span>
+                <label htmlFor="contactEmail" className="mb-2 block text-sm font-semibold text-slate-700">
+                  Email de contact <span className="font-normal text-slate-400">(optionnel)</span>
                 </label>
                 <input
                   id="contactEmail"
@@ -277,20 +326,20 @@ export default function ReportClient(): React.JSX.Element {
                   placeholder="votre@email.com"
                   value={formData.contactEmail}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-slate-900 hover:border-slate-400 transition-colors"
+                  className="w-full rounded-lg border border-slate-300 px-4 py-3 text-slate-900 transition-colors hover:border-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500"
                 />
-                <p className="text-xs text-slate-500 mt-1">Pour recevoir un suivi de votre signalement</p>
+                <p className="mt-1 text-xs text-slate-500">Pour recevoir un suivi de votre signalement.</p>
               </div>
 
-              <div className="bg-slate-50 rounded-lg p-4 space-y-4 border border-slate-100">
-                <label htmlFor="receiveCopy" className="flex items-center gap-3 cursor-pointer">
+              <div className="space-y-4 rounded-lg border border-slate-100 bg-slate-50 p-4">
+                <label htmlFor="receiveCopy" className="flex cursor-pointer items-center gap-3">
                   <input
                     id="receiveCopy"
                     name="receiveCopy"
                     type="checkbox"
                     checked={formData.receiveCopy}
                     onChange={handleChange}
-                    className="w-5 h-5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                    className="h-5 w-5 cursor-pointer rounded border-slate-300 text-brand-600 focus:ring-brand-500"
                   />
                   <span className="text-sm font-medium text-slate-700">
                     Recevoir une copie de confirmation par email
@@ -298,20 +347,22 @@ export default function ReportClient(): React.JSX.Element {
                 </label>
 
                 <div>
-                  <label htmlFor="needHelp" className="flex items-center gap-3 cursor-pointer">
+                  <label htmlFor="needHelp" className="flex cursor-pointer items-center gap-3">
                     <input
                       id="needHelp"
                       name="needHelp"
                       type="checkbox"
                       checked={formData.needHelp}
                       onChange={handleChange}
-                      className="w-5 h-5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                      className="h-5 w-5 cursor-pointer rounded border-slate-300 text-brand-600 focus:ring-brand-500"
                     />
                     <span className="text-sm font-medium text-slate-700">
                       Je souhaite recevoir de l&apos;aide et un accompagnement
                     </span>
                   </label>
-                  <p className="text-xs text-slate-500 mt-1 ml-8">Notre équipe vous contactera pour vous guider</p>
+                  <p className="ml-8 mt-1 text-xs text-slate-500">
+                    Notre équipe vous contactera pour vous guider.
+                  </p>
                 </div>
               </div>
 
@@ -320,68 +371,113 @@ export default function ReportClient(): React.JSX.Element {
                   onSuccess={(token) => setTurnstileToken(token)}
                   onExpire={() => setTurnstileToken('')}
                 />
-                {errorMessage && errorMessage.includes('captcha') && (
-                  <p className="text-sm text-red-600">{errorMessage}</p>
-                )}
+                {errorMessage && errorMessage.includes('captcha') ? (
+                  <p className="flex items-center gap-1.5 text-sm text-red-600">
+                    <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+                    {errorMessage}
+                  </p>
+                ) : null}
               </div>
 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-emerald-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-emerald-700 active:bg-emerald-800 transition-all duration-200 focus:ring-4 focus:ring-emerald-300 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-6 py-3 font-bold text-white shadow-lg transition-all hover:bg-brand-700 hover:shadow-xl focus:ring-4 focus:ring-brand-300 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isSubmitting ? 'Envoi en cours…' : 'Envoyer mon signalement'}
+                {isSubmitting ? (
+                  <>
+                    <LoaderIcon />
+                    Envoi en cours…
+                  </>
+                ) : (
+                  <>
+                    <Send className="h-4 w-4" aria-hidden="true" />
+                    Envoyer mon signalement
+                  </>
+                )}
               </button>
             </form>
           </div>
         </div>
       </section>
 
-      <section className="py-12 bg-white">
+      <section className="bg-white py-12">
         <SectionHeader
           title="Comment fonctionne le signalement ?"
           subtitle="Un processus simple et sécurisé en 4 étapes"
         />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {STEPS.map((step) => (
-              <div
-                key={step.step}
-                className="bg-slate-50 rounded-xl p-6 border border-slate-200 hover:shadow-lg hover:border-emerald-300 transition-all duration-300 hover:-translate-y-1"
-              >
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 bg-emerald-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg">
-                    {step.step}
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map((step) => {
+              const Icon = step.icon;
+              return (
+                <div
+                  key={step.step}
+                  className="rounded-xl border border-slate-200 bg-slate-50 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-brand-300 hover:shadow-lg"
+                >
+                  <div className="mb-4 flex items-center justify-between">
+                    <span
+                      aria-hidden="true"
+                      className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-600 text-lg font-bold text-white shadow-lg"
+                    >
+                      {step.step}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-100 text-brand-700"
+                    >
+                      <Icon className="h-5 w-5" />
+                    </span>
                   </div>
-                  <div className="text-3xl">{step.icon}</div>
+                  <h3 className="mb-2 font-bold text-slate-900">{step.title}</h3>
+                  <p className="text-sm leading-relaxed text-slate-600">{step.description}</p>
                 </div>
-                <h3 className="font-bold text-slate-900 mb-2">{step.title}</h3>
-                <p className="text-slate-600 text-sm leading-relaxed">{step.description}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
 
-      <section className="py-12 bg-emerald-600">
-        <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl lg:text-4xl font-bold text-white mb-4">
-            Ensemble, luttons contre les Escroqueries
+      <section className="bg-brand-600 py-12">
+        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+          <ShieldCheck className="mx-auto mb-4 h-10 w-10 text-brand-100" aria-hidden="true" />
+          <h2 className="mb-4 text-3xl font-bold text-white lg:text-4xl">
+            Ensemble, luttons contre les arnaques
           </h2>
-          <p className="text-lg text-white/90 mb-8 leading-relaxed">
+          <p className="mb-8 text-lg leading-relaxed text-brand-100">
             Chaque signalement compte. En partageant votre expérience, vous aidez
             à protéger des milliers de personnes et à rendre internet plus sûr.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <LinkButton href="/analyze" variant="secondary" size="lg" className="bg-white text-emerald-600 hover:bg-emerald-50">
-              🔍 Analyser un message suspect
+          <div className="flex flex-col justify-center gap-4 sm:flex-row">
+            <LinkButton
+              href="/analyze"
+              variant="secondary"
+              size="lg"
+              className="bg-white text-brand-600 hover:bg-brand-50"
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
+              Analyser un message suspect
             </LinkButton>
-            <LinkButton href="/faq" variant="outline" size="lg" className="border-2 border-white text-white hover:bg-white hover:text-emerald-600">
+            <LinkButton
+              href="/faq"
+              variant="outline"
+              size="lg"
+              className="border-2 border-white text-white hover:bg-white hover:text-brand-600"
+            >
               Consulter la FAQ
             </LinkButton>
           </div>
         </div>
       </section>
     </MainLayout>
+  );
+}
+
+function LoaderIcon(): React.JSX.Element {
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+    />
   );
 }

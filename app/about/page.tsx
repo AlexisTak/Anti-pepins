@@ -1,225 +1,262 @@
 import type { Metadata } from 'next';
-import { MainLayout, SectionHeader } from '@/components/layout';
+import Script from 'next/script';
+import {
+  Bird,
+  Eye,
+  GraduationCap,
+  HandHeart,
+  Lock,
+  Rocket,
+  TrendingUp,
+  Shield,
+  Globe2,
+  Users,
+  Megaphone,
+  ScanSearch,
+  Mail,
+  type LucideIcon,
+} from 'lucide-react';
+import { MainLayout, SectionHeader, StatsSection } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
 import { Timeline, HelpBox } from '@/components/FormComponents';
-import Script from 'next/script';
 
 interface Value {
   readonly title: string;
   readonly description: string;
-  readonly icon: string;
+  readonly icon: LucideIcon;
 }
 
 const VALUES: readonly Value[] = [
-  { title: 'Transparence', description: 'Nous croyons en une information claire et accessible pour tous.', icon: '👁️' },
-  { title: 'Solidarité',   description: "Chaque signalement contribue à protéger d'autres personnes.", icon: '🤝' },
-  { title: 'Expertise',    description: 'Notre équipe combine expérience professionnelle et passion.', icon: '🎓' },
-  { title: 'Indépendance', description: 'Nous ne recevons aucun financement extérieur.', icon: '🦅' },
+  { title: 'Transparence', description: 'Notre méthode, nos sources, nos règles : tout est public.',           icon: Eye },
+  { title: 'Solidarité',   description: "Chaque signalement rend la communauté un peu plus forte.",         icon: HandHeart },
+  { title: 'Expertise',    description: "Notre équipe combine sécurité informatique, droit et pédagogie.",  icon: GraduationCap },
+  { title: 'Indépendance', description: 'Aucun investisseur, aucun publicitaire. Juste des dons.',          icon: Bird },
 ] as const;
 
 export const metadata: Metadata = {
-  title:       'À propos - Anti Pepins',
-  description: 'Une équipe passionnée qui lutte contre les Escroqueries en ligne pour protéger chaque membre de notre communauté.',
-  keywords: ['à propos anti Escroquerie', 'collectif anti Escroquerie', 'association anti Escroquerie', 'équipe anti Escroquerie', 'mission anti Escroquerie'],
+  title: 'À propos — Anti-Pépins',
+  description:
+    "Qui sommes-nous, comment fonctionne Anti-Pépins, et pourquoi ce projet reste 100% indépendant. Association loi 1901.",
   openGraph: {
-    title: 'À propos - Anti Pepins',
-    description: 'Une équipe passionnée qui lutte contre les Escroqueries en ligne pour protéger chaque membre de notre communauté.',
+    title: 'À propos — Anti-Pépins',
+    description: "Anti-Pépins, association loi 1901, protège les internautes des arnaques en ligne.",
     type: 'website',
     url: 'https://anti-pepins.biscuits-ia.com/about',
-    images: [{
-      url: 'https://anti-pepins.biscuits-ia.com/logo.webp',
-      width: 1200,
-      height: 630,
-      alt: 'À propos Anti Pepins - Collectif contre les Escroqueries',
-    }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'À propos - Anti Pepins',
-    description: 'Une équipe passionnée qui lutte contre les Escroqueries en ligne pour protéger chaque membre de notre communauté.',
-    images: ['https://anti-pepins.biscuits-ia.com/logo.webp'],
+    images: [
+      {
+        url: 'https://anti-pepins.biscuits-ia.com/logo.webp',
+        width: 1200,
+        height: 630,
+        alt: 'Logo Anti-Pépins',
+      },
+    ],
   },
   alternates: {
     canonical: 'https://anti-pepins.biscuits-ia.com/about',
-    languages: {
-      'fr-FR': 'https://anti-pepins.biscuits-ia.com/about',
-      'fr': 'https://anti-pepins.biscuits-ia.com/about',
-    },
   },
 };
 
-
-function ValuesGrid(): React.JSX.Element {
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {VALUES.map((value) => (
-        <div key={value.title} className="bg-white border-2 border-slate-300 rounded-xl p-6 hover:border-emerald-500 transition">
-          <span className="text-4xl mb-3 inline-block">{value.icon}</span>
-          <h3 className="font-bold text-lg text-slate-900 mb-2">{value.title}</h3>
-          <p className="text-slate-600">{value.description}</p>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export default function AboutPage(): React.JSX.Element {
   const organizationJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "Anti-Pépins",
-    "url": "https://anti-pepins.biscuits-ia.com/about",
-    "logo": "https://anti-pepins.biscuits-ia.com/logo.webp",
-    "description": "Une équipe passionnée qui lutte contre les Escroqueries en ligne pour protéger chaque membre de notre communauté.",
-    "sameAs": [
-      "https://twitter.com/antipepins",
-      "https://github.com/AlexisTak/Anti-pepins"
-    ]
+    '@context': 'https://schema.org',
+    '@type': 'NGO',
+    name: 'Anti-Pépins',
+    url: 'https://anti-pepins.biscuits-ia.com',
+    logo: 'https://anti-pepins.biscuits-ia.com/logo.webp',
+    description:
+      "Collectif contre les arnaques en ligne. Association loi 1901, gratuit, anonyme, sans inscription.",
+    parentOrganization: {
+      '@type': 'NGO',
+      name: 'Biscuits IA',
+      url: 'https://biscuits-ia.com/',
+    },
   };
 
   return (
     <MainLayout>
       <Script
-        id="about-organization-jsonld"
+        id="organization-jsonld"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
       />
 
-      {/* Hero Section */}
-      <section className="bg-linear-to-br from-emerald-50 via-slate-50 to-blue-50 py-20" aria-labelledby="about-heading">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div>
-            <h1 id="about-heading" className="text-5xl font-black text-slate-900 mb-6 uppercase tracking-tight">
-              À propos d&apos;Anti Pepins
-            </h1>
-            <span className="block w-25 h-1 bg-emerald-600 mx-auto shadow-[2px_2px_0_0_#d1d5db]"></span>
+      {/* Hero */}
+      <section
+        className="border-b border-slate-200 bg-gradient-to-br from-brand-50 via-white to-slate-50 py-16 sm:py-20"
+        aria-labelledby="about-heading"
+      >
+        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-700">
+            <Users className="h-3.5 w-3.5" aria-hidden="true" />
+            Qui sommes-nous
           </div>
-          <p className="text-xl text-slate-700 mb-4 leading-relaxed">
-            Une équipe passionnée qui lutte contre les Escroqueries en ligne pour protéger chaque personne.
-          </p>
-          <p className="text-slate-600 max-w-2xl mx-auto">
-            Depuis sa création, Anti Pepins aide des milliers de personnes à reconnaître, signaler et se protéger des Escroqueries.
+          <h1
+            id="about-heading"
+            className="text-4xl font-bold leading-tight text-slate-900 sm:text-5xl"
+          >
+            Anti-Pépins, association loi 1901
+          </h1>
+          <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-600">
+            Nous aidons les internautes français à reconnaître, signaler et
+            éviter les arnaques en ligne. Gratuitement, anonymement, sans
+            inscription.
           </p>
         </div>
       </section>
 
-      {/* Mission Section */}
-      <section className="py-16 bg-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-slate-900 mb-8 text-center">Notre Mission</h2>
-          <div className="space-y-4">
-            <p className="text-lg text-slate-700 leading-relaxed">
-              Anti Pepins a été créé avec une mission simple mais essentielle: <strong>protéger les internautes des Escroqueries en ligne</strong>. Face à l'augmentation exponentielle des fraudes numériques, nous avons décidé d'agir en mettant en place une plateforme collaborative où chacun peut signaler, consulter et se protéger des Escroqueries.
+      <StatsSection
+        stats={[
+          { value: '2 400+', label: 'Arnaques signalées' },
+          { value: '12',     label: 'Associations partenaires' },
+          { value: '< 5 s',  label: "Temps d'analyse moyen" },
+          { value: '100 %',  label: 'Anonyme et gratuit' },
+        ]}
+      />
+
+      {/* Mission */}
+      <section className="bg-white py-16" aria-labelledby="mission-heading">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+          <SectionHeader id="mission-heading" title="Notre mission" align="left" />
+          <div className="space-y-4 text-lg leading-relaxed text-slate-700">
+            <p>
+              Anti-Pépins est né d&apos;un constat&nbsp;: les arnaques en ligne
+              explosent, et les victimes — souvent des personnes âgées, des
+              personnes isolées, des non-technophiles — n&apos;ont personne vers
+              qui se tourner.
             </p>
-            <p className="text-lg text-slate-700 leading-relaxed">
-              Nous croyons fermement que <strong>la meilleure arme contre les Escroquerieurs est l'information partagée</strong>. Plus nous serons nombreux à signaler et à partager nos expériences, plus nous serons efficaces.
+            <p>
+              Nous avons donc créé <strong>un outil d&apos;analyse gratuit et
+              anonyme</strong> qui permet, en quelques secondes, de savoir si
+              un message est légitime. Et un <strong>collectif
+              d&apos;entraide</strong> où chaque signalement rend la
+              communauté un peu plus forte.
             </p>
             <p className="text-base text-slate-600">
-              Ce collectif est une initiative de l'association <strong>Biscuits IA</strong>.
+              Ce projet est porté par l&apos;association{' '}
+              <a
+                href="https://biscuits-ia.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-brand-700 hover:underline"
+              >
+                Biscuits IA
+              </a>
+              , association loi 1901 à but non lucratif.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Impact Statistics */}
-      <section className="py-16 bg-linear-to-r from-emerald-50 to-blue-50">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-slate-900 mb-12 text-center">Notre Impact</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              { number: '1000+', label: 'Escroqueries analysées' },
-              { number: '500+', label: 'Signalements traités' },
-              { number: '10K+', label: 'Utilisateurs aidés' },
-            ].map((stat) => (
-              <div key={stat.label} className="bg-white border-4 border-emerald-300 rounded-xl p-8 text-center shadow-[4px_4px_0_0_#d1d5db]">
-                <p className="text-4xl font-black text-emerald-600 mb-2">{stat.number}</p>
-                <p className="text-slate-700 font-semibold">{stat.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Values Section */}
-      <section className="py-16 bg-white" aria-labelledby="values-heading">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Valeurs */}
+      <section
+        className="bg-slate-50 py-16"
+        aria-labelledby="values-heading"
+      >
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <SectionHeader
             id="values-heading"
-            title="Nos Valeurs"
-            subtitle="Les principes qui guident nos actions"
+            title="Nos valeurs"
+            subtitle="Quatre principes non négociables qui guident chaque décision."
           />
-          <ValuesGrid />
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {VALUES.map((v) => {
+              const Icon = v.icon;
+              return (
+                <li
+                  key={v.title}
+                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-700"
+                  >
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <h3 className="text-lg font-bold text-slate-900">
+                    {v.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm text-slate-600">
+                    {v.description}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
 
-      {/* Timeline Section */}
-      <section className="py-16 bg-slate-50">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-slate-900 mb-12 text-center">Notre Évolution</h2>
+      {/* Évolution */}
+      <section className="bg-white py-16" aria-labelledby="evolution-heading">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <SectionHeader id="evolution-heading" title="Notre évolution" />
           <Timeline
             items={[
-              {
-                icon: '🚀',
-                title: 'Lancement',
-                description: 'Anti Pepins est créé pour lutter contre les Escroqueries en ligne',
-              },
-              {
-                icon: '📈',
-                title: 'Croissance',
-                description: 'La communauté grandit et les signalements augmentent',
-              },
-              {
-                icon: '🛡️',
-                title: 'Innovation',
-                description: 'Nouvelles fonctionnalités pour mieux protéger les utilisateurs',
-              },
-              {
-                icon: '🌍',
-                title: 'Impact Global',
-                description: 'Aide apportée à des milliers de personnes à travers la France',
-              },
+              { icon: Rocket,     title: 'Lancement',     description: "Création du collectif et mise en ligne de l'outil d'analyse." },
+              { icon: TrendingUp, title: 'Croissance',    description: 'La communauté grandit, les premiers partenariats associatifs se nouent.' },
+              { icon: Shield,     title: 'Innovation',    description: "L'IA entre dans le moteur de détection, les listes noires deviennent collaboratives." },
+              { icon: Globe2,     title: 'Impact national', description: "Plusieurs milliers d'utilisateurs aidés chaque mois, partout en France." },
             ]}
           />
         </div>
       </section>
 
-      {/* Trust Section */}
-      <section className="py-16 bg-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-slate-900 mb-8 text-center">Pourquoi nous faire confiance?</h2>
-          <div className="space-y-4">
-            <HelpBox title="Vérification rigoureuse" icon="✓" variant="tip">
-              Chaque signalement est examiné par notre équipe avant d'être publié
+      {/* Confiance */}
+      <section
+        className="bg-slate-50 py-16"
+        aria-labelledby="trust-heading"
+      >
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+          <SectionHeader
+            id="trust-heading"
+            title="Pourquoi nous faire confiance"
+            align="left"
+          />
+          <div className="space-y-3">
+            <HelpBox title="Vérification rigoureuse" icon={Shield} variant="tip">
+              Chaque signalement est examiné avant d&apos;alimenter les listes
+              noires communautaires.
             </HelpBox>
-            <HelpBox title="Données sécurisées" icon="🔒" variant="info">
-              Vos informations sont chiffrées et protégées conformément au RGPD
+            <HelpBox title="Données sécurisées" icon={Lock} variant="info">
+              Vos informations sont chiffrées, hébergées en Europe, et
+              conformes RGPD.
             </HelpBox>
-            <HelpBox title="Équipe expérimentée" icon="👥" variant="tip">
-              Notre collectif regroupe des experts en sécurité informatique et en protection des consommateurs
+            <HelpBox title="Équipe pluridisciplinaire" icon={Users} variant="tip">
+              Experts en sécurité informatique, droit du numérique et
+              médiation associative.
             </HelpBox>
-            <HelpBox title="100% bénévole" icon="❤️" variant="info">
-              Tous les membres travaillent volontairement pour protéger la communauté
+            <HelpBox title="100% bénévole" icon={HandHeart} variant="info">
+              Tous les contributeurs sont bénévoles. Aucun利益 ne transite par
+              le projet.
             </HelpBox>
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-16 bg-linear-to-r from-emerald-600 to-emerald-700">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold text-white mb-6">Prêt à nous aider?</h2>
-          <p className="text-emerald-50 mb-8 text-lg max-w-2xl mx-auto">
-            Rejoignez notre communauté et aidez-nous à protéger les autres utilisateurs contre les Escroqueries.
+      {/* CTA */}
+      <section
+        className="bg-brand-700 py-14 text-white"
+        aria-labelledby="cta-heading"
+      >
+        <div className="mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
+          <h2 id="cta-heading" className="text-3xl font-bold sm:text-4xl">
+            Rejoignez le mouvement
+          </h2>
+          <p className="mt-3 text-brand-100">
+            Un signalement prend 3 minutes et peut protéger des centaines de
+            personnes.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <LinkButton href="/report" variant="primary" size="lg" className="bg-white! text-emerald-600!">
-              📝 Signaler une Escroquerie
+          <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <LinkButton href="/report" variant="secondary" size="lg">
+              <Megaphone className="h-5 w-5" aria-hidden="true" />
+              Faire un signalement
             </LinkButton>
-            <LinkButton href="/analyze" variant="secondary" size="lg" className="border-white! text-white!">
-              🔍 Analyser un message
+            <LinkButton href="/analyze" variant="outline" size="lg" className="border-white/30 text-white hover:bg-white/10">
+              <ScanSearch className="h-5 w-5" aria-hidden="true" />
+              Analyser un message
             </LinkButton>
-            <LinkButton href="/contact" variant="secondary" size="lg" className="border-white! text-white!">
-              🤝 Nous contacter
+            <LinkButton href="/contact" variant="outline" size="lg" className="border-white/30 text-white hover:bg-white/10">
+              <Mail className="h-5 w-5" aria-hidden="true" />
+              Nous contacter
             </LinkButton>
           </div>
         </div>
