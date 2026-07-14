@@ -112,9 +112,6 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
             <LinkButton href="/report" variant="primary" className="text-base px-3 py-2 min-w-[unset] h-auto">
               Signaler une Escroquerie
             </LinkButton>
-            <LinkButton href="/volunteer/login" variant="outline" className="text-base px-3 py-2 min-w-[unset] h-auto">
-              Espace bénévole
-            </LinkButton>
           </div>
 
           {/* Mobile menu button */}
@@ -156,9 +153,6 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
             <div className="pt-4 pb-2 border-t border-slate-200 flex flex-col gap-3">
               <LinkButton href="/report" className="w-full justify-center text-lg px-4 py-3">
                 Signaler une Escroquerie
-              </LinkButton>
-              <LinkButton href="/volunteer/login" variant="outline" className="w-full justify-center text-lg px-4 py-3">
-                Espace bénévole
               </LinkButton>
             </div>
           </div>

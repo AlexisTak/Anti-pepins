@@ -218,8 +218,8 @@ export default function AboutPage(): React.JSX.Element {
             <LinkButton href="/analyze" variant="secondary" size="lg" className="border-white! text-white!">
               🔍 Analyser un message
             </LinkButton>
-            <LinkButton href="/volunteer-dashboard" variant="secondary" size="lg" className="border-white! text-white!">
-              🤝 Devenir bénévole
+            <LinkButton href="/contact" variant="secondary" size="lg" className="border-white! text-white!">
+              🤝 Nous contacter
             </LinkButton>
           </div>
         </div>

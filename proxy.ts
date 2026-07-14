@@ -5,18 +5,14 @@ type CookieToSet = Parameters<NonNullable<CookieMethodsServer['setAll']>>[0][num
 
 const ADMIN_PREFIX = '/admin';
 const ADMIN_API_PREFIX = '/api/admin';
-const VOLUNTEER_PREFIX = '/volunteer-dashboard';
 const ADMIN_LOGIN_PATH = '/admin/login';
-const VOLUNTEER_LOGIN_PATH = '/volunteer/login';
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const isAdminApiPath = pathname.startsWith(ADMIN_API_PREFIX);
-  const isAdminPath =
+  const isProtected =
     (pathname.startsWith(ADMIN_PREFIX) && pathname !== ADMIN_LOGIN_PATH) || isAdminApiPath;
-  const isVolunteerPath = pathname.startsWith(VOLUNTEER_PREFIX) && pathname !== VOLUNTEER_LOGIN_PATH;
-  const isProtected = isAdminPath || isVolunteerPath;
 
   if (!isProtected) return NextResponse.next();
 
@@ -38,7 +34,7 @@ export async function proxy(request: NextRequest) {
   if (!supabaseUrl || !supabaseAnonKey) {
     if (isAdminApiPath) return unauthorized();
     const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = isAdminPath ? ADMIN_LOGIN_PATH : VOLUNTEER_LOGIN_PATH;
+    loginUrl.pathname = ADMIN_LOGIN_PATH;
     return NextResponse.redirect(loginUrl);
   }
 
@@ -66,7 +62,7 @@ export async function proxy(request: NextRequest) {
     if (error || !user) {
       if (isAdminApiPath) return unauthorized();
       const loginUrl = request.nextUrl.clone();
-      loginUrl.pathname = isAdminPath ? ADMIN_LOGIN_PATH : VOLUNTEER_LOGIN_PATH;
+      loginUrl.pathname = ADMIN_LOGIN_PATH;
       loginUrl.searchParams.set('next', pathname);
       return NextResponse.redirect(loginUrl);
     }
@@ -81,20 +77,14 @@ export async function proxy(request: NextRequest) {
       console.error('Proxy profile lookup error:', profileError);
       if (isAdminApiPath) return unauthorized();
       const loginUrl = request.nextUrl.clone();
-      loginUrl.pathname = isAdminPath ? ADMIN_LOGIN_PATH : VOLUNTEER_LOGIN_PATH;
+      loginUrl.pathname = ADMIN_LOGIN_PATH;
       return NextResponse.redirect(loginUrl);
     }
 
-    // Check role permissions
-    const requiredRole = isAdminPath ? 'admin' : 'volunteer';
-    const isAuthorized = 
-      (isAdminPath && profile?.role === 'admin') ||
-      (isVolunteerPath && profile?.role === 'volunteer');
-
-    if (!isAuthorized) {
+    if (profile?.role !== 'admin') {
       if (isAdminApiPath) return unauthorized();
       const loginUrl = request.nextUrl.clone();
-      loginUrl.pathname = isAdminPath ? ADMIN_LOGIN_PATH : VOLUNTEER_LOGIN_PATH;
+      loginUrl.pathname = ADMIN_LOGIN_PATH;
       loginUrl.searchParams.set('error', 'unauthorized');
       return NextResponse.redirect(loginUrl);
     }
@@ -102,7 +92,7 @@ export async function proxy(request: NextRequest) {
     console.error('Proxy auth error:', err);
     if (isAdminApiPath) return unauthorized();
     const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = isAdminPath ? ADMIN_LOGIN_PATH : VOLUNTEER_LOGIN_PATH;
+    loginUrl.pathname = ADMIN_LOGIN_PATH;
     return NextResponse.redirect(loginUrl);
   }
 
@@ -110,5 +100,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin', '/admin/:path*', '/api/admin/:path*', '/volunteer-dashboard', '/volunteer-dashboard/:path*', '/volunteer', '/volunteer/:path*'],
+  matcher: ['/admin', '/admin/:path*', '/api/admin/:path*'],
 };

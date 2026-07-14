@@ -6,8 +6,8 @@ import Link from 'next/link';
 import { createBrowserClient } from '@supabase/ssr';
 import type { Database } from '@/types/supabase';
 
-type AdminSection = 'contacts' | 'reports' | 'newsletter' | 'temoignages' | 'analyse' | 'volunteers' | 'listes';
-type ManagedAdminSection = 'contacts' | 'reports' | 'volunteers';
+type AdminSection = 'contacts' | 'reports' | 'newsletter' | 'temoignages' | 'analyse' | 'listes';
+type ManagedAdminSection = 'contacts' | 'reports';
 
 /** Entrée de liste noire / blanche, telle que renvoyée par `/api/analyze`. */
 type ListEntryRow = {
@@ -27,21 +27,6 @@ type ReportRow = Database['public']['Tables']['reports']['Row'];
 type NewsletterRow = Database['public']['Tables']['newsletter_subscriptions']['Row'];
 type TemoignageRow = Database['public']['Tables']['temoignages']['Row'];
 type AnalysisRow = Database['public']['Tables']['analysis_history']['Row'];
-type VolunteerRow = {
-  id: string;
-  first_name: string;
-  last_name: string;
-  email: string;
-  phone: string;
-  experience: string | null;
-  availability: string;
-  motivation: string;
-  ip_address: string | null;
-  user_agent: string | null;
-  created_at: string;
-  reviewed: boolean;
-  status: string;
-};
 
 const ADMIN_SECTION_ENDPOINTS: Record<Exclude<AdminSection, 'listes'>, string> = {
   contacts: '/api/admin/contacts',
@@ -49,7 +34,6 @@ const ADMIN_SECTION_ENDPOINTS: Record<Exclude<AdminSection, 'listes'>, string> =
   newsletter: '/api/admin/newsletter',
   temoignages: '/api/admin/temoignages',
   analyse: '/api/admin/analysis-history',
-  volunteers: '/api/admin/volunteers',
 };
 
 const ADMIN_SECTIONS: ReadonlyArray<{ id: AdminSection; label: string }> = [
@@ -58,7 +42,6 @@ const ADMIN_SECTIONS: ReadonlyArray<{ id: AdminSection; label: string }> = [
   { id: 'listes', label: 'Listes' },
   { id: 'newsletter', label: 'Newsletter' },
   { id: 'temoignages', label: 'Témoignages' },
-  { id: 'volunteers', label: 'Bénévoles' },
   { id: 'analyse', label: 'Historique' },
 ];
 
@@ -340,7 +323,6 @@ export default function AdminPage() {
   const [newsletterSubscriptions, setNewsletterSubscriptions] = useState<NewsletterRow[]>([]);
   const [temoignages, setTemoignages] = useState<TemoignageRow[]>([]);
   const [analysisHistory, setAnalysisHistory] = useState<AnalysisRow[]>([]);
-  const [volunteers, setVolunteers] = useState<VolunteerRow[]>([]);
   const [blacklist, setBlacklist] = useState<ListEntryRow[]>([]);
   const [whitelist, setWhitelist] = useState<ListEntryRow[]>([]);
   const [listFormValue, setListFormValue] = useState('');
@@ -437,9 +419,6 @@ export default function AdminPage() {
           break;
         case 'analyse':
           setAnalysisHistory(payload.data ?? []);
-          break;
-        case 'volunteers':
-          setVolunteers(payload.data ?? []);
           break;
       }
     } catch (error) {
@@ -1248,77 +1227,6 @@ export default function AdminPage() {
               </section>
             )}
 
-            {!sectionLoading && !sectionError && activeSection === 'volunteers' && (
-              <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-                <h2 className="text-lg font-semibold text-slate-900 mb-4">Candidatures de bénévoles</h2>
-                {volunteers.length === 0 ? (
-                  <EmptyState label="Aucune candidature de bénévole trouvée." />
-                ) : (
-                  <div className="space-y-4">
-                    {volunteers.map((volunteer) => (
-                      <article key={volunteer.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-4 hover:shadow-md transition-shadow">
-                        <div className="flex items-start justify-between gap-4 mb-3">
-                          <div className="flex-1">
-                            <h3 className="font-semibold text-slate-900">{volunteer.first_name} {volunteer.last_name}</h3>
-                            <p className="text-sm text-slate-600 mt-1">
-                              <strong>Email:</strong> {volunteer.email} | <strong>Téléphone:</strong> {volunteer.phone}
-                            </p>
-                            <p className="text-sm text-slate-600 mt-1">
-                              <strong>Disponibilité:</strong> {volunteer.availability}
-                            </p>
-                            {volunteer.experience && (
-                              <p className="text-sm text-slate-600 mt-1">
-                                <strong>Expérience:</strong> {volunteer.experience}
-                              </p>
-                            )}
-                            <p className="text-sm text-slate-600 mt-2">
-                              <strong>Motivation:</strong> {truncateText(volunteer.motivation, 150)}
-                            </p>
-                            <p className="text-xs text-slate-500 mt-2">
-                              {formatAdminDate(volunteer.created_at)}
-                            </p>
-                          </div>
-                          <div className="flex flex-wrap gap-2">
-                            <select
-                              value={volunteer.status}
-                              onChange={(e) => {
-                                const newStatus = e.target.value;
-                                fetch('/api/admin/volunteers', {
-                                  method: 'POST',
-                                  headers: { 'Content-Type': 'application/json' },
-                                  body: JSON.stringify({
-                                    action: 'update-status',
-                                    volunteerId: volunteer.id,
-                                    status: newStatus,
-                                  }),
-                                }).then(() => loadSectionData('volunteers'));
-                              }}
-                              className="text-xs px-2 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                            >
-                              <option value="pending">En attente</option>
-                              <option value="accepted">Accepté</option>
-                              <option value="rejected">Rejeté</option>
-                            </select>
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                if (confirm('Supprimer cette candidature ?')) {
-                                  await fetch(`/api/admin/volunteers?id=${volunteer.id}`, { method: 'DELETE' });
-                                  loadSectionData('volunteers');
-                                }
-                              }}
-                              className="text-xs text-red-700 bg-red-100 px-2 py-1.5 rounded-lg hover:bg-red-200 transition-colors"
-                            >
-                              Supprimer
-                            </button>
-                          </div>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                )}
-              </section>
-            )}
           </div>
       </main>
     </div>

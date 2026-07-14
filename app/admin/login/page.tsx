@@ -111,7 +111,7 @@ function AdminLoginContent({
           <div className="w-12 h-12 bg-emerald-100 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4 select-none">
             🤝
           </div>
-          <h1 className="text-xl font-semibold text-slate-900">Accès bénévole</h1>
+          <h1 className="text-xl font-semibold text-slate-900">Accès administrateur</h1>
           <p className="text-sm text-slate-500 mt-1">Panneau d&apos;administration</p>
         </div>
 

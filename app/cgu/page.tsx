@@ -181,7 +181,7 @@ export default function CGUPage() {
             </p>
             <ul className="list-disc pl-6 text-slate-700 space-y-2 mt-2">
               <li>Les analyses fournies par la plateforme sont indicatives et ne remplacent pas une expertise professionnelle</li>
-              <li>Les conseils des bénévoles ne sont pas des avis juridiques</li>
+              <li>Les informations diffusées ne constituent pas des avis juridiques</li>
               <li>Anti Pepins n&apos;est responsable ni de l&apos;exactitude ni de la complétude des signalements d&apos;utilisateurs</li>
               <li>Les pertes ou dégâts causés par la dépendance aux informations de la plateforme relèvent de la responsabilité de l&apos;utilisateur</li>
               <li>Anti Pepins ne peut pas garantir la disponibilité permanente du service</li>
