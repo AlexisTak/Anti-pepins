@@ -149,7 +149,7 @@ const HOME_FAQ = [
   },
   {
     q: "J'ai déjà cliqué, que faire ?",
-    a: "Changez vos mots de passe immédiatement, prévenez votre banque (0 805 805 817), déposez plainte sur THÈSE ou au commissariat. Notre guide détaillé liste les 6 étapes.",
+    a: "Changez vos mots de passe immédiatement, prévenez votre banque, déposez plainte sur THÈSE ou au commissariat. Notre guide détaillé liste les 6 étapes.",
   },
 ];
 
