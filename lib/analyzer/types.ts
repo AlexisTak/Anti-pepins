@@ -81,6 +81,17 @@ export interface AIResult {
   readonly confidence: number; // 0–100
   readonly language?: SupportedLanguage;
   readonly indicators?: readonly string[];
+  /**
+   * Origine du verdict.
+   *
+   * `"mistral"`   — réponse réelle du modèle.
+   * `"heuristic"` — repli local par mots-clés, quand l'API est absente ou en échec.
+   *
+   * La distinction est nécessaire au scoring : le repli cherche exactement les
+   * mêmes mots que les regex, il ne constitue donc pas un second avis
+   * indépendant et ne doit jamais être traité comme un verdict IA.
+   */
+  readonly source?: "mistral" | "heuristic";
 }
 
 export interface AnalysisResult {

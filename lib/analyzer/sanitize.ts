@@ -36,6 +36,79 @@ export class SanitizationError extends Error {
  * Sanitise une entrée selon son type et retourne une SanitizedString.
  * Lance une SanitizationError si la valeur est invalide.
  */
+/**
+ * Caractères de largeur nulle et espaces exotiques.
+ *
+ * Technique d'évasion classique : l'escroc insère un caractère invisible au
+ * milieu d'un mot déclencheur — `ur​gent`, `bit‍.ly` — qui s'affiche
+ * exactement comme le mot d'origine chez la victime, mais ne correspond plus à
+ * aucun de nos mots-clés ni de nos regex.
+ *
+ * Couvre : ZWSP, ZWNJ, ZWJ, LRM/RLM, marques directionnelles, BOM, joiners
+ * mongols, et l'espace insécable étroit.
+ */
+const INVISIBLE_CHARS = /[​-‏‪-‮⁠-⁤⁪-⁯﻿᠎]/g;
+
+/** Entités HTML les plus employées pour masquer un mot-clé (`&#117;rgent`). */
+const HTML_ENTITY = /&(#x?[0-9a-f]+|[a-z]+);/gi;
+
+const NAMED_ENTITIES: Readonly<Record<string, string>> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+  sol: "/",
+  colon: ":",
+  period: ".",
+};
+
+function decodeHtmlEntities(value: string): string {
+  return value.replaceAll(HTML_ENTITY, (match, body: string) => {
+    const lower = body.toLowerCase();
+
+    if (lower.startsWith("#x")) {
+      const code = Number.parseInt(lower.slice(2), 16);
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff
+        ? String.fromCodePoint(code)
+        : match;
+    }
+    if (lower.startsWith("#")) {
+      const code = Number.parseInt(lower.slice(1), 10);
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff
+        ? String.fromCodePoint(code)
+        : match;
+    }
+    return NAMED_ENTITIES[lower] ?? match;
+  });
+}
+
+/**
+ * Ramène une chaîne à la forme que la VICTIME voit réellement, avant toute
+ * analyse.
+ *
+ * Sans cette étape, les regex et les mots-clés opèrent sur la forme *encodée*
+ * du message, que l'escroc contrôle entièrement, au lieu de la forme *affichée*,
+ * qui est la seule qui compte. Trois évasions triviales sont neutralisées ici :
+ *
+ *   - entités HTML       : `&#117;rgent`   → `urgent`
+ *   - caractères invisibles : `ur​gent`  → `urgent`
+ *   - variantes Unicode  : `ｕｒｇｅｎｔ` (pleine chasse) → `urgent`  (via NFKC)
+ *
+ * NFKC replie aussi les ligatures, exposants et lettres cerclées sur leur forme
+ * canonique. Les homoglyphes d'autres alphabets (cyrillique, grec) ne sont pas
+ * concernés — NFKC les préserve à dessein — et sont traités séparément par le
+ * squelette de `homoglyph.ts`, qui a besoin de les voir intacts.
+ */
+function normalizeForAnalysis(value: string): string {
+  return decodeHtmlEntities(value)
+    .replaceAll(INVISIBLE_CHARS, "")
+    .normalize("NFKC")
+    // Caractères de contrôle (U+0000–U+001F sauf \t\n\r) : injection de null bytes.
+    .replaceAll(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "");
+}
+
 export function sanitize(raw: string, type: AnalyzableType): SanitizedString {
   if (typeof raw !== "string") {
     throw new SanitizationError("La valeur doit être une chaîne de caractères.", "value");
@@ -55,9 +128,11 @@ export function sanitize(raw: string, type: AnalyzableType): SanitizedString {
     );
   }
 
-  // Suppression des caractères de contrôle (U+0000–U+001F sauf \t\n\r)
-  // Protège contre les attaques par injection de null bytes et autres
-  const sanitized = trimmed.replaceAll(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "");
+  const sanitized = normalizeForAnalysis(trimmed);
+
+  if (sanitized.length === 0) {
+    throw new SanitizationError("La valeur ne contient aucun caractère exploitable.", "value");
+  }
 
   return sanitized as SanitizedString;
 }
@@ -67,7 +142,7 @@ export function sanitize(raw: string, type: AnalyzableType): SanitizedString {
  */
 export function sanitizeContext(raw: string | undefined): string | undefined {
   if (raw === undefined) return undefined;
-  return raw.trim().substring(0, 2_000).replaceAll(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "");
+  return normalizeForAnalysis(raw.trim().substring(0, 2_000));
 }
 
 /**

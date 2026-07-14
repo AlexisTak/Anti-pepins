@@ -255,7 +255,13 @@ export function analyzeMessage(
     indicators.push("message_court_suspect");
   }
 
-  const finalScore = Math.max(0, Math.min(100, regexResult.score + indicatorScore));
+  const mitigation = computeBenignMitigation(lower, flags);
+  if (mitigation.factor < 1) {
+    indicators.push(`atténuation_contexte_bénin: ${mitigation.reason}`);
+  }
+
+  const rawScore = (regexResult.score + indicatorScore) * mitigation.factor;
+  const finalScore = Math.max(0, Math.min(100, rawScore));
 
   const details: MessageAnalysisDetails = {
     wordCount:            words.length,
@@ -279,6 +285,118 @@ export function analyzeMessage(
     scamTypes: Array.from(scamTypes),
   };
 }
+
+// ─── Atténuation en contexte bénin ────────────────────────────────────────────
+
+export interface BenignMitigation {
+  /** Multiplicateur appliqué au score. 1 = aucune atténuation. */
+  readonly factor: number;
+  /** Motif lisible, ajouté aux indicateurs quand `factor < 1`. */
+  readonly reason: string;
+}
+
+const NO_MITIGATION: BenignMitigation = { factor: 1, reason: "" };
+
+/**
+ * Atténue le score des messages qui empruntent le vocabulaire des arnaques dans
+ * un contexte parfaitement légitime.
+ *
+ * LE PROBLÈME
+ * ───────────
+ * Le vocabulaire de l'arnaque est le vocabulaire du quotidien administratif et
+ * professionnel. Ces trois messages sont légitimes et scorent pourtant en zone
+ * d'alerte :
+ *
+ *   1. « Votre code de vérification est 480321. Il expire dans 10 minutes.
+ *        Si vous n'êtes pas à l'origine de cette demande, ignorez ce message. »   → 71
+ *   2. « Réunion urgente demain 9h. Merci de confirmer rapidement, l'ordre du
+ *        jour est en pièce jointe. »                                              → 37
+ *   3. « Je vous confirme le virement de la facture n°2024-118. »                 → 34
+ *
+ * Un vrai OTP *délivre* un code ; une arnaque en *réclame* un. Sémantiquement
+ * opposés, lexicalement identiques.
+ *
+ * LE PIÈGE
+ * ────────
+ * Toute atténuation est un mode d'emploi du contournement. Si la règle est
+ * « le message contenant "ignorez ce message" voit son score baisser », l'escroc
+ * ajoutera la phrase — elle ne lui coûte rien.
+ *
+ * Une atténuation robuste ne s'appuie donc pas sur des formules décoratives, que
+ * l'attaquant peut recopier gratuitement, mais sur l'ABSENCE de ce qu'une
+ * arnaque ne peut pas se permettre d'omettre : un moyen d'agir. Une arnaque doit
+ * toujours offrir une prise — un lien à cliquer, un numéro à appeler, un
+ * destinataire à qui répondre, une somme à envoyer. Un message qui informe sans
+ * rien demander et sans offrir aucune prise est structurellement inoffensif,
+ * quels que soient les mots employés.
+ *
+ * Les signaux disponibles dans `flags` : `hasExternalLink`, `hasPhoneNumber`,
+ * `hasFinancialRequest`, `hasPersonalInfoRequest`, `hasUrgency`, `hasThreats`.
+ *
+ * @param lower   Le message en minuscules.
+ * @param flags   Les signaux sémantiques déjà extraits du message.
+ * @returns       Un facteur multiplicatif (0–1) et son motif.
+ */
+function computeBenignMitigation(
+  lower: string,
+  flags: SemanticFlags,
+): BenignMitigation {
+  const hasActionDemand = ACTION_DEMAND_WORDS.some((w) => lower.includes(w));
+
+  // « Prise » = tout ce par quoi la victime peut être atteinte. Une arnaque doit
+  // en offrir au moins une, sinon elle n'a aucun moyen d'aboutir : il lui faut
+  // un lien à ouvrir, un ordre à exécuter, une donnée à livrer, ou une menace
+  // pour forcer la main. C'est le seul critère qu'un escroc ne peut pas
+  // supprimer de son message — contrairement aux formules rassurantes, qu'il
+  // peut ajouter à volonté.
+  const hasAffordance =
+    flags.hasExternalLink ||
+    flags.hasPersonalInfoRequest ||
+    flags.hasThreats ||
+    hasActionDemand;
+
+  // Un vrai OTP *livre* un code ; une arnaque en *réclame* un. Ici le code est
+  // énoncé (« votre code est 480321 »), ce qui est l'inverse d'une demande.
+  // On exige quand même l'absence de lien, d'ordre et de menace : un message qui
+  // affiche un code ET pousse à cliquer reste une arnaque.
+  const deliversCode = OTP_DELIVERY_RE.test(lower);
+  if (deliversCode && !flags.hasExternalLink && !hasActionDemand && !flags.hasThreats) {
+    return { factor: 0.3, reason: "livraison de code (OTP), aucune demande" };
+  }
+
+  if (!hasAffordance) {
+    return {
+      factor: 0.4,
+      reason: "aucun lien, aucun ordre, aucune demande de données, aucune menace",
+    };
+  }
+
+  return NO_MITIGATION;
+}
+
+/**
+ * Impératifs par lesquels une arnaque passe à l'action. Sans l'un d'eux (ou un
+ * lien, ou une menace), le message ne demande rien à personne.
+ *
+ * Volontairement centré sur les VERBES D'ACTION et non sur le vocabulaire :
+ * « je vous confirme le virement de la facture » mentionne de l'argent sans rien
+ * réclamer, alors que « réglez la facture » exige un acte.
+ */
+const ACTION_DEMAND_WORDS = [
+  "cliquez", "cliquer", "clique ici", "click here",
+  "appelez", "rappelez", "contactez", "répondez", "reply",
+  "envoyez", "renvoyez", "transmettez", "communiquez", "fournissez",
+  "payez", "réglez", "virez", "transférez", "versez", "achetez",
+  "saisissez", "renseignez", "confirmez vos", "vérifiez votre compte",
+  "connectez-vous", "identifiez-vous", "téléchargez",
+  "scannez", "flashez", "call now", "send",
+] as const;
+
+/**
+ * Code effectivement énoncé dans le message : « votre code de vérification est
+ * 480321 », « code : 8823 ». Le code est DONNÉ, pas demandé.
+ */
+const OTP_DELIVERY_RE = /(?:code|mot de passe)[^.\n]{0,40}?(?:\best\b|:)\s*\d{4,8}\b/;
 
 // ─── Helpers internes ─────────────────────────────────────────────────────────
 

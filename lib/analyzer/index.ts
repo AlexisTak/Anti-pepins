@@ -20,6 +20,12 @@ import { analyzeWithAI, isAIConfigured } from "./ai";
 import { calculateFinalScore, calculateConfidence } from "./scoring";
 import { isInBlacklist, isInWhitelist } from "./database";
 import { analyzeSiret } from "./siret";
+import { extractEntities } from "./extract";
+import {
+  enrichURL,
+  isThreatIntelEnabled,
+  type ThreatIntelResult,
+} from "./threat-intel";
 
 // ─── Dispatch map des analyseurs spécialisés ──────────────────────────────────
 
@@ -30,28 +36,123 @@ type SpecializedResult = {
 
 type SpecializedAnalyzer = (value: string, context?: string) => SpecializedResult;
 
+/**
+ * Forme d'un analyseur spécialisé (`analyzeURL`, `analyzeMessage`…) : il produit
+ * un résultat regex générique PLUS un score enrichi de ses propres signaux
+ * structurels (adresse IP dans une URL, mots-clés d'arnaque au colis dans un
+ * message, numéro surtaxé…) et un bloc de détails.
+ */
+interface RichAnalyzerOutput {
+  readonly regex: ReturnType<typeof analyzeWithRegex>;
+  readonly score: number;
+  readonly scamTypes: readonly ScamType[];
+  /** Interfaces nominales (`URLAnalysisDetails`…), donc pas de signature d'index. */
+  readonly details: object;
+}
+
+/**
+ * Fusionne la sortie d'un analyseur spécialisé dans le `RegexResult` transmis au
+ * scoring.
+ *
+ * Le score spécialisé remplace le score regex générique : il l'englobe (tous les
+ * analyseurs partent de `regex.score` et lui ajoutent leurs propres deltas). Les
+ * `triggers` sont conservés tels quels — le scoring structural s'en sert pour
+ * mesurer la diversité et la sévérité des signaux.
+ */
+function mergeRich(r: RichAnalyzerOutput): SpecializedResult {
+  return {
+    regexResult: {
+      ...r.regex,
+      score: Math.max(0, Math.min(100, r.score)),
+      details: { ...r.regex.details, ...r.details },
+    },
+    specializedScamTypes: [...r.scamTypes],
+  };
+}
+
+/**
+ * Analyse un message ET les entités qu'il transporte.
+ *
+ * Un SMS d'hameçonnage est un message *et* une URL. Analyser le seul corps du
+ * texte revenait à juger la mise en scène en ignorant l'arme : l'URL, qui porte
+ * les signaux les plus fiables (punycode, typosquatting, TLD à risque, présence
+ * en liste noire), n'était jamais soumise à l'analyseur d'URL.
+ *
+ * Le verdict d'une entité ne peut que renforcer celui du message : on retient le
+ * maximum. Un message anodin transportant `paypa1-securite.com` est dangereux ;
+ * l'inverse n'est pas vrai — une URL saine ne blanchit pas un texte menaçant.
+ */
+function analyzeMessageWithEntities(value: string, context?: string): SpecializedResult {
+  const base = mergeRich(analyzeMessage(value, context));
+  const { urls, emails } = extractEntities(value);
+
+  if (urls.length === 0 && emails.length === 0) return base;
+
+  const scamTypes = new Set<ScamType>(base.specializedScamTypes);
+  const triggers = [...base.regexResult.triggers];
+  let entityScore = 0;
+
+  for (const url of urls) {
+    // Une entité en liste noire condamne le message entier, sans discussion.
+    if (isInBlacklist(url)) {
+      entityScore = 100;
+      scamTypes.add("phishing");
+      triggers.push({
+        type: "blacklisted-entity",
+        pattern: "blacklist",
+        match: url.substring(0, 100),
+        severity: "critical",
+        description: `Le message contient un lien répertorié comme frauduleux : ${url.substring(0, 60)}`,
+      });
+      continue;
+    }
+    if (isInWhitelist(url)) continue;
+
+    const r = analyzeURL(url);
+    if (r.score > entityScore) entityScore = r.score;
+    for (const t of r.scamTypes) scamTypes.add(t);
+    if (r.score >= 30) {
+      triggers.push({
+        type: "suspicious-embedded-url",
+        pattern: "url-in-message",
+        match: url.substring(0, 100),
+        severity: r.score >= 60 ? "critical" : "high",
+        description: `Lien suspect dans le message (score ${r.score}/100) : ${url.substring(0, 60)}`,
+      });
+    }
+  }
+
+  for (const email of emails) {
+    if (isInBlacklist(email)) {
+      entityScore = 100;
+      scamTypes.add("impersonation");
+      continue;
+    }
+    if (isInWhitelist(email)) continue;
+
+    const r = analyzeEmail(email);
+    if (r.score > entityScore) entityScore = r.score;
+    for (const t of r.scamTypes) scamTypes.add(t);
+  }
+
+  return {
+    regexResult: {
+      ...base.regexResult,
+      score: Math.max(base.regexResult.score, entityScore),
+      triggers,
+      details: { ...base.regexResult.details, extractedUrls: urls, extractedEmails: emails },
+    },
+    specializedScamTypes: Array.from(scamTypes),
+  };
+}
+
 const SPECIALIZED_ANALYZERS: Partial<Record<AnalyzableType, SpecializedAnalyzer>> = {
-  url: (value) => {
-    const r = analyzeURL(value);
-    return { regexResult: r.regex, specializedScamTypes: [...r.scamTypes] };
-  },
-  email: (value) => {
-    const r = analyzeEmail(value);
-    return { regexResult: r.regex, specializedScamTypes: [...r.scamTypes] };
-  },
-  message: (value, context) => {
-    const r = analyzeMessage(value, context);
-    return { regexResult: r.regex, specializedScamTypes: [...r.scamTypes] };
-  },
-  text: (value, context) => {
-    const r = analyzeMessage(value, context);
-    return { regexResult: r.regex, specializedScamTypes: [...r.scamTypes] };
-  },
-  phone: (value) => {
-    const r = analyzePhone(value);
-    return { regexResult: r.regex, specializedScamTypes: [...r.scamTypes] };
-  },
-  siret: (value) => {
+  url:     (value)          => mergeRich(analyzeURL(value)),
+  email:   (value)          => mergeRich(analyzeEmail(value)),
+  message: analyzeMessageWithEntities,
+  text:    analyzeMessageWithEntities,
+  phone:   (value)          => mergeRich(analyzePhone(value)),
+  siret:   (value) => {
     const r = analyzeSiret(value);
     return { regexResult: r, specializedScamTypes: ["fake-delivery", "impersonation"] };
   },
@@ -71,9 +172,24 @@ function runSpecializedAnalysis(
 
 const OFFICIAL_DOMAINS = ["biscuits-ia.com", "anti-pepins.biscuits-ia.com"] as const;
 
+/**
+ * Vrai uniquement si l'HÔTE de la valeur est un domaine officiel (ou l'un de ses
+ * sous-domaines).
+ *
+ * Un `includes()` naïf répondait vrai pour n'importe quel contenu *mentionnant*
+ * la chaîne — y compris `biscuits-ia.com.attaquant.tk`, ou un message d'escroc
+ * se réclamant du site pour paraître crédible.
+ */
 function isOfficialDomain(value: string): boolean {
-  const lower = value.toLowerCase();
-  return OFFICIAL_DOMAINS.some((d) => lower.includes(d));
+  const host = value
+    .toLowerCase()
+    .trim()
+    .replace(/^https?:\/\//, "")
+    .replace(/^www\./, "")
+    .split(/[/?#]/)[0]
+    ?.replace(/:\d+$/, "") ?? "";
+
+  return OFFICIAL_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`));
 }
 
 // ─── Construction d'un résultat instantané (whitelist / blacklist) ────────────
@@ -87,57 +203,54 @@ function buildInstantResultData(
       return {
         score: 0,
         risk: "safe",
-        triggers: ["✅ Domaine officiel Biscuits IA — 100% fiable et sécurisé"],
+        triggers: ["✅ Domaine officiel Anti-Pépins"],
         scamTypes: [],
         recommendation:
-          "✅ DOMAINE OFFICIEL ANTI-PÉPINS CONFIRMÉ\n\n" +
-          "🔒 Ce domaine (biscuits-ia.com / anti-pepins.biscuits-ia.com) est un domaine officiel de nos services anti-escroquerie. " +
-          "Il a été vérifié et sécurisé par nos équipes. Vous pouvez l'utiliser en toute confiance.\n\n" +
-          "🛡️ Nos outils sont conçus pour vous protéger contre toutes les formes d'escroquerie en ligne. " +
-          "Impossible de se faire avoir avec nos systèmes de détection!\n\n" +
-          "📊 Score d'arnaque: 0/100 (100% sûr)",
+          "✅ DOMAINE OFFICIEL ANTI-PÉPINS\n\n" +
+          "🔒 Ce domaine (biscuits-ia.com / anti-pepins.biscuits-ia.com) est bien l'un de nos domaines officiels. " +
+          "Nous ne vous demanderons jamais votre mot de passe, vos coordonnées bancaires ni un paiement par message.\n\n" +
+          "⚠️ Attention : vérifiez que l'adresse dans votre barre de navigation correspond exactement. " +
+          "Les escrocs imitent couramment les noms de domaine (caractères remplacés, tirets ajoutés, extension différente).\n\n" +
+          "📊 Score d'arnaque : 0/100",
         actions: [
-          "✅ Utilisez nos outils en toute confiance pour analyser tout contenu suspect",
-          "🛡️ Partagez Anti-Pépins avec vos proches pour les protéger",
+          "✅ Vérifiez que l'adresse affichée dans votre navigateur est exactement la nôtre",
           "💬 Signalez-nous toute escroquerie que vous rencontrez via notre chat",
-          "📚 Consultez nos guides et ressources pour apprendre à reconnaître les arnaques",
-          "🔔 Activez les notifications pour recevoir des alertes sur les nouvelles escroqueries",
+          "📚 Consultez nos guides pour apprendre à reconnaître les arnaques",
+          "🛡️ Partagez Anti-Pépins avec vos proches pour les protéger",
         ],
       };
     }
     return {
       score: 0,
       risk: "safe",
-      triggers: ["✅ Liste blanche confirmée — Source vérifiée et de confiance"],
+      triggers: ["✅ Présent dans notre liste blanche de sources connues"],
       scamTypes: [],
       recommendation:
-        "✅ CONTENU OU DOMAINE DE CONFIANCE\n\n" +
-        "🔍 Ce domaine ou ce contenu figure dans notre liste blanche d'organismes légitimes. " +
-        "Il a été vérifié et validé par nos équipes comme étant authentique et sécurisé.\n\n" +
-        "💡 Vous pouvez interagir avec ce contenu en toute sécurité, mais restez toujours vigilant " +
-        "et signalez-nous tout comportement suspect.",
-      actions:
-        [
-          "✅ Aucun risque détecté — interaction sécurisée",
-          "🛡️ Continuez vos échanges en toute confiance",
-          "💡 Restez vigilant aux changements de comportement",
-          "📞 Signalez-nous toute activité suspecte via notre plateforme",
-        ],
+        "✅ SOURCE CONNUE ET RÉPERTORIÉE\n\n" +
+        "🔍 Ce domaine figure dans notre liste blanche d'organismes légitimes : il s'agit bien du domaine " +
+        "authentique de cet organisme, et non d'une imitation.\n\n" +
+        "⚠️ Cela ne garantit pas que le contenu reçu soit sûr : une adresse email peut être usurpée, " +
+        "un compte peut être piraté, et un site légitime peut héberger une page compromise. " +
+        "Un organisme légitime ne vous demandera jamais votre mot de passe ni vos codes bancaires.",
+      actions: [
+        "✅ Le domaine est authentique — aucune imitation détectée",
+        "⚠️ Restez vigilant : le contenu, lui, n'est pas garanti",
+        "🔒 Ne communiquez jamais mot de passe ou code bancaire, même à un organisme connu",
+        "📞 En cas de doute, contactez l'organisme via ses coordonnées officielles",
+      ],
     };
   }
 
   return {
     score: 100,
     risk: "critical",
-    triggers: ["🚨 Liste noire confirmée — Escroquerie connue et documentée"],
+    triggers: ["🚨 Présent dans notre liste noire d'escroqueries signalées"],
     scamTypes: ["unknown"],
     recommendation:
-      "🚨🚨🚨 DANGER CRITIQUE — ESCROQUERIE CONFIRMÉE\n\n" +
-      "⚠️ Ce contenu, domaine ou numéro de téléphone figure dans notre base de données d'escroqueries confirmées. " +
-      "Des centaines de victimes ont déjà signalé cette arnaque.\n\n" +
-      "💀 Il s'agit d'une escroquerie confirmée à 100%. " +
-      "Toute interaction avec ce contenu comporte un risque élevé de vol de données, d'argent ou d'identité.\n\n" +
-      "🛑 QUE FAIRE MAINTENANT:",
+      "🚨 DANGER — ESCROQUERIE RÉPERTORIÉE\n\n" +
+      "⚠️ Ce contenu, domaine ou numéro figure dans notre base d'escroqueries signalées et vérifiées.\n\n" +
+      "💀 Toute interaction comporte un risque élevé de vol de données, d'argent ou d'identité.\n\n" +
+      "🛑 QUE FAIRE MAINTENANT :",
     actions: [
       "🚨 SUPPRIMEZ IMMÉDIATEMENT ce message de votre boîte de réception",
       "📵 BLOQUEZ l'expéditeur / le numéro de téléphone dans tous vos appareils",
@@ -193,19 +306,17 @@ export async function analyze(request: AnalyzeRequest): Promise<AnalysisResult> 
   if (isInWhitelist(value)) return buildInstantResult(value, type, "whitelist");
   if (isInBlacklist(value)) return buildInstantResult(value, type, "blacklist");
 
-  const { regexResult, specializedScamTypes } = runSpecializedAnalysis(value, type, safeContext);
+  const specialized = runSpecializedAnalysis(value, type, safeContext);
+  const { specializedScamTypes } = specialized;
 
-  let aiResult = null;
-  if (isAIConfigured()) {
-    try {
-    const aiInput = safeContext
-      ? `${value}\n\n${safeContext}`
-      : value;
-    aiResult = await analyzeWithAI(aiInput.substring(0, 8000));
-    } catch (err) {
-      console.error("[analyze] Erreur analyse IA :", err);
-    }
-  }
+  // IA et threat intelligence sont indépendantes : les enchaîner doublerait
+  // l'attente de l'utilisateur pour rien.
+  const [aiResult, intel] = await Promise.all([
+    runAI(value, safeContext),
+    runThreatIntel(value, type),
+  ]);
+
+  const regexResult = applyThreatIntel(specialized.regexResult, intel);
 
   const result = calculateFinalScore(regexResult, aiResult, type, value, specializedScamTypes);
   const confidence = calculateConfidence(regexResult, aiResult);
@@ -214,6 +325,75 @@ export async function analyze(request: AnalyzeRequest): Promise<AnalysisResult> 
     ...result,
     contextFields: request.contextFields,
     ai: aiResult ? { ...aiResult, confidence } : null,
+  };
+}
+
+async function runAI(value: string, context: string | undefined) {
+  if (!isAIConfigured()) return null;
+
+  try {
+    const aiInput = context ? `${value}\n\n${context}` : value;
+    return await analyzeWithAI(aiInput.substring(0, 8000));
+  } catch (err) {
+    console.error("[analyze] Erreur analyse IA :", err);
+    return null;
+  }
+}
+
+/**
+ * Confronte les URLs en jeu aux sources externes (Safe Browsing, âge du domaine,
+ * destination réelle d'un raccourcisseur).
+ *
+ * Pour un message, on n'enrichit que la première URL trouvée : chaque
+ * enrichissement coûte plusieurs appels réseau, et c'est presque toujours le
+ * lien principal qui porte l'arnaque.
+ */
+async function runThreatIntel(
+  value: string,
+  type: AnalyzableType,
+): Promise<ThreatIntelResult | null> {
+  if (!isThreatIntelEnabled()) return null;
+
+  const target =
+    type === "url"
+      ? value
+      : (type === "message" || type === "text")
+        ? extractEntities(value, 1).urls[0]
+        : undefined;
+
+  if (target === undefined) return null;
+
+  try {
+    return await enrichURL(target);
+  } catch (err) {
+    console.error("[analyze] Threat intelligence indisponible :", err);
+    return null;
+  }
+}
+
+/** Reporte les constats externes dans le résultat regex transmis au scoring. */
+function applyThreatIntel(
+  regexResult: ReturnType<typeof analyzeWithRegex>,
+  intel: ThreatIntelResult | null,
+): ReturnType<typeof analyzeWithRegex> {
+  if (intel === null || intel.scoreDelta === 0) return regexResult;
+
+  return {
+    ...regexResult,
+    score: Math.min(100, regexResult.score + intel.scoreDelta),
+    triggers: [
+      ...regexResult.triggers,
+      ...intel.findings.map((description) => ({
+        type: "threat-intel",
+        pattern: "external-source",
+        match: "",
+        // Ces constats viennent de sources factuelles, pas d'heuristiques :
+        // ils méritent le poids maximal dans le score structural.
+        severity: "critical" as const,
+        description,
+      })),
+    ],
+    details: { ...regexResult.details, resolvedUrl: intel.resolvedUrl },
   };
 }
 
@@ -235,18 +415,36 @@ export function analyzeQuick(value: string, type?: AnalyzableType): AnalysisResu
 
 const URL_DETECT_RE   = /^https?:\/\/\S+|^[a-zA-Z0-9-]+\.[a-zA-Z]{2,}/;
 const EMAIL_DETECT_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+/;
-const PHONE_DETECT_RE = /^(?:\+?\d{1,3}[\s.-]?)?\d{2,4}[\s.-]?\d{2,4}[\s.-]?\d{2,4}$/;
 // SIRET: exactement 14 chiffres (9 chiffres SIREN + 5 chiffres NIC)
 // Le format complet est 14 chiffres, ou avec séparateurs entre chaque groupe
 // On n'accepte pas 9 chiffres seuls car ce serait un SIREN, pas un SIRET
 const SIRET_DETECT_RE = /^(\d{14}|\d[.\-\s]\d{13})$/;
+
+/** Caractères admissibles dans un numéro de téléphone écrit par un humain. */
+const PHONE_SHAPE_RE = /^[+()\d\s.-]{4,25}$/;
+
+/**
+ * Un numéro est reconnu à sa FORME (rien que des chiffres et de la ponctuation
+ * d'appel) et à son NOMBRE de chiffres, pas à un découpage en groupes.
+ *
+ * L'ancienne regex imposait au plus trois groupes de chiffres après l'indicatif.
+ * `+33 6 12 34 56 78` en compte cinq : il n'était donc pas reconnu comme un
+ * numéro et, faisant plus de trois « mots », finissait analysé comme un message.
+ * La plage 4–15 chiffres couvre les numéros courts (3949) jusqu'à la longueur
+ * maximale E.164.
+ */
+function looksLikePhone(value: string): boolean {
+  if (!PHONE_SHAPE_RE.test(value)) return false;
+  const digitCount = value.replaceAll(/\D/g, "").length;
+  return digitCount >= 4 && digitCount <= 15;
+}
 
 export function detectType(value: string): AnalyzableType {
   const trimmed = value.trim();
   if (URL_DETECT_RE.test(trimmed))   return "url";
   if (EMAIL_DETECT_RE.test(trimmed)) return "email";
   if (SIRET_DETECT_RE.test(trimmed)) return "siret";
-  if (PHONE_DETECT_RE.test(trimmed)) return "phone";
+  if (looksLikePhone(trimmed))       return "phone";
   if (trimmed.split(/\s+/).length > 3) return "message";
   return "text";
 }
@@ -306,6 +504,25 @@ export {
   resetLoadFlag,
 } from "./database";
 export type { ReportedScam } from "./database";
+
+export { extractEntities } from "./extract";
+export type { ExtractedEntities } from "./extract";
+export {
+  enrichURL,
+  checkSafeBrowsing,
+  getDomainAgeDays,
+  resolveRedirects,
+  isThreatIntelEnabled,
+} from "./threat-intel";
+export type { ThreatIntelResult } from "./threat-intel";
+export {
+  promoteReportToBlacklist,
+  recordReportEntities,
+  extractReportableEntities,
+} from "./feedback";
+export type { PromotedEntity } from "./feedback";
+export { skeleton, levenshtein, matchBrand } from "./homoglyph";
+export type { BrandMatch } from "./homoglyph";
 
 export { sanitize, sanitizeContext, isReDoSSafe, SanitizationError } from "./sanitize";
 export { SCAM_TYPE_DESCRIPTIONS, RECOMMENDATIONS, scoreToRisk } from "./constants";

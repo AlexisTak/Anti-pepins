@@ -6,6 +6,7 @@ import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { verifyTurnstileToken, isTurnstileToken } from '@/lib/turnstile';
 import { jsonResponse as json } from '@/lib/api-helpers';
 import { isRawReportInput, validateReportInput } from '@/lib/validation/report';
+import { recordReportEntities, loadListsFromSupabase } from '@/lib/analyzer';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -60,7 +61,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   try {
     const supabase = createServerSupabaseClient();
 
-    const { error: dbError } = await supabase
+    const { data: inserted, error: dbError } = await supabase
       .from('reports')
       .insert({
         scam_type: validation.data.scamType,
@@ -72,11 +73,28 @@ export async function POST(request: Request): Promise<NextResponse> {
         need_help: validation.data.needHelp,
         ip_address: ip,
         user_agent: sanitizeUserAgent(request.headers.get('user-agent')),
-      });
+      })
+      .select('id')
+      .single();
 
     if (dbError) {
       console.error('[ReportAPI] Supabase error:', JSON.stringify(dbError));
       return json({ error: "Erreur lors de l'enregistrement. Veuillez réessayer." }, 500);
+    }
+
+    // Boucle de rétroaction : les URLs, emails et numéros cités dans le
+    // signalement sont comptabilisés. Une entité signalée par plusieurs
+    // personnes indépendantes bascule seule en liste noire, sans attendre une
+    // modération — une campagne d'arnaque fait ses victimes en quelques heures.
+    //
+    // Volontairement hors du chemin critique : si cette comptabilisation échoue,
+    // le signalement de la victime reste enregistré et la réponse reste un
+    // succès. Elle a fait sa part.
+    if (inserted?.id) {
+      await loadListsFromSupabase();
+      await recordReportEntities(inserted.id, validation.data.description).catch((err) => {
+        console.error('[ReportAPI] Boucle de rétroaction indisponible:', err);
+      });
     }
 
     return json({ success: true, message: 'Votre signalement a bien été envoyé.' }, 201);

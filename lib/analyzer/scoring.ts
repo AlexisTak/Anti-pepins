@@ -76,12 +76,11 @@ const WEIGHTS_AI_MID = {
 } as const;
 
 /**
- * Mode sans IA (< 30 % ou absente) : regex + structural prennent le relais.
+ * Mode sans IA : poids du signal structural dans la combinaison « noisy-OR »
+ * (voir `computeScoreNoAi`). Volontairement inférieur à 1 — la diversité des
+ * déclencheurs est un indice de corroboration, pas une preuve autonome.
  */
-const WEIGHTS_NO_AI = {
-  regex:      0.65,
-  structural: 0.35,
-} as const;
+const NO_AI_STRUCTURAL_WEIGHT = 0.5;
 
 // ─── Correspondances trigger → type d'Escroquerie ─────────────────────────────────
 
@@ -244,15 +243,32 @@ function computeScoreAiMid(
   );
 }
 
-/** Mode sans IA : regex + structural. */
+/**
+ * Mode sans IA : combinaison « noisy-OR » du score regex et du score structural.
+ *
+ *   combiné = 1 − (1 − p_regex) · (1 − p_structural · w)
+ *
+ * Une moyenne pondérée serait ici le mauvais outil. `regexScore` porte désormais
+ * le score complet de l'analyseur spécialisé (URL, message, téléphone…) : le
+ * pondérer à 0,65 rabotait mécaniquement tout signal fort — un raccourcisseur
+ * d'URL évalué à 40 ressortait à 26, sous le seuil d'alerte, alors même qu'aucun
+ * signal contradictoire n'avait été observé.
+ *
+ * Le noisy-OR traite les deux scores comme des indices *indépendants* de la même
+ * hypothèse (« c'est une arnaque ») : chacun ne peut que renforcer la
+ * conclusion, jamais l'affaiblir, et le résultat sature naturellement vers 100
+ * sans jamais le dépasser. C'est le comportement qu'on veut d'un détecteur :
+ * l'absence de preuve structurelle n'est pas une preuve d'innocence.
+ */
 function computeScoreNoAi(
   regexScore: number,
   structuralScore: number,
 ): number {
-  return (
-    regexScore      * WEIGHTS_NO_AI.regex +
-    structuralScore * WEIGHTS_NO_AI.structural
-  );
+  const pRegex = Math.max(0, Math.min(1, regexScore / 100));
+  const pStructural =
+    Math.max(0, Math.min(1, structuralScore / 100)) * NO_AI_STRUCTURAL_WEIGHT;
+
+  return (1 - (1 - pRegex) * (1 - pStructural)) * 100;
 }
 
 /**
@@ -264,7 +280,12 @@ function computeRawScore(
   aiResult: AIResult | null,
   structuralScore: number,
 ): number {
-  if (aiResult === null || aiResult.confidence < AI_LOW_CONFIDENCE_THRESHOLD) {
+  // Le repli heuristique (`source: "heuristic"`) cherche les mêmes mots-clés que
+  // les regex, sur le même texte : ce n'est pas un signal indépendant. Le
+  // traiter comme un verdict IA reviendrait à compter deux fois le même indice.
+  const isRealAi = aiResult !== null && aiResult.source !== "heuristic";
+
+  if (!isRealAi || aiResult.confidence < AI_LOW_CONFIDENCE_THRESHOLD) {
     return computeScoreNoAi(regexScore, structuralScore);
   }
 
@@ -413,6 +434,11 @@ function buildAiVerdict(
 ): AnalysisResult["aiVerdict"] {
   if (aiResult === null) return undefined;
 
+  // Le repli heuristique n'est pas une IA : l'annoncer comme « Verdict IA »
+  // trompe l'utilisateur sur la nature — et donc sur la fiabilité — de l'analyse
+  // qu'il lit.
+  if (aiResult.source === "heuristic") return undefined;
+
   if (aiResult.type !== "unknown" && aiResult.score >= 20) {
     const scamDesc = SCAM_TYPE_DESCRIPTIONS[aiResult.type] ?? "type inconnu";
     const confidenceLevel = 
@@ -531,7 +557,13 @@ export function calculateConfidence(
   aiResult: AIResult | null,
 ): number {
   const fromRegex = Math.min(30, regexResult.triggers.length * 8);
-  const fromAI    = aiResult === null ? 10 : aiResult.confidence * 0.7;
+
+  // Le repli heuristique n'ajoute pas de confiance : il n'apporte aucune
+  // information que les regex n'aient déjà fournie.
+  const fromAI =
+    aiResult === null || aiResult.source === "heuristic"
+      ? 10
+      : aiResult.confidence * 0.7;
 
   return Math.min(100, Math.round(fromRegex + fromAI));
 }

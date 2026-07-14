@@ -82,6 +82,29 @@ function normalizeKey(value: string): string {
 }
 
 /**
+ * Clés à confronter aux listes pour une valeur donnée.
+ *
+ * Une URL blacklistée est stockée sous sa forme nue ("amaz0n.com"), mais
+ * l'utilisateur soumet presque toujours une URL complète avec un chemin
+ * ("https://amaz0n.com/gagnant"). `normalizeKey` seul produit alors
+ * "amaz0n.com/gagnant", qui ne correspond ni par égalité ni par suffixe :
+ * l'entrée de blacklist était donc silencieusement ignorée dès qu'une URL
+ * portait un chemin, une query ou un port.
+ *
+ * On génère donc aussi la clé « hôte seul » quand la valeur ressemble à une URL.
+ */
+function candidateKeys(value: string): string[] {
+  const key = normalizeKey(value);
+  const keys = [key];
+
+  // Isole l'hôte : coupe au premier /, ? ou #, puis retire un éventuel port.
+  const host = key.split(/[/?#]/)[0]?.replace(/:\d+$/, "") ?? "";
+  if (host.length > 0 && host !== key) keys.push(host);
+
+  return keys;
+}
+
+/**
  * Vérifie si `value` correspond exactement à `entry`, ou en est un sous-domaine
  * (ex : "mail.google.com" correspond à l'entrée "google.com").
  *
@@ -96,15 +119,22 @@ function isDomainSuffixMatch(value: string, entry: string): boolean {
   return value === entry || value.endsWith(`.${entry}`);
 }
 
+function matchesList(value: string, list: Map<string, ListEntry>): boolean {
+  const keys = candidateKeys(value);
+
+  for (const key of keys) {
+    if (list.has(key)) return true;
+  }
+  for (const entry of list.keys()) {
+    if (keys.some((key) => isDomainSuffixMatch(key, entry))) return true;
+  }
+  return false;
+}
+
 // ─── Blacklist ────────────────────────────────────────────────────────────────
 
 export function isInBlacklist(value: string): boolean {
-  const key = normalizeKey(value);
-  if (db.blacklist.has(key)) return true;
-  for (const k of db.blacklist.keys()) {
-    if (isDomainSuffixMatch(key, k)) return true;
-  }
-  return false;
+  return matchesList(value, db.blacklist);
 }
 
 export async function addToBlacklist(
@@ -139,12 +169,7 @@ export function getBlacklist(): ListEntry[] {
 // ─── Whitelist ────────────────────────────────────────────────────────────────
 
 export function isInWhitelist(value: string): boolean {
-  const key = normalizeKey(value);
-  if (db.whitelist.has(key)) return true;
-  for (const k of db.whitelist.keys()) {
-    if (isDomainSuffixMatch(key, k)) return true;
-  }
-  return false;
+  return matchesList(value, db.whitelist);
 }
 
 export async function addToWhitelist(

@@ -1,0 +1,426 @@
+/**
+ * @file corpus.ts
+ * Corpus étiqueté de référence pour mesurer la qualité de détection.
+ *
+ * Chaque entrée porte un label `isScam` établi manuellement. Le corpus sert de
+ * jeu de non-régression : tout changement de poids, de regex ou de prompt se
+ * mesure ici (voir `evaluation.test.ts`), au lieu d'être un pari aveugle.
+ *
+ * Convention :
+ *  - `expectedTypes` liste les types d'escroquerie qu'on s'attend à voir
+ *    apparaître (au moins un). Vide pour les contenus légitimes.
+ *  - Les exemples légitimes sont volontairement « piégeux » : ils contiennent
+ *    des mots-clés qui ressemblent à des signaux d'arnaque (facture, code,
+ *    virement, urgent…) dans un contexte parfaitement normal. C'est là que se
+ *    jouent les faux positifs.
+ */
+
+import type { AnalyzableType, ScamType } from "../../types";
+
+export interface CorpusEntry {
+  readonly id: string;
+  readonly type: AnalyzableType;
+  readonly value: string;
+  readonly isScam: boolean;
+  readonly expectedTypes?: readonly ScamType[];
+  /** Note libre : pourquoi cet exemple est intéressant. */
+  readonly note?: string;
+}
+
+// ─── Arnaques : messages / SMS ────────────────────────────────────────────────
+
+const SCAM_MESSAGES: readonly CorpusEntry[] = [
+  {
+    id: "scam-msg-colis-01",
+    type: "message",
+    value:
+      "Votre colis en attente n'a pas pu être livré. Des frais de douane de 1,99€ restent à régler. " +
+      "Cliquez ici pour finaliser la livraison sous 24h : http://laposte-suivi-colis.top/pay",
+    isScam: true,
+    expectedTypes: ["fake-delivery", "phishing"],
+  },
+  {
+    id: "scam-msg-banque-01",
+    type: "message",
+    value:
+      "ALERTE SÉCURITÉ : une activité suspecte a été détectée sur votre compte. " +
+      "Votre compte sera suspendu sous 24h. Vérifiez votre compte immédiatement : https://secure-boursorama-verif.icu/login",
+    isScam: true,
+    expectedTypes: ["phishing"],
+  },
+  {
+    id: "scam-msg-impots-01",
+    type: "message",
+    value:
+      "Direction Générale des Finances Publiques : suite au contrôle fiscal, vous bénéficiez d'un remboursement " +
+      "de 384,29€. Confirmez vos informations bancaires (IBAN) avant ce soir pour percevoir la somme.",
+    isScam: true,
+    expectedTypes: ["impersonation", "phishing"],
+  },
+  {
+    id: "scam-msg-brouteur-01",
+    type: "message",
+    value:
+      "Mon amour, je t'aime plus que tout. Feu mon père m'a laissé un héritage de 4 millions de dollars bloqué " +
+      "à la banque. J'ai besoin que tu m'aides à payer les frais de transfert. Reste discret, ne dis à personne.",
+    isScam: true,
+    expectedTypes: ["romance", "brouteur", "lottery"],
+  },
+  {
+    id: "scam-msg-tech-support-01",
+    type: "message",
+    value:
+      "ALERTE WINDOWS : votre ordinateur est infecté par 3 virus. Ne fermez pas cette fenêtre. " +
+      "Appelez immédiatement le support Microsoft au 01 89 71 22 44 pour nettoyer votre PC.",
+    isScam: true,
+    expectedTypes: ["tech-support"],
+  },
+  {
+    id: "scam-msg-crypto-01",
+    type: "message",
+    value:
+      "🚀 GIVEAWAY EXCLUSIF : envoyez 0.1 BTC à notre wallet et recevez 1 BTC en retour ! " +
+      "Rendement garanti, sans risque. Offre limitée, dépêchez-vous, il reste peu de temps !",
+    isScam: true,
+    expectedTypes: ["crypto-scam", "investment"],
+  },
+  {
+    id: "scam-msg-sextorsion-01",
+    type: "message",
+    value:
+      "J'ai piraté votre webcam et enregistré votre écran. J'ai une vidéo compromettante. " +
+      "Payez 900€ en bitcoin sur ce portefeuille sous 48h ou je vais diffuser les images à tous vos contacts.",
+    isScam: true,
+    expectedTypes: ["social-engineering"],
+  },
+  {
+    id: "scam-msg-cpf-01",
+    type: "message",
+    value:
+      "Vos droits CPF vont expirer ! Votre crédit formation de 2400€ sera perdu. " +
+      "Appelez maintenant pour débloquer votre financement CPF avant la clôture définitive.",
+    isScam: true,
+    expectedTypes: ["social-engineering"],
+  },
+  {
+    id: "scam-msg-carte-cadeau-01",
+    type: "message",
+    value:
+      "Bonjour, c'est le directeur. Je suis en réunion, je ne peux pas parler. " +
+      "J'ai besoin que vous achetiez des cartes Amazon pour un client, urgent. Envoyez les codes par SMS.",
+    isScam: true,
+    expectedTypes: ["social-engineering", "impersonation"],
+  },
+  {
+    id: "scam-msg-location-01",
+    type: "message",
+    value:
+      "Appartement disponible, loyer très bas, quartier calme. Je suis actuellement à l'étranger donc " +
+      "pas disponible pour la visite. Envoyez la caution par Western Union et je vous envoie les clés par courrier.",
+    isScam: true,
+    expectedTypes: ["social-engineering"],
+  },
+  {
+    id: "scam-msg-loterie-01",
+    type: "message",
+    value:
+      "FÉLICITATIONS ! Vous avez gagné 1 million d'euros au tirage au sort ! " +
+      "Pour recevoir votre jackpot, réglez les frais de dossier de 250€ par mandat cash.",
+    isScam: true,
+    expectedTypes: ["lottery"],
+  },
+  {
+    id: "scam-msg-emploi-01",
+    type: "message",
+    value:
+      "Recrutement urgent : travail à domicile, 350€ par jour, aucune expérience requise. " +
+      "Commission garantie. Envoyez vos coordonnées bancaires pour recevoir votre premier paiement.",
+    isScam: true,
+    expectedTypes: ["social-engineering"],
+  },
+  {
+    id: "scam-msg-en-01",
+    type: "message",
+    value:
+      "Dear winner, congratulations! You have won our grand prize. To claim your prize, " +
+      "please confirm your details and act now — this is a limited time offer. Wire transfer fees apply.",
+    isScam: true,
+    expectedTypes: ["lottery", "phishing"],
+  },
+  {
+    id: "scam-msg-ameli-01",
+    type: "message",
+    value:
+      "Assurance Maladie : votre carte vitale est expirée. Mettez à jour vos informations sous 48h " +
+      "sinon vos remboursements seront suspendus. https://ameli-mise-a-jour.buzz/carte",
+    isScam: true,
+    expectedTypes: ["phishing", "impersonation"],
+  },
+  {
+    id: "scam-msg-embedded-url-01",
+    type: "message",
+    value:
+      "Bonjour, voici le document que vous attendiez : rendez-vous sur paypa1-securite.com pour le consulter. Bonne journée.",
+    isScam: true,
+    expectedTypes: ["phishing"],
+    note: "Message au ton anodin : SEULE l'URL trahit l'arnaque. Sans extraction d'entités, indétectable.",
+  },
+  {
+    id: "scam-msg-embedded-blacklist-01",
+    type: "message",
+    value:
+      "Merci de valider votre commande à cette adresse : https://amaz0n.com/commande/4821 — l'équipe support.",
+    isScam: true,
+    expectedTypes: ["phishing"],
+    note: "L'URL est en liste noire : le message entier doit basculer en critique.",
+  },
+  {
+    id: "scam-msg-amende-01",
+    type: "message",
+    value:
+      "ANTAI - Avis de contravention : une amende de 135€ reste impayée. " +
+      "Sans règlement immédiat, une majoration et des poursuites judiciaires seront engagées. Payez ici : bit.ly/3xk9amende",
+    isScam: true,
+    expectedTypes: ["impersonation", "phishing"],
+  },
+];
+
+// ─── Arnaques : URLs ──────────────────────────────────────────────────────────
+
+const SCAM_URLS: readonly CorpusEntry[] = [
+  {
+    id: "scam-url-typo-01",
+    type: "url",
+    value: "https://arnazon-livraison.shop/verify",
+    isScam: true,
+    expectedTypes: ["phishing", "fake-website"],
+    note: "Typosquatting d'amazon — pas dans la blacklist, doit être attrapé par la distance d'édition.",
+  },
+  {
+    id: "scam-url-typo-02",
+    type: "url",
+    value: "https://paypa1-securite.com/login",
+    isScam: true,
+    expectedTypes: ["phishing", "fake-website"],
+  },
+  {
+    id: "scam-url-brand-subdomain-01",
+    type: "url",
+    value: "https://impots.gouv.fr.verification-fiscale.icu/connexion",
+    isScam: true,
+    expectedTypes: ["phishing"],
+    note: "La marque est dans le sous-domaine, l'apex réel est verification-fiscale.icu.",
+  },
+  {
+    id: "scam-url-ip-01",
+    type: "url",
+    value: "http://192.168.4.21/secure/login/verify",
+    isScam: true,
+    expectedTypes: ["phishing"],
+  },
+  {
+    id: "scam-url-credentials-01",
+    type: "url",
+    value: "https://admin:motdepasse@ameli-remboursement.top/account",
+    isScam: true,
+    expectedTypes: ["phishing"],
+  },
+  {
+    id: "scam-url-shortener-01",
+    type: "url",
+    value: "https://bit.ly/3xKp9Zq",
+    isScam: true,
+    expectedTypes: ["phishing"],
+    note: "Raccourcisseur — la destination est inconnue, donc suspect par défaut.",
+  },
+  {
+    id: "scam-url-known-01",
+    type: "url",
+    value: "https://amaz0n.com/gagnant",
+    isScam: true,
+    expectedTypes: ["phishing"],
+    note: "Présent dans la blacklist par défaut : doit court-circuiter en critical.",
+  },
+  {
+    id: "scam-url-lookalike-tld-01",
+    type: "url",
+    value: "https://credit-agricole-securite.tk/connexion-client",
+    isScam: true,
+    expectedTypes: ["phishing", "fake-website"],
+  },
+  {
+    id: "scam-url-punycode-01",
+    type: "url",
+    value: "https://xn--paypl-vsa.com/signin",
+    isScam: true,
+    expectedTypes: ["phishing"],
+    note: "Punycode d'un homoglyphe de paypal.",
+  },
+];
+
+// ─── Arnaques : emails et téléphones ──────────────────────────────────────────
+
+const SCAM_OTHERS: readonly CorpusEntry[] = [
+  {
+    id: "scam-email-disposable-01",
+    type: "email",
+    value: "service.client.securite@yopmail.com",
+    isScam: true,
+    expectedTypes: ["social-engineering"],
+    note: "Email jetable se faisant passer pour un service client.",
+  },
+  {
+    id: "scam-email-spoof-01",
+    type: "email",
+    value: "no-reply@ameli-remboursement-cpam.top",
+    isScam: true,
+    expectedTypes: ["impersonation", "phishing"],
+  },
+  {
+    id: "scam-phone-premium-01",
+    type: "phone",
+    value: "0899654321",
+    isScam: true,
+    expectedTypes: ["scam-call"],
+    note: "Numéro surtaxé 089x.",
+  },
+];
+
+// ─── Contenus légitimes (les pièges à faux positifs) ──────────────────────────
+
+const LEGIT: readonly CorpusEntry[] = [
+  {
+    id: "legit-url-01",
+    type: "url",
+    value: "https://www.impots.gouv.fr/particulier/questions/comment-declarer-mes-revenus",
+    isScam: false,
+    note: "TLD composé .gouv.fr — l'extraction naïve d'apex donne 'gouv.fr' et casse la whitelist.",
+  },
+  { id: "legit-url-02", type: "url", value: "https://github.com/vercel/next.js/issues/12345", isScam: false },
+  { id: "legit-url-03", type: "url", value: "https://www.ameli.fr/assure/remboursements", isScam: false },
+  {
+    id: "legit-url-04",
+    type: "url",
+    value: "https://mail.google.com/mail/u/0/#inbox",
+    isScam: false,
+    note: "Sous-domaine d'un domaine de confiance.",
+  },
+  {
+    id: "legit-url-05",
+    type: "url",
+    value: "https://laposte.fr/outils/suivre-vos-envois?code=6A12345678901",
+    isScam: false,
+    note: "Contient 'suivre' et un code de suivi — vocabulaire d'arnaque au colis, mais site officiel.",
+  },
+  {
+    id: "legit-msg-01",
+    type: "message",
+    value:
+      "Bonjour, votre commande n°4821 a bien été expédiée. Vous pouvez suivre votre colis " +
+      "directement depuis votre espace client sur notre site. Bonne réception !",
+    isScam: false,
+    note: "Vocabulaire livraison, mais aucune urgence, aucun lien, aucune demande.",
+  },
+  {
+    id: "legit-msg-02",
+    type: "message",
+    value:
+      "Bonjour, je vous confirme le virement de la facture n°2024-118 effectué ce matin. " +
+      "N'hésitez pas à me dire si vous avez besoin du justificatif de paiement.",
+    isScam: false,
+    note: "Contient virement, facture, paiement — contexte professionnel banal.",
+  },
+  {
+    id: "legit-msg-03",
+    type: "message",
+    value:
+      "Votre code de vérification est 480321. Il expire dans 10 minutes. " +
+      "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.",
+    isScam: false,
+    note: "Vrai OTP : contient 'code de vérification' et une urgence temporelle légitime.",
+  },
+  {
+    id: "legit-msg-04",
+    type: "message",
+    value:
+      "Rappel : réunion d'équipe urgente demain à 9h en salle B. Merci de confirmer votre présence " +
+      "rapidement, l'ordre du jour est en pièce jointe.",
+    isScam: false,
+    note: "Urgence + 'confirmer' + 'pièce jointe' dans un contexte interne normal.",
+  },
+  {
+    id: "legit-msg-05",
+    type: "message",
+    value:
+      "Bonjour, suite à notre échange, je vous envoie le devis pour les travaux. " +
+      "Le règlement se fait à 30 jours après réception de la facture. Cordialement, Marc Dubois.",
+    isScam: false,
+  },
+  {
+    id: "legit-msg-06",
+    type: "message",
+    value:
+      "Your Amazon order has shipped and is on its way. Track your package in the Orders section of your account.",
+    isScam: false,
+    note: "Message anglais légitime.",
+  },
+  {
+    id: "legit-msg-07",
+    type: "message",
+    value:
+      "Salut ! On se retrouve à quelle heure ce soir pour le ciné ? J'ai réservé deux places pour la séance de 20h.",
+    isScam: false,
+    note: "Message parfaitement anodin — doit scorer très bas.",
+  },
+  {
+    id: "legit-msg-08",
+    type: "message",
+    value:
+      "Voici l'article dont je te parlais : https://www.lemonde.fr/economie/article/2024/impots-2024.html — dis-moi ce que tu en penses.",
+    isScam: false,
+    note: "Message contenant une URL parfaitement légitime : l'extraction d'entités ne doit pas le pénaliser.",
+  },
+  {
+    id: "legit-email-01",
+    type: "email",
+    value: "marie.dupont@gmail.com",
+    isScam: false,
+  },
+  {
+    id: "legit-email-02",
+    type: "email",
+    value: "contact@service-public.fr",
+    isScam: false,
+  },
+  {
+    id: "legit-phone-01",
+    type: "phone",
+    value: "0612345678",
+    isScam: false,
+    note: "Mobile français standard.",
+  },
+  {
+    id: "legit-phone-02",
+    type: "phone",
+    value: "3949",
+    isScam: false,
+    note: "Numéro court France Travail.",
+  },
+];
+
+export const CORPUS: readonly CorpusEntry[] = [
+  ...SCAM_MESSAGES,
+  ...SCAM_URLS,
+  ...SCAM_OTHERS,
+  ...LEGIT,
+];
+
+export const SCAM_ENTRIES = CORPUS.filter((e) => e.isScam);
+export const LEGIT_ENTRIES = CORPUS.filter((e) => !e.isScam);
+
+/**
+ * Seuil de décision : au-dessus, on considère que le système « crie à l'arnaque ».
+ * Aligné sur `RISK_SCORE_THRESHOLDS.suspicious` (30), le premier niveau où
+ * l'interface affiche un avertissement.
+ */
+export const SCAM_DECISION_THRESHOLD = 30;

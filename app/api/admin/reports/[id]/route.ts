@@ -5,9 +5,48 @@ import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { logAdminAction } from '@/lib/admin-audit';
 import { sendAdminReply } from '@/lib/admin-reply-email';
 import { sanitizeInput } from '@/lib/api-helpers';
+import {
+  promoteReportToBlacklist,
+  loadListsFromSupabase,
+  type PromotedEntity,
+} from '@/lib/analyzer';
 
 interface RouteParams {
   params: Promise<{ id: string }>;
+}
+
+/**
+ * Met en liste noire les entités d'un signalement que l'admin vient de confirmer.
+ *
+ * Échoue en silence : une erreur ici ne doit pas empêcher le changement de
+ * statut, qui a déjà été écrit en base.
+ */
+async function promoteConfirmedReport(
+  supabase: ReturnType<typeof createServerSupabaseClient>,
+  reportId: number,
+): Promise<PromotedEntity[]> {
+  try {
+    const { data: report, error } = await supabase
+      .from('reports')
+      .select('description, scam_type')
+      .eq('id', reportId)
+      .maybeSingle();
+
+    if (error || !report?.description) return [];
+
+    // La liste blanche doit être chargée avant toute promotion : c'est elle qui
+    // empêche de blacklister la marque usurpée que la victime cite dans son récit.
+    await loadListsFromSupabase();
+
+    return await promoteReportToBlacklist(
+      reportId,
+      report.description,
+      report.scam_type ?? 'inconnu',
+    );
+  } catch (err) {
+    console.error('[admin/reports] Promotion en liste noire échouée:', err);
+    return [];
+  }
 }
 
 export async function PATCH(req: NextRequest, { params }: RouteParams): Promise<NextResponse> {
@@ -72,6 +111,27 @@ export async function PATCH(req: NextRequest, { params }: RouteParams): Promise<
         .eq('id', numId);
       if (error) throw error;
       await logAdminAction('update_report_status', `report:${numId}`, { status }, getClientIp(req));
+
+      // Confirmer un signalement, c'est en faire une source de vérité : les URLs,
+      // emails et numéros qu'il cite passent en liste noire et protègent
+      // immédiatement tous les autres utilisateurs. C'est le seul moment où le
+      // système apprend de ce qu'on lui signale.
+      if (status === 'confirmed') {
+        const promoted = await promoteConfirmedReport(supabase, numId);
+        if (promoted.length > 0) {
+          await logAdminAction(
+            'blacklist_from_report',
+            `report:${numId}`,
+            { entities: promoted.map((e) => e.value) },
+            getClientIp(req),
+          );
+          return NextResponse.json({
+            message: `Statut mis à jour. ${promoted.length} élément(s) ajouté(s) à la liste noire.`,
+            blacklisted: promoted,
+          });
+        }
+      }
+
       return NextResponse.json({ message: 'Statut mis à jour.' });
     }
 

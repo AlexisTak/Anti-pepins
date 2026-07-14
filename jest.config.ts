@@ -3,6 +3,9 @@ import type { Config } from 'jest';
 const config: Config = {
   preset: 'ts-jest',
   testEnvironment: 'node',
+  // Par défaut, Jest traite tout fichier sous __tests__/ comme une suite, y
+  // compris les fixtures partagées. On n'exécute que les *.test.ts.
+  testMatch: ['**/*.test.ts'],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/$1',
   },
