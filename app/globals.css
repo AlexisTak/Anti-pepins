@@ -135,64 +135,70 @@
    BASE
    ============================================================================ */
 
-* {
-  border-color: var(--border);
-}
+/* Tout ce bloc vit dans `@layer base` : hors layer, ces sélecteurs d'élément
+   l'emportent sur les utilitaires Tailwind (couche `utilities`) quelle que soit
+   la spécificité. Sans ça, `a { color: brand-600 }` écrase le `text-white` des
+   boutons-liens verts → texte vert sur fond vert. */
+@layer base {
+  * {
+    border-color: var(--border);
+  }
 
-html {
-  scroll-behavior: smooth;
-  -webkit-text-size-adjust: 100%;
-}
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
 
-body {
-  background: var(--background);
-  color: var(--text-primary);
-  font-family: var(--font-body);
-  line-height: 1.65;
-  font-size: 17px;  /* 17px = confort senior, pas 16px */
-  font-feature-settings: "cv11", "ss01", "ss03";  /* Inter : 1, I, f */
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+  body {
+    background: var(--background);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    line-height: 1.65;
+    font-size: 17px;  /* 17px = confort senior, pas 16px */
+    font-feature-settings: "cv11", "ss01", "ss03";  /* Inter : 1, I, f */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading);
-  line-height: 1.2;
-  color: var(--text-primary);
-  letter-spacing: -0.01em;
-  font-weight: 600;
-}
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    line-height: 1.2;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+    font-weight: 600;
+  }
 
-h1 { font-size: clamp(2.25rem, 1.8rem + 2vw, 3.5rem);  font-weight: 700; letter-spacing: -0.02em; }
-h2 { font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.25rem); }
-h3 { font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem); }
-h4 { font-size: 1.125rem; }
+  h1 { font-size: clamp(2.25rem, 1.8rem + 2vw, 3.5rem);  font-weight: 700; letter-spacing: -0.02em; }
+  h2 { font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.25rem); }
+  h3 { font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem); }
+  h4 { font-size: 1.125rem; }
 
-p {
-  text-wrap: pretty;
-  max-width: 70ch;  /* limite la longueur de ligne */
-}
+  p {
+    text-wrap: pretty;
+    max-width: 70ch;  /* limite la longueur de ligne */
+  }
 
-a {
-  color: var(--color-brand-600);
-  text-underline-offset: 3px;
-}
+  a {
+    color: var(--color-brand-600);
+    text-underline-offset: 3px;
+  }
 
-a:hover {
-  color: var(--color-brand-700);
-}
+  a:hover {
+    color: var(--color-brand-700);
+  }
 
-/* Focus visible global — WCAG 2.4.7 + 2.4.11 */
-:focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
+  /* Focus visible global — WCAG 2.4.7 + 2.4.11 */
+  :focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 
-/* Cibles tactiles minimales — WCAG 2.5.8 */
-@media (max-width: 768px) {
-  button, a, [role="button"] {
-    min-height: 44px;
+  /* Cibles tactiles minimales — WCAG 2.5.8 */
+  @media (max-width: 768px) {
+    button, a, [role="button"] {
+      min-height: 44px;
+    }
   }
 }
 
@@ -279,18 +285,8 @@ a:hover {
 /* Tabular numbers — montants, scores, statistiques */
 .tabular-nums { font-variant-numeric: tabular-nums; }
 
-/* Visually hidden — accessible label sans affichage */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
+/* `sr-only` / `not-sr-only` viennent de Tailwind. Les redéfinir ici, hors
+   layer, écraserait `focus:not-sr-only` (lien d'évitement du header). */
 
 /* Scrollbar discrète (UX) */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
