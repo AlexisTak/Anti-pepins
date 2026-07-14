@@ -131,9 +131,9 @@ const HELP_LINES: readonly HelpLine[] = [
   },
   {
     name: 'Opposition carte bancaire',
-    number: '0 805 805 817',
+    number: '0 892 705 705',
     hours: '24h/24 · 7j/7',
-    description: 'Serveur interbancaire. Faites opposition sur vos moyens de paiement en cas de fraude.',
+    description: "Serveur interbancaire. Faites opposition sur vos moyens de paiement en cas de fraude. L'appel est payant : privilégiez le numéro au dos de votre carte.",
     icon: Banknote,
   },
   {
@@ -145,7 +145,7 @@ const HELP_LINES: readonly HelpLine[] = [
   },
   {
     name: 'Info Escroqueries',
-    number: '0 805 805 100',
+    number: '0 805 805 817',
     hours: 'Lun-ven 9h-18h30',
     description: "Assistance aux victimes du ministère de l'Intérieur.",
     icon: Bell,

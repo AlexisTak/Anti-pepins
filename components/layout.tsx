@@ -62,14 +62,14 @@ function EmergencyBar(): React.JSX.Element {
     <div className="border-b border-red-200 bg-red-50 text-red-900">
       <div className="mx-auto flex max-w-7xl items-center justify-center gap-4 px-4 py-1.5 text-xs font-medium sm:gap-6 sm:text-sm">
         <span className="hidden sm:inline opacity-80">
-          Vous êtes en danger immédiat&nbsp;?
+          Danger immédiat&nbsp;?
         </span>
         <a
           href="tel:17"
           className="inline-flex items-center gap-1.5 rounded font-bold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700"
         >
           <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-          17 Police
+          17 Police / Gendarmerie
         </a>
         <span className="opacity-30" aria-hidden="true">·</span>
         <a
@@ -83,7 +83,7 @@ function EmergencyBar(): React.JSX.Element {
           href="tel:3919"
           className="hidden items-center gap-1.5 rounded font-bold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 sm:inline-flex"
         >
-          3919 Maltraitance
+          3919 Violences femmes info
         </a>
       </div>
     </div>

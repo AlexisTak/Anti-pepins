@@ -62,9 +62,9 @@ const STEPS: readonly EmergencyStep[] = [
     num: '03',
     title: 'Appelez votre banque',
     body:
-      "Si vous avez donné un code SMS, un IBAN, un numéro de carte : appelez le numéro au dos de votre carte bancaire ou le 0 805 805 817 (serveur interbancaire d'opposition, gratuit 24h/24). Faites opposition sur les transactions suspectes.",
+      "Si vous avez donné un code SMS, un IBAN, un numéro de carte : appelez d'abord le numéro au dos de votre carte bancaire. En dehors des horaires de votre banque, utilisez le serveur interbancaire d'opposition au 0 892 705 705 (appel payant, 24h/24). Faites opposition sur les transactions suspectes.",
     icon: Banknote,
-    cta: { label: '0 805 805 817 (gratuit)', href: 'tel:0805805817' },
+    cta: { label: '0 892 705 705 (payant)', href: 'tel:0892705705' },
     timing: 'Dans l\'heure',
     critical: true,
   },
@@ -112,9 +112,9 @@ const HELP_LINES: readonly HelpResource[] = [
   {
     icon: Banknote,
     title: 'Opposition carte bancaire',
-    phone: '0 805 805 817',
+    phone: '0 892 705 705',
     hours: '24h/24 · 7j/7',
-    description: "Serveur interbancaire. Faites opposition immédiatement en cas de transaction frauduleuse.",
+    description: "Serveur interbancaire. Faites opposition immédiatement en cas de transaction frauduleuse. L'appel est payant : privilégiez le numéro au dos de votre carte.",
   },
   {
     icon: Phone,
@@ -126,8 +126,8 @@ const HELP_LINES: readonly HelpResource[] = [
   {
     icon: Building2,
     title: 'Info Escroqueries',
-    phone: '0 805 805 100',
-    hours: 'Du lundi au vendredi, 9h-18h',
+    phone: '0 805 805 817',
+    hours: 'Du lundi au vendredi, 9h-18h30',
     description: "Plateforme d'assistance aux victimes du ministère de l'Intérieur.",
   },
   {
@@ -147,7 +147,7 @@ interface FAQItem {
 const FAQ: readonly FAQItem[] = [
   {
     q: "J'ai donné mon code SMS mais je n'ai pas encore perdu d'argent. C'est grave ?",
-    a: "Oui, très. Le code SMS sert à valider une opération bancaire. Le fraudeur peut l'utiliser dans les minutes qui suivent. Appelez votre banque immédiatement (0 805 805 817).",
+    a: "Oui, très. Le code SMS sert à valider une opération bancaire. Le fraudeur peut l'utiliser dans les minutes qui suivent. Appelez le numéro au dos de votre carte bancaire, ou en dehors des horaires le serveur interbancaire au 0 892 705 705 (payant).",
   },
   {
     q: "Je n'ai donné que mon adresse email. C'est dangereux ?",
@@ -212,11 +212,11 @@ export default function DejaCliquePage(): React.JSX.Element {
               Urgence vitale&nbsp;? 17
             </a>
             <a
-              href={`tel:0805805817`}
+              href={`tel:0892705705`}
               className="inline-flex h-12 items-center justify-center gap-2 rounded-md border-2 border-amber-300 bg-white px-6 text-base font-semibold text-amber-900 hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
             >
               <Banknote className="h-5 w-5" aria-hidden="true" />
-              Opposition bancaire&nbsp;: 0 805 805 817
+              Opposition bancaire&nbsp;: 0 892 705 705
             </a>
           </div>
         </div>

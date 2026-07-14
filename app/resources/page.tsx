@@ -168,7 +168,7 @@ const FAQ_URGENT: readonly FaqItem[] = [
   },
   {
     q: "À qui m'adresser si je suis victime ?",
-    a: "Banque (opposition), 33700 (SMS frauduleux), 17 (urgence), 0 805 805 817 (Info Escroqueries), 3919 (écoute victimes). Voir /support pour la liste complète.",
+    a: "Banque (opposition), 33700 (SMS frauduleux), 17 (urgence), 0 805 805 817 (Info Escroqueries), 116 006 (aide aux victimes), 3919 (violences femmes info). Voir /support pour la liste complète.",
   },
 ];
 

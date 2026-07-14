@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
+  Banknote,
   HandHeart,
   LifeBuoy,
   Mail,
@@ -38,6 +39,13 @@ interface HelpResource {
 }
 
 const HELP_RESOURCES: readonly HelpResource[] = [
+  {
+    name: 'Opposition bancaire',
+    detail: '0 892 705 705 — serveur interbancaire, 24h/24 (appel payant)',
+    href: 'tel:0892705705',
+    icon: Banknote,
+    urgent: true,
+  },
   {
     // Nom officiel du service public — ne pas reformuler.
     name: 'Info Escroqueries',
