@@ -237,6 +237,19 @@ describe("boucle de rétroaction", () => {
     expect(entities.map((e) => e.type).sort()).toEqual(["email", "phone", "url"]);
   });
 
+  it("exclut l'adresse de la victime, qu'elle cite dans son propre récit", () => {
+    // Le signalement type mêle les coordonnées de la victime et celles de
+    // l'escroc dans la même phrase. Sans exclusion, on blacklisterait la victime.
+    const entities = extractReportableEntities(
+      "J'ai reçu un mail sur mon adresse marie@gmail.com de la part de escroc@yopmail.com",
+      { exclude: ["marie@gmail.com"] },
+    );
+
+    const values = entities.map((e) => e.value);
+    expect(values).not.toContain("marie@gmail.com");
+    expect(values).toContain("escroc@yopmail.com");
+  });
+
   it("ne met JAMAIS en liste noire la marque usurpée citée par la victime", () => {
     // Une victime raconte toujours son histoire en nommant la marque imitée.
     // Sans le filtre par liste blanche, le premier signalement d'un phishing

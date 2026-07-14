@@ -3,10 +3,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
-import { useVolunteerChat } from '@/hooks/useVolunteerChat';
-import { SENDER_ROLE, type AdminChatSession, type ChatMessage } from '@/types/chat';
 
-type VolunteerSection = 'chat' | 'quizzes';
+type VolunteerSection = 'quizzes';
 
 interface VolunteerUser {
   id: string;
@@ -32,15 +30,12 @@ interface Quiz {
 }
 
 const VOLUNTEER_SECTIONS: ReadonlyArray<{ id: VolunteerSection; label: string; icon: string }> = [
-  { id: 'chat', label: 'Chat', icon: '💬' },
   { id: 'quizzes', label: 'Quiz', icon: '📚' },
 ];
 
 export default function VolunteerDashboard() {
   const router = useRouter();
-  const { sessions, activeSessionId, setActiveSession, replyToSession, notifyTyping } = useVolunteerChat();
-  
-  const [section, setSection] = useState<VolunteerSection>('chat');
+  const [section, setSection] = useState<VolunteerSection>('quizzes');
   const [user, setUser] = useState<VolunteerUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
@@ -183,7 +178,6 @@ export default function VolunteerDashboard() {
     );
   }
 
-  const activeSession = activeSessionId ? sessions.get(activeSessionId) ?? null : null;
 
   return (
     <div className="h-screen bg-slate-50 flex flex-col">
@@ -226,17 +220,6 @@ export default function VolunteerDashboard() {
 
         {/* Main Content */}
         <div className="flex-1 overflow-hidden">
-          {section === 'chat' && (
-            <ChatSection
-              sessions={sessions}
-              activeSessionId={activeSessionId}
-              activeSession={activeSession}
-              setActiveSession={setActiveSession}
-              replyToSession={replyToSession}
-              notifyTyping={notifyTyping}
-            />
-          )}
-
           {section === 'quizzes' && (
             <QuizzesSection
               quizzes={quizzes}
@@ -249,129 +232,6 @@ export default function VolunteerDashboard() {
             />
           )}
         </div>
-      </div>
-    </div>
-  );
-}
-
-interface ChatSectionProps {
-  sessions: Map<string, AdminChatSession>;
-  activeSessionId: string | null;
-  activeSession: AdminChatSession | null;
-  setActiveSession: (id: string) => void;
-  replyToSession: (id: string, text: string) => Promise<void>;
-  notifyTyping: (id: string) => void;
-}
-
-function ChatSection({
-  sessions,
-  activeSessionId,
-  activeSession,
-  setActiveSession,
-  replyToSession,
-  notifyTyping,
-}: Readonly<ChatSectionProps>) {
-  const [messageText, setMessageText] = useState('');
-  const [isSending, setIsSending] = useState(false);
-
-  const handleSendMessage = async () => {
-    if (!activeSessionId || !messageText.trim() || isSending) return;
-
-    setIsSending(true);
-    try {
-      await replyToSession(activeSessionId, messageText.trim());
-      setMessageText('');
-    } catch (error) {
-      console.error('Error sending message:', error);
-    } finally {
-      setIsSending(false);
-    }
-  };
-
-  return (
-    <div className="flex h-full">
-      {/* Sessions List */}
-      <div className="w-64 bg-white border-r border-slate-200 overflow-y-auto">
-        <div className="p-4 space-y-2">
-          {sessions.size === 0 ? (
-            <div className="text-center py-8 text-slate-500 text-sm">
-              Aucune conversation
-            </div>
-          ) : (
-            Array.from(sessions.values()).map(session => (
-              <button
-                key={session.sessionId}
-                onClick={() => setActiveSession(session.sessionId)}
-                className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
-                  activeSessionId === session.sessionId
-                    ? 'bg-primary-100 text-primary-900'
-                    : 'text-slate-600 hover:bg-slate-100'
-                }`}
-              >
-                <div className="font-medium truncate">Session {session.sessionId.slice(0, 8)}</div>
-                <div className="text-xs text-slate-500">
-                  {new Date(session.lastActivity).toLocaleTimeString('fr-FR')}
-                </div>
-              </button>
-            ))
-          )}
-        </div>
-      </div>
-
-      {/* Chat Display */}
-      <div className="flex-1 flex flex-col">
-        {activeSession ? (
-          <>
-            {/* Messages */}
-            <div className="flex-1 overflow-y-auto p-4 bg-slate-50 space-y-4">
-              {activeSession.messages.map((msg: ChatMessage) => (
-                <div
-                  key={msg.id}
-                  className={`flex ${msg.sender === SENDER_ROLE.ADMIN ? 'justify-end' : 'justify-start'}`}
-                >
-                  <div
-                    className={`max-w-md px-4 py-2 rounded-lg text-sm ${
-                      msg.sender === SENDER_ROLE.ADMIN
-                        ? 'bg-primary-600 text-white'
-                        : 'bg-white text-slate-900 border border-slate-200'
-                    }`}
-                  >
-                    <p>{msg.text}</p>
-                    <p className="text-xs mt-1 opacity-75">
-                      {new Date(msg.timestamp).toLocaleTimeString('fr-FR')}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Input */}
-            <div className="bg-white border-t border-slate-200 p-4">
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={messageText}
-                  onChange={e => setMessageText(e.target.value)}
-                  onKeyDown={e => e.key === 'Enter' && handleSendMessage()}
-                  placeholder="Écrivez votre réponse..."
-                  disabled={isSending}
-                  className="flex-1 px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:opacity-50"
-                />
-                <button
-                  onClick={handleSendMessage}
-                  disabled={!messageText.trim() || isSending}
-                  className="px-4 py-2 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  {isSending ? 'Envoi...' : 'Envoyer'}
-                </button>
-              </div>
-            </div>
-          </>
-        ) : (
-          <div className="flex items-center justify-center h-full text-slate-500">
-            Sélectionnez une conversation
-          </div>
-        )}
       </div>
     </div>
   );

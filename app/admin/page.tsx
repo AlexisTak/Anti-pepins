@@ -4,12 +4,21 @@ import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createBrowserClient } from '@supabase/ssr';
-import { useAdminChat } from '@/hooks/useAdminChat';
-import { SENDER_ROLE, type ChatMessage, type AdminChatSession } from '@/types/chat';
 import type { Database } from '@/types/supabase';
 
-type AdminSection = 'chat' | 'contacts' | 'reports' | 'newsletter' | 'temoignages' | 'analyse' | 'volunteers';
+type AdminSection = 'contacts' | 'reports' | 'newsletter' | 'temoignages' | 'analyse' | 'volunteers' | 'listes';
 type ManagedAdminSection = 'contacts' | 'reports' | 'volunteers';
+
+/** Entrée de liste noire / blanche, telle que renvoyée par `/api/analyze`. */
+type ListEntryRow = {
+  value: string;
+  type: string;
+  reason: string;
+  addedAt: string;
+  addedBy: string;
+};
+
+type ListName = 'blacklist' | 'whitelist';
 type AdminSelection = { section: ManagedAdminSection; id: number; mode: 'view' | 'reply' };
 type ActionState = 'idle' | 'loading' | 'success' | 'error';
 
@@ -34,7 +43,7 @@ type VolunteerRow = {
   status: string;
 };
 
-const ADMIN_SECTION_ENDPOINTS: Record<Exclude<AdminSection, 'chat'>, string> = {
+const ADMIN_SECTION_ENDPOINTS: Record<Exclude<AdminSection, 'listes'>, string> = {
   contacts: '/api/admin/contacts',
   reports: '/api/admin/reports',
   newsletter: '/api/admin/newsletter',
@@ -44,9 +53,9 @@ const ADMIN_SECTION_ENDPOINTS: Record<Exclude<AdminSection, 'chat'>, string> = {
 };
 
 const ADMIN_SECTIONS: ReadonlyArray<{ id: AdminSection; label: string }> = [
-  { id: 'chat', label: 'Chat' },
   { id: 'contacts', label: 'Contacts' },
   { id: 'reports', label: 'Reports' },
+  { id: 'listes', label: 'Listes' },
   { id: 'newsletter', label: 'Newsletter' },
   { id: 'temoignages', label: 'Témoignages' },
   { id: 'volunteers', label: 'Bénévoles' },
@@ -54,61 +63,6 @@ const ADMIN_SECTIONS: ReadonlyArray<{ id: AdminSection; label: string }> = [
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function downloadSession(session: AdminChatSession): void {
-  const lines = session.messages.map((msg) => {
-    const time = new Date(msg.timestamp).toLocaleString('fr-FR');
-    const who = msg.sender === SENDER_ROLE.ADMIN ? 'Bénévole' : 'Visiteur';
-    return `[${time}] ${who} : ${msg.text}`;
-  });
-
-  const content = [
-    `Conversation — Session ${session.sessionId}`,
-    `Exportée le ${new Date().toLocaleString('fr-FR')}`,
-    '─'.repeat(60),
-    ...lines,
-  ].join('\n');
-
-  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `conversation-${session.sessionId.slice(0, 12)}.txt`;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-function downloadAllSessions(sessions: Map<string, AdminChatSession>): void {
-  const sessionBlocks = Array.from(sessions.values())
-    .sort((a, b) => new Date(a.lastActivity).getTime() - new Date(b.lastActivity).getTime())
-    .map((session) => {
-      const messages = session.messages.map((msg) => {
-        const time = new Date(msg.timestamp).toLocaleString('fr-FR');
-        const who = msg.sender === SENDER_ROLE.ADMIN ? 'Bénévole' : 'Visiteur';
-        return `[${time}] ${who} : ${msg.text}`;
-      });
-      return [
-        `\n${'═'.repeat(60)}`,
-        `Session ${session.sessionId}`,
-        '═'.repeat(60),
-        ...messages,
-      ].join('\n');
-    });
-
-  const content = [
-    `Export complet — ${sessions.size} conversation(s)`,
-    `Exporté le ${new Date().toLocaleString('fr-FR')}`,
-    ...sessionBlocks,
-  ].join('\n');
-
-  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `conversations-${Date.now()}.txt`;
-  a.click();
-  URL.revokeObjectURL(url);
-}
 
 function formatAdminDate(value: string | null | undefined): string {
   if (!value) return '—';
@@ -138,137 +92,6 @@ function getReportReplySubject(report: ReportRow): string {
 }
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
-
-interface ConnectionBadgeProps {
-  readonly isConnected: boolean;
-}
-
-function ConnectionBadge({ isConnected }: ConnectionBadgeProps) {
-  return (
-    <div className="flex items-center gap-2">
-      <span
-        className={`w-2 h-2 rounded-full ${
-          isConnected ? 'bg-emerald-400 animate-pulse' : 'bg-red-400'
-        }`}
-      />
-      <span className="text-xs font-medium text-slate-500">
-        {isConnected ? 'Connecté' : 'Reconnexion…'}
-      </span>
-    </div>
-  );
-}
-
-interface SessionItemProps {
-  readonly session: AdminChatSession;
-  readonly isActive: boolean;
-  readonly onClick: (sessionId: string) => void;
-  readonly onDownload: (session: AdminChatSession) => void;
-}
-
-function SessionItem({ session, isActive, onClick, onDownload }: SessionItemProps) {
-  const lastMessage = session.messages.at(-1);
-  const time = lastMessage
-    ? new Date(lastMessage.timestamp).toLocaleTimeString('fr-FR', {
-        hour: '2-digit',
-        minute: '2-digit',
-      })
-    : '';
-
-  const handleClick = useCallback(() => {
-    onClick(session.sessionId);
-  }, [onClick, session.sessionId]);
-
-  const handleDownload = useCallback(
-    (e: React.MouseEvent) => {
-      e.stopPropagation();
-      onDownload(session);
-    },
-    [onDownload, session]
-  );
-
-  return (
-    <button
-      type="button"
-      onClick={handleClick}
-      className={`w-full text-left px-4 py-3 border-b border-slate-100 hover:bg-slate-50 transition-colors group ${
-        isActive ? 'bg-emerald-50 border-l-2 border-l-emerald-500' : ''
-      }`}
-    >
-      <div className="flex items-center justify-between mb-1">
-        <span className="text-xs font-mono text-slate-400 truncate">
-          {session.sessionId.slice(0, 12)}…
-        </span>
-        <div className="flex items-center gap-2 shrink-0 ml-2">
-          <span className="text-xs text-slate-400">{time}</span>
-          {session.messages.length > 0 && (
-            // Bouton natif pour éviter l'erreur d'accessibilité role="button"
-            <button
-              type="button"
-              onClick={handleDownload}
-              aria-label="Télécharger la conversation"
-              className="text-slate-300 hover:text-emerald-500 transition-colors opacity-0 group-hover:opacity-100 leading-none"
-            >
-              ↓
-            </button>
-          )}
-        </div>
-      </div>
-      <p className="text-sm text-slate-700 truncate">
-        {lastMessage?.text ?? 'Nouvelle conversation'}
-      </p>
-      {session.isUserTyping && (
-        <p className="text-xs text-emerald-500 mt-1">est en train d&apos;écrire…</p>
-      )}
-    </button>
-  );
-}
-
-interface MessageBubbleProps {
-  readonly message: ChatMessage;
-}
-
-function MessageBubble({ message }: MessageBubbleProps) {
-  const isAdmin = message.sender === SENDER_ROLE.ADMIN;
-  const time = new Date(message.timestamp).toLocaleTimeString('fr-FR', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-
-  return (
-    <div className={`flex ${isAdmin ? 'justify-end' : 'justify-start'}`}>
-      <div
-        className={`max-w-sm px-4 py-2 rounded-2xl text-sm ${
-          isAdmin
-            ? 'bg-emerald-600 text-white rounded-br-sm'
-            : 'bg-slate-100 text-slate-900 rounded-bl-sm'
-        }`}
-      >
-        <p className="leading-relaxed">{message.text}</p>
-        <p className={`text-xs mt-1 ${isAdmin ? 'text-emerald-200' : 'text-slate-400'}`}>
-          {time}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-function TypingIndicator() {
-  return (
-    <div className="flex justify-start">
-      <div className="bg-slate-100 px-4 py-3 rounded-2xl rounded-bl-sm">
-        <div className="flex gap-1 items-center">
-          {[0, 150, 300].map((delay) => (
-            <span
-              key={delay}
-              className="w-2 h-2 bg-slate-400 rounded-full animate-bounce"
-              style={{ animationDelay: `${delay}ms` }}
-            />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function EmptyState({ label }: Readonly<{ label: string }>) {
   return (
@@ -428,15 +251,103 @@ function AdminRecordPanel({
   );
 }
 
+interface ListTableProps {
+  readonly title: string;
+  readonly description: string;
+  readonly entries: readonly ListEntryRow[];
+  readonly emptyLabel: string;
+  readonly accent: 'red' | 'emerald';
+  readonly listName: ListName;
+  readonly pendingKey: string | null;
+  readonly onRemove: (value: string) => void;
+}
+
+function ListTable({
+  title,
+  description,
+  entries,
+  emptyLabel,
+  accent,
+  listName,
+  pendingKey,
+  onRemove,
+}: ListTableProps): React.JSX.Element {
+  const badge =
+    accent === 'red'
+      ? 'bg-red-50 text-red-700 border-red-200'
+      : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+
+  return (
+    <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="mb-1 flex items-center gap-3">
+        <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+        <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badge}`}>
+          {entries.length}
+        </span>
+      </div>
+      <p className="mb-4 text-sm text-slate-500">{description}</p>
+
+      {entries.length === 0 ? (
+        <EmptyState label={emptyLabel} />
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="min-w-full text-left text-sm text-slate-700">
+            <thead>
+              <tr className="border-b border-slate-200 text-slate-500">
+                <th className="px-4 py-3">Valeur</th>
+                <th className="px-4 py-3">Type</th>
+                <th className="px-4 py-3">Motif</th>
+                <th className="px-4 py-3">Ajouté par</th>
+                <th className="px-4 py-3">Le</th>
+                <th className="px-4 py-3">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {entries.map((entry) => (
+                <tr
+                  key={`${listName}:${entry.value}`}
+                  className="border-b border-slate-100 align-top hover:bg-slate-50"
+                >
+                  <td className="px-4 py-3 break-all font-mono text-xs">{entry.value}</td>
+                  <td className="px-4 py-3">{entry.type}</td>
+                  <td className="px-4 py-3 text-slate-600">{entry.reason || '—'}</td>
+                  <td className="px-4 py-3 text-slate-500">{entry.addedBy}</td>
+                  <td className="px-4 py-3 text-slate-500">{formatAdminDate(entry.addedAt)}</td>
+                  <td className="px-4 py-3">
+                    <button
+                      type="button"
+                      onClick={() => onRemove(entry.value)}
+                      disabled={pendingKey === `${listName}:${entry.value}:remove`}
+                      className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200 disabled:opacity-50"
+                    >
+                      Retirer
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function AdminPage() {
-  const [activeSection, setActiveSection] = useState<AdminSection>('chat');
-  const [replyValue, setReplyValue] = useState('');
+  const [activeSection, setActiveSection] = useState<AdminSection>('reports');
   const [contacts, setContacts] = useState<ContactRow[]>([]);
   const [reports, setReports] = useState<ReportRow[]>([]);
   const [newsletterSubscriptions, setNewsletterSubscriptions] = useState<NewsletterRow[]>([]);
   const [temoignages, setTemoignages] = useState<TemoignageRow[]>([]);
   const [analysisHistory, setAnalysisHistory] = useState<AnalysisRow[]>([]);
   const [volunteers, setVolunteers] = useState<VolunteerRow[]>([]);
+  const [blacklist, setBlacklist] = useState<ListEntryRow[]>([]);
+  const [whitelist, setWhitelist] = useState<ListEntryRow[]>([]);
+  const [listFormValue, setListFormValue] = useState('');
+  const [listFormReason, setListFormReason] = useState('');
+  const [listFormTarget, setListFormTarget] = useState<ListName>('blacklist');
+  const [listFormState, setListFormState] = useState<ActionState>('idle');
+  const [listFormMessage, setListFormMessage] = useState('');
   const [sectionLoading, setSectionLoading] = useState(false);
   const [sectionError, setSectionError] = useState<string | null>(null);
   const [newsletterFormEmail, setNewsletterFormEmail] = useState('');
@@ -448,33 +359,7 @@ export default function AdminPage() {
   const [adminActionState, setAdminActionState] = useState<ActionState>('idle');
   const [adminActionMessage, setAdminActionMessage] = useState('');
   const [pendingAdminActionKey, setPendingAdminActionKey] = useState<string | null>(null);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
-
-  const {
-    sessions,
-    activeSessionId,
-    isConnected,
-    setActiveSession,
-    replyToSession,
-    notifyTyping,
-    clearSessions,
-  } = useAdminChat();
-
-  const activeSession = activeSessionId ? sessions.get(activeSessionId) : undefined;
-  const sessionList = Array.from(sessions.values()).sort(
-    (a, b) => new Date(b.lastActivity).getTime() - new Date(a.lastActivity).getTime()
-  );
-
-  const sessionCountLabel = (() => {
-    if (sessionList.length === 0) return 'Aucune conversation active';
-    const plural = sessionList.length > 1 ? 's' : '';
-    return `${sessionList.length} conversation${plural} active${plural}`;
-  })();
-
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [activeSession?.messages]);
 
   // Stable browser client — uniquement pour la gestion de session (signOut + onAuthStateChange)
   const authClient = useMemo(() => {
@@ -505,21 +390,29 @@ export default function AdminPage() {
     router.replace('/admin/login');
   }, [authClient, router]);
 
-  const handleClearSessions = useCallback((): void => {
-    if (confirm('Vider tout l\'historique des conversations ?')) {
-      clearSessions();
-    }
-  }, [clearSessions]);
-
-  const handleDownloadAll = useCallback((): void => {
-    downloadAllSessions(sessions);
-  }, [sessions]);
-
-  const loadSectionData = useCallback(async (section: Exclude<AdminSection, 'chat' | 'stats'>) => {
+  const loadSectionData = useCallback(async (section: AdminSection) => {
     setSectionError(null);
     setSectionLoading(true);
 
     try {
+      // Les listes ne vivent pas derrière /api/admin mais derrière /api/analyze,
+      // qui les sert en deux actions distinctes.
+      if (section === 'listes') {
+        const [blRes, wlRes] = await Promise.all([
+          fetch('/api/analyze?action=blacklist', { cache: 'no-store' }),
+          fetch('/api/analyze?action=whitelist', { cache: 'no-store' }),
+        ]);
+        const [blPayload, wlPayload] = await Promise.all([blRes.json(), wlRes.json()]);
+
+        if (!blRes.ok || !wlRes.ok) {
+          throw new Error(blPayload?.error ?? wlPayload?.error ?? 'Chargement des listes impossible.');
+        }
+
+        setBlacklist(blPayload.data ?? []);
+        setWhitelist(wlPayload.data ?? []);
+        return;
+      }
+
       const response = await fetch(ADMIN_SECTION_ENDPOINTS[section], {
         cache: 'no-store',
       });
@@ -558,9 +451,7 @@ export default function AdminPage() {
   }, []);
 
   useEffect(() => {
-    if (activeSection !== 'chat') {
-      loadSectionData(activeSection);
-    }
+    loadSectionData(activeSection);
   }, [activeSection, loadSectionData]);
 
   useEffect(() => {
@@ -605,40 +496,6 @@ export default function AdminPage() {
     },
     [newsletterFormEmail, loadSectionData]
   );
-
-  const handleSubmit = useCallback(
-    async (e: React.SyntheticEvent<HTMLFormElement>): Promise<void> => {
-      e.preventDefault();
-      if (!activeSessionId || !replyValue.trim()) return;
-
-      const text = replyValue.trim();
-      setReplyValue('');
-      await replyToSession(activeSessionId, text);
-    },
-    [activeSessionId, replyValue, replyToSession]
-  );
-
-  const handleInputChange = useCallback(
-    (e: React.ChangeEvent<HTMLTextAreaElement>): void => {
-      setReplyValue(e.target.value);
-      if (activeSessionId) notifyTyping(activeSessionId);
-    },
-    [activeSessionId, notifyTyping]
-  );
-
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLTextAreaElement>): void => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        e.currentTarget.form?.requestSubmit();
-      }
-    },
-    []
-  );
-
-  const handleDownloadSession = useCallback((session: AdminChatSession): void => {
-    downloadSession(session);
-  }, []);
 
   const openContactPanel = useCallback((contact: ContactRow, mode: 'view' | 'reply' = 'view'): void => {
     setSelectedAdminItem({ section: 'contacts', id: contact.id, mode });
@@ -706,6 +563,145 @@ export default function AdminPage() {
     }
   }, [adminReplyMessage, adminReplySubject, loadSectionData, selectedAdminItem]);
 
+  /**
+   * Confirme un signalement : son statut passe à `confirmed`, et l'API met en
+   * liste noire les URLs, emails et numéros qu'il cite.
+   *
+   * C'est le seul moment où le système apprend de ce qu'on lui signale : sans ce
+   * bouton, la boucle de rétroaction reste inatteignable et chaque signalement
+   * confirmé est oublié.
+   */
+  const handleConfirmReport = useCallback(
+    async (report: ReportRow): Promise<void> => {
+      // Action irréversible et à effet global : ce qui est mis en liste noire
+      // déclenche une alerte « danger critique » chez TOUS les utilisateurs.
+      const confirmed = confirm(
+        `Confirmer le signalement #${report.id} comme une arnaque avérée ?\n\n` +
+          `Les liens, adresses et numéros cités dans la description seront ajoutés à la liste noire ` +
+          `et déclencheront une alerte pour tous les utilisateurs.`,
+      );
+      if (!confirmed) return;
+
+      const actionKey = `reports:${report.id}:confirm`;
+      setPendingAdminActionKey(actionKey);
+      setAdminActionState('loading');
+      setAdminActionMessage('');
+
+      try {
+        const response = await fetch(`/api/admin/reports/${report.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'confirmed' }),
+        });
+        const payload = await response.json();
+
+        if (!response.ok) {
+          throw new Error(payload?.error ?? 'Confirmation impossible.');
+        }
+
+        setAdminActionState('success');
+        setAdminActionMessage(payload?.message ?? 'Signalement confirmé.');
+        await loadSectionData('reports');
+      } catch (error) {
+        console.error('[AdminPage] handleConfirmReport error:', error);
+        setAdminActionState('error');
+        setAdminActionMessage(
+          error instanceof Error ? error.message : 'Erreur lors de la confirmation.',
+        );
+      } finally {
+        setPendingAdminActionKey(null);
+      }
+    },
+    [loadSectionData],
+  );
+
+  const handleListSubmit = useCallback(
+    async (e: React.SyntheticEvent<HTMLFormElement>): Promise<void> => {
+      e.preventDefault();
+      const value = listFormValue.trim();
+      if (!value) return;
+
+      setListFormState('loading');
+      setListFormMessage('');
+
+      try {
+        const response = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'manage-list',
+            manageAction: 'add',
+            list: listFormTarget,
+            value,
+            reason: listFormReason.trim() || 'Ajout manuel depuis le panel admin',
+          }),
+        });
+        const payload = await response.json();
+
+        if (!response.ok) {
+          throw new Error(payload?.error ?? 'Ajout impossible.');
+        }
+
+        setListFormState('success');
+        setListFormMessage(payload?.message ?? 'Entrée ajoutée.');
+        setListFormValue('');
+        setListFormReason('');
+        await loadSectionData('listes');
+      } catch (error) {
+        console.error('[AdminPage] handleListSubmit error:', error);
+        setListFormState('error');
+        setListFormMessage(error instanceof Error ? error.message : "Erreur lors de l'ajout.");
+      }
+    },
+    [listFormValue, listFormReason, listFormTarget, loadSectionData],
+  );
+
+  const handleListRemove = useCallback(
+    async (list: ListName, value: string): Promise<void> => {
+      // Retirer une entrée de la liste noire, c'est cesser d'alerter sur une
+      // arnaque connue. Retirer une entrée de la liste blanche, c'est risquer
+      // d'alerter à tort sur un site officiel. Les deux méritent une confirmation.
+      const label = list === 'blacklist' ? 'la liste noire' : 'la liste blanche';
+      if (!confirm(`Retirer « ${value} » de ${label} ?`)) return;
+
+      const actionKey = `${list}:${value}:remove`;
+      setPendingAdminActionKey(actionKey);
+      setListFormState('loading');
+      setListFormMessage('');
+
+      try {
+        const response = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'manage-list',
+            manageAction: 'remove',
+            list,
+            value,
+          }),
+        });
+        const payload = await response.json();
+
+        if (!response.ok) {
+          throw new Error(payload?.error ?? 'Suppression impossible.');
+        }
+
+        setListFormState('success');
+        setListFormMessage(payload?.message ?? 'Entrée retirée.');
+        await loadSectionData('listes');
+      } catch (error) {
+        console.error('[AdminPage] handleListRemove error:', error);
+        setListFormState('error');
+        setListFormMessage(
+          error instanceof Error ? error.message : 'Erreur lors de la suppression.',
+        );
+      } finally {
+        setPendingAdminActionKey(null);
+      }
+    },
+    [loadSectionData],
+  );
+
   const handleAdminDelete = useCallback(
     async (section: ManagedAdminSection, id: number): Promise<void> => {
       const label = section === 'contacts' ? 'ce contact' : 'ce signalement';
@@ -758,174 +754,68 @@ export default function AdminPage() {
   return (
     <div className="flex h-screen bg-slate-50 font-sans">
       {/* Sidebar */}
-      <aside className="w-72 bg-white border-r border-slate-200 flex flex-col shrink-0">
+      <aside className="w-64 bg-white border-r border-slate-200 flex flex-col shrink-0">
         <header className="px-4 py-4 border-b border-slate-100">
-          <div className="flex items-center justify-between mb-5">
-            <h1 className="font-semibold text-slate-900">Anti Pepins Admin</h1>
-            <ConnectionBadge isConnected={isConnected} />
-          </div>
-          <p className="text-sm text-slate-700 mb-6">{sessionCountLabel}</p>
-
-          {/* Actions */}
-          <div className="flex items-center gap-2 flex-wrap">
-            {sessions.size > 0 && (
-              <button
-                type="button"
-                onClick={handleDownloadAll}
-                className="text-xs text-slate-800 bg-emerald-100 px-2 py-1.5 rounded-lg hover:bg-emerald-200 transition-colors"
-              >
-                ↓ Tout exporter
-              </button>
-            )}
-            <Link
-              href="/admin/stats"
-              className="text-xs text-slate-800 bg-slate-100 px-2 py-1.5 rounded-lg hover:bg-slate-200 transition-colors"
-            >
-              📊 Stats
-            </Link>
-            <Link
-              href="/admin/quiz"
-              className="text-xs text-slate-800 bg-slate-100 px-2 py-1.5 rounded-lg hover:bg-slate-200 transition-colors"
-            >
-              🎯 Quiz
-            </Link>
-            {sessions.size > 0 && (
-              <button
-                type="button"
-                onClick={handleClearSessions}
-                className="text-xs text-slate-800 bg-red-100 px-2 py-1.5 rounded-lg hover:bg-red-200 transition-colors"
-              >
-                Vider
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="text-xs text-slate-800 bg-slate-100 px-2 py-1.5 rounded-lg hover:bg-slate-200 transition-colors ml-auto"
-            >
-              Déconnexion
-            </button>
-          </div>
+          <h1 className="font-semibold text-slate-900">Anti Pepins Admin</h1>
+          <p className="mt-1 text-xs text-slate-500">Modération et listes</p>
         </header>
 
-        <nav aria-label="Liste des conversations" className="flex-1 overflow-y-auto">
-          {sessionList.length === 0 ? (
-            <EmptyState label="En attente de visiteurs…" />
-          ) : (
-            sessionList.map((session) => (
-              <SessionItem
-                key={session.sessionId}
-                session={session}
-                isActive={session.sessionId === activeSessionId}
-                onClick={setActiveSession}
-                onDownload={handleDownloadSession}
-              />
-            ))
-          )}
-        </nav>
-      </aside>
-
-      {/* Main */}
-      <main className="flex-1 flex flex-col overflow-hidden">
-        <div className="px-6 py-3 bg-white border-b border-slate-100 flex flex-wrap items-center gap-2">
+        <nav aria-label="Sections" className="flex-1 overflow-y-auto p-3 space-y-1">
           {ADMIN_SECTIONS.map((section) => (
             <button
               key={section.id}
               type="button"
               onClick={() => setActiveSection(section.id)}
-              className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+              aria-current={activeSection === section.id ? 'page' : undefined}
+              className={`w-full rounded-xl px-4 py-2.5 text-left text-sm font-semibold transition-colors ${
                 activeSection === section.id
                   ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  : 'text-slate-700 hover:bg-slate-100'
               }`}
             >
               {section.label}
             </button>
           ))}
-          {activeSection !== 'chat' && (
-            <button
-              type="button"
-              onClick={() => loadSectionData(activeSection)}
-              className="ml-auto rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200 transition-colors"
-            >
-              Actualiser
-            </button>
-          )}
+        </nav>
+
+        <div className="border-t border-slate-100 p-3 space-y-1">
+          <Link
+            href="/admin/stats"
+            className="block rounded-xl px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+          >
+            📊 Statistiques
+          </Link>
+          <Link
+            href="/admin/quiz"
+            className="block rounded-xl px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+          >
+            🎯 Quiz
+          </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full rounded-xl px-4 py-2 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+          >
+            Déconnexion
+          </button>
+        </div>
+      </aside>
+
+      {/* Main */}
+      <main className="flex-1 flex flex-col overflow-hidden">
+        <div className="flex items-center justify-between gap-4 border-b border-slate-100 bg-white px-6 py-3">
+          <h2 className="text-sm font-semibold text-slate-900">
+            {ADMIN_SECTIONS.find((s) => s.id === activeSection)?.label}
+          </h2>
+          <button
+            type="button"
+            onClick={() => loadSectionData(activeSection)}
+            className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-200"
+          >
+            Actualiser
+          </button>
         </div>
 
-        {activeSection === 'chat' ? (
-          activeSession ? (
-            <>
-              <header className="px-6 py-4 bg-white border-b border-slate-100 shrink-0">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="font-mono text-xs text-slate-400">
-                      Session {activeSession.sessionId}
-                    </p>
-                    {activeSession.isUserTyping && (
-                      <p className="text-xs text-emerald-500 mt-0.5">
-                        L'utilisateur est en train d'écrire…
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <span className="text-xs text-slate-400">
-                      {activeSession.messages.length} message
-                      {activeSession.messages.length > 1 ? 's' : ''}
-                    </span>
-                    {activeSession.messages.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => downloadSession(activeSession)}
-                        className="text-xs text-slate-800 bg-slate-100 px-2 py-1.5 rounded-lg hover:bg-slate-200 transition-colors"
-                      >
-                        ↓ Exporter
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </header>
-
-              <div
-                role="log"
-                aria-live="polite"
-                aria-label="Messages de la conversation"
-                className="flex-1 overflow-y-auto px-6 py-4 space-y-3"
-              >
-                {activeSession.messages.map((message) => (
-                  <MessageBubble key={message.id} message={message} />
-                ))}
-                {activeSession.isUserTyping && <TypingIndicator />}
-                <div ref={messagesEndRef} />
-              </div>
-
-              <div className="px-6 py-4 bg-white border-t border-slate-100 shrink-0">
-                <form onSubmit={handleSubmit} className="flex gap-3" noValidate>
-                  <textarea
-                    value={replyValue}
-                    onChange={handleInputChange}
-                    onKeyDown={handleKeyDown}
-                    placeholder="Répondre… (Entrée pour envoyer, Maj+Entrée pour sauter une ligne)"
-                    maxLength={2000}
-                    rows={2}
-                    aria-label="Réponse"
-                    className="flex-1 px-3 py-2 border border-slate-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-slate-900 text-sm placeholder:text-slate-400 transition-colors"
-                  />
-                  <button
-                    type="submit"
-                    disabled={!replyValue.trim()}
-                    aria-label="Envoyer la réponse"
-                    className="px-5 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors self-end"
-                  >
-                    Envoyer
-                  </button>
-                </form>
-              </div>
-            </>
-          ) : (
-            <EmptyState label="Sélectionnez une conversation pour répondre" />
-          )
-        ) : (
           <div className="flex-1 overflow-y-auto p-6 space-y-6">
             {sectionLoading && (
               <div className="rounded-3xl border border-slate-200 bg-slate-50 p-6 text-slate-500 text-sm text-center">
@@ -1128,6 +1018,18 @@ export default function AdminPage() {
                                 </button>
                                 <button
                                   type="button"
+                                  onClick={() => handleConfirmReport(item)}
+                                  disabled={
+                                    item.status === 'confirmed' ||
+                                    pendingAdminActionKey === `reports:${item.id}:confirm`
+                                  }
+                                  title="Confirmer l'arnaque et ajouter les éléments cités à la liste noire"
+                                  className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-200 transition-colors disabled:opacity-50"
+                                >
+                                  {item.status === 'confirmed' ? 'Confirmé' : 'Confirmer'}
+                                </button>
+                                <button
+                                  type="button"
                                   onClick={() => handleAdminDelete('reports', item.id)}
                                   disabled={pendingAdminActionKey === `reports:${item.id}:delete`}
                                   className="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-200 transition-colors disabled:opacity-50"
@@ -1142,6 +1044,86 @@ export default function AdminPage() {
                     </table>
                   </div>
                 )}
+              </section>
+            )}
+
+            {!sectionLoading && !sectionError && activeSection === 'listes' && (
+              <section className="space-y-6">
+                <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                  <h2 className="text-lg font-semibold text-slate-900 mb-1">Ajouter une entrée</h2>
+                  <p className="mb-4 text-sm text-slate-500">
+                    La liste noire déclenche une alerte « danger critique » immédiate chez tous les
+                    utilisateurs. La liste blanche court-circuite l&apos;analyse et marque le contenu
+                    comme sûr. Le type (URL, email, téléphone) est détecté automatiquement.
+                  </p>
+
+                  {listFormMessage && (
+                    <div
+                      className={`mb-4 rounded-2xl p-4 text-sm ${
+                        listFormState === 'error'
+                          ? 'border border-red-200 bg-red-50 text-red-700'
+                          : 'border border-emerald-200 bg-emerald-50 text-emerald-700'
+                      }`}
+                    >
+                      {listFormMessage}
+                    </div>
+                  )}
+
+                  <form onSubmit={handleListSubmit} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto_auto]">
+                    <input
+                      type="text"
+                      value={listFormValue}
+                      onChange={(e) => setListFormValue(e.target.value)}
+                      placeholder="exemple-arnaque.top ou escroc@mail.com"
+                      required
+                      className="rounded-2xl border border-slate-200 px-4 py-2 text-sm text-slate-900 focus:border-slate-400 focus:outline-none"
+                    />
+                    <input
+                      type="text"
+                      value={listFormReason}
+                      onChange={(e) => setListFormReason(e.target.value)}
+                      placeholder="Motif (optionnel)"
+                      className="rounded-2xl border border-slate-200 px-4 py-2 text-sm text-slate-900 focus:border-slate-400 focus:outline-none"
+                    />
+                    <select
+                      value={listFormTarget}
+                      onChange={(e) => setListFormTarget(e.target.value as ListName)}
+                      className="rounded-2xl border border-slate-200 px-4 py-2 text-sm text-slate-900 focus:border-slate-400 focus:outline-none"
+                    >
+                      <option value="blacklist">Liste noire</option>
+                      <option value="whitelist">Liste blanche</option>
+                    </select>
+                    <button
+                      type="submit"
+                      disabled={listFormState === 'loading' || !listFormValue.trim()}
+                      className="rounded-2xl bg-slate-900 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-slate-700 disabled:opacity-50"
+                    >
+                      {listFormState === 'loading' ? 'Ajout…' : 'Ajouter'}
+                    </button>
+                  </form>
+                </div>
+
+                <ListTable
+                  title="Liste noire"
+                  description="Déclenche une alerte « danger critique » et court-circuite l'analyse."
+                  entries={blacklist}
+                  emptyLabel="Liste noire vide."
+                  accent="red"
+                  pendingKey={pendingAdminActionKey}
+                  onRemove={(value) => handleListRemove('blacklist', value)}
+                  listName="blacklist"
+                />
+
+                <ListTable
+                  title="Liste blanche"
+                  description="Marque le contenu comme sûr sans l'analyser. À réserver aux domaines officiels vérifiés."
+                  entries={whitelist}
+                  emptyLabel="Liste blanche vide."
+                  accent="emerald"
+                  pendingKey={pendingAdminActionKey}
+                  onRemove={(value) => handleListRemove('whitelist', value)}
+                  listName="whitelist"
+                />
               </section>
             )}
 
@@ -1338,7 +1320,6 @@ export default function AdminPage() {
               </section>
             )}
           </div>
-        )}
       </main>
     </div>
   );

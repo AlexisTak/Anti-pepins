@@ -70,8 +70,18 @@ $$;
 
 alter table scam_entity_reports enable row level security;
 
--- Lecture publique : alimente les statistiques (« signalé par N personnes »).
--- L'écriture passe exclusivement par la fonction ci-dessus, en service role.
-create policy "scam_entity_reports_public_read"
-  on scam_entity_reports for select
-  using (true);
+/*
+ * AUCUNE policy — table strictement backend.
+ *
+ * Le contenu est dérivé de signalements de victimes : il peut contenir des
+ * adresses et des numéros de personnes réelles. Une lecture publique
+ * transformerait la table en annuaire consultable de données personnelles
+ * extraites de récits de victimes.
+ *
+ * Conséquence de l'absence de policy avec RLS activé :
+ *   - anon et authenticated n'ont aucun accès (aucune ligne, aucune écriture) ;
+ *   - service_role continue de fonctionner pour les routes API serveur.
+ *
+ * C'est le même verrouillage que les autres tables backend (voir
+ * 20260415030000_rls_hardening.sql).
+ */

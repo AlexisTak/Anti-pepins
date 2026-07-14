@@ -112,7 +112,7 @@ function AdminLoginContent({
             🤝
           </div>
           <h1 className="text-xl font-semibold text-slate-900">Accès bénévole</h1>
-          <p className="text-sm text-slate-500 mt-1">Panneau d&apos;administration du chat</p>
+          <p className="text-sm text-slate-500 mt-1">Panneau d&apos;administration</p>
         </div>
 
         {authError === 'unauthorized' && status !== 'error' && (

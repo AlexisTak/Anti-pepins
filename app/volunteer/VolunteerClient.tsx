@@ -17,7 +17,7 @@ const BENEFITS = [
   {
     icon: '💬',
     title: 'Aide directe aux victimes',
-    description: 'Répondez aux messages des visiteurs en temps réel via notre chat support.',
+    description: 'Créez et enrichissez les quiz pédagogiques qui apprennent à reconnaître les arnaques.',
   },
   {
     icon: '📚',
@@ -155,7 +155,7 @@ export default function VolunteerClient(): React.JSX.Element {
           </h1>
           <p className="text-lg text-slate-600 leading-relaxed">
             Rejoignez notre équipe de bénévoles engagés dans la lutte contre les Escroqueries.
-            Aidez les victimes potentielles en temps réel via notre chat support et participez
+            Aidez à protéger les victimes potentielles en enrichissant nos contenus pédagogiques et participez
             à la protection de notre communauté.
           </p>
         </div>

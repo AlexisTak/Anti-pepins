@@ -3,8 +3,8 @@ import VolunteerClient from './VolunteerClient';
 
 export const metadata: Metadata = {
   title: 'Devenir Bénévole | Aidez à Lutter Contre les Escroqueries - Anti-Pépins',
-  description: 'Rejoignez notre équipe de bénévoles pour aider à lutter contre les Escroqueries en ligne. Participez au chat support en direct et aidez les victimes potentielles.',
-  keywords: ['bénévole anti-Escroquerie', 'volontaire', 'aide communauté', 'lutter contre Escroqueries', 'support chat', 'association Biscuits IA', 'engagement social'],
+  description: 'Rejoignez notre équipe de bénévoles pour aider à lutter contre les Escroqueries en ligne. Contribuez aux contenus pédagogiques et à la lutte contre les escroqueries en ligne.',
+  keywords: ['bénévole anti-Escroquerie', 'volontaire', 'aide communauté', 'lutter contre Escroqueries', 'association Biscuits IA', 'engagement social'],
   openGraph: {
     title: 'Devenir Bénévole — Anti-Pépins',
     description: 'Rejoignez notre équipe de bénévoles pour aider à lutter contre les Escroqueries en ligne.',

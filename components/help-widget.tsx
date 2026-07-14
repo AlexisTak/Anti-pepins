@@ -1,0 +1,200 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+
+/**
+ * Widget d'orientation vers les associations et services spécialisés.
+ *
+ * Remplace l'ancien chat avec un bénévole. Anti-Pépins ne traite plus les
+ * dossiers individuels : la plateforme analyse, informe et oriente. Une victime
+ * en détresse a besoin d'un interlocuteur compétent et disponible — pas d'un
+ * bénévole qui répondra peut-être dans quelques heures.
+ *
+ * Le widget reste au même endroit et garde la même affordance qu'un chat : une
+ * personne qui vient de se faire escroquer cherche « le bouton pour parler à
+ * quelqu'un ». Le supprimer sans rien mettre à la place la laisserait sans issue
+ * visible au moment précis où elle en a le plus besoin.
+ */
+
+interface HelpResource {
+  readonly name: string;
+  readonly detail: string;
+  /** Lien externe, ou `tel:` pour un numéro. */
+  readonly href: string;
+  readonly icon: string;
+  /** Mise en avant pour l'urgence (perte d'argent en cours). */
+  readonly urgent?: boolean;
+}
+
+const HELP_RESOURCES: readonly HelpResource[] = [
+  {
+    name: 'Info Escroqueries',
+    detail: '0 805 805 817 — gratuit, lun-ven 9h–18h30',
+    href: 'tel:0805805817',
+    icon: '📞',
+    urgent: true,
+  },
+  {
+    name: 'France Victimes',
+    detail: '116 006 — aide aux victimes, gratuit, 7j/7',
+    href: 'tel:116006',
+    icon: '🤝',
+    urgent: true,
+  },
+  {
+    name: 'Cybermalveillance.gouv.fr',
+    detail: 'Assistance officielle aux victimes de cybercriminalité',
+    href: 'https://www.cybermalveillance.gouv.fr',
+    icon: '🛡️',
+  },
+  {
+    name: 'SMS frauduleux : 33700',
+    detail: 'Transférez le SMS suspect — gratuit, tous opérateurs',
+    href: 'sms:33700',
+    icon: '📲',
+  },
+  {
+    name: 'Signal Spam',
+    detail: 'Signaler un spam ou un phishing aux autorités',
+    href: 'https://www.signal-spam.fr',
+    icon: '📧',
+  },
+];
+
+export function HelpWidget(): React.JSX.Element {
+  const [isOpen, setIsOpen] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  // Échap ferme le panneau, et le focus revient au bouton : une personne au
+  // clavier ne doit pas se retrouver piégée dans le panneau.
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const onKeyDown = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') {
+        setIsOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+
+    const onClickOutside = (e: MouseEvent): void => {
+      const target = e.target as Node;
+      if (
+        panelRef.current &&
+        !panelRef.current.contains(target) &&
+        !buttonRef.current?.contains(target)
+      ) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onClickOutside);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onClickOutside);
+    };
+  }, [isOpen]);
+
+  return (
+    <div className="fixed bottom-5 right-5 z-50 print:hidden">
+      {isOpen && (
+        <div
+          ref={panelRef}
+          role="dialog"
+          aria-modal="false"
+          aria-labelledby="help-widget-title"
+          className="mb-3 w-[min(22rem,calc(100vw-2.5rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        >
+          <div className="flex items-start justify-between gap-3 border-b border-slate-100 bg-slate-50 px-5 py-4">
+            <div>
+              <h2 id="help-widget-title" className="font-bold text-slate-900">
+                Besoin d&apos;aide ?
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                Nous ne traitons pas les dossiers individuels. Ces services, si — ils sont
+                gratuits et tenus au secret professionnel.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen(false);
+                buttonRef.current?.focus();
+              }}
+              aria-label="Fermer"
+              className="shrink-0 rounded-full p-1 text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-700"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+
+          <ul className="max-h-[22rem] divide-y divide-slate-100 overflow-y-auto">
+            {HELP_RESOURCES.map((resource) => {
+              const isExternal = resource.href.startsWith('http');
+
+              return (
+                <li key={resource.name}>
+                  <a
+                    href={resource.href}
+                    {...(isExternal
+                      ? { target: '_blank', rel: 'noopener noreferrer' }
+                      : {})}
+                    className={`flex items-start gap-3 px-5 py-3.5 transition-colors hover:bg-slate-50 ${
+                      resource.urgent ? 'bg-red-50/60' : ''
+                    }`}
+                  >
+                    <span className="text-xl leading-none" aria-hidden="true">
+                      {resource.icon}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold text-slate-900">
+                        {resource.name}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-slate-600">
+                        {resource.detail}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="border-t border-slate-100 bg-slate-50 px-5 py-3">
+            <Link
+              href="/support"
+              onClick={() => setIsOpen(false)}
+              className="block rounded-xl bg-slate-900 px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-slate-700"
+            >
+              Voir toutes les aides
+            </Link>
+            <p className="mt-2.5 text-center text-xs text-slate-500">
+              Danger immédiat : composez le <strong className="text-slate-700">17</strong>
+            </p>
+          </div>
+        </div>
+      )}
+
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={() => setIsOpen((open) => !open)}
+        aria-expanded={isOpen}
+        aria-haspopup="dialog"
+        className="flex items-center gap-2 rounded-full bg-slate-900 px-5 py-3.5 text-sm font-semibold text-white shadow-xl transition-all hover:scale-105 hover:bg-slate-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-400"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+        </svg>
+        Besoin d&apos;aide ?
+      </button>
+    </div>
+  );
+}

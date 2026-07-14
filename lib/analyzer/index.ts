@@ -214,7 +214,7 @@ function buildInstantResultData(
           "📊 Score d'arnaque : 0/100",
         actions: [
           "✅ Vérifiez que l'adresse affichée dans votre navigateur est exactement la nôtre",
-          "💬 Signalez-nous toute escroquerie que vous rencontrez via notre chat",
+          "💬 Signalez-nous toute escroquerie que vous rencontrez via notre formulaire",
           "📚 Consultez nos guides pour apprendre à reconnaître les arnaques",
           "🛡️ Partagez Anti-Pépins avec vos proches pour les protéger",
         ],

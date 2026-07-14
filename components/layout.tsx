@@ -7,9 +7,9 @@ import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import { LinkButton } from '@/components/ui';
 
-// Chargé en lazy : seul consommateur de framer-motion, inutile dans le bundle initial
-const ChatWidget = dynamic(
-  () => import('@/components/chat').then((m) => m.ChatWidget),
+// Chargé en lazy : purement interactif, inutile au premier rendu.
+const HelpWidget = dynamic(
+  () => import('@/components/help-widget').then((m) => m.HelpWidget),
   { ssr: false },
 );
 
@@ -249,7 +249,7 @@ export function MainLayout({ children }: MainLayoutProps): React.JSX.Element {
       <Header />
       <main className="flex-1">{children}</main>
       <Footer />
-      <ChatWidget />
+      <HelpWidget />
       {/* Bouton flottant Signaler — visible sur toutes les pages */}
       <Link
         href="/report"

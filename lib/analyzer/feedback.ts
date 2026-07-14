@@ -47,7 +47,10 @@ export interface PromotedEntity {
  * victime. Il faut donc les en extraire — c'est la seule information réellement
  * réutilisable du signalement.
  */
-export function extractReportableEntities(description: string): PromotedEntity[] {
+export function extractReportableEntities(
+  description: string,
+  options: { readonly exclude?: readonly string[] } = {},
+): PromotedEntity[] {
   const { urls, emails, phones } = extractEntities(description, 10);
 
   const entities: PromotedEntity[] = [
@@ -56,11 +59,22 @@ export function extractReportableEntities(description: string): PromotedEntity[]
     ...phones.map((value) => ({ value, type: "phone" as const })),
   ];
 
-  // Une entité en liste blanche n'est jamais mise en liste noire. Les victimes
-  // citent constamment la marque usurpée (« un faux mail de La Poste ») : sans
-  // ce garde-fou, le premier signalement d'un phishing La Poste blacklisterait
-  // laposte.fr — et casserait le service pour tout le monde.
-  return entities.filter((e) => !isInWhitelist(e.value));
+  const excluded = new Set(
+    (options.exclude ?? []).map((v) => v.toLowerCase().trim()),
+  );
+
+  return entities.filter((e) => {
+    // La victime figure dans son propre récit. Le signalement type est
+    // « j'ai reçu un mail sur mon adresse marie@gmail.com de la part de
+    // escroc@yopmail.com » : sans exclusion explicite, l'adresse de la VICTIME
+    // est extraite au même titre que celle de l'escroc, et finit en liste noire.
+    if (excluded.has(e.value.toLowerCase().trim())) return false;
+
+    // Les victimes citent constamment la marque usurpée (« un faux mail de La
+    // Poste »). Sans ce garde-fou, le premier signalement d'un phishing La Poste
+    // blacklisterait laposte.fr — et casserait le service pour tout le monde.
+    return !isInWhitelist(e.value);
+  });
 }
 
 /**
@@ -104,17 +118,39 @@ export async function promoteReportToBlacklist(
 export async function recordReportEntities(
   reportId: number,
   description: string,
+  reporterEmail?: string | null,
 ): Promise<PromotedEntity[]> {
-  const entities = extractReportableEntities(description);
+  const entities = extractReportableEntities(description, {
+    exclude: reporterEmail ? [reporterEmail] : [],
+  });
   if (entities.length === 0) return [];
 
   const promoted: PromotedEntity[] = [];
 
   for (const entity of entities) {
+    // ─── Garde-fou du chemin AUTOMATIQUE ───────────────────────────────────
+    //
+    // Seules les URLs peuvent être mises en liste noire sans intervention
+    // humaine. Un email ou un numéro trouvé dans un récit est FONDAMENTALEMENT
+    // ambigu : rien, dans « ils m'ont appelée sur mon 06 12 34 56 78 », ne
+    // distingue le numéro de la victime de celui de l'escroc. Blacklister le
+    // numéro d'une victime, c'est lui infliger un second préjudice — et le faire
+    // sans qu'aucun humain n'ait relu le signalement.
+    //
+    // Une URL est sans ambiguïté : personne ne cite sa propre URL en racontant
+    // s'être fait arnaquer.
+    //
+    // Les emails et téléphones restent comptabilisés (le compteur alimente la
+    // modération et les statistiques), mais leur mise en liste noire passe
+    // obligatoirement par `promoteReportToBlacklist`, c'est-à-dire par un
+    // modérateur qui a lu le signalement.
+    const canAutoBlacklist = entity.type === "url";
+
+
     try {
       const count = await incrementEntityReportCount(entity, reportId);
 
-      if (count >= AUTO_BLACKLIST_THRESHOLD) {
+      if (canAutoBlacklist && count >= AUTO_BLACKLIST_THRESHOLD) {
         await addToBlacklist(
           entity.value,
           entity.type,

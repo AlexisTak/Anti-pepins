@@ -110,7 +110,7 @@ function VolunteerLoginContent({
             👥
           </div>
           <h1 className="text-xl font-semibold text-slate-900">Espace Bénévole</h1>
-          <p className="text-sm text-slate-500 mt-1">Gérez le chat et les quiz</p>
+          <p className="text-sm text-slate-500 mt-1">Gérez les quiz</p>
         </div>
 
         {authError === 'unauthorized' && status !== 'error' && (

@@ -41,7 +41,7 @@ export default function AccessibilitePage(): React.JSX.Element {
           <h2 className="text-xl font-semibold text-slate-800 mb-4">Non-conformités en cours</h2>
           <ul className="list-disc pl-6 text-slate-600 space-y-2">
             <li>Audit RGAA complet des pages interactives (analyse, FAQ) non encore réalisé</li>
-            <li>Widget de chat non audité</li>
+            <li>Widget d&apos;orientation vers les associations non audité</li>
           </ul>
         </section>
 

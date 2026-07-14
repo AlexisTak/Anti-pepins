@@ -154,7 +154,7 @@ export default function ResourcesPage(): React.JSX.Element {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <GuideCard icon="🔍" title="Analyser un message suspect" desc="URL, e-mail, SMS ou numéro de téléphone" href="/analyze" />
             <GuideCard icon="📝" title="Signaler une arnaque" desc="Anonyme, sans inscription, en 3 minutes" href="/report" />
-            <GuideCard icon="💬" title="Chat avec un bénévole" desc="Disponible en bas à droite sur toutes les pages" href="/contact" />
+            <GuideCard icon="🤝" title="Trouver de l'aide" desc="Associations et services spécialisés d'aide aux victimes" href="/support" />
             <GuideCard icon="📖" title="Tous nos guides" desc="Guides classés par type d'arnaque" href="/resources" />
           </div>
         </section>
@@ -249,7 +249,7 @@ export default function ResourcesPage(): React.JSX.Element {
         {/* CTA final */}
         <section className="p-8 bg-primary-50 border-4 border-primary-200 rounded-xl text-center">
           <h2 className="text-2xl font-bold text-slate-900 mb-3">Vous ne trouvez pas votre réponse ?</h2>
-          <p className="text-slate-700 mb-6">Notre équipe de bénévoles est disponible via le chat ou par e-mail.</p>
+          <p className="text-slate-700 mb-6">Écrivez-nous, ou consultez les associations spécialisées qui accompagnent les victimes.</p>
           <LinkButton href="/contact" variant="primary" size="lg">
             Nous contacter
           </LinkButton>

@@ -119,7 +119,6 @@ export default function RGPDPage(): React.JSX.Element {
               <li><strong>Formulaire de contact</strong> : nom, email, sujet et message.</li>
               <li><strong>Newsletter</strong> : adresse email, liste de consentement (opt-in), date d&apos;inscription.</li>
               <li><strong>Données techniques</strong> : adresse IP (pour la prévention des abus), user-agent du navigateur.</li>
-              <li><strong>Chat d&apos;assistance</strong> : messages échangés avec les bénévoles via le widget de chat en direct (session ID, contenu, timestamps).</li>
               <li><strong>Logs de modération</strong> : actions effectuées par les modérateurs/administrateurs sur les signalements, témoignages et messages.</li>
             </Ul>
           </RgpdSection>
@@ -153,10 +152,6 @@ export default function RGPDPage(): React.JSX.Element {
                   <tr className="border-b border-slate-100">
                     <td className="px-4 py-3">Prévention des abus (rate limiting, IP)</td>
                     <td className="px-4 py-3">Intérêt légitime (sécurité de la plateforme)</td>
-                  </tr>
-                  <tr>
-                    <td className="px-4 py-3">Chat d&apos;assistance avec les bénévoles</td>
-                    <td className="px-4 py-3">Consentement (initiation volontaire de la conversation)</td>
                   </tr>
                   <tr className="border-b border-slate-100">
                     <td className="px-4 py-3">Soumission et modération des témoignages</td>
@@ -273,11 +268,6 @@ export default function RGPDPage(): React.JSX.Element {
                     <td className="px-4 py-3">Messages du formulaire de contact</td>
                     <td className="px-4 py-3">12 mois après la réponse</td>
                     <td className="px-4 py-3">Gestion de la relation</td>
-                  </tr>
-                  <tr className="border-b border-slate-100">
-                    <td className="px-4 py-3">Messages du chat</td>
-                    <td className="px-4 py-3">6 mois</td>
-                    <td className="px-4 py-3">Amélioration du service d&apos;assistance</td>
                   </tr>
                   <tr className="border-b border-slate-100">
                     <td className="px-4 py-3">Témoignages publiés (anonymisés)</td>
@@ -491,8 +481,8 @@ export default function RGPDPage(): React.JSX.Element {
             </P>
             <Ul>
               <li>Examinent et valident les signalements d&apos;Escroqueries avant publication.</li>
-              <li>Modèrent les témoignages et les messages du chat d&apos;assistance.</li>
-              <li>Répondent aux demandes via le formulaire de contact et le chat en direct.</li>
+              <li>Modèrent les témoignages avant publication.</li>
+              <li>Répondent aux demandes reçues via le formulaire de contact.</li>
               <li>Gèrent les listes de prévention (listes blanches et noires).</li>
             </Ul>
             <P>

@@ -45,7 +45,7 @@ export default function CGUPage() {
               <li>Analyser des messages suspects (URLs, emails, téléphones, messages)</li>
               <li>Consulter une base de données d&apos;Escroqueries répertoriées</li>
               <li>Accéder à des ressources éducatives sur la sécurité en ligne</li>
-              <li>Discuter en direct avec l&apos;équipe de bénévoles via le chat d&apos;assistance</li>
+              <li>Être orienté vers les associations et services spécialisés d&apos;aide aux victimes</li>
               <li>Partager des témoignages d&apos;expérience (après modération)</li>
               <li>S&apos;inscrire à la newsletter pour recevoir des mises à jour</li>
             </ul>
@@ -95,19 +95,20 @@ export default function CGUPage() {
           </div>
 
           <div>
-            <h2 className="text-2xl font-bold text-slate-900 mb-4">5c. Chat d&apos;assistance avec les bénévoles</h2>
+            <h2 className="text-2xl font-bold text-slate-900 mb-4">5c. Orientation vers les services d&apos;aide aux victimes</h2>
             <p className="text-slate-700">
-              La plateforme propose un chat en direct avec des bénévoles. Les utilisateurs s&apos;engagent à :
+              La plateforme <strong>ne traite pas les dossiers individuels</strong> et ne fournit aucun accompagnement
+              personnalisé. Elle oriente les utilisateurs vers les associations et services publics compétents
+              (Info Escroqueries, France Victimes, Cybermalveillance.gouv.fr, plateformes de signalement officielles).
             </p>
-            <ul className="list-disc pl-6 text-slate-700 space-y-2 mt-2">
-              <li>Respecter les bénévoles et maintenir un ton courtois</li>
-              <li>Ne pas partager d&apos;informations confidentielles ou sensibles sans nécessité</li>
-              <li>Reconnaître que les bénévoles ne sont pas des professionnels du juridique</li>
-              <li>Comprendre que les réponses du chat sont à titre informatif seulement</li>
-              <li>Accepter que les messages du chat peuvent être conservés pour améliorer le service</li>
-            </ul>
             <p className="text-slate-700 mt-2">
-              <strong>Limitations :</strong> Les avis fournis par les bénévoles ne remplacent pas un conseil juridique professionnel.
+              Ces organismes sont <strong>indépendants d&apos;Anti-Pépins</strong>. Nous n&apos;exerçons aucun contrôle sur
+              leurs services et ne saurions être tenus responsables de leur disponibilité, de leurs délais de réponse
+              ou du contenu de leurs conseils.
+            </p>
+            <p className="text-slate-700 mt-2">
+              <strong>Limitations :</strong> les informations diffusées par la plateforme sont fournies à titre
+              informatif et ne remplacent ni un conseil juridique professionnel, ni un dépôt de plainte.
             </p>
           </div>
 

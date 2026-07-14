@@ -92,7 +92,12 @@ export async function POST(request: Request): Promise<NextResponse> {
     // succès. Elle a fait sa part.
     if (inserted?.id) {
       await loadListsFromSupabase();
-      await recordReportEntities(inserted.id, validation.data.description).catch((err) => {
+      await recordReportEntities(
+        inserted.id,
+        validation.data.description,
+        // Exclut l'adresse de la victime : elle la cite dans son propre récit.
+        validation.data.contactEmail,
+      ).catch((err) => {
         console.error('[ReportAPI] Boucle de rétroaction indisponible:', err);
       });
     }
