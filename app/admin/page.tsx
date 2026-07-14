@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createBrowserClient } from '@supabase/ssr';
+import { endAdminSessionFromClient } from '@/hooks/useAdminSessionHeartbeat';
 import type { Database } from '@/types/supabase';
 
 type AdminSection = 'contacts' | 'reports' | 'newsletter' | 'temoignages' | 'analyse' | 'listes';
@@ -368,6 +369,9 @@ export default function AdminPage() {
       return;
     }
 
+    // Les marqueurs de vivacité sont retirés AVANT la déconnexion : après
+    // `signOut`, le cookie a disparu et la requête ne serait plus authentifiée.
+    await endAdminSessionFromClient();
     await authClient.auth.signOut();
     router.replace('/admin/login');
   }, [authClient, router]);

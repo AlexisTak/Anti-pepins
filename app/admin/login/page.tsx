@@ -121,6 +121,18 @@ function AdminLoginContent({
           </p>
         )}
 
+        {/*
+          Sans cette explication, l'administrateur croit à un bug : il vient de
+          fermer son onglet, revient, et se retrouve déconnecté sans raison
+          apparente. Il faut lui dire que c'est délibéré.
+        */}
+        {authError === 'session_closed' && status !== 'error' && (
+          <p role="status" className="text-sm text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 mb-4 text-center">
+            Votre session a été fermée automatiquement à la fermeture du panel.
+            Reconnectez-vous pour continuer.
+          </p>
+        )}
+
         <form
           onSubmit={handleSubmit}
           noValidate

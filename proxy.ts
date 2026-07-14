@@ -1,11 +1,16 @@
 import { createServerClient, type CookieMethodsServer } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
+import { evaluateAdminSession, endAdminSession } from '@/lib/admin-session';
+
 type CookieToSet = Parameters<NonNullable<CookieMethodsServer['setAll']>>[0][number];
 
 const ADMIN_PREFIX = '/admin';
 const ADMIN_API_PREFIX = '/api/admin';
 const ADMIN_LOGIN_PATH = '/admin/login';
+
+/** Battements et signal de fermeture — exclus du contrôle de vivacité. */
+const ADMIN_SESSION_PATH = '/api/admin/session';
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -87,6 +92,38 @@ export async function proxy(request: NextRequest) {
       loginUrl.pathname = ADMIN_LOGIN_PATH;
       loginUrl.searchParams.set('error', 'unauthorized');
       return NextResponse.redirect(loginUrl);
+    }
+
+    // Contrôle de vivacité : une session dont l'onglet a cessé de battre est
+    // une session abandonnée (onglet fermé, poste laissé sans surveillance).
+    // On la révoque plutôt que de la laisser ouverte.
+    //
+    // Le point de terminaison des battements est exclu du contrôle : il est
+    // précisément ce qui maintient la session en vie, et se déconnecter dessus
+    // créerait une dépendance circulaire.
+    if (!pathname.startsWith(ADMIN_SESSION_PATH)) {
+      const state = await evaluateAdminSession(user.id);
+
+      if (state === 'expired') {
+        // `scope: 'global'` révoque le jeton de rafraîchissement côté Supabase,
+        // et pas seulement le cookie de ce navigateur : une session abandonnée
+        // ne doit pas pouvoir être reprise ailleurs.
+        await supabase.auth.signOut({ scope: 'global' });
+        await endAdminSession(user.id);
+
+        if (isAdminApiPath) return unauthorized();
+
+        const loginUrl = request.nextUrl.clone();
+        loginUrl.pathname = ADMIN_LOGIN_PATH;
+        loginUrl.searchParams.set('error', 'session_closed');
+        const redirect = NextResponse.redirect(loginUrl);
+        // Reporte les cookies effacés par signOut sur la réponse de redirection,
+        // sans quoi le navigateur conserverait un cookie de session mort.
+        for (const cookie of response.cookies.getAll()) {
+          redirect.cookies.set(cookie);
+        }
+        return redirect;
+      }
     }
   } catch (err) {
     console.error('Proxy auth error:', err);

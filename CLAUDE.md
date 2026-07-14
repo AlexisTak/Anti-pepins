@@ -12,7 +12,7 @@ npm test           # Jest
 npm run types:supabase  # regenerate types/supabase.ts from Supabase schema
 ```
 
-No test files exist yet — Jest is configured but the suite is empty.
+Tests live in `lib/analyzer/__tests__/`. `evaluation.test.ts` scores the analyzer against a labelled corpus (`fixtures/corpus.ts`) and fails if precision or recall regress — run it after any change to scoring, regexes or keywords.
 
 ## Required environment variables
 
@@ -49,28 +49,19 @@ The site is an anti-scam platform. Key user flows:
 - `/temoignage` — submit a testimonial (saved to `temoignages`, requires moderation)
 - `/contact` — contact form (saved to `contacts`)
 - `/blog` — articles from Sanity CMS
-- Chat widget (`components/chat.tsx`) — floating chat available on all pages
+- Help widget (`components/help-widget.tsx`) — floating button on all pages that directs victims to specialist associations. The platform does **not** handle individual cases.
 
 ### Admin panel (`/admin`)
 
-Protected server-side by `proxy.ts` — requires a Supabase user with `profiles.role === 'admin'`. The panel (`app/admin/page.tsx`) is a real-time chat dashboard for admins to manage volunteers and the platform.
+Protected server-side by `proxy.ts` — requires a Supabase user with `profiles.role === 'admin'`. Sections: reports (with a **Confirm** action that blacklists the entities cited in a report), lists (blacklist/whitelist management), contacts, newsletter, testimonials, analysis history. Separate pages: `/admin/stats`, `/admin/quiz`.
 
-### Volunteer dashboard (`/volunteer-dashboard`)
+**Session liveness** (`lib/admin-session.ts`): the admin session dies when the last admin tab closes. An open tab heartbeats every 20s (`hooks/useAdminSessionHeartbeat.ts`, mounted by `app/admin/layout.tsx`); `proxy.ts` revokes any session whose heartbeat has stopped.
 
-Protected server-side by `proxy.ts` — requires a Supabase user with `profiles.role === 'volunteer'`. The dashboard (`app/volunteer-dashboard/page.tsx`) allows volunteers to:
+Built on liveness rather than `beforeunload` on purpose — the browser cannot distinguish a tab close from a reload, so signing out on that event would log the admin out on every refresh.
 
-- **Chat**: Receive and respond to visitor messages in real-time via Supabase Realtime
-- **Quizzes**: View existing quizzes and create new ones (add only, no modify/delete)
+⚠️ **Requires `UPSTASH_REDIS_REST_URL` / `_TOKEN`.** Without them the mechanism is inert and the session survives tab closure (logged as an error in production).
 
-To promote a user to volunteer, run in Supabase SQL Editor:
-
-```sql
-UPDATE public.profiles
-SET role = 'volunteer'
-WHERE id = '<user_id>';
-```
-
-Note: If you get "violates check constraint", first run the migration script in `supabase/snippets/fix_volunteer_role_constraint.sql`.
+There is no volunteer role or dashboard — moderation is done by admins.
 
 ### Analyzer (`lib/analyzer/`)
 
@@ -78,21 +69,12 @@ Self-contained analysis engine. Entry point: `lib/analyzer/index.ts`. Internally
 
 - **Regex rules** per type (`url.ts`, `email.ts`, `phone.ts`, `message.ts`)
 - **Scoring** combines regex + optional Mistral AI results (`ai.ts`)
-- **In-memory database** (`database.ts`) — blacklist, whitelist, history. **This state resets on every cold start in serverless.**
+- **Lists** (`database.ts`) — blacklist/whitelist, backed by Supabase, cached in memory per cold start (`loadListsFromSupabase()`)
+- **Entity extraction** (`extract.ts`) — pulls URLs/emails/phones out of a message so the URL pipeline sees them too
+- **Threat intel** (`threat-intel.ts`) — Safe Browsing, domain age via RDAP, shortener resolution. Disabled under test.
+- **Feedback loop** (`feedback.ts`) — confirmed reports feed the blacklist; URLs corroborated by 3 independent reports are blacklisted automatically. Emails/phones never are — a victim's own contact details appear in her own account of the scam.
 
 Exposed via `POST /api/analyze` (public) with admin-gated actions (`manage-list`, `import`, and most GET actions).
-
-### Chat system (Supabase Realtime)
-
-Two channel types:
-
-- `chat:session:{id}` — per-visitor session, carries messages and typing indicators
-- `chat:admin-presence` — shared channel using **Supabase Presence** (not broadcast) so admin online status survives late-joins
-
-User side: `hooks/useChat.ts` — subscribes to both channels; state: `{ messages, isAdminOnline, isAdminTyping, isConnected }`.  
-Admin side: `hooks/useAdminChat.ts` — subscribes to `chat:admin` (receives forwarded messages from all sessions) and tracks presence on `chat:admin-presence`.
-
-Messages are broadcast over realtime first, then persisted via `POST /api/chat/message` (service role key, server-generated timestamp). History is fetched via `GET /api/chat/session/[sessionId]`.
 
 ### Rate limiting
 
@@ -102,7 +84,6 @@ Messages are broadcast over realtime first, then persisted via `POST /api/chat/m
 
 | File                     | Key used       | Purpose                                  |
 | ------------------------ | -------------- | ---------------------------------------- |
-| `lib/supabase.ts`        | anon           | Browser realtime channels                |
 | `lib/supabase/server.ts` | service role   | Server-side DB writes (singleton)        |
 | `app/admin/server.ts`    | anon + cookies | SSR auth session for admin pages         |
 | `lib/supabase/auth.ts`   | anon + cookies | `isAdminRequest()` helper for API routes |
