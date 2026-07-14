@@ -249,20 +249,30 @@ export function MainLayout({ children }: MainLayoutProps): React.JSX.Element {
       <Header />
       <main className="flex-1">{children}</main>
       <Footer />
-      <HelpWidget />
-      {/* Bouton flottant Signaler — visible sur toutes les pages */}
-      <Link
-        href="/report"
-        className="fixed bottom-6 right-24 z-40 flex items-center gap-2 bg-red-600 text-white font-bold px-4 py-3 rounded-full shadow-xl hover:bg-red-700 active:scale-95 transition-all focus:outline-none focus:ring-4 focus:ring-red-300"
-        aria-label="Signaler une arnaque"
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-          <line x1="12" y1="9" x2="12" y2="13"/>
-          <line x1="12" y1="17" x2="12.01" y2="17"/>
-        </svg>
-        Signaler
-      </Link>
+      {/*
+        Boutons flottants, visibles sur toutes les pages.
+
+        Empilés dans un conteneur unique plutôt que positionnés en `fixed`
+        chacun de son côté : le décalage horizontal codé en dur qu'exigeait
+        l'ancienne disposition dépendait de la largeur du bouton voisin, et
+        cassait dès que l'un des deux libellés changeait.
+      */}
+      <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3 print:hidden">
+        <Link
+          href="/report"
+          className="flex items-center gap-2 rounded-full bg-red-600 px-5 py-3.5 text-sm font-bold text-white shadow-xl transition-all hover:scale-105 hover:bg-red-700 active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-red-300"
+          aria-label="Signaler une arnaque"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          Signaler
+        </Link>
+
+        <HelpWidget />
+      </div>
     </div>
   );
 }

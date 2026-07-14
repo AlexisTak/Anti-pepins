@@ -98,15 +98,20 @@ export function HelpWidget(): React.JSX.Element {
     };
   }, [isOpen]);
 
+  // Positionnement délégué au parent (`components/layout.tsx`), qui empile les
+  // boutons flottants. Fixer le widget lui-même obligerait à décaler l'autre
+  // bouton d'une valeur codée en dur, dépendante de la largeur de celui-ci.
   return (
-    <div className="fixed bottom-5 right-5 z-50 print:hidden">
+    <div className="relative flex flex-col items-end">
       {isOpen && (
         <div
           ref={panelRef}
           role="dialog"
           aria-modal="false"
           aria-labelledby="help-widget-title"
-          className="mb-3 w-[min(22rem,calc(100vw-2.5rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+          // Hors du flux : le panneau se déploie vers le haut en recouvrant la
+          // page, sans repousser le bouton « Signaler » qui le surplombe.
+          className="absolute bottom-full right-0 mb-3 w-[min(22rem,calc(100vw-2.5rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
         >
           <div className="flex items-start justify-between gap-3 border-b border-slate-100 bg-slate-50 px-5 py-4">
             <div>
