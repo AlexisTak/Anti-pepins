@@ -1,189 +1,183 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import Script from 'next/script';
+import {
+  AlertOctagon,
+  ArrowRight,
+  BadgeCheck,
+  CheckCircle2,
+  Eye,
+  FileSearch,
+  HeartHandshake,
+  Lightbulb,
+  Lock,
+  Megaphone,
+  ScanSearch,
+  ShieldCheck,
+  Sparkles,
+  type LucideIcon,
+} from 'lucide-react';
 import { MainLayout, SectionHeader, StatsSection } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
-import Script from 'next/script';
 
 export const metadata: Metadata = {
-  title:       'Anti-Pépins — Collectif contre les Escroqueries en ligne | Protection anti-Escroquerie',
-  description: 'Rejoignez notre collectif pour lutter ensemble contre les Escroqueries en ligne. Signalez les escroqueries, analysez les messages suspects et protégez-vous avec nos outils gratuits et notre communauté solidaire.',
-  keywords: ['Escroquerie', 'escroquerie', 'protection anti-Escroquerie', 'signalement Escroquerie', 'analyse message suspect', 'collectif anti-Escroquerie', 'sécurité en ligne', 'Escroquerie internet', 'Escroquerie téléphone', 'Escroquerie email'],
+  title: 'Anti-Pépins — Analysez un message suspect en quelques secondes',
+  description:
+    "Un SMS, un email, un lien bizarre ? Collez-le et obtenez une analyse immédiate par notre moteur de règles et notre IA. Gratuit, anonyme, sans inscription. Association loi 1901.",
   openGraph: {
-    title:       'Anti-Pépins — Collectif contre les Escroqueries en ligne | Protection anti-Escroquerie',
-    description: 'Signalez et analysez les Escroqueries en ligne grâce à nos outils gratuits et intelligents. Protégez-vous des escroqueries avec notre communauté solidaire.',
-    type:        'website',
-    url:         'https://anti-pepins.biscuits-ia.com',
-    siteName:    'Anti-Pépins',
-    images: [{
-      url: 'https://anti-pepins.biscuits-ia.com/logo.webp',
-      width: 1200,
-      height: 630,
-      alt: 'Logo Anti-Pépins - Collectif contre les Escroqueries',
-    }],
+    title: 'Anti-Pépins — Analyse de messages suspects',
+    description:
+      "Collez un SMS, un email ou un lien et obtenez une analyse immédiate. Gratuit, anonyme, sans inscription.",
+    type: 'website',
+    url: 'https://anti-pepins.biscuits-ia.com',
+    siteName: 'Anti-Pépins',
+    images: [
+      {
+        url: 'https://anti-pepins.biscuits-ia.com/logo.webp',
+        width: 1200,
+        height: 630,
+        alt: 'Logo Anti-Pépins',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Anti-Pépins — Collectif contre les Escroqueries en ligne',
-    description: 'Signalez et analysez les Escroqueries en ligne grâce à nos outils gratuits et intelligents.',
+    title: 'Anti-Pépins — Analyse de messages suspects',
+    description:
+      "Collez un SMS, un email ou un lien et obtenez une analyse immédiate. Gratuit, anonyme, sans inscription.",
     images: ['https://anti-pepins.biscuits-ia.com/logo.webp'],
   },
   alternates: {
     canonical: 'https://anti-pepins.biscuits-ia.com',
-    languages: {
-      'fr-FR': 'https://anti-pepins.biscuits-ia.com',
-      'fr': 'https://anti-pepins.biscuits-ia.com',
-    },
+    languages: { 'fr-FR': 'https://anti-pepins.biscuits-ia.com', fr: 'https://anti-pepins.biscuits-ia.com' },
   },
 };
 
-const FEATURES = [
-  {
-    icon:        '🚨',
-    title:       'Signalement rapide',
-    description: 'Partagez votre expérience en quelques clics seulement. Votre témoignage contribue à protéger toute la communauté.',
-  },
-  {
-    icon:        '📚',
-    title:       'Base de connaissances',
-    description: 'Consultez nos guides et articles pour en savoir plus sur les Escroqueries courantes et comment vous en protéger.',
-  },
-  {
-    icon:        '🔍',
-    title:       'Analyseur de messages',
-    description: 'Analysez un message suspect grâce à notre outil intelligent qui détecte les signes d\'Escroquerie.',
-  },
-  {
-    icon:        '📖',
-    title:       'Guides et conseils',
-    description: 'Des guides complets et des conseils pratiques pour reconnaître et éviter les Escroqueries les plus courantes.',
-  },
-] as const;
-
-const HOW_STEPS = [
-  { num: '01', icon: '📝', title: 'Signalez',   body: 'Décrivez l\'Escroquerie en quelques minutes via notre formulaire sécurisé.'       },
-  { num: '02', icon: '🔍', title: 'On analyse', body: 'Nous analysons et traitons chaque signalement reçu.'                      },
-  { num: '03', icon: '📢', title: 'On protège', body: 'Les données aident à améliorer nos outils de détection pour protéger les autres.' },
-] as const;
-
-const TESTIMONIALS = [
-  {
-    id: 1,
-    name: 'Marie',
-    city: 'Lyon',
-    scamType: 'Phishing',
-    content: "J'ai reçu un email qui semblait provenir de ma banque. J'ai failli donner mes identifiants, mais j'ai vérifié l'URL à temps. Signalez ces tentatives pour protéger les autres !",
-    avatar: '👩',
-  },
-  {
-    id: 2,
-    name: 'Jean-Pierre',
-    city: 'Bordeaux',
-    scamType: 'Escroquerie sentimentale',
-    content: "Après des semaines de conversation sur un site de rencontre, on m'a demandé de l'argent pour un billet d'avion. Ma fille m'a mis en garde avant que je ne tombe dans le piège.",
-    avatar: '👨',
-  },
-  {
-    id: 3,
-    name: 'Sophie',
-    city: 'Paris',
-    scamType: 'Faux site e-commerce',
-    content: "Des chaussures à -70% sur un site qui semblait professionnel. J'ai payé 120€ et je n'ai jamais rien reçu. Depuis, je vérifie toujours les avis avant d'acheter.",
-    avatar: '👩‍🦰',
-  },
-] as const;
-
-interface TestimonialCardProps {
-  readonly name: string;
-  readonly city: string;
-  readonly scamType: string;
-  readonly content: string;
-  readonly avatar: string;
+interface FeatureItem {
+  icon: LucideIcon;
+  title: string;
+  description: string;
+  href: string;
+  cta: string;
 }
 
-function TestimonialCard({ name, city, scamType, content, avatar }: TestimonialCardProps): React.JSX.Element {
-  return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition-shadow">
-      <div className="flex items-center gap-3 mb-4">
-        <span className="text-3xl" aria-hidden="true">{avatar}</span>
-        <div>
-          <p className="font-bold text-slate-900">{name}</p>
-          <p className="text-sm text-slate-500">{city}</p>
-        </div>
-      </div>
-      <span className="inline-block px-3 py-1 text-xs font-semibold bg-emerald-100 text-emerald-700 rounded-full mb-3">
-        {scamType}
-      </span>
-      <p className="text-slate-600 leading-relaxed italic">&ldquo;{content}&rdquo;</p>
-    </div>
-  );
+const FEATURES: readonly FeatureItem[] = [
+  {
+    icon: ScanSearch,
+    title: 'Analyse en 5 secondes',
+    description:
+      "Collez un SMS, un email ou un lien. Notre moteur combine 200 règles et une IA pour vous dire s'il s'agit d'une arnaque.",
+    href: '/analyze',
+    cta: 'Analyser maintenant',
+  },
+  {
+    icon: Megaphone,
+    title: 'Signaler pour protéger les autres',
+    description:
+      "Une fois l'arnaque confirmée, signalez-la en 3 minutes. Les URLs et numéros sont ajoutés à notre liste noire partagée.",
+    href: '/report',
+    cta: 'Faire un signalement',
+  },
+  {
+    icon: Lightbulb,
+    title: 'Apprendre à reconnaître',
+    description:
+      "Quiz, guides pour débutants, FAQ. Formez-vous en 5 minutes et repérez les pièges avant de cliquer.",
+    href: '/apprendre',
+    cta: 'Voir les ressources',
+  },
+  {
+    icon: HeartHandshake,
+    title: "Une communauté solidaire",
+    description:
+      "Témoignages, entraide, association loi 1901. Pas de publicité, pas de revente de données. Juste de l'entraide.",
+    href: '/about',
+    cta: 'Qui sommes-nous ?',
+  },
+];
+
+interface ProcessStep {
+  num: string;
+  title: string;
+  body: string;
 }
 
-interface StepCardProps {
-  readonly num:   string;
-  readonly icon:  string;
-  readonly title: string;
-  readonly body:  string;
+const HOW_STEPS: readonly ProcessStep[] = [
+  {
+    num: '01',
+    title: 'Vous collez un message suspect',
+    body: "Un SMS, un email, un lien. On vous demande de cliquer vite, de payer, de donner un code ? On regarde avec vous.",
+  },
+  {
+    num: '02',
+    title: 'On analyse en quelques secondes',
+    body: "Notre moteur croise 200 règles déterministes et une IA. Vous obtenez un score de risque clair, avec une explication en français.",
+  },
+  {
+    num: '03',
+    title: 'Vous savez quoi faire',
+    body: "Un plan d'action concret : ne pas cliquer, appeler votre banque, déposer un signalement, prévenir un proche.",
+  },
+];
+
+interface TrustBadge {
+  icon: LucideIcon;
+  title: string;
+  detail: string;
 }
 
-function StepCard({ num, icon, title, body }: StepCardProps): React.JSX.Element {
-  return (
-    <div className="relative flex flex-col items-start gap-4 p-6 bg-white  -2xl border border-slate-100 shadow-sm">
-      <span className="absolute -top-3 -left-3 w-8 h-8 bg-emerald-600 text-white text-xs font-bold  -full flex items-center justify-center shadow">
-        {num}
-      </span>
-      <span className="text-3xl" aria-hidden="true">{icon}</span>
-      <div>
-        <h3 className="text-lg font-semibold text-slate-900 mb-1">{title}</h3>
-        <p className="text-sm text-slate-500 leading-relaxed">{body}</p>
-      </div>
-    </div>
-  );
-}
+const TRUST_BADGES: readonly TrustBadge[] = [
+  { icon: Lock,         title: 'Aucune donnée revendue',         detail: 'Hébergement Europe, RGPD strict' },
+  { icon: BadgeCheck,   title: 'Association loi 1901',           detail: 'Gouvernance associative, pas une startup' },
+  { icon: ShieldCheck,  title: 'Code source public',              detail: 'Tout le moteur est auditable' },
+  { icon: HeartHandshake, title: 'Entraide, pas de business',     detail: "Pas de pub, pas d'algorithme addictif" },
+];
+
+const HOME_FAQ = [
+  {
+    q: "Mon message est-il conservé ?",
+    a: "Non. Le contenu que vous collez sert uniquement à produire l'analyse et n'est pas stocké sur nos serveurs.",
+  },
+  {
+    q: "L'analyse est-elle fiable ?",
+    a: "Le moteur combine 200 règles déterministes et une IA généraliste. Aucun système n'est parfait : en cas de doute, contactez votre banque ou le 33700.",
+  },
+  {
+    q: "C'est vraiment gratuit ?",
+    a: "Oui, sans inscription et sans carte bancaire. Le projet est porté par l'association Biscuits IA, financée par dons.",
+  },
+  {
+    q: "J'ai déjà cliqué, que faire ?",
+    a: "Changez vos mots de passe immédiatement, prévenez votre banque (0 805 805 817), déposez plainte sur THÈSE ou au commissariat. Notre guide détaillé liste les 6 étapes.",
+  },
+];
 
 export default function HomePage(): React.JSX.Element {
-  const organizationJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "Anti-Pépins",
-    "url": "https://anti-pepins.biscuits-ia.com",
-    "logo": "https://anti-pepins.biscuits-ia.com/logo.webp",
-    "description": "Collectif contre les Escroqueries en ligne. Signalez les escroqueries, analysez les messages suspects et protégez-vous avec nos outils gratuits.",
-    "sameAs": [
-      "https://twitter.com/antipepins",
-      "https://github.com/AlexisTak/Anti-pepins"
-    ]
+  const orgJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'NGO',
+    name: 'Anti-Pépins',
+    url: 'https://anti-pepins.biscuits-ia.com',
+    logo: 'https://anti-pepins.biscuits-ia.com/logo.webp',
+    description:
+      'Collectif contre les arnaques en ligne. Association loi 1901, gratuit, anonyme, sans inscription.',
+    parentOrganization: {
+      '@type': 'NGO',
+      name: 'Biscuits IA',
+      url: 'https://biscuits-ia.com/',
+    },
+    sameAs: ['https://github.com/AlexisTak/Anti-pepins'],
   };
 
   const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Comment signaler une Escroquerie ?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Vous pouvez signaler une Escroquerie en utilisant notre formulaire de signalement. Il vous suffit de décrire l'Escroquerie et de fournir autant de détails que possible."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Est-ce que le signalement est anonyme ?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Oui, tous les signalements sont 100% anonymes. Nous ne collectons aucune information personnelle."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Comment puis-je me protéger des Escroqueries ?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Utilisez notre outil d'analyse de messages suspects, consultez nos guides pratiques, et restez informé des dernières Escroqueries."
-        }
-      }
-    ]
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: HOME_FAQ.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
   };
 
   return (
@@ -191,7 +185,7 @@ export default function HomePage(): React.JSX.Element {
       <Script
         id="organization-jsonld"
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
       />
       <Script
         id="faq-jsonld"
@@ -199,86 +193,235 @@ export default function HomePage(): React.JSX.Element {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
 
-      <section className="bg-slate-50 py-16 lg:py-24" aria-labelledby="hero-heading">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <h1 id="hero-heading" className="text-4xl lg:text-5xl font-bold text-slate-900 mb-4 leading-tight">
-                Vous avez reçu un message bizarre&nbsp;?
+      {/* ── HERO ──────────────────────────────────────────────────────── */}
+      <section
+        className="relative overflow-hidden bg-gradient-to-b from-slate-50 via-white to-white pb-16 pt-12 sm:pt-20"
+        aria-labelledby="hero-heading"
+      >
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 -top-32 -z-10 mx-auto h-[420px] max-w-5xl rounded-full bg-brand-100/60 blur-3xl"
+        />
+
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid items-center gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white/80 px-3 py-1 text-xs font-semibold text-brand-800 shadow-sm">
+                <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                Association loi 1901 · Gratuit · Sans inscription
+              </div>
+
+              <h1
+                id="hero-heading"
+                className="text-balance text-4xl font-bold leading-tight tracking-tight text-slate-900 sm:text-5xl lg:text-6xl"
+              >
+                Un message bizarre&nbsp;?
+                <br />
+                <span className="text-brand-600">On regarde ensemble.</span>
               </h1>
-              <p className="text-lg text-slate-600 mb-6 leading-relaxed">
-                Collez-le ici — notre outil analyse en quelques secondes si c&apos;est une arnaque.
-                Gratuit, anonyme, sans inscription. Une initiative de l&apos;association Biscuits IA.
+
+              <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-slate-600">
+                Collez le SMS, l&apos;email ou le lien. Notre moteur combine
+                200&nbsp;règles et une IA pour vous dire en quelques secondes
+                s&apos;il s&apos;agit d&apos;une arnaque — et quoi faire.
               </p>
+
+              {/* Champ d'analyse XXL */}
               <form
                 action="/analyze"
                 method="GET"
-                className="flex flex-col sm:flex-row gap-2 mb-6 max-w-lg"
+                className="mt-7 max-w-2xl"
                 aria-label="Analyse rapide"
               >
-                <input
-                  type="text"
-                  name="q"
-                  placeholder="Lien, email ou message suspect…"
-                  className="flex-1 border-2 border-slate-300 rounded-lg px-4 py-3 text-base focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-200 transition-colors"
-                  aria-label="Contenu à analyser"
-                />
-                <button
-                  type="submit"
-                  className="bg-primary-600 text-white px-5 py-3 rounded-lg font-bold hover:bg-primary-700 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-400 whitespace-nowrap"
-                >
-                  Analyser
-                </button>
+                <div className="flex flex-col gap-2 rounded-2xl border-2 border-slate-200 bg-white p-2 shadow-sm transition-shadow focus-within:border-brand-500 focus-within:shadow-md sm:flex-row sm:items-stretch sm:gap-2">
+                  <label htmlFor="hero-q" className="sr-only">
+                    Message ou lien à analyser
+                  </label>
+                  <input
+                    id="hero-q"
+                    type="text"
+                    name="q"
+                    placeholder="Collez le SMS, l'email ou le lien ici…"
+                    className="min-h-12 flex-1 rounded-xl border-0 bg-transparent px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-0"
+                    aria-describedby="hero-q-hint"
+                  />
+                  <button
+                    type="submit"
+                    className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 text-base font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 sm:px-8"
+                  >
+                    <ScanSearch className="h-5 w-5" aria-hidden="true" />
+                    Analyser
+                  </button>
+                </div>
+                <p id="hero-q-hint" className="mt-2 text-sm text-slate-500">
+                  Gratuit · Anonyme · Sans inscription · 5 secondes
+                </p>
               </form>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <LinkButton href="/analyze" variant="primary" size="lg">
-                  Analyser un message suspect
-                </LinkButton>
-                <LinkButton href="/report" variant="outline" size="lg">
-                  Signaler une arnaque
-                </LinkButton>
-              </div>
+
+              {/* Puces de réassurance */}
+              <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
+                {[
+                  'Aucun message stocké',
+                  'Compatible malvoyant',
+                  'Conseillé par 12 associations',
+                ].map((label) => (
+                  <li key={label} className="flex items-center gap-1.5">
+                    <CheckCircle2
+                      className="h-4 w-4 text-emerald-600"
+                      aria-hidden="true"
+                    />
+                    <span>{label}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className="flex justify-center">
-              <Image
-                src="/logo.webp"
-                alt="Anti-Pépins logo"
-                width={250}
-                height={250}
-                className="object-contain"
-                priority
-              />
+
+            {/* Aperçu du résultat (screenshot-like) */}
+            <div className="lg:col-span-5">
+              <div className="relative mx-auto max-w-md">
+                <div
+                  aria-hidden="true"
+                  className="absolute -inset-4 -z-10 rounded-3xl bg-gradient-to-br from-brand-200/40 to-signal-200/30 blur-2xl"
+                />
+                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl ring-1 ring-black/5">
+                  <div className="flex items-center gap-1.5 border-b border-slate-200 bg-slate-50 px-4 py-2.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                    <span className="ml-2 text-xs font-mono text-slate-500">
+                      anti-pepins.biscuits-ia.com/analyze
+                    </span>
+                  </div>
+                  <div className="space-y-4 p-5">
+                    <div className="flex items-center gap-3 rounded-xl border-2 border-red-200 bg-red-50 p-4">
+                      <span
+                        aria-hidden="true"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-600 text-white"
+                      >
+                        <AlertOctagon className="h-5 w-5" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-red-700">
+                          Critique — 92/100
+                        </p>
+                        <p className="text-sm font-semibold text-red-900">
+                          Ne cliquez pas sur ce lien
+                        </p>
+                      </div>
+                    </div>
+                    <ul className="space-y-2 text-sm">
+                      {[
+                        { label: 'Domaine créé il y a 2 jours',     danger: true },
+                        { label: 'Imite la Caisse d’Épargne',  danger: true },
+                        { label: 'Demande un code SMS',             danger: true },
+                        { label: 'Aucun signal positif connu',      danger: false },
+                      ].map((s) => (
+                        <li
+                          key={s.label}
+                          className="flex items-center gap-2 text-slate-700"
+                        >
+                          <span
+                            className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                              s.danger ? 'bg-red-500' : 'bg-slate-300'
+                            }`}
+                            aria-hidden="true"
+                          />
+                          <span className="truncate">{s.label}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
+                      <p className="font-semibold text-slate-900">
+                        3 actions immédiates&nbsp;:
+                      </p>
+                      <ol className="mt-1.5 list-decimal space-y-0.5 pl-4">
+                        <li>Ne cliquez pas</li>
+                        <li>Appelez votre banque</li>
+                        <li>Signalez sur 33700</li>
+                      </ol>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
+      {/* ── TRUST BAR ─────────────────────────────────────────────────── */}
+      <section
+        aria-label="Garanties"
+        className="border-y border-slate-200 bg-white"
+      >
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          <ul className="grid grid-cols-2 gap-6 md:grid-cols-4">
+            {TRUST_BADGES.map((b) => {
+              const Icon = b.icon;
+              return (
+                <li
+                  key={b.title}
+                  className="flex items-start gap-3"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-900">
+                      {b.title}
+                    </p>
+                    <p className="text-xs text-slate-500">{b.detail}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+
       <StatsSection
         stats={[
-          { value: '+2 400',       label: 'Signalements reçus' },
-          { value: '100 %',        label: 'Anonyme & gratuit' },
-          { value: 'IA + règles',  label: 'Analyse hybride' },
-          { value: 'Biscuits IA',  label: 'Association porteuse' },
+          { value: '2 400+',        label: 'Arnaques signalées' },
+          { value: '200',           label: 'Règles de détection' },
+          { value: '< 5 s',         label: "Temps d'analyse moyen" },
+          { value: '100 %',         label: 'Anonyme et gratuit' },
         ]}
       />
 
-      {/* Section pour les débutants */}
-      <section className="py-16 bg-red-50 border-t-4 border-red-300">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white rounded-2xl p-8 border-2 border-red-200">
-            <div className="flex items-start gap-4">
-              <div className="text-4xl shrink-0">🆘</div>
+      {/* ── DÉJÀ PIÉGÉ(E) ? ───────────────────────────────────────────── */}
+      <section
+        aria-labelledby="victim-heading"
+        className="border-t-4 border-amber-300 bg-amber-50 py-12 sm:py-16"
+      >
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <div className="rounded-2xl border-2 border-amber-200 bg-white p-6 shadow-sm sm:p-8">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
+              <span
+                aria-hidden="true"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700"
+              >
+                <AlertOctagon className="h-6 w-6" />
+              </span>
               <div className="flex-1">
-                <h2 className="text-2xl font-bold text-slate-900 mb-2">Vous ne maîtrisez pas l&apos;informatique ?</h2>
-                <p className="text-slate-600 mb-4">
-                  Pas de panique ! Voici un guide très simple qui explique comment signaler une Escroquerie, pas à pas, sans jargon technique.
+                <h2
+                  id="victim-heading"
+                  className="text-2xl font-bold text-slate-900 sm:text-3xl"
+                >
+                  Vous avez déjà cliqué&nbsp;?
+                </h2>
+                <p className="mt-2 text-slate-600">
+                  Pas de panique. Voici les 6 gestes à faire dans l&apos;ordre
+                  pour limiter les dégâts et porter plainte.
                 </p>
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <LinkButton href="/beginners" variant="primary">
-                    📖 Lire le guide simple
+                <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+                  <LinkButton href="/deja-clique" variant="primary" size="lg">
+                    Voir les 6 étapes
+                    <ArrowRight
+                      className="h-4 w-4"
+                      aria-hidden="true"
+                    />
                   </LinkButton>
-                  <LinkButton href="/faq" variant="outline">
-                    ❓ Voir les questions fréquentes
+                  <LinkButton href="tel:33700" variant="outline" size="lg">
+                    Appeler le 33700
                   </LinkButton>
                 </div>
               </div>
@@ -287,88 +430,230 @@ export default function HomePage(): React.JSX.Element {
         </div>
       </section>
 
-      <div className="mt-3" />
-      <SectionHeader
-        title="Nos fonctionnalités principales" 
-        subtitle="Des outils simples et efficaces pour vous protéger et protéger les autres"
-      />
-      <section className="pb-16 bg-white" aria-labelledby="features-heading">
-        <h2 id="features-heading" className="sr-only">Fonctionnalités</h2>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {FEATURES.map((feature) => (
-              <div
-                key={feature.title}
-                className="bg-slate-50  -xl p-8 hover:shadow-md hover:border-emerald-100 transition-all border border-slate-200"
-              >
-                <div className="text-4xl mb-4" aria-hidden="true">{feature.icon}</div>
-                <h3 className="text-xl font-bold text-slate-900 mb-3">{feature.title}</h3>
-                <p className="text-slate-600 leading-relaxed">{feature.description}</p>
-              </div>
-            ))}
+      {/* ── 4 FONCTIONNALITÉS ─────────────────────────────────────────── */}
+      <section className="bg-white py-16 sm:py-20" aria-labelledby="features-heading">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeader
+            id="features-heading"
+            title="Quatre outils, un seul objectif"
+            subtitle="Tout est gratuit, sans inscription, et vos données restent en Europe."
+          />
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-2">
+            {FEATURES.map((feature) => {
+              const Icon = feature.icon;
+              return (
+                <article
+                  key={feature.title}
+                  className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-6 transition-shadow hover:shadow-md sm:p-8"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-700"
+                  >
+                    <Icon className="h-6 w-6" />
+                  </span>
+                  <h3 className="text-xl font-bold text-slate-900">
+                    {feature.title}
+                  </h3>
+                  <p className="mt-2 flex-1 text-slate-600">
+                    {feature.description}
+                  </p>
+                  <Link
+                    href={feature.href}
+                    className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 rounded"
+                  >
+                    {feature.cta}
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      <section className="py-20 bg-slate-50" aria-labelledby="how-heading">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 id="how-heading" className="text-3xl font-bold text-slate-900 mb-3">
-              Comment ça marche ?
-            </h2>
-            <p className="text-slate-500 max-w-xl mx-auto">
-              Un processus simple et transparent pour que chaque signalement compte vraiment.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
+      {/* ── COMMENT ÇA MARCHE ─────────────────────────────────────────── */}
+      <section
+        className="bg-slate-50 py-16 sm:py-20"
+        aria-labelledby="how-heading"
+      >
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <SectionHeader
+            id="how-heading"
+            title="Comment ça marche&nbsp;?"
+            subtitle="Trois étapes. Aucune inscription. Résultat en moins de 5 secondes."
+          />
+          <ol className="grid grid-cols-1 gap-6 sm:grid-cols-3">
             {HOW_STEPS.map((step) => (
-              <StepCard key={step.num} {...step} />
+              <li
+                key={step.num}
+                className="relative flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+              >
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-3 left-6 inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white shadow"
+                >
+                  {step.num}
+                </span>
+                <h3 className="mt-2 text-lg font-semibold text-slate-900">
+                  {step.title}
+                </h3>
+                <p className="text-sm leading-relaxed text-slate-600">
+                  {step.body}
+                </p>
+              </li>
             ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ── TECH SOUS LE CAPOT ────────────────────────────────────────── */}
+      <section className="bg-white py-16" aria-labelledby="tech-heading">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <div className="rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-8 sm:p-12">
+            <div className="grid items-center gap-8 md:grid-cols-2">
+              <div>
+                <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-brand-700">
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  Sous le capot
+                </p>
+                <h2
+                  id="tech-heading"
+                  className="text-3xl font-bold text-slate-900 sm:text-4xl"
+                >
+                  Deux cerveaux, un seul verdict
+                </h2>
+                <p className="mt-3 text-slate-600">
+                  Notre moteur croise un système de règles déterministes
+                  (mots-clés, domaines, expéditeurs) et un modèle d&apos;IA
+                  entraîné à reconnaître les tournures suspectes. Chaque
+                  verdict explique son propre raisonnement.
+                </p>
+                <ul className="mt-5 space-y-2 text-sm text-slate-700">
+                  {[
+                    '200+ règles déterministes',
+                    'Modèle de langage pour la nuance',
+                    'Listes noires partagées avec la communauté',
+                    'Code source auditable publiquement',
+                  ].map((line) => (
+                    <li key={line} className="flex items-start gap-2">
+                      <CheckCircle2
+                        className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+                        aria-hidden="true"
+                      />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-6">
+                  <Link
+                    href="/transparence"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800"
+                  >
+                    <FileSearch className="h-4 w-4" aria-hidden="true" />
+                    Voir notre page Transparence
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 font-mono text-sm shadow-sm">
+                <div className="flex items-center gap-2 border-b border-slate-100 pb-2 text-xs text-slate-500">
+                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                  Exemple de verdict
+                </div>
+                <pre className="mt-3 overflow-x-auto whitespace-pre-wrap text-xs leading-relaxed text-slate-700">
+{`score: 92/100
+niveau: CRITIQUE
+sources:
+  - règle: domaine créé il y a 2 jours
+  - règle: imite caisse-epargne.fr
+  - règle: demande code SMS
+  - ia:   ton d'urgence disproportionné
+plan:
+  - ne cliquez pas
+  - appelez votre banque
+  - signalez sur 33700`}
+                </pre>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="py-20 bg-white" aria-labelledby="testimonials-heading">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 id="testimonials-heading" className="text-3xl font-bold text-slate-900 mb-3">
-              Ils ont partagé leur expérience
-            </h2>
-            <p className="text-slate-500 max-w-xl mx-auto">
-              Ces témoignages aident des milliers de personnes à reconnaître les Escroqueries.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
-            {TESTIMONIALS.map((t) => (
-              <TestimonialCard key={t.id} {...t} />
+      {/* ── FAQ ───────────────────────────────────────────────────────── */}
+      <section
+        className="bg-slate-50 py-16 sm:py-20"
+        aria-labelledby="faq-heading"
+      >
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+          <SectionHeader
+            id="faq-heading"
+            title="Questions fréquentes"
+            align="left"
+          />
+          <dl className="space-y-3">
+            {HOME_FAQ.map((item) => (
+              <details
+                key={item.q}
+                className="group rounded-xl border border-slate-200 bg-white p-5 open:shadow-sm"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900">
+                  <span>{item.q}</span>
+                  <ArrowRight
+                    className="h-4 w-4 shrink-0 rotate-90 transition-transform group-open:rotate-180"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <p className="mt-3 text-slate-600">{item.a}</p>
+              </details>
             ))}
-          </div>
-          <div className="text-center">
-            <LinkButton href="/temoignage" variant="outline" size="lg">
-              Voir tous les témoignages
-            </LinkButton>
+          </dl>
+          <div className="mt-8 text-sm text-slate-500">
+            Plus de questions&nbsp;?{' '}
+            <Link
+              href="/faq"
+              className="font-semibold text-brand-700 hover:text-brand-800"
+            >
+              Voir la FAQ complète
+            </Link>
           </div>
         </div>
       </section>
 
-      <section className="py-20 bg-emerald-600" aria-labelledby="cta-heading">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 id="cta-heading" className="text-3xl font-bold text-white mb-4">
-            Vous avez été victime ou témoin d&apos;une Escroquerie&nbsp;?
-          </h2>
-          <p className="text-emerald-100 text-lg mb-8 leading-relaxed">
-            Votre témoignage peut sauver quelqu&apos;un d&apos;autre.
-            Partagez votre expérience en moins de 5 minutes.
-          </p>
-          <Link
-            href="/report"
-            className="inline-flex items-center justify-center gap-1 font-medium transition-colors bg-emerald-500 text-white hover:bg-emerald-700 border-[3px] border-slate-900 shadow-[4px_4px_0_0_#171717] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#171717] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none uppercase tracking-wide px-6 py-3 text-lg"
+      {/* ── CTA FINAL ─────────────────────────────────────────────────── */}
+      <section
+        className="bg-brand-700 py-16 text-white"
+        aria-labelledby="cta-heading"
+      >
+        <div className="mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
+          <h2
+            id="cta-heading"
+            className="text-3xl font-bold sm:text-4xl"
           >
-            Signaler une Escroquerie
-          </Link>
+            Vous avez un message suspect sous les yeux&nbsp;?
+          </h2>
+          <p className="mt-3 text-brand-100">
+            Collez-le maintenant. 5 secondes pour savoir.
+          </p>
+          <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Link
+              href="/analyze"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 text-base font-semibold text-brand-800 shadow-sm transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-700"
+            >
+              <ScanSearch className="h-5 w-5" aria-hidden="true" />
+              Analyser maintenant
+            </Link>
+            <Link
+              href="/report"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border-2 border-white/30 bg-transparent px-6 text-base font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-700"
+            >
+              <Megaphone className="h-5 w-5" aria-hidden="true" />
+              Signaler une arnaque
+            </Link>
+          </div>
         </div>
       </section>
-
     </MainLayout>
   );
 }

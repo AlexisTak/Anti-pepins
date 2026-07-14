@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { Sparkles, User } from 'lucide-react';
 import { Header, Footer} from '@/components/layout';
 import { LinkButton } from '@/components/ui';
 import type { Article, Category, TeamMember, SiteValue, ContactMethod } from '@/types';
@@ -97,7 +98,7 @@ export function BlogPageTemplate({ title, subtitle, stats, categories, articles 
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
               {/* Sidebar */}
               <div className="lg:col-span-1">
-                <div className="bg-white border border-slate-200  -lg p-6 sticky top-24">
+                <div className="bg-white border border-slate-200 rounded-lg p-6 sticky top-24">
                   <h2 className="font-bold text-slate-900 mb-4">Catégories</h2>
                   <div className="space-y-2">
                     {categories.map((cat) => (
@@ -119,10 +120,10 @@ export function BlogPageTemplate({ title, subtitle, stats, categories, articles 
                 <h2 className="text-2xl font-bold text-slate-900 mb-6">Derniers articles</h2>
                 <div className="grid gap-6">
                   {articles.map((article) => (
-                    <article key={article.id} className="flex flex-col sm:flex-row gap-6 p-6 bg-white border border-slate-200  -lg hover:shadow-md transition-shadow">
+                    <article key={article.id} className="flex flex-col sm:flex-row gap-6 p-6 bg-white border border-slate-200 rounded-lg hover:shadow-md transition-shadow">
                       <div className="flex-1">
                         <div className="flex gap-3 text-xs text-slate-500 mb-2">
-                          <span className="bg-emerald-100 text-emerald-800 px-2 py-0.5  -full">{article.category}</span>
+                          <span className="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">{article.category}</span>
                           <span>{article.date}</span>
                           <span>{article.readTime}</span>
                         </div>
@@ -185,12 +186,15 @@ export function AboutPageTemplate({ title, subtitle, stats, teamMembers, values 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {teamMembers.map((member) => (
-                <div key={member.name} className="bg-white border border-slate-200  -lg p-6 text-center">
-                  <div className="w-20 h-20 mx-auto bg-emerald-100  -full flex items-center justify-center text-2xl mb-4">
-                    👤
+                <div key={member.name} className="bg-white border border-slate-200 rounded-lg p-6 text-center">
+                  <div
+                    aria-hidden="true"
+                    className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-brand-100 text-brand-700"
+                  >
+                    <User className="h-8 w-8" />
                   </div>
                   <h3 className="font-bold text-lg text-slate-900">{member.name}</h3>
-                  <p className="text-emerald-600 text-sm mb-2">{member.role}</p>
+                  <p className="text-brand-600 text-sm mb-2">{member.role}</p>
                   <p className="text-slate-500 text-sm mb-3">{member.expertise}</p>
                   <p className="text-slate-600 text-sm">{member.bio}</p>
                 </div>
@@ -206,7 +210,12 @@ export function AboutPageTemplate({ title, subtitle, stats, teamMembers, values 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {values.map((value) => (
                 <div key={value.title} className="flex gap-4 items-start">
-                  <div className="text-2xl">✨</div>
+                  <span
+                    aria-hidden="true"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-100 text-brand-700"
+                  >
+                    <Sparkles className="h-4 w-4" />
+                  </span>
                   <div>
                     <h3 className="font-bold text-slate-900 mb-2">{value.title}</h3>
                     <p className="text-slate-600 text-sm">{value.description}</p>
@@ -258,7 +267,7 @@ export function ContactPageTemplate({ title, subtitle, stats, contactMethods }: 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {contactMethods.map((method) => (
-                <div key={method.id} className="bg-white border border-slate-200  -lg p-6 text-center hover:shadow-md transition-shadow">
+                <div key={method.id} className="bg-white border border-slate-200 rounded-lg p-6 text-center hover:shadow-md transition-shadow">
                   <div className="text-4xl mb-4">{method.icon}</div>
                   <h3 className="font-bold text-lg text-slate-900 mb-2">{method.name}</h3>
                   <p className="text-slate-600 text-sm mb-4">{method.description}</p>
@@ -324,7 +333,7 @@ export function ReportPageTemplate({ title, subtitle, stats, children }: Readonl
         {/* Form Section */}
         <section className="py-12">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="bg-white border border-slate-200  -lg p-8 shadow-sm">
+            <div className="bg-white border border-slate-200 rounded-lg p-8 shadow-sm">
               {children}
             </div>
           </div>
@@ -338,7 +347,7 @@ export function ReportPageTemplate({ title, subtitle, stats, children }: Readonl
 // TipCard Component
 export function TipCard({ icon, title, description }: Readonly<{ icon: string; title: string; description: string }>) {
   return (
-    <div className="bg-white border border-slate-200  -lg p-6 hover:shadow-md transition-shadow">
+    <div className="bg-white border border-slate-200 rounded-lg p-6 hover:shadow-md transition-shadow">
       <div className="text-3xl mb-4">{icon}</div>
       <h3 className="font-bold text-lg text-slate-900 mb-2">{title}</h3>
       <p className="text-slate-600 text-sm">{description}</p>

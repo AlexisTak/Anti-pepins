@@ -1,11 +1,28 @@
 'use client';
 
+// components/layout.tsx
+// Layout principal V2 — Institutional Tech.
+// - Bandeau d'urgence permanent (au-dessus du header) sur mobile et desktop
+// - Header sticky avec nav à 4 entrées + dropdown "Apprendre" (md+)
+// - Burger md- (768 px) au lieu de lg-
+// - Footer 4 colonnes : Navigation / Légal / Communauté / À propos
+// - Bouton flottant unique (HelpWidget) — plus de doublon Signaler/Aide
+
 import React, { useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
-import { LinkButton } from '@/components/ui';
+import {
+  ShieldCheck,
+  Menu,
+  X,
+  ChevronDown,
+  Mail,
+  Phone,
+  LifeBuoy,
+  type LucideIcon,
+} from 'lucide-react';
 
 // Chargé en lazy : purement interactif, inutile au premier rendu.
 const HelpWidget = dynamic(
@@ -25,7 +42,7 @@ interface NavLink {
 interface StatItem {
   readonly value: string;
   readonly label: string;
-  readonly icon?: string;
+  readonly icon?: LucideIcon;
 }
 
 export interface SectionHeaderProps {
@@ -35,70 +52,183 @@ export interface SectionHeaderProps {
   readonly align?: 'left' | 'center';
 }
 
+// ─────────────────────────────────────────────────────────────────────────
+// Bandeau d'urgence — visible en permanence, en haut de chaque page.
+// Une victime d'arnaque ne doit jamais avoir à chercher un numéro.
+// ─────────────────────────────────────────────────────────────────────────
 
-const NAV_LINKS: readonly NavLink[] = [
-  { href: '/',           label: 'Accueil' },
-  { href: '/analyze',    label: '🔍 Analyse' },
-  { href: '/quiz',       label: 'Quiz' },
-  { href: '/support',    label: 'Soutien' },
-  { href: '/temoignage', label: 'Témoignage' },
-  { href: '/about',      label: 'À propos' },
-  { href: 'https://biscuits-ia.com/blog',     label: 'blog' },
-  { href: '/contact',    label: 'Contact' },
+function EmergencyBar(): React.JSX.Element {
+  return (
+    <div className="border-b border-red-200 bg-red-50 text-red-900">
+      <div className="mx-auto flex max-w-7xl items-center justify-center gap-4 px-4 py-1.5 text-xs font-medium sm:gap-6 sm:text-sm">
+        <span className="hidden sm:inline opacity-80">
+          Vous êtes en danger immédiat&nbsp;?
+        </span>
+        <a
+          href="tel:17"
+          className="inline-flex items-center gap-1.5 rounded font-bold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700"
+        >
+          <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+          17 Police
+        </a>
+        <span className="opacity-30" aria-hidden="true">·</span>
+        <a
+          href="tel:33700"
+          className="inline-flex items-center gap-1.5 rounded font-bold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700"
+        >
+          33700 SMS frauduleux
+        </a>
+        <span className="hidden opacity-30 sm:inline" aria-hidden="true">·</span>
+        <a
+          href="tel:3919"
+          className="hidden items-center gap-1.5 rounded font-bold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 sm:inline-flex"
+        >
+          3919 Maltraitance
+        </a>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Navigation principale — 4 entrées (Analyser / Signaler / Apprendre / À propos)
+// + dropdown Apprendre (md+) qui regroupe Quiz, FAQ, Guide, Blog, Témoignages.
+// ─────────────────────────────────────────────────────────────────────────
+
+const PRIMARY_NAV: readonly NavLink[] = [
+  { href: '/analyze', label: 'Analyser' },
+  { href: '/report',  label: 'Signaler' },
+  { href: '/apprendre', label: 'Apprendre' },
+  { href: '/about',   label: 'À propos' },
+] as const;
+
+const LEARN_LINKS: readonly NavLink[] = [
+  { href: '/quiz',         label: 'Quiz' },
+  { href: '/faq',          label: 'Questions fréquentes' },
+  { href: '/beginners',    label: 'Guide débutants' },
+  { href: '/temoignage',   label: 'Témoignages' },
+  { href: '/resources',    label: 'Ressources' },
+  { href: 'https://biscuits-ia.com/blog', label: 'Blog' },
 ] as const;
 
 const FOOTER_NAV = {
   main: [
-    { name: 'Accueil',              href: '/' },
-    { name: 'Quiz',              href: '/quiz' },
-    { name: 'Signaler une Escroquerie', href: '/report' },
+    { name: 'Accueil',                  href: '/' },
+    { name: 'Analyser un message',      href: '/analyze' },
+    { name: 'Signaler une arnaque',     href: '/report' },
+    { name: 'Quiz',                     href: '/quiz' },
   ],
   legal: [
-    { name: 'Contact',              href: '/contact' },
-    { name: 'Mentions légales',     href: '/mentions-legales' },
-    { name: 'RGPD',                 href: '/rgpd' },
-    { name: 'CGU',                  href: '/cgu' },
-    { name: 'Politique de cookies', href: '/politique-cookies' },
-    { name: 'Accessibilité',        href: '/accessibilite' },
+    { name: 'Mentions légales',         href: '/mentions-legales' },
+    { name: 'RGPD',                     href: '/rgpd' },
+    { name: 'CGU',                      href: '/cgu' },
+    { name: 'Politique de cookies',     href: '/politique-cookies' },
+    { name: 'Accessibilité',            href: '/accessibilite' },
   ],
   community: [
-    { name: 'Biscuits IA',  href: 'https://biscuits-ia.com/' },
+    { name: 'À propos',                 href: '/about' },
+    { name: 'Témoignages',              href: '/temoignage' },
+    { name: 'Contact',                  href: '/contact' },
+    { name: 'Biscuits IA (association)', href: 'https://biscuits-ia.com/' },
   ],
 } as const;
 
 const BISCUITS_IA_URL = 'https://biscuits-ia.com/';
 
-export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Element {
+export function Header({ logoText = 'Anti-Pépins' }: HeaderProps): React.JSX.Element {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isLearnOpen, setIsLearnOpen] = useState(false);
+
+  // Ferme le menu mobile quand on navigue
+  React.useEffect(() => {
+    setIsMenuOpen(false);
+    setIsLearnOpen(false);
+  }, [pathname]);
+
+  const isActive = (href: string) =>
+    href === '/' ? pathname === '/' : pathname.startsWith(href);
 
   return (
-      <header className="bg-white border-b-4 border-slate-300 sticky top-0 z-50 shadow-[0_4px_0_0_#d1d5db]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-center items-center h-16 gap-3 w-full">
-
+    <>
+      <EmergencyBar />
+      <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 group shrink-0">
-            <span className="font-black text-lg text-primary-600 group-hover:text-primary-700 transition-colors uppercase tracking-wider whitespace-nowrap">
+          <Link
+            href="/"
+            className="flex shrink-0 items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 rounded"
+            aria-label={`${logoText} — accueil`}
+          >
+            <ShieldCheck className="h-7 w-7 text-brand-600" aria-hidden="true" />
+            <span className="text-base font-bold text-slate-900 sm:text-lg">
               {logoText}
             </span>
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center space-x-3 shrink-0" aria-label="Navigation principale">
-            {NAV_LINKS.map((link) => {
-              const isActive = pathname === link.href;
+          <nav
+            className="hidden items-center gap-1 md:flex"
+            aria-label="Navigation principale"
+          >
+            {PRIMARY_NAV.map((link) => {
+              if (link.href === '/apprendre') {
+                return (
+                  <div
+                    key={link.href}
+                    className="relative"
+                    onMouseEnter={() => setIsLearnOpen(true)}
+                    onMouseLeave={() => setIsLearnOpen(false)}
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={isLearnOpen}
+                      aria-haspopup="true"
+                      className={[
+                        'inline-flex h-11 items-center gap-1 rounded-md px-3 text-sm font-semibold transition-colors',
+                        isActive(link.href)
+                          ? 'bg-brand-50 text-brand-700'
+                          : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900',
+                      ].join(' ')}
+                    >
+                      {link.label}
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform ${isLearnOpen ? 'rotate-180' : ''}`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    {isLearnOpen ? (
+                      <div
+                        role="menu"
+                        className="absolute right-0 top-full z-50 w-64 rounded-md border border-slate-200 bg-white p-2 shadow-lg"
+                      >
+                        {LEARN_LINKS.map((l) => (
+                          <Link
+                            key={l.href}
+                            href={l.href}
+                            target={l.href.startsWith('http') ? '_blank' : undefined}
+                            rel={l.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                            role="menuitem"
+                            className="block rounded px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                          >
+                            {l.label}
+                          </Link>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              }
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  aria-current={isActive ? 'page' : undefined}
+                  aria-current={isActive(link.href) ? 'page' : undefined}
                   className={[
-                    'px-2 py-2 text-base font-bold uppercase tracking-tight transition-all border-2 border-transparent',
-                    'max-w-fit',
-                    isActive
-                      ? 'bg-primary-50 text-primary-700 border-slate-300 shadow-[2px_2px_0_0_#d1d5db]'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 hover:border-slate-300 hover:shadow-[2px_2px_0_0_#d1d5db] hover:-translate-x-px hover:-translate-y-px',
+                    'inline-flex h-11 items-center rounded-md px-3 text-sm font-semibold transition-colors',
+                    isActive(link.href)
+                      ? 'bg-brand-50 text-brand-700'
+                      : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900',
                   ].join(' ')}
                 >
                   {link.label}
@@ -107,92 +237,144 @@ export function Header({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
             })}
           </nav>
 
-          {/* Desktop CTA */}
-          <div className="hidden lg:flex items-center gap-6 shrink-0">
-            <LinkButton href="/report" variant="primary" className="text-base px-3 py-2 min-w-[unset] h-auto">
-              Signaler une Escroquerie
-            </LinkButton>
+          {/* Desktop CTA — "Analyser" est l'action principale */}
+          <div className="hidden items-center gap-2 md:flex">
+            <Link
+              href="/analyze"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-brand-600 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+            >
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              Analyser
+            </Link>
           </div>
 
           {/* Mobile menu button */}
           <button
-            className="lg:hidden p-2 border-2 border-slate-300 shadow-[2px_2px_0_0_#d1d5db] text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-400"
-            onClick={() => setIsMenuOpen((prev) => !prev)}
+            type="button"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-md text-slate-700 hover:bg-slate-100 md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+            onClick={() => setIsMenuOpen((p) => !p)}
             aria-expanded={isMenuOpen}
             aria-controls="mobile-menu"
-            aria-label="Menu de navigation"
+            aria-label={isMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
           >
-            <span className="text-2xl" aria-hidden="true">☰</span>
+            {isMenuOpen ? (
+              <X className="h-6 w-6" aria-hidden="true" />
+            ) : (
+              <Menu className="h-6 w-6" aria-hidden="true" />
+            )}
           </button>
         </div>
-      </div>
 
-      {/* Mobile Navigation */}
-      {isMenuOpen && (
-        <nav id="mobile-menu" className="lg:hidden border-t-4 border-slate-300 bg-white shadow-[0_4px_0_0_#d1d5db]" aria-label="Navigation mobile">
-          <div className="px-2 pt-2 pb-3 space-y-2 sm:px-4">
-            {NAV_LINKS.map((link) => {
-              const isActive = pathname === link.href;
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={[
-                    'block px-4 py-3 border-2 border-transparent text-lg font-bold uppercase tracking-wide',
-                    isActive
-                      ? 'bg-primary-50 text-primary-700 border-slate-300 shadow-[2px_2px_0_0_#d1d5db]'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 hover:border-slate-300 hover:shadow-[2px_2px_0_0_#d1d5db]',
-                  ].join(' ')}
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-            <div className="pt-4 pb-2 border-t border-slate-200 flex flex-col gap-3">
-              <LinkButton href="/report" className="w-full justify-center text-lg px-4 py-3">
-                Signaler une Escroquerie
-              </LinkButton>
+        {/* Mobile Navigation */}
+        {isMenuOpen ? (
+          <nav
+            id="mobile-menu"
+            className="border-t border-slate-200 bg-white md:hidden"
+            aria-label="Navigation mobile"
+          >
+            <div className="space-y-1 px-2 pb-3 pt-2">
+              {PRIMARY_NAV.map((link) => {
+                if (link.href === '/apprendre') {
+                  return (
+                    <div key={link.href} className="space-y-1">
+                      <button
+                        type="button"
+                        onClick={() => setIsLearnOpen((p) => !p)}
+                        aria-expanded={isLearnOpen}
+                        className="flex w-full items-center justify-between rounded-md px-3 py-3 text-base font-semibold text-slate-700 hover:bg-slate-100"
+                      >
+                        Apprendre
+                        <ChevronDown
+                          className={`h-4 w-4 transition-transform ${isLearnOpen ? 'rotate-180' : ''}`}
+                          aria-hidden="true"
+                        />
+                      </button>
+                      {isLearnOpen ? (
+                        <div className="ml-4 space-y-1 border-l-2 border-slate-200 pl-3">
+                          {LEARN_LINKS.map((l) => (
+                            <Link
+                              key={l.href}
+                              href={l.href}
+                              target={l.href.startsWith('http') ? '_blank' : undefined}
+                              rel={l.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                              className="block rounded-md px-3 py-2 text-sm text-slate-600 hover:bg-slate-100"
+                            >
+                              {l.label}
+                            </Link>
+                          ))}
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                }
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    aria-current={isActive(link.href) ? 'page' : undefined}
+                    className={[
+                      'flex items-center rounded-md px-3 py-3 text-base font-semibold',
+                      isActive(link.href)
+                        ? 'bg-brand-50 text-brand-700'
+                        : 'text-slate-700 hover:bg-slate-100',
+                    ].join(' ')}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
+              <Link
+                href="/analyze"
+                className="mt-3 flex items-center justify-center gap-2 rounded-md bg-brand-600 px-4 py-3 text-base font-semibold text-white shadow-sm hover:bg-brand-700"
+              >
+                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                Analyser un message
+              </Link>
             </div>
-          </div>
-        </nav>
-      )}
-    </header>
+          </nav>
+        ) : null}
+      </header>
+    </>
   );
 }
 
-export function Footer({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Element {
+export function Footer({ logoText = 'Anti-Pépins' }: HeaderProps): React.JSX.Element {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-slate-50 border-t-4 border-slate-300 shadow-[0_-4px_0_0_#d1d5db]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-
+    <footer className="mt-24 border-t border-slate-200 bg-slate-50">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
-          <div className="space-y-4">
+          <div className="space-y-4 lg:col-span-1">
             <div className="flex items-center gap-2">
-              <Image src="/logo.webp" alt="" width={32} height={32} />
-              <span className="font-black text-xl text-primary-600 uppercase tracking-wider">{logoText}</span>
+              <ShieldCheck className="h-7 w-7 text-brand-600" aria-hidden="true" />
+              <span className="text-lg font-bold text-slate-900">{logoText}</span>
             </div>
-            <p className="text-slate-600 text-sm">
-              Vos signalements aident toute la communauté à rester en sécurité en ligne. Ce collectif est une initiative de l&apos;association Biscuits IA
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Vos signalements aident toute la communauté à rester en sécurité en ligne.
+              Une initiative de l&apos;association <strong>Biscuits IA</strong> (loi 1901).
             </p>
-            <div className="flex gap-2 items-center">
-              <a
-                href={BISCUITS_IA_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-slate-400 hover:text-primary-500 transition-colors"
-                aria-label="Biscuits IA"
-              >
-                <Image src="/globe.svg" alt="Biscuits IA" width={32} height={32} />
-              </a> 
-            </div>
+            <ul className="space-y-1.5 text-sm text-slate-600">
+              <li className="flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                Aucune donnée revendue
+              </li>
+              <li className="flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                Hébergé en Europe
+              </li>
+              <li className="flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                Code source public
+              </li>
+              <li className="flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                Conforme RGPD
+              </li>
+            </ul>
           </div>
 
-          {/* Navigation columns */}
           {(
             [
               { title: 'Navigation', links: FOOTER_NAV.main },
@@ -201,32 +383,45 @@ export function Footer({ logoText = 'Anti Pepins' }: HeaderProps): React.JSX.Ele
             ] as const
           ).map((column) => (
             <div key={column.title}>
-              <h3 className="text-sm font-semibold text-slate-900 tracking-wider uppercase mb-4">
+              <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-900">
                 {column.title}
               </h3>
-              <ul className="space-y-2">
-                {column.links.map((link) => (
-                  <li key={link.name}>
-                    <Link
-                      href={link.href}
-                      className="text-slate-600 hover:text-primary-600 transition-all text-sm font-semibold border-l-2 border-transparent hover:border-primary-500 hover:pl-2 inline-block"
-                    >
-                      {link.name}
-                    </Link>
-                  </li>
-                ))}
+              <ul className="space-y-2.5">
+                {column.links.map((link) => {
+                  const external = link.href.startsWith('http');
+                  return (
+                    <li key={link.name}>
+                      <Link
+                        href={link.href}
+                        target={external ? '_blank' : undefined}
+                        rel={external ? 'noopener noreferrer' : undefined}
+                        className="text-sm text-slate-600 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 rounded"
+                      >
+                        {link.name}
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           ))}
         </div>
 
-        <div className="mt-12 pt-8 border-t border-slate-200 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-slate-500 text-sm">
-            © {currentYear} {logoText}. Tous droits réservés.
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-slate-200 pt-8 sm:flex-row sm:items-center">
+          <p className="text-sm text-slate-500">
+            © {currentYear} {logoText} · Tous droits réservés.
           </p>
-          <LinkButton href="/report" variant="outline" size="sm">
-            Signaler une Escroquerie
-          </LinkButton>
+          <p className="flex items-center gap-2 text-sm text-slate-500">
+            <Mail className="h-4 w-4" aria-hidden="true" />
+            <a
+              href={BISCUITS_IA_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-brand-700"
+            >
+              biscuits-ia.com
+            </a>
+          </p>
         </div>
       </div>
     </footer>
@@ -239,32 +434,24 @@ interface MainLayoutProps {
 
 export function MainLayout({ children }: MainLayoutProps): React.JSX.Element {
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="flex min-h-screen flex-col bg-white">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+      >
+        Aller au contenu principal
+      </a>
       <Header />
-      <main className="flex-1">{children}</main>
+      <main id="main-content" className="flex-1">
+        {children}
+      </main>
       <Footer />
       {/*
-        Boutons flottants, visibles sur toutes les pages.
-
-        Empilés dans un conteneur unique plutôt que positionnés en `fixed`
-        chacun de son côté : le décalage horizontal codé en dur qu'exigeait
-        l'ancienne disposition dépendait de la largeur du bouton voisin, et
-        cassait dès que l'un des deux libellés changeait.
+        Un seul bouton flottant (aide humaine), ancré en bas à droite.
+        Le bouton « Signaler » est déjà dans le header + accessible en page
+        — doublonner nuit à la lisibilité sur mobile.
       */}
       <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3 print:hidden">
-        <Link
-          href="/report"
-          className="flex items-center gap-2 rounded-full bg-red-600 px-5 py-3.5 text-sm font-bold text-white shadow-xl transition-all hover:scale-105 hover:bg-red-700 active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-red-300"
-          aria-label="Signaler une arnaque"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-            <line x1="12" y1="9" x2="12" y2="13"/>
-            <line x1="12" y1="17" x2="12.01" y2="17"/>
-          </svg>
-          Signaler
-        </Link>
-
         <HelpWidget />
       </div>
     </div>
@@ -285,13 +472,16 @@ export function SectionHeader({
         align === 'center' ? 'text-center' : 'text-left',
       ].join(' ')}
     >
-      <h2 className="text-3xl font-black text-slate-900 mb-3 uppercase tracking-tight inline-block relative">
+      <h2 className="relative inline-block text-3xl font-bold text-slate-900 sm:text-4xl">
         {title}
-        <span className="absolute -bottom-1.5 left-0 w-15 h-1 bg-primary-500 shadow-[2px_2px_0_0_#d1d5db]"></span>
+        <span
+          aria-hidden="true"
+          className="absolute -bottom-2 left-0 h-1 w-16 rounded bg-brand-500"
+        />
       </h2>
-      {subtitle != null && subtitle !== '' && (
-        <p className="text-lg text-slate-600 max-w-2xl mx-auto">{subtitle}</p>
-      )}
+      {subtitle != null && subtitle !== '' ? (
+        <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-600">{subtitle}</p>
+      ) : null}
     </div>
   );
 }
@@ -303,13 +493,17 @@ interface StatsSectionProps {
 export function StatsSection({ stats }: StatsSectionProps): React.JSX.Element {
   return (
     <section className="bg-white py-12" aria-label="Chiffres clés">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
           {stats.map((stat) => (
-            <div key={stat.label} className="text-center p-4 border-[3px] border-slate-300 shadow-[4px_4px_0_0_#d1d5db] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#d1d5db] transition-all">
-              <div className="text-xl sm:text-3xl font-bold text-primary-500 mb-2 wrap-break-word">{stat.value}</div>
-              <div className="text-sm font-medium text-slate-600 uppercase tracking-wide">
-                {stat.icon != null && <span aria-hidden="true">{stat.icon} </span>}
+            <div
+              key={stat.label}
+              className="rounded-xl border border-slate-200 bg-white p-5 text-center shadow-sm transition-shadow hover:shadow-md"
+            >
+              <div className="mb-1 text-2xl font-bold tabular-nums text-brand-600 sm:text-3xl">
+                {stat.value}
+              </div>
+              <div className="text-sm font-medium text-slate-600">
                 {stat.label}
               </div>
             </div>

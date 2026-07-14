@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { Cookie } from 'lucide-react';
 
 interface CookiePreferences {
   analytics: boolean;
@@ -78,13 +79,13 @@ function Toggle({ checked, onChange, disabled = false }: Readonly<ToggleProps>):
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={[
-        'relative inline-flex h-5 w-9 items-center  -full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500',
+        'relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500',
         bgColor,
       ].join(' ')}
     >
       <span
         className={[
-          'inline-block h-3.5 w-3.5 transform  -full bg-white transition-transform',
+          'inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform',
           checked ? 'translate-x-4' : 'translate-x-1',
         ].join(' ')}
       />
@@ -104,7 +105,7 @@ function CustomPanel({ prefs, onChange }: Readonly<CustomPanelProps>): React.JSX
   ];
 
   return (
-    <div className="mb-4  -lg border border-slate-200 overflow-hidden text-sm">
+    <div className="mb-4 rounded-lg border border-slate-200 overflow-hidden text-sm">
       <div className="flex items-center justify-between px-3 py-2.5 border-b border-slate-100">
         <div>
           <p className="font-medium text-slate-800">Nécessaires</p>
@@ -149,10 +150,10 @@ export default function CookieBanner(): React.JSX.Element | null {
     <dialog
       ref={dialogRef}
       aria-label="Gestion des cookies"
-      className="fixed bottom-4 right-4 z-50 w-80  -xl border border-slate-200 bg-white p-5 shadow-lg"
+      className="fixed bottom-4 right-4 z-50 w-80 rounded-xl border border-slate-200 bg-white p-5 shadow-lg"
     >
       <div className="flex items-center gap-2 mb-3">
-        <span className="text-base" aria-hidden="true">🍪</span>
+        <Cookie className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
         <h2 className="text-sm font-semibold text-slate-900">Gestion des cookies</h2>
       </div>
 
@@ -169,14 +170,14 @@ export default function CookieBanner(): React.JSX.Element | null {
           <button
             type="button"
             onClick={() => save('accepted', { analytics: true, marketing: true })}
-            className="flex-1  -lg bg-emerald-600 py-2 text-xs font-medium text-white hover:bg-emerald-700 transition-colors"
+            className="flex-1 rounded-lg bg-emerald-600 py-2 text-xs font-medium text-white hover:bg-emerald-700 transition-colors"
           >
             Accepter tout
           </button>
           <button
             type="button"
             onClick={() => save('refused', { analytics: false, marketing: false })}
-            className="flex-1  -lg border border-slate-200 bg-slate-50 py-2 text-xs text-slate-700 hover:bg-slate-100 transition-colors"
+            className="flex-1 rounded-lg border border-slate-200 bg-slate-50 py-2 text-xs text-slate-700 hover:bg-slate-100 transition-colors"
           >
             Refuser tout
           </button>
@@ -185,13 +186,13 @@ export default function CookieBanner(): React.JSX.Element | null {
           <button
             type="button"
             onClick={() => setShowCustom((v) => !v)}
-            className="flex-1  -lg border border-slate-200 bg-slate-50 py-2 text-xs text-slate-700 hover:bg-slate-100 transition-colors"
+            className="flex-1 rounded-lg border border-slate-200 bg-slate-50 py-2 text-xs text-slate-700 hover:bg-slate-100 transition-colors"
           >
             {showCustom ? 'Masquer' : 'Personnaliser'}
           </button>
           <Link
             href="/politique-cookies"
-            className="flex-1  -lg border border-slate-200 py-2 text-center text-xs text-slate-500 hover:bg-slate-50 transition-colors"
+            className="flex-1 rounded-lg border border-slate-200 py-2 text-center text-xs text-slate-500 hover:bg-slate-50 transition-colors"
           >
             En savoir plus
           </Link>
@@ -200,7 +201,7 @@ export default function CookieBanner(): React.JSX.Element | null {
           <button
             type="button"
             onClick={() => save('custom')}
-            className="w-full  -lg bg-emerald-600 py-2 text-xs font-medium text-white hover:bg-emerald-700 transition-colors"
+            className="w-full rounded-lg bg-emerald-600 py-2 text-xs font-medium text-white hover:bg-emerald-700 transition-colors"
           >
             Enregistrer mes choix
           </button>

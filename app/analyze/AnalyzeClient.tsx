@@ -1,28 +1,15 @@
 "use client";
 
 /**
- * @file src/app/analyze/page.tsx (AnalyzeClient)
- * v3.1 — Cloudflare + typage strict + optimisations React + analyse d'image
+ * Formulaire d'analyse et affichage du verdict.
  *
- * ⚠️ CHANGEMENT REQUIS AILLEURS DANS LE PROJET (obligatoire pour compiler) :
- *  - Ajoutez 'image' à l'union `AnalyzableType` dans src/lib/analyzer/types.ts
- *    (le même changement que pour route.ts / ai.ts).
+ * L'état du formulaire passe par `useReducer` : les champs sont
+ * interdépendants (changer de type d'analyse réinitialise la valeur, le
+ * contexte et l'image), et une cascade de `setState` produisait des rendus
+ * intermédiaires incohérents.
  *
- * Changements v3.1 vs v3 :
- *  - Nouveau type d'analyse "image" : upload d'une capture d'écran/photo,
- *    conversion en data URL base64 côté client, envoyée à /api/analyze avec
- *    type: "image" + imageBase64.
- *  - Nouveau composant `ImageUploadForm` (choix de fichier, prévisualisation,
- *    validation taille/format côté client).
- *  - Affichage du texte extrait par l'IA (OCR) dans le résultat, quand
- *    disponible.
- *
- * Changements clés (v3) :
- *  - useReducer pour l'état formulaire (évite les cascades de setState)
- *  - Type guards exhaustifs : isApiSuccessResponse, isAnalyzableType,
- *    isScoringMode, isNameMatchLevel — plus aucun cast `as`
- *  - Composants de formulaire mémoïsés (React.memo)
- *  - Compatibilité Edge Runtime Cloudflare (pas d'API Node.js)
+ * Compatible Edge Runtime : aucune API Node.js. Les images sont converties en
+ * data URL base64 côté client avant l'envoi à /api/analyze.
  */
 
 import React, {
@@ -34,9 +21,39 @@ import React, {
   useState,
   memo,
 } from "react";
+import {
+  AlertTriangle,
+  Ban,
+  Bot,
+  Building2,
+  Camera,
+  CheckCircle2,
+  ClipboardCopy,
+  FileText,
+  Gavel,
+  HelpCircle,
+  Info,
+  Lightbulb,
+  Link2,
+  Mail,
+  MessageSquare,
+  Phone,
+  Ruler,
+  Scale,
+  ScanSearch,
+  Search,
+  Shield,
+  Siren,
+  Smartphone,
+  Split,
+  Target,
+  XCircle,
+  type LucideIcon,
+} from "lucide-react";
 import { MainLayout } from "@/components/layout";
 import { Button, TextArea, Select, Input } from "@/components/ui";
 import { CloudflareTurnstile } from "@/components/CloudflareTurnstile";
+import { AnalysisResultCard as AnalysisResultCardV2 } from "@/components/ds/AnalysisResultCard";
 import type {
   AnalysisResult,
   AnalyzableType,
@@ -271,49 +288,49 @@ function isSiretDetails(value: unknown): value is SiretDetails {
 const ANALYSIS_TYPES = [
   {
     value: "url" as const,
-    icon: "🔗",
+    icon: Link2,
     label: "Un lien internet",
     description: "http://, https://…",
   },
   {
     value: "email" as const,
-    icon: "📧",
+    icon: Mail,
     label: "Un email",
     description: "Message reçu par email",
   },
   {
     value: "message" as const,
-    icon: "💬",
+    icon: MessageSquare,
     label: "Un message",
     description: "Facebook, WhatsApp, SMS…",
   },
   {
     value: "phone" as const,
-    icon: "📞",
+    icon: Phone,
     label: "Un numéro",
     description: "Numéro de téléphone suspect",
   },
   {
     value: "siret" as const,
-    icon: "🏢",
+    icon: Building2,
     label: "Un SIRET",
     description: "Numéro d'entreprise français",
   },
   {
     value: "image" as const,
-    icon: "📷",
+    icon: Camera,
     label: "Une image",
     description: "Capture d'écran, photo…",
   },
   {
     value: "text" as const,
-    icon: "📝",
+    icon: FileText,
     label: "Autre chose",
     description: "Texte, pub, courrier…",
   },
 ] as const satisfies ReadonlyArray<{
   value: AnalyzableType;
-  icon: string;
+  icon: LucideIcon;
   label: string;
   description: string;
 }>;
@@ -416,7 +433,7 @@ const RISKY_LEVELS = new Set<RiskLevel>([
   "critical",
 ]);
 
-/** Types d'Escroquerie liés SMS/appels */
+/** Types d'arnaque liés SMS/appels */
 const SMS_RELATED_SCAM_TYPES = new Set<string>([
   "scam-call",
   "fake-delivery",
@@ -433,7 +450,7 @@ const MAX_IMAGE_SIZE_BYTES = 8 * 1024 * 1024; // 8 Mo
 // ─── Config d'affichage ───────────────────────────────────────────────────────
 
 interface DisplayConfig {
-  readonly icon: string;
+  readonly icon: LucideIcon;
   readonly cls: string;
   readonly label: string;
 }
@@ -441,78 +458,78 @@ interface DisplayConfig {
 const RISK_CONFIG = {
   safe: {
     label: "Semble sûr",
-    icon: "✅",
-    cls: "bg-green-100 text-green-900 border-green-200",
+    icon: CheckCircle2,
+    cls: "bg-emerald-100 text-emerald-900 border-emerald-200",
   },
   low: {
     label: "Risque faible",
-    icon: "🟡",
-    cls: "bg-yellow-100 text-yellow-900 border-yellow-200",
+    icon: Info,
+    cls: "bg-amber-100 text-amber-900 border-amber-200",
   },
   suspicious: {
     label: "Suspect",
-    icon: "⚠️",
+    icon: AlertTriangle,
     cls: "bg-orange-100 text-orange-900 border-orange-200",
   },
   dangerous: {
     label: "Dangereux",
-    icon: "🚫",
+    icon: Ban,
     cls: "bg-red-100 text-red-900 border-red-200",
   },
   critical: {
     label: "Très dangereux",
-    icon: "🚨",
+    icon: Siren,
     cls: "bg-red-100 text-red-900 border-red-300",
   },
 } as const satisfies Record<RiskLevel, DisplayConfig>;
 
 const RISK_LINK_COLORS: Record<string, string> = {
-  safe: "bg-green-50 border-green-200 text-green-900",
-  low: "bg-yellow-50 border-yellow-200 text-yellow-900",
+  safe: "bg-emerald-50 border-emerald-200 text-emerald-900",
+  low: "bg-amber-50 border-amber-200 text-amber-900",
   suspicious: "bg-orange-50 border-orange-200 text-orange-900",
   dangerous: "bg-red-50 border-red-200 text-red-900",
   critical: "bg-red-50 border-red-300 text-red-900",
 };
 
-const RISK_LINK_ICONS: Record<string, string> = {
-  safe: "✅",
-  low: "⚠️",
-  suspicious: "⚠️",
-  dangerous: "🚫",
-  critical: "🚫",
+const RISK_LINK_ICONS: Record<string, LucideIcon> = {
+  safe: CheckCircle2,
+  low: AlertTriangle,
+  suspicious: AlertTriangle,
+  dangerous: Ban,
+  critical: Ban,
 };
 
 const NAME_MATCH_CONFIG = {
   exact: {
-    icon: "✅",
-    cls: "bg-green-50 border-green-300 text-green-900",
+    icon: CheckCircle2,
+    cls: "bg-emerald-50 border-emerald-300 text-emerald-900",
     label: "Correspondance exacte",
   },
   close: {
-    icon: "✅",
-    cls: "bg-green-50 border-green-200 text-green-800",
+    icon: CheckCircle2,
+    cls: "bg-emerald-50 border-emerald-200 text-emerald-800",
     label: "Très proche",
   },
   partial: {
-    icon: "⚠️",
+    icon: AlertTriangle,
     cls: "bg-orange-50 border-orange-300 text-orange-900",
     label: "Correspondance partielle — à vérifier",
   },
   mismatch: {
-    icon: "🚨",
+    icon: Siren,
     cls: "bg-red-50 border-red-400 text-red-900",
     label: "Nom différent — usurpation probable",
   },
   unchecked: {
-    icon: "ℹ️",
+    icon: Info,
     cls: "bg-slate-50 border-slate-200 text-slate-700",
     label: "Non vérifié",
   },
 } as const satisfies Record<NameMatchLevel, DisplayConfig>;
 
 const NAME_MATCH_BAR_COLOR = {
-  exact: "bg-green-500",
-  close: "bg-green-500",
+  exact: "bg-emerald-500",
+  close: "bg-emerald-500",
   partial: "bg-orange-400",
   mismatch: "bg-red-500",
   unchecked: "bg-slate-300",
@@ -697,22 +714,20 @@ const PrecisionPanel = memo(function PrecisionPanel({
   }, []);
 
   return (
-    <div className="border-2 border-orange-200 rounded-2xl overflow-hidden">
+    <div className="overflow-hidden rounded-2xl border-2 border-brand-200">
       <button
         type="button"
         onClick={toggle}
         aria-expanded={open}
-        className="w-full flex items-center justify-between px-5 py-4 bg-orange-50 hover:bg-orange-100 transition-colors text-left"
+        className="flex w-full items-center justify-between bg-brand-50 px-5 py-4 text-left transition-colors hover:bg-brand-100"
       >
         <div className="flex items-center gap-3">
-          <span className="text-2xl" aria-hidden="true">
-            🎯
-          </span>
+          <Target className="h-6 w-6 shrink-0 text-brand-600" aria-hidden="true" />
           <div>
-            <p className="text-base font-bold text-orange-900">
+            <p className="text-base font-bold text-brand-900">
               Améliorer la précision de l&apos;analyse
             </p>
-            <p className="text-sm text-orange-600">
+            <p className="text-sm text-brand-600">
               Quelques questions rapides pour un meilleur résultat
             </p>
           </div>
@@ -1015,26 +1030,22 @@ const EmailLinksField = memo(function EmailLinksField({
       </div>
       <p className="text-base text-slate-500">
         Si l&apos;email contient des boutons ou des liens cliquables, copiez-les
-        ici. C&apos;est souvent là que se cache l&apos;Escroquerie.
+        ici. C&apos;est souvent là que se cache l&apos;arnaque.
       </p>
       {links.length === 0 ? (
         <button
           type="button"
           onClick={addLink}
-          className="w-full flex items-center justify-center gap-3 p-5 rounded-2xl border-2 border-dashed border-slate-200 text-lg text-slate-400 hover:border-orange-300 hover:text-orange-500 transition-colors min-h-20"
+          className="flex min-h-20 w-full items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-slate-200 p-5 text-lg text-slate-400 transition-colors hover:border-brand-300 hover:text-brand-600"
         >
-          <span className="text-2xl" aria-hidden="true">
-            🔗
-          </span>{" "}
+          <Link2 className="h-6 w-6" aria-hidden="true" />
           Appuyez ici pour ajouter un lien suspect
         </button>
       ) : (
         <ul className="space-y-3">
           {links.map((link) => (
             <li key={link.id} className="flex items-center gap-3">
-              <span className="text-xl shrink-0" aria-hidden="true">
-                🔗
-              </span>
+              <Link2 className="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
               <Input
                 id={`email-link-${link.id}`}
                 value={link.value}
@@ -1559,11 +1570,11 @@ const SiretForm = memo(function SiretForm({
           placeholder="Ex : La Poste, Carrefour France, Orange SA…"
         />
       </FormField>
-      <div className="p-5 bg-blue-50 border-2 border-blue-200 rounded-xl">
-        <h4 className="text-base font-bold text-blue-900 mb-2">
+      <div className="p-5 bg-brand-50 border-2 border-brand-200 rounded-xl">
+        <h4 className="text-base font-bold text-brand-900 mb-2">
           ℹ️ Comment ça marche ?
         </h4>
-        <ul className="text-sm text-blue-800 space-y-1.5">
+        <ul className="text-sm text-brand-800 space-y-1.5">
           <li>
             • <strong>Format :</strong> vérification du numéro
           </li>
@@ -1582,8 +1593,9 @@ const SiretForm = memo(function SiretForm({
         </ul>
       </div>
       <div className="p-5 bg-amber-50 border-2 border-amber-200 rounded-xl">
-        <h4 className="text-base font-bold text-amber-900 mb-2">
-          ⚠️ Pourquoi vérifier un SIRET ?
+        <h4 className="mb-2 flex items-center gap-2 text-base font-bold text-amber-900">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+          Pourquoi vérifier un SIRET ?
         </h4>
         <p className="text-sm text-amber-800">
           Les escrocs utilisent souvent de faux numéros SIREN/SIRET, ou pire,
@@ -1684,12 +1696,10 @@ const ImageUploadForm = memo(function ImageUploadForm({
               "flex flex-col items-center justify-center gap-3 p-8 rounded-2xl border-2 border-dashed cursor-pointer transition-colors min-h-40",
               hasError
                 ? "border-red-300 bg-red-50"
-                : "border-slate-200 hover:border-orange-300 hover:bg-orange-50",
+                : "border-slate-200 hover:border-brand-300 hover:bg-brand-50",
             ].join(" ")}
           >
-            <span className="text-4xl" aria-hidden="true">
-              📷
-            </span>
+            <Camera className="h-9 w-9 text-slate-400" aria-hidden="true" />
             <span className="text-base font-semibold text-slate-600">
               Appuyez ici pour choisir une image
             </span>
@@ -1714,8 +1724,8 @@ const ImageUploadForm = memo(function ImageUploadForm({
           {localError}
         </p>
       )}
-      <div className="p-4 bg-blue-50 border-2 border-blue-200 rounded-xl">
-        <p className="text-sm text-blue-800">
+      <div className="p-4 bg-brand-50 border-2 border-brand-200 rounded-xl">
+        <p className="text-sm text-brand-800">
           Notre IA lit le texte visible dans l&apos;image et repère les
           éléments visuels suspects (faux logos, formulaires trompeurs, QR
           codes…). L&apos;image n&apos;est jamais conservée : seul le résultat
@@ -1800,6 +1810,7 @@ const TypeSelector = memo(function TypeSelector({
       >
         {ANALYSIS_TYPES.map((t) => {
           const isSelected = value === t.value;
+          const Icon = t.icon;
           return (
             <button
               key={t.value}
@@ -1810,22 +1821,23 @@ const TypeSelector = memo(function TypeSelector({
                 onChange(t.value);
               }}
               className={[
-                "flex flex-col items-center gap-2 p-4 rounded-2xl border-2 text-center transition-all min-h-25 justify-center",
+                "flex min-h-25 flex-col items-center justify-center gap-2 rounded-2xl border-2 p-4 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2",
                 isSelected
-                  ? "border-orange-500 bg-orange-50 shadow-md ring-2 ring-orange-200"
-                  : "border-slate-200 bg-white hover:border-orange-300 hover:bg-orange-50",
+                  ? "border-brand-500 bg-brand-50 shadow-md"
+                  : "border-slate-200 bg-white hover:border-brand-300 hover:bg-slate-50",
               ].join(" ")}
             >
-              <span className="text-3xl" aria-hidden="true">
-                {t.icon}
-              </span>
+              <Icon
+                aria-hidden="true"
+                className={`h-7 w-7 ${isSelected ? "text-brand-600" : "text-slate-400"}`}
+              />
               <span
-                className={`text-base font-bold leading-tight ${isSelected ? "text-orange-800" : "text-slate-700"}`}
+                className={`text-base font-bold leading-tight ${isSelected ? "text-brand-800" : "text-slate-700"}`}
               >
                 {t.label}
               </span>
               <span
-                className={`text-xs leading-tight ${isSelected ? "text-orange-600" : "text-slate-400"}`}
+                className={`text-xs leading-tight ${isSelected ? "text-brand-600" : "text-slate-400"}`}
               >
                 {t.description}
               </span>
@@ -1842,28 +1854,30 @@ const TypeSelector = memo(function TypeSelector({
 const SCORING_MODE_CONFIG = {
   "ai-led": {
     label: "Analysé par IA",
-    cls: "bg-primary-100 text-primary-800 border-primary-200",
-    icon: "🤖",
+    cls: "bg-cyan-100 text-cyan-800 border-cyan-200",
+    icon: Bot,
   },
   mixed: {
     label: "IA + règles combinées",
-    cls: "bg-blue-100 text-blue-800 border-blue-200",
-    icon: "🔀",
+    cls: "bg-brand-100 text-brand-800 border-brand-200",
+    icon: Split,
   },
   "regex-led": {
     label: "Analyse par règles",
     cls: "bg-slate-100 text-slate-700 border-slate-200",
-    icon: "📐",
+    icon: Ruler,
   },
 } as const satisfies Record<ScoringMode, DisplayConfig>;
 
 function ScoringModeBadge({ mode }: Readonly<{ mode: ScoringMode }>) {
   const cfg = SCORING_MODE_CONFIG[mode];
+  const Icon = cfg.icon;
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${cfg.cls}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${cfg.cls}`}
     >
-      <span aria-hidden="true">{cfg.icon}</span> {cfg.label}
+      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+      {cfg.label}
     </span>
   );
 }
@@ -1904,9 +1918,7 @@ function RegexTriggers({ result }: Readonly<{ result: AnalysisResult }>) {
             key={`${trigger.type}-${i}`}
             className="flex items-start gap-3 p-4 bg-amber-50 border-2 border-amber-200 rounded-xl"
           >
-            <span className="text-2xl shrink-0" aria-hidden="true">
-              ⚠️
-            </span>
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
             <div className="flex-1 min-w-0">
               <p className="text-base font-bold text-amber-900">
                 {trigger.type}
@@ -1942,19 +1954,24 @@ function AIAnalysis({ result }: Readonly<{ result: AnalysisResult }>) {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <span className="text-2xl" aria-hidden="true">
-          🤖
-        </span>
+        <Bot className="h-6 w-6 shrink-0 text-cyan-600" aria-hidden="true" />
         <h4 className="text-lg font-bold text-slate-900">
           {scoringMode === "ai-led" ? "Verdict IA (prioritaire)" : "Analyse IA"}
         </h4>
         <div className="ml-auto flex items-center gap-2">
-          <progress
-            className="h-2 w-24 rounded-full appearance-none"
-            value={confidence}
-            max={100}
+          <div
+            role="progressbar"
+            aria-valuenow={confidence}
+            aria-valuemin={0}
+            aria-valuemax={100}
             aria-label={`Confiance de l'IA : ${confidence}%`}
-          />
+            className="h-2 w-24 overflow-hidden rounded-full bg-slate-200"
+          >
+            <div
+              className="h-full rounded-full bg-cyan-500"
+              style={{ width: `${Math.max(0, Math.min(100, confidence))}%` }}
+            />
+          </div>
           <span className="text-base text-slate-500 font-medium whitespace-nowrap">
             {confidence}%
           </span>
@@ -1962,18 +1979,18 @@ function AIAnalysis({ result }: Readonly<{ result: AnalysisResult }>) {
       </div>
 
       {scoringMode === "ai-led" && (
-        <div className="flex items-center gap-2 px-3 py-2 bg-primary-50 border border-primary-200 rounded-lg text-xs text-primary-800 font-semibold">
-          <span aria-hidden="true">🤖</span> Le verdict est principalement guidé
-          par l&apos;IA (confiance ≥ 70 %). Les règles servent à enrichir les
-          détails.
-        </div>
+        <p className="flex items-start gap-2 rounded-lg border border-cyan-200 bg-cyan-50 px-3 py-2 text-xs font-semibold text-cyan-900">
+          <Bot className="mt-px h-4 w-4 shrink-0 text-cyan-600" aria-hidden="true" />
+          Le verdict est principalement guidé par l&apos;IA (confiance ≥ 70 %).
+          Les règles servent à enrichir les détails.
+        </p>
       )}
       {scoringMode === "mixed" && (
-        <div className="flex items-center gap-2 px-3 py-2 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-800 font-semibold">
-          <span aria-hidden="true">🔀</span> L&apos;IA et les règles collaborent
-          : l&apos;IA est incertaine, les règles renforcent ou corrigent son
-          verdict.
-        </div>
+        <p className="flex items-start gap-2 rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-900">
+          <Split className="mt-px h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+          L&apos;IA et les règles collaborent : l&apos;IA est incertaine, les
+          règles renforcent ou corrigent son verdict.
+        </p>
       )}
 
       <div className="p-5 bg-slate-50 border-2 border-slate-200 rounded-xl">
@@ -1991,7 +2008,7 @@ function AIAnalysis({ result }: Readonly<{ result: AnalysisResult }>) {
             {result.ai.indicators!.map((indicator) => (
               <span
                 key={indicator}
-                className="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-semibold bg-primary-100 text-primary-900 border border-primary-200"
+                className="inline-flex items-center rounded-full border border-cyan-200 bg-cyan-100 px-3 py-1.5 text-sm font-semibold text-cyan-900"
               >
                 {indicator}
               </span>
@@ -2010,8 +2027,9 @@ function ExtractedTextPanel({
   if (!text) return null;
   return (
     <div className="p-5 bg-slate-50 border-2 border-slate-200 rounded-xl space-y-2">
-      <h4 className="text-base font-bold text-slate-700 flex items-center gap-2">
-        <span aria-hidden="true">🔎</span> Texte détecté dans l&apos;image
+      <h4 className="flex items-center gap-2 text-base font-bold text-slate-700">
+        <ScanSearch className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+        Texte détecté dans l&apos;image
       </h4>
       <p className="text-base text-slate-800 whitespace-pre-wrap leading-relaxed">
         {text}
@@ -2027,9 +2045,13 @@ function Recommendation({ result }: Readonly<{ result: AnalysisResult }>) {
       className={`p-6 rounded-2xl border-4 space-y-4 ${isDangerous ? "bg-red-50 border-red-300" : "bg-orange-50 border-orange-200"}`}
     >
       <h4
-        className={`text-xl font-black flex items-center gap-2 ${isDangerous ? "text-red-900" : "text-orange-900"}`}
+        className={`flex items-center gap-2 text-xl font-black ${isDangerous ? "text-red-900" : "text-orange-900"}`}
       >
-        <span aria-hidden="true">💡</span> Que faire ?
+        <Lightbulb
+          className={`h-5 w-5 shrink-0 ${isDangerous ? "text-red-600" : "text-orange-600"}`}
+          aria-hidden="true"
+        />
+        Que faire ?
       </h4>
       <p
         className={`text-lg leading-relaxed font-medium ${isDangerous ? "text-red-800" : "text-orange-800"}`}
@@ -2061,18 +2083,16 @@ function SmsScamReportNotice({ inputType }: Readonly<{ inputType: string }>) {
     <div
       role="note"
       aria-label="Signalement des SMS frauduleux"
-      className="rounded-2xl border-2 border-blue-300 bg-blue-50 overflow-hidden"
+      className="rounded-2xl border-2 border-brand-300 bg-brand-50 overflow-hidden"
     >
-      <div className="bg-blue-600 px-5 py-4 flex items-center gap-3">
-        <span className="text-3xl" aria-hidden="true">
-          📲
-        </span>
+      <div className="bg-brand-600 px-5 py-4 flex items-center gap-3">
+        <Smartphone className="h-8 w-8 shrink-0 text-white" aria-hidden="true" />
         <div>
           <p className="text-base font-black text-white">
             Signalez ce {isSmsContext ? "SMS / appel" : "message"} frauduleux au{" "}
             <span className="underline decoration-dotted">33700</span>
           </p>
-          <p className="text-sm text-blue-100">
+          <p className="text-sm text-brand-100">
             Gratuit · Disponible depuis tous les opérateurs · Aide à bloquer ces
             numéros pour tous
           </p>
@@ -2080,26 +2100,26 @@ function SmsScamReportNotice({ inputType }: Readonly<{ inputType: string }>) {
       </div>
       <div className="p-5 space-y-4">
         <div className="space-y-3">
-          <p className="text-sm font-bold text-blue-900 uppercase tracking-wide">
+          <p className="text-sm font-bold text-brand-900 uppercase tracking-wide">
             Comment signaler en 2 étapes :
           </p>
           <ol className="space-y-2">
             <li className="flex items-start gap-3">
-              <span className="shrink-0 w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-black flex items-center justify-center mt-0.5">
+              <span className="shrink-0 w-6 h-6 rounded-full bg-brand-600 text-white text-xs font-black flex items-center justify-center mt-0.5">
                 1
               </span>
-              <p className="text-sm text-blue-900 leading-relaxed">
+              <p className="text-sm text-brand-900 leading-relaxed">
                 <strong>Transférez le SMS</strong> reçu au numéro{" "}
-                <strong className="text-blue-700">33700</strong>. Appuyez
+                <strong className="text-brand-700">33700</strong>. Appuyez
                 longuement sur le SMS → &quot;Transférer&quot; → saisissez
                 33700.
               </p>
             </li>
             <li className="flex items-start gap-3">
-              <span className="shrink-0 w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-black flex items-center justify-center mt-0.5">
+              <span className="shrink-0 w-6 h-6 rounded-full bg-brand-600 text-white text-xs font-black flex items-center justify-center mt-0.5">
                 2
               </span>
-              <p className="text-sm text-blue-900 leading-relaxed">
+              <p className="text-sm text-brand-900 leading-relaxed">
                 <strong>Répondez au SMS de confirmation</strong> que le 33700
                 vous enverra, en indiquant le numéro de l&apos;expéditeur
                 suspect.
@@ -2109,17 +2129,15 @@ function SmsScamReportNotice({ inputType }: Readonly<{ inputType: string }>) {
         </div>
         <a
           href="sms:33700"
-          className="flex items-center justify-center gap-3 w-full py-3 px-5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold text-base rounded-xl transition-colors"
+          className="flex items-center justify-center gap-3 w-full py-3 px-5 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-bold text-base rounded-xl transition-colors"
           aria-label="Ouvrir l'application SMS pour transférer au 33700"
         >
-          <span className="text-xl" aria-hidden="true">
-            💬
-          </span>
+          <MessageSquare className="h-5 w-5" aria-hidden="true" />
           Transférer au 33700 (ouvre votre SMS)
         </a>
-        <div className="pt-2 border-t border-blue-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="flex items-start gap-2 text-sm text-blue-800">
-            <span aria-hidden="true">📞</span>
+        <div className="pt-2 border-t border-brand-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="flex items-start gap-2 text-sm text-brand-800">
+            <Phone className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               <strong>0 805 805 817</strong> — Info Escroqueries
               <br />
@@ -2128,8 +2146,8 @@ function SmsScamReportNotice({ inputType }: Readonly<{ inputType: string }>) {
               </span>
             </span>
           </div>
-          <div className="flex items-start gap-2 text-sm text-blue-800">
-            <span aria-hidden="true">🛡️</span>
+          <div className="flex items-start gap-2 text-sm text-brand-800">
+            <Shield className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               <a
                 href="https://www.cybermalveillance.gouv.fr"
@@ -2145,8 +2163,8 @@ function SmsScamReportNotice({ inputType }: Readonly<{ inputType: string }>) {
               </span>
             </span>
           </div>
-          <div className="flex items-start gap-2 text-sm text-blue-800">
-            <span aria-hidden="true">⚖️</span>
+          <div className="flex items-start gap-2 text-sm text-brand-800">
+            <Scale className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               <a
                 href="https://internet-signalement.gouv.fr/etape/contenu"
@@ -2175,20 +2193,20 @@ function LinkAnalysis({
   if (!linkAnalysis?.length) return null;
   return (
     <div className="space-y-3">
-      <h4 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-        <span aria-hidden="true">🔗</span> Analyse des liens (
-        {linkAnalysis.length})
+      <h4 className="flex items-center gap-2 text-lg font-bold text-slate-900">
+        <Link2 className="h-5 w-5 text-slate-500" aria-hidden="true" />
+        Analyse des liens ({linkAnalysis.length})
       </h4>
       <ul className="space-y-3">
-        {linkAnalysis.map((link) => (
+        {linkAnalysis.map((link) => {
+          const LinkIcon = RISK_LINK_ICONS[link.risk] ?? HelpCircle;
+          return (
           <li
             key={link.url}
             className={`p-4 border-2 rounded-xl ${RISK_LINK_COLORS[link.risk] ?? "bg-slate-50 border-slate-200"}`}
           >
             <div className="flex items-start gap-3">
-              <span className="text-xl shrink-0" aria-hidden="true">
-                {RISK_LINK_ICONS[link.risk] ?? "❓"}
-              </span>
+              <LinkIcon className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
               <div className="flex-1 min-w-0">
                 <p className="text-base font-bold truncate">{link.url}</p>
                 <p className="text-sm font-semibold mt-1">
@@ -2212,7 +2230,8 @@ function LinkAnalysis({
               </div>
             </div>
           </li>
-        ))}
+          );
+        })}
       </ul>
     </div>
   );
@@ -2229,17 +2248,17 @@ function ContextFieldsDisplay({
     .map((key) => [key, contextFields[key]] as const);
   if (entries.length === 0) return null;
   return (
-    <div className="p-5 bg-blue-50 border-2 border-blue-200 rounded-xl space-y-3">
-      <h4 className="text-base font-bold text-blue-900">
+    <div className="p-5 bg-brand-50 border-2 border-brand-200 rounded-xl space-y-3">
+      <h4 className="text-base font-bold text-brand-900">
         Informations que vous avez fournies
       </h4>
       <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
         {entries.map(([key, value]) => (
           <div key={key} className="flex flex-col">
-            <dt className="text-sm font-semibold text-blue-700">
+            <dt className="text-sm font-semibold text-brand-700">
               {CONTEXT_FIELD_LABELS[key] ?? key}
             </dt>
-            <dd className="text-base text-blue-900 font-medium truncate">
+            <dd className="text-base text-brand-900 font-medium truncate">
               {String(value)}
             </dd>
           </div>
@@ -2252,12 +2271,11 @@ function ContextFieldsDisplay({
 function NameMatchPanel({ nameMatch }: Readonly<{ nameMatch: NameMatchData }>) {
   const cfg = NAME_MATCH_CONFIG[nameMatch.level];
   const barColor = NAME_MATCH_BAR_COLOR[nameMatch.level];
+  const Icon = cfg.icon;
   return (
     <div className={`p-5 border-2 rounded-xl space-y-4 ${cfg.cls}`}>
       <div className="flex items-center gap-2">
-        <span className="text-2xl" aria-hidden="true">
-          {cfg.icon}
-        </span>
+        <Icon className="h-6 w-6 shrink-0" aria-hidden="true" />
         <h4 className="text-base font-bold flex-1">
           Correspondance du nom —{" "}
           <span className="font-black">{cfg.label}</span>
@@ -2266,12 +2284,19 @@ function NameMatchPanel({ nameMatch }: Readonly<{ nameMatch: NameMatchData }>) {
           {nameMatch.similarity}% de similarité
         </span>
       </div>
-      <progress
-        className={`w-full h-2.5 rounded-full appearance-none ${barColor}`}
-        value={nameMatch.similarity}
-        max={100}
+      <div
+        role="progressbar"
+        aria-valuenow={nameMatch.similarity}
+        aria-valuemin={0}
+        aria-valuemax={100}
         aria-label={`Similarité : ${nameMatch.similarity}%`}
-      />
+        className="h-2.5 w-full overflow-hidden rounded-full bg-white/50"
+      >
+        <div
+          className={`h-full rounded-full ${barColor}`}
+          style={{ width: `${Math.max(0, Math.min(100, nameMatch.similarity))}%` }}
+        />
+      </div>
       <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
         <div className="bg-white/50 rounded-lg p-3">
           <dt className="font-semibold opacity-70 mb-1">
@@ -2292,8 +2317,10 @@ function NameMatchPanel({ nameMatch }: Readonly<{ nameMatch: NameMatchData }>) {
       </dl>
       <p className="text-sm leading-relaxed font-medium">{nameMatch.message}</p>
       {nameMatch.level === "mismatch" && (
-        <div className="mt-2 p-3 bg-red-100 border border-red-300 rounded-lg text-xs text-red-800 font-semibold">
-          🔎 Vérifiez l&apos;identité de votre interlocuteur sur{" "}
+        <div className="mt-2 flex items-start gap-2 rounded-lg border border-red-300 bg-red-100 p-3 text-xs font-semibold text-red-800">
+          <ScanSearch className="mt-px h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>
+          Vérifiez l&apos;identité de votre interlocuteur sur{" "}
           <a
             href="https://annuaire-entreprises.data.gouv.fr"
             target="_blank"
@@ -2302,6 +2329,7 @@ function NameMatchPanel({ nameMatch }: Readonly<{ nameMatch: NameMatchData }>) {
           >
             annuaire-entreprises.data.gouv.fr
           </a>
+          </span>
         </div>
       )}
     </div>
@@ -2363,18 +2391,14 @@ function SiretResultDisplay({ result }: Readonly<{ result: AnalysisResult }>) {
           Vérification du format
         </h4>
         {luhnValid === true && (
-          <div className="flex items-center gap-3 text-green-700 bg-green-50 p-3 rounded-lg border-2 border-green-200">
-            <span className="text-2xl" aria-hidden="true">
-              ✅
-            </span>
+          <div className="flex items-center gap-3 text-emerald-700 bg-emerald-50 p-3 rounded-lg border-2 border-emerald-200">
+            <CheckCircle2 className="h-6 w-6 shrink-0" aria-hidden="true" />
             <span className="font-semibold">Format valide</span>
           </div>
         )}
         {luhnValid === false && (
           <div className="flex items-start gap-3 text-red-700 bg-red-50 p-3 rounded-lg border-2 border-red-200">
-            <span className="text-2xl shrink-0" aria-hidden="true">
-              ❌
-            </span>
+            <XCircle className="mt-0.5 h-6 w-6 shrink-0" aria-hidden="true" />
             <span className="font-semibold">
               Format invalide — ce numéro ne passe pas la vérification. Il
               s&apos;agit très probablement d&apos;un faux numéro inventé de
@@ -2395,9 +2419,7 @@ function SiretResultDisplay({ result }: Readonly<{ result: AnalysisResult }>) {
           </h4>
           {inseeExists === false && (
             <div className="flex items-start gap-3 text-red-700 bg-red-50 p-3 rounded-lg border-2 border-red-200">
-              <span className="text-2xl shrink-0" aria-hidden="true">
-                🚨
-              </span>
+              <Siren className="mt-0.5 h-6 w-6 shrink-0" aria-hidden="true" />
               <span className="font-semibold">
                 Ce numéro est <strong>introuvable</strong> dans le registre
                 officiel SIRENE. Il s&apos;agit très probablement d&apos;un faux
@@ -2407,9 +2429,7 @@ function SiretResultDisplay({ result }: Readonly<{ result: AnalysisResult }>) {
           )}
           {inseeExists === true && inseeActive === false && (
             <div className="flex items-start gap-3 text-orange-800 bg-orange-50 p-3 rounded-lg border-2 border-orange-300">
-              <span className="text-2xl shrink-0" aria-hidden="true">
-                ⚠️
-              </span>
+              <AlertTriangle className="mt-0.5 h-6 w-6 shrink-0" aria-hidden="true" />
               <span className="font-semibold">
                 Ce numéro existe mais correspond à une entreprise{" "}
                 <strong>inactive</strong> (fermée ou radiée). Un escroc pourrait
@@ -2418,10 +2438,8 @@ function SiretResultDisplay({ result }: Readonly<{ result: AnalysisResult }>) {
             </div>
           )}
           {inseeExists === true && inseeActive === true && (
-            <div className="flex items-center gap-3 text-green-700 bg-green-50 p-3 rounded-lg border-2 border-green-200">
-              <span className="text-2xl" aria-hidden="true">
-                ✅
-              </span>
+            <div className="flex items-center gap-3 text-emerald-700 bg-emerald-50 p-3 rounded-lg border-2 border-emerald-200">
+              <CheckCircle2 className="h-6 w-6 shrink-0" aria-hidden="true" />
               <span className="font-semibold">Entreprise active</span>
             </div>
           )}
@@ -2464,9 +2482,19 @@ function SiretResultDisplay({ result }: Readonly<{ result: AnalysisResult }>) {
                   Statut
                 </dt>
                 <dd
-                  className={`font-bold text-sm ${inseeActive === true ? "text-green-700" : "text-red-700"}`}
+                  className={`flex items-center gap-1.5 text-sm font-bold ${inseeActive === true ? "text-emerald-700" : "text-red-700"}`}
                 >
-                  {inseeActive === true ? "✅ Active" : "❌ Inactive"}
+                  {inseeActive === true ? (
+                    <>
+                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                      Active
+                    </>
+                  ) : (
+                    <>
+                      <XCircle className="h-4 w-4" aria-hidden="true" />
+                      Inactive
+                    </>
+                  )}
                 </dd>
               </div>
             </dl>
@@ -2502,7 +2530,8 @@ function AnalysisResultCard({ result, onCopy }: AnalysisResultCardProps) {
           onClick={onCopy}
           className="inline-flex items-center gap-2 px-4 py-2.5 text-base font-bold text-slate-200 bg-slate-700 border-2 border-slate-600 rounded-xl hover:bg-slate-600 transition-colors min-h-12"
         >
-          <span aria-hidden="true">📋</span> Copier
+          <ClipboardCopy className="h-4 w-4" aria-hidden="true" />
+          Copier
         </button>
       </div>
       <div className="p-6 space-y-6">
@@ -2968,9 +2997,7 @@ export default function AnalyzeClient(): React.JSX.Element {
                     role="alert"
                     className="flex items-start gap-4 p-5 bg-red-50 border-2 border-red-300 rounded-2xl"
                   >
-                    <span className="text-3xl shrink-0" aria-hidden="true">
-                      ❌
-                    </span>
+                    <XCircle className="mt-0.5 h-7 w-7 shrink-0 text-red-600" aria-hidden="true" />
                     <div>
                       <p className="text-lg font-bold text-red-900">
                         Une erreur s&apos;est produite
@@ -3023,8 +3050,9 @@ export default function AnalyzeClient(): React.JSX.Element {
                         Analyse en cours… Patientez
                       </span>
                     ) : (
-                      <span className="flex items-center gap-3 text-xl font-black py-1">
-                        <span aria-hidden="true">🔍</span> Analyser maintenant
+                      <span className="flex items-center gap-3 py-1 text-xl font-black">
+                        <Search className="h-5 w-5" aria-hidden="true" />
+                        Analyser maintenant
                       </span>
                     )}
                   </Button>
@@ -3044,10 +3072,15 @@ export default function AnalyzeClient(): React.JSX.Element {
             {/* Résultat */}
             {status === "success" && result !== null && (
               <div ref={resultRef} className="mt-6 space-y-6">
-                <AnalysisResultCard result={result} onCopy={handleCopyResult} />
+                <AnalysisResultCardV2
+                  result={result}
+                  onCopy={handleCopyResult}
+                  copied={copied}
+                />
                 {copied && (
-                  <output className="text-center text-base text-green-700 font-semibold">
-                    ✅ Résultat copié dans le presse-papiers
+                  <output className="flex items-center justify-center gap-2 text-base font-semibold text-emerald-700">
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                    Résultat copié dans le presse-papiers
                   </output>
                 )}
               </div>

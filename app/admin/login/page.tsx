@@ -3,6 +3,7 @@
 import React, { useState, useCallback, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
+import { ShieldCheck } from 'lucide-react';
 
 interface FormState {
   readonly email: string;
@@ -108,8 +109,11 @@ function AdminLoginContent({
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <div className="w-12 h-12 bg-emerald-100 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4 select-none">
-            🤝
+          <div
+            aria-hidden="true"
+            className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-100 text-brand-700"
+          >
+            <ShieldCheck className="h-6 w-6" />
           </div>
           <h1 className="text-xl font-semibold text-slate-900">Accès administrateur</h1>
           <p className="text-sm text-slate-500 mt-1">Panneau d&apos;administration</p>

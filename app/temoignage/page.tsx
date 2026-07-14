@@ -6,7 +6,8 @@ import { TestimonialsList } from './TestimonialsList';
 
 export const metadata: Metadata = {
   title: 'Témoignages — Anti-Pépins',
-  description: 'Découvrez les témoignages de personnes qui ont été confrontées à des Escroqueries en ligne et qui ont choisi de partager leur expérience.',
+  description:
+    "Découvrez les témoignages de personnes qui ont été confrontées à des arnaques en ligne et qui ont choisi de partager leur expérience.",
   alternates: { canonical: '/temoignage' },
 };
 
@@ -19,7 +20,6 @@ interface Testimonial {
   date: string;
   content: string;
   outcome: string;
-  avatar: string;
 }
 
 const TESTIMONIALS: Testimonial[] = [
@@ -32,20 +32,20 @@ const TESTIMONIALS: Testimonial[] = [
     date: '2024-01-15',
     content:
       "J'ai reçu un email qui semblait provenir de ma banque, me demandant de mettre à jour mes informations. Le lien m'a mené à un faux site qui imitait parfaitement celui de ma banque. J'ai saisi mes identifiants et quelques heures plus tard, on a tenté de faire un virement depuis mon compte.",
-    outcome: "J'ai pu bloquer le virement en appelant rapidement ma banque. J'ai signalé l'Escroquerie sur Anti-Pépins pour prévenir d'autres personnes.",
-    avatar: '👩',
+    outcome:
+      "J'ai pu bloquer le virement en appelant rapidement ma banque. J'ai signalé l'arnaque sur Anti-Pépins pour prévenir d'autres personnes.",
   },
   {
     id: 2,
     name: 'Jean-Pierre',
     age: 62,
     city: 'Bordeaux',
-    scamType: 'Escroquerie sentimentale',
+    scamType: 'Arnaque sentimentale',
     date: '2024-02-20',
     content:
       "Sur un site de rencontre, j'ai fait la connaissance d'une personne charmante. Après plusieurs semaines de conversation, elle m'a demandé de l'argent pour un billet d'avion afin de venir me voir. J'ai failli envoyer 800€ avant que ma fille ne me mette en garde.",
-    outcome: "En cherchant sur internet, j'ai découvert que les photos utilisées appartenaient à une mannequin russe. J'ai compris que j'étais tombé dans un piège classique.",
-    avatar: '👨',
+    outcome:
+      "En cherchant sur internet, j'ai découvert que les photos utilisées appartenaient à une mannequin russe. J'ai compris que j'étais tombé dans un piège classique.",
   },
   {
     id: 3,
@@ -56,8 +56,8 @@ const TESTIMONIALS: Testimonial[] = [
     date: '2024-03-10',
     content:
       "J'ai commandé des chaussures sur un site qui proposait des prix défiant toute concurrence (70% de réduction). Le site avait l'air professionnel avec de vrais avis clients. Après avoir payé 120€ par carte bancaire, je n'ai jamais rien reçu.",
-    outcome: "Le site a disparu quelques semaines plus tard. J'ai porté plainte et signalé le site à ma banque qui m'a remboursée.",
-    avatar: '👩‍🦰',
+    outcome:
+      "Le site a disparu quelques semaines plus tard. J'ai porté plainte et signalé le site à ma banque qui m'a remboursée.",
   },
   {
     id: 4,
@@ -68,8 +68,8 @@ const TESTIMONIALS: Testimonial[] = [
     date: '2024-04-05',
     content:
       "Un soi-disant conseiller financier m'a contacté sur LinkedIn pour me proposer un investissement en cryptomonnaie avec des rendements garantis de 20% par mois. J'ai investi 2000€ au début, et les gains affichaient bien sur leur plateforme.",
-    outcome: "Quand j'ai voulu retirer mon argent, on m'a demandé de payer des 'frais de sortie'. C'est là que j'ai compris que c'était une Escroquerie. La plateforme a fermé peu après.",
-    avatar: '👨‍💼',
+    outcome:
+      "Quand j'ai voulu retirer mon argent, on m'a demandé de payer des 'frais de sortie'. C'est là que j'ai compris que c'était une arnaque. La plateforme a fermé peu après.",
   },
   {
     id: 5,
@@ -80,8 +80,8 @@ const TESTIMONIALS: Testimonial[] = [
     date: '2024-05-12',
     content:
       "J'ai reçu un appel de quelqu'un qui prétendait être de Microsoft. Il m'a dit que mon ordinateur était infecté et qu'il fallait intervenir rapidement. Il m'a demandé de télécharger un logiciel pour qu'il puisse prendre le contrôle de mon PC à distance.",
-    outcome: "J'ai raccroché et j'ai appelé un vrai technicien informatique qui m'a confirmé que c'était une Escroquerie classique. Mon ordinateur n'avait aucun problème.",
-    avatar: '👩‍🦳',
+    outcome:
+      "J'ai raccroché et j'ai appelé un vrai technicien informatique qui m'a confirmé que c'était une arnaque classique. Mon ordinateur n'avait aucun problème.",
   },
   {
     id: 6,
@@ -92,8 +92,8 @@ const TESTIMONIALS: Testimonial[] = [
     date: '2024-06-18',
     content:
       "J'ai reçu un SMS me disant qu'un colis était en attente de livraison avec un lien pour renseigner mes coordonnées. Le lien ressemblait à celui de La Poste. J'ai failli cliquer mais quelque chose m'a mis la puce à l'oreille.",
-    outcome: "En vérifiant l'URL de plus près, j'ai vu que ce n'était pas le vrai site de La Poste. J'ai signalé le numéro et le lien sur Anti-Pépins.",
-    avatar: '🧑',
+    outcome:
+      "En vérifiant l'URL de plus près, j'ai vu que ce n'était pas le vrai site de La Poste. J'ai signalé le numéro et le lien sur Anti-Pépins.",
   },
   {
     id: 7,
@@ -104,8 +104,8 @@ const TESTIMONIALS: Testimonial[] = [
     date: '2024-07-22',
     content:
       "J'ai reçu un email m'annonçant que j'avais gagné 500 000€ à une loterie internationale. Pour récupérer mes gains, il fallait payer des 'frais de dossier' de 350€. J'étais tellement excitée que j'ai failli envoyer l'argent.",
-    outcome: "Mon fils m'a expliqué que c'était une Escroquerie classique. On ne gagne pas à une loterie sans avoir acheté de billet !",
-    avatar: '👵',
+    outcome:
+      "Mon fils m'a expliqué que c'était une arnaque classique. On ne gagne pas à une loterie sans avoir acheté de billet !",
   },
   {
     id: 8,
@@ -116,8 +116,8 @@ const TESTIMONIALS: Testimonial[] = [
     date: '2024-08-30',
     content:
       "J'ai répondu à une annonce pour un travail à domicile bien rémunéré. On m'a demandé de payer un 'kit de démarrage' de 150€ avant de commencer. L'entreprise avait un site web professionnel et un contrat qui semblait officiel.",
-    outcome: "Après avoir payé, je n'ai plus jamais eu de nouvelles. Le site a disparu et le numéro de SIRET était faux.",
-    avatar: '🧑‍💻',
+    outcome:
+      "Après avoir payé, je n'ai plus jamais eu de nouvelles. Le site a disparu et le numéro de SIRET était faux.",
   },
   {
     id: 9,
@@ -128,8 +128,8 @@ const TESTIMONIALS: Testimonial[] = [
     date: '2024-09-14',
     content:
       "Quelqu'un a créé un faux profil Facebook avec mes photos et mon nom. Cette personne contactait mes amis en leur demandant de l'argent pour une urgence médicale. Plusieurs personnes ont cru que c'était vraiment moi.",
-    outcome: "J'ai signalé le faux profil à Facebook et j'ai prévenu tous mes amis. Il faut être vigilant et toujours vérifier par un autre moyen avant d'envoyer de l'argent.",
-    avatar: '👱‍♀️',
+    outcome:
+      "J'ai signalé le faux profil à Facebook et j'ai prévenu tous mes amis. Il faut être vigilant et toujours vérifier par un autre moyen avant d'envoyer de l'argent.",
   },
 ];
 
@@ -138,48 +138,65 @@ export default function TestimonialsPage(): React.JSX.Element {
     <MainLayout>
       {/* Hero */}
       <section className="bg-slate-50 py-16 lg:py-24" aria-labelledby="testimonials-heading">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <h1 id="testimonials-heading" className="text-4xl lg:text-5xl font-bold text-slate-900 mb-6 leading-tight">
+            <h1
+              id="testimonials-heading"
+              className="mb-6 text-4xl font-bold leading-tight text-slate-900 lg:text-5xl"
+            >
               Témoignages de victimes
             </h1>
-            <p className="text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-              Ces personnes ont accepté de partager leur expérience pour aider les autres
-              à reconnaître et éviter les Escroqueries. Leur courage fait la différence.
+            <p className="mx-auto max-w-2xl text-lg leading-relaxed text-slate-600">
+              Ces personnes ont accepté de partager leur expérience pour aider
+              les autres à reconnaître et éviter les arnaques. Leur courage
+              fait la différence.
             </p>
           </div>
         </div>
       </section>
 
-      <section className="py-13 bg-slate-50" aria-labelledby="list-heading">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="bg-slate-50 py-12" aria-labelledby="list-heading">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <h2 id="list-heading" className="sr-only">Liste des témoignages</h2>
-          <p className="text-sm text-center text-slate-500 mb-6">
-            Nous nous engageons à protéger la vie privée de chacun. Certains témoignages ont été récupérés sur des forums publics uniquement pour illustrer les Escroqueries.
+          <p className="mb-6 text-center text-sm text-slate-500">
+            Nous nous engageons à protéger la vie privée de chacun. Certains
+            témoignages ont été récupérés sur des forums publics uniquement
+            pour illustrer les situations rencontrées.
           </p>
           <TestimonialsList testimonials={TESTIMONIALS} />
         </div>
       </section>
 
-      <section className="py-16 bg-white" aria-labelledby="form-heading">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="bg-white py-16" aria-labelledby="form-heading">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <TemoignageForm />
         </div>
       </section>
 
-      <section className="py-20 bg-emerald-600" aria-labelledby="cta-heading">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 id="cta-heading" className="text-3xl font-bold text-white mb-4">
-            Vous avez une question ?
+      <section className="bg-brand-600 py-20" aria-labelledby="cta-heading">
+        <div className="mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
+          <h2 id="cta-heading" className="mb-4 text-3xl font-bold text-white">
+            Vous avez une question&nbsp;?
           </h2>
-          <p className="text-emerald-100 text-lg mb-8 leading-relaxed">
-            Si vous avez besoin d&apos;aide ou de conseils, n&apos;hésitez pas à nous contacter.
+          <p className="mb-8 text-lg leading-relaxed text-brand-100">
+            Si vous avez besoin d&apos;aide ou de conseils, n&apos;hésitez
+            pas à nous contacter.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <LinkButton href="/report" variant="secondary" size="lg" className="bg-white text-emerald-600 hover:bg-emerald-50">
-              Signaler une Escroquerie
+          <div className="flex flex-col justify-center gap-4 sm:flex-row">
+            <LinkButton
+              href="/report"
+              variant="secondary"
+              size="lg"
+              className="bg-white text-brand-600 hover:bg-brand-50"
+            >
+              Signaler une arnaque
             </LinkButton>
-            <LinkButton href="/contact" variant="outline" size="lg" className="border-2 border-white text-white hover:bg-white hover:text-emerald-600">
+            <LinkButton
+              href="/contact"
+              variant="outline"
+              size="lg"
+              className="border-2 border-white text-white hover:bg-white hover:text-brand-600"
+            >
               Nous contacter
             </LinkButton>
           </div>

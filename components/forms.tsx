@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { Search, Send } from 'lucide-react';
 import { Button, Input, TextArea, Select, Checkbox, LinkButton } from '@/components/ui';
 import type { ScamType, LossStatus, ScamStatus } from '@/types';
 
@@ -56,8 +57,8 @@ const SCAM_TYPE_OPTIONS: readonly { value: ScamType; label: string }[] = [
   { value: 'fake-website',         label: 'Site web frauduleux' },
   { value: 'scam-call',            label: 'Appel frauduleux' },
   { value: 'social-engineering',   label: 'Ingénierie sociale' },
-  { value: 'investment',           label: "Escroquerie à l'investissement" },
-  { value: 'romance',              label: 'Escroquerie sentimentale' },
+  { value: 'investment',           label: "Arnaque à l'investissement" },
+  { value: 'romance',              label: 'Arnaque sentimentale' },
   { value: 'tech-support',         label: 'Support technique frauduleux' },
   { value: 'other',                label: 'Autre' },
 ] as const;
@@ -80,18 +81,19 @@ const CONTACT_SUBJECT_OPTIONS = [
 
 export function SearchForm({ searchTerm, onSearchChange, onSearchSubmit }: SearchFormProps): React.JSX.Element {
   return (
-    <div className="bg-white border border-slate-200  -lg p-4 shadow-sm">
+    <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-sm">
       <div className="flex gap-3">
         <div className="flex-1">
           <Input
             type="text"
-            placeholder="Rechercher par mot-clé, URL, type d'Escroquerie…"
+            placeholder="Rechercher par mot-clé, URL, type d'arnaque…"
             value={searchTerm}
             onChange={onSearchChange}
           />
         </div>
         <Button onClick={onSearchSubmit} variant="primary" size="md">
-          🔍 Rechercher
+          <Search className="h-4 w-4" aria-hidden="true" />
+          Rechercher
         </Button>
       </div>
     </div>
@@ -204,7 +206,7 @@ export function ReportForm({ onSubmit, isLoading = false }: ReportFormProps): Re
                 value={option.value}
                 checked={loss === option.value}
                 onChange={() => { if (isLossStatus(option.value)) setLoss(option.value); }}
-                className="h-4 w-4 text-emerald-600 focus:ring-emerald-500 border-gray-300"
+                className="h-4 w-4 text-emerald-600 focus:ring-emerald-500 border-slate-300"
               />
               <span className="text-sm text-slate-700">{option.label}</span>
             </label>
@@ -295,7 +297,8 @@ export function ContactForm({ onSubmit, isLoading = false }: ContactFormProps): 
 
       <div className="flex flex-col sm:flex-row gap-4 pt-6">
         <Button type="submit" variant="primary" size="lg" isLoading={isLoading}>
-          📤 Envoyer le message
+          <Send className="h-4 w-4" aria-hidden="true" />
+          Envoyer le message
         </Button>
         <LinkButton href="/" variant="ghost">
           Annuler

@@ -2,8 +2,15 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { AlertTriangle, ArrowRight, Loader2, Shield } from 'lucide-react';
 import { SectionHeader } from '@/components/layout';
 import type { Quiz, QuizCategory } from '@/types';
+
+const DIFFICULTY_LABEL: Record<string, { label: string; classes: string }> = {
+  beginner:     { label: 'Facile',    classes: 'bg-emerald-100 text-emerald-700 border-emerald-200' },
+  intermediate: { label: 'Moyen',     classes: 'bg-amber-100 text-amber-700 border-amber-200' },
+  advanced:     { label: 'Difficile', classes: 'bg-red-100 text-red-700 border-red-200' },
+};
 
 export default function QuizClient() {
   const [categories, setCategories] = useState<QuizCategory[]>([]);
@@ -52,10 +59,13 @@ export default function QuizClient() {
 
   if (loading) {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center">
+      <div className="flex min-h-[60vh] items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-4 border-slate-300 border-t-emerald-600 mx-auto mb-4"></div>
-          <p className="text-slate-600 font-semibold">Chargement des quiz...</p>
+          <Loader2
+            className="mx-auto mb-4 h-12 w-12 animate-spin text-brand-600"
+            aria-hidden="true"
+          />
+          <p className="font-semibold text-slate-600">Chargement des quiz…</p>
         </div>
       </div>
     );
@@ -64,108 +74,123 @@ export default function QuizClient() {
   return (
     <div>
       {/* Hero Section */}
-      <div className="bg-gradient-to-r from-emerald-50 to-emerald-100 py-12 border-b-4 border-slate-300 shadow-[0_4px_0_0_#d1d5db] -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 mb-12">
-        <div className="max-w-7xl mx-auto">
+      <section className="border-b border-slate-200 bg-slate-50 py-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-3 flex items-center justify-center gap-2">
+            <span
+              aria-hidden="true"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-100 text-brand-700"
+            >
+              <Shield className="h-5 w-5" />
+            </span>
+            <span className="rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-700">
+              Quiz
+            </span>
+          </div>
           <SectionHeader
-            title="🎯 Quiz Anti-Escroquerie"
-            subtitle="Testez vos connaissances et apprenez à reconnaître les techniques d'Escroquerie"
+            title="Testez vos réflexes anti-arnaque"
+            subtitle="Apprenez à reconnaître les techniques utilisées par les escrocs, en quelques minutes."
             align="center"
           />
         </div>
-      </div>
+      </section>
 
-      {error && (
-        <div className="mb-8 p-4 border-2 border-red-500 bg-red-50 text-red-700 font-semibold shadow-[2px_2px_0_0_#fecaca]">
-          ⚠️ Erreur: {error}
+      {error ? (
+        <div
+          role="alert"
+          className="mx-auto mb-8 mt-8 flex max-w-3xl items-start gap-3 rounded-lg border-l-4 border-red-400 bg-red-50 p-4"
+        >
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" aria-hidden="true" />
+          <p className="text-red-900"><strong>Erreur&nbsp;:</strong> {error}</p>
         </div>
-      )}
+      ) : null}
 
       {/* Categories */}
-      {categories.length > 0 && (
-        <div className="mb-12">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">Catégories</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {categories.map((category) => (
-              <button
-                key={category.id}
-                onClick={() => setSelectedCategory(category.id)}
-                className={`p-4 border-2 font-bold uppercase tracking-wide transition-all text-sm ${
-                  selectedCategory === category.id
-                    ? 'bg-emerald-100 text-emerald-700 border-slate-300 shadow-[2px_2px_0_0_#d1d5db]'
-                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50 shadow-[2px_2px_0_0_#e5e7eb] hover:shadow-[2px_2px_0_0_#d1d5db]'
-                }`}
-              >
-                {category.name}
-              </button>
-            ))}
+      {categories.length > 0 ? (
+        <div className="mx-auto mt-12 max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h2 className="mb-6 text-2xl font-bold text-slate-900">Catégories</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {categories.map((category) => {
+              const isActive = selectedCategory === category.id;
+              return (
+                <button
+                  key={category.id}
+                  onClick={() => setSelectedCategory(category.id)}
+                  className={`rounded-xl border-2 p-4 text-left text-sm font-semibold transition ${
+                    isActive
+                      ? 'border-brand-500 bg-brand-50 text-brand-700'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-brand-300 hover:bg-slate-50'
+                  }`}
+                  aria-pressed={isActive}
+                >
+                  {category.name}
+                </button>
+              );
+            })}
           </div>
         </div>
-      )}
+      ) : null}
 
       {/* Quizzes Grid */}
-      <div>
-        <h2 className="text-2xl font-bold text-slate-900 mb-6">
+      <div className="mx-auto mt-12 max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+        <h2 className="mb-6 text-2xl font-bold text-slate-900">
           {selectedCategory
             ? `Quiz disponibles (${filteredQuizzes.length})`
             : 'Quiz disponibles'}
         </h2>
 
         {filteredQuizzes.length === 0 ? (
-          <div className="text-center py-12 p-6 border-2 border-dashed border-slate-300 bg-slate-50">
-            <p className="text-slate-600 text-lg font-semibold">
+          <div className="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 py-12 text-center">
+            <p className="text-lg font-semibold text-slate-600">
               Aucun quiz disponible dans cette catégorie.
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredQuizzes.map((quiz) => (
-              <Link
-                key={quiz.id}
-                href={`/quiz/${quiz.id}`}
-                className="group block p-6 border-2 border-slate-300 bg-white hover:bg-emerald-50 hover:border-emerald-500 transition-all shadow-[2px_2px_0_0_#d1d5db] hover:shadow-[3px_3px_0_0_#10b981]"
-              >
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex-1">
-                    <h3 className="text-lg font-bold text-slate-900 group-hover:text-emerald-700 transition-colors">
-                      {quiz.title}
-                    </h3>
-                    {quiz.category && (
-                      <p className="text-sm text-slate-500 mt-1">
-                        {quiz.category.name}
-                      </p>
-                    )}
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {filteredQuizzes.map((quiz) => {
+              const diff = DIFFICULTY_LABEL[quiz.difficulty] ?? DIFFICULTY_LABEL.beginner!;
+              return (
+                <Link
+                  key={quiz.id}
+                  href={`/quiz/${quiz.id}`}
+                  className="group block rounded-2xl border-2 border-slate-200 bg-white p-6 transition-shadow hover:border-brand-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                >
+                  <div className="mb-4 flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-lg font-bold text-slate-900 transition-colors group-hover:text-brand-700">
+                        {quiz.title}
+                      </h3>
+                      {quiz.category ? (
+                        <p className="mt-1 text-sm text-slate-500">
+                          {quiz.category.name}
+                        </p>
+                      ) : null}
+                    </div>
+                    <span
+                      className={`inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide ${diff.classes}`}
+                    >
+                      {diff.label}
+                    </span>
                   </div>
-                  <span className={`ml-2 px-3 py-1 text-xs font-bold uppercase tracking-wide border-2 whitespace-nowrap ${
-                    quiz.difficulty === 'beginner'
-                      ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-                      : quiz.difficulty === 'intermediate'
-                      ? 'border-yellow-500 bg-yellow-50 text-yellow-700'
-                      : 'border-red-500 bg-red-50 text-red-700'
-                  }`}>
-                    {quiz.difficulty === 'beginner'
-                      ? '🟢 Facile'
-                      : quiz.difficulty === 'intermediate'
-                      ? '🟡 Moyen'
-                      : '🔴 Difficile'}
-                  </span>
-                </div>
 
-                {quiz.description && (
-                  <p className="text-slate-600 text-sm mb-4 line-clamp-2">
-                    {quiz.description}
-                  </p>
-                )}
+                  {quiz.description ? (
+                    <p className="mb-4 line-clamp-2 text-sm text-slate-600">
+                      {quiz.description}
+                    </p>
+                  ) : null}
 
-                <div className="flex items-center justify-between pt-4 border-t-2 border-slate-300">
-                  <span className="text-sm font-semibold text-slate-600">
-                    {quiz.questions_count} questions
-                  </span>
-                  <span className="text-emerald-600 font-bold group-hover:translate-x-1 transition-transform">
-                    Commencer →
-                  </span>
-                </div>
-              </Link>
-            ))}
+                  <div className="flex items-center justify-between border-t border-slate-200 pt-4">
+                    <span className="text-sm font-semibold text-slate-600">
+                      {quiz.questions_count} questions
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-bold text-brand-600 transition-transform group-hover:translate-x-1">
+                      Commencer
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         )}
       </div>

@@ -48,3 +48,8 @@ next-env.d.ts
 
 # Sentry Config File
 .env.sentry-build-plugin
+
+# Artefacts d'outillage local (captures/logs Playwright MCP, bytecode Python)
+.playwright-mcp/
+__pycache__/
+*.pyc

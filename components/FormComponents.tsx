@@ -1,6 +1,18 @@
-'use client';
-
+// Module partagé, volontairement sans 'use client'.
+//
+// Ces composants sont présentationnels et prennent une icône Lucide en prop.
+// Marquer le fichier 'use client' en ferait une frontière serveur/client : un
+// Server Component comme /about ne pourrait plus leur passer `icon={Shield}`,
+// car un composant n'est pas sérialisable (« Functions cannot be passed
+// directly to Client Components »).
+//
+// Sans la directive, les consommateurs clients (ContactClient, FAQClient…)
+// l'embarquent dans leur bundle, et /about le rend côté serveur. Les seuls
+// composants à prendre des callbacks (FormWizard, SuccessMessage) ne sont
+// appelés que depuis des Client Components — ne pas les utiliser depuis un
+// Server Component.
 import React, { ReactNode } from 'react';
+import { Check, type LucideIcon } from 'lucide-react';
 
 interface FormWizardProps {
   readonly currentStep: number;
@@ -104,7 +116,7 @@ interface FieldGroupProps {
   readonly label: string;
   readonly hint?: string;
   readonly required?: boolean;
-  readonly icon?: string;
+  readonly icon?: LucideIcon;
   readonly children: ReactNode;
 }
 
@@ -115,26 +127,26 @@ export function FieldGroup({
   label,
   hint,
   required,
-  icon,
+  icon: Icon,
   children,
 }: FieldGroupProps): React.JSX.Element {
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        {icon && <span className="text-2xl">{icon}</span>}
+        {Icon ? <Icon className="h-5 w-5 shrink-0 text-slate-700" aria-hidden="true" /> : null}
         <label className="text-lg font-bold text-slate-900">
           {label}
-          {required && <span className="text-red-600 ml-1">*</span>}
+          {required ? <span className="ml-1 text-red-600">*</span> : null}
         </label>
       </div>
-      {hint && <p className="text-sm text-slate-600 ml-8">{hint}</p>}
-      <div className="ml-8">{children}</div>
+      {hint ? <p className="ml-7 text-sm text-slate-600">{hint}</p> : null}
+      <div className="ml-7">{children}</div>
     </div>
   );
 }
 
 interface StepIndicatorProps {
-  readonly steps: readonly { icon: string; label: string; description: string }[];
+  readonly steps: readonly { icon: LucideIcon; label: string; description: string }[];
   readonly currentStep: number;
 }
 
@@ -144,11 +156,11 @@ interface StepIndicatorProps {
 export function StepIndicator({ steps, currentStep }: StepIndicatorProps): React.JSX.Element {
   return (
     <div className="space-y-8">
-      <div className="flex justify-between relative">
+      <div className="relative flex justify-between">
         {/* Ligne de progression */}
-        <div className="absolute top-8 left-0 right-0 h-1 bg-slate-200 -z-10" />
+        <div className="absolute top-8 right-0 left-0 -z-10 h-1 bg-slate-200" />
         <div
-          className="absolute top-8 left-0 h-1 bg-emerald-500 -z-10 transition-all duration-300"
+          className="absolute top-8 left-0 -z-10 h-1 bg-emerald-500 transition-all duration-300"
           style={{ width: `${((currentStep - 1) / (steps.length - 1)) * 100}%` }}
         />
 
@@ -157,24 +169,25 @@ export function StepIndicator({ steps, currentStep }: StepIndicatorProps): React
           const stepNum = index + 1;
           const isActive = stepNum === currentStep;
           const isCompleted = stepNum < currentStep;
+          const Icon = step.icon;
 
           return (
             <div key={index} className="flex flex-col items-center">
               <div
-                className={`w-16 h-16 rounded-full flex items-center justify-center text-2xl font-bold border-4 transition-all ${
+                className={`flex h-16 w-16 items-center justify-center rounded-full border-4 text-2xl font-bold transition-all ${
                   isCompleted
-                    ? 'bg-emerald-100 border-emerald-500 text-emerald-700'
+                    ? 'border-emerald-500 bg-emerald-100 text-emerald-700'
                     : isActive
-                      ? 'bg-emerald-500 border-emerald-600 text-white scale-110 shadow-lg'
-                      : 'bg-slate-100 border-slate-300 text-slate-600'
+                      ? 'scale-110 border-emerald-600 bg-emerald-500 text-white shadow-lg'
+                      : 'border-slate-300 bg-slate-100 text-slate-600'
                 }`}
               >
-                {isCompleted ? '✓' : step.icon}
+                {isCompleted ? <Check className="h-7 w-7" aria-hidden="true" /> : <Icon className="h-7 w-7" aria-hidden="true" />}
               </div>
-              <p className="mt-3 text-sm font-bold text-center text-slate-900 max-w-24">
+              <p className="mt-3 max-w-24 text-center text-sm font-bold text-slate-900">
                 {step.label}
               </p>
-              <p className="mt-1 text-xs text-slate-500 text-center max-w-24">
+              <p className="mt-1 max-w-24 text-center text-xs text-slate-500">
                 {step.description}
               </p>
             </div>
@@ -190,7 +203,7 @@ interface SuccessMessageProps {
   readonly description: string;
   readonly actionLabel?: string;
   readonly onAction?: () => void;
-  readonly icon?: string;
+  readonly icon?: LucideIcon;
 }
 
 /**
@@ -201,30 +214,37 @@ export function SuccessMessage({
   description,
   actionLabel,
   onAction,
-  icon = '✅',
+  icon: Icon,
 }: SuccessMessageProps): React.JSX.Element {
   return (
-    <div className="bg-gradient-to-br from-green-50 to-emerald-50 border-4 border-green-300 rounded-2xl p-8 text-center space-y-4">
-      <div className="text-6xl inline-block">{icon}</div>
-      <h2 className="text-3xl font-black text-green-900">{title}</h2>
-      <p className="text-lg text-green-800 leading-relaxed max-w-2xl mx-auto">
+    <div className="space-y-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-8 text-center">
+      {Icon ? (
+        <span
+          aria-hidden="true"
+          className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"
+        >
+          <Icon className="h-9 w-9" />
+        </span>
+      ) : null}
+      <h2 className="text-3xl font-bold text-emerald-900">{title}</h2>
+      <p className="mx-auto max-w-2xl text-lg leading-relaxed text-emerald-800">
         {description}
       </p>
-      {actionLabel && onAction && (
+      {actionLabel && onAction ? (
         <button
           onClick={onAction}
-          className="mt-6 px-8 py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl transition inline-block"
+          className="mt-6 inline-block rounded-xl bg-emerald-600 px-8 py-3 font-bold text-white transition hover:bg-emerald-700"
         >
           {actionLabel}
         </button>
-      )}
+      ) : null}
     </div>
   );
 }
 
 interface HelpBoxProps {
   readonly title: string;
-  readonly icon?: string;
+  readonly icon?: LucideIcon;
   readonly children: ReactNode;
   readonly variant?: 'info' | 'tip' | 'warning';
 }
@@ -234,7 +254,7 @@ interface HelpBoxProps {
  */
 export function HelpBox({
   title,
-  icon = '💡',
+  icon: Icon,
   children,
   variant = 'info',
 }: HelpBoxProps): React.JSX.Element {
@@ -247,7 +267,7 @@ export function HelpBox({
   return (
     <div className={`border-l-4 border-l-offset-2 p-4 rounded-lg space-y-2 ${variantStyles[variant]}`}>
       <div className="flex items-center gap-2">
-        <span className="text-xl">{icon}</span>
+        {Icon ? <Icon className="h-5 w-5 shrink-0" aria-hidden="true" /> : null}
         <h4 className="font-bold">{title}</h4>
       </div>
       <div className="text-sm leading-relaxed">{children}</div>
@@ -290,8 +310,14 @@ export function Counter({ current, max, label }: CounterProps): React.JSX.Elemen
   );
 }
 
+interface TimelineItem {
+  readonly icon: LucideIcon;
+  readonly title: string;
+  readonly description: string;
+}
+
 interface TimelineProps {
-  readonly items: readonly { icon: string; title: string; description: string }[];
+  readonly items: readonly TimelineItem[];
 }
 
 /**
@@ -300,22 +326,25 @@ interface TimelineProps {
 export function Timeline({ items }: TimelineProps): React.JSX.Element {
   return (
     <div className="space-y-6">
-      {items.map((item, index) => (
-        <div key={index} className="flex gap-4">
-          <div className="flex flex-col items-center">
-            <div className="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center text-xl font-bold border-2 border-emerald-300">
-              {item.icon}
+      {items.map((item, index) => {
+        const Icon = item.icon;
+        return (
+          <div key={index} className="flex gap-4">
+            <div className="flex flex-col items-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-emerald-300 bg-emerald-100">
+                <Icon className="h-5 w-5 text-emerald-700" aria-hidden="true" />
+              </div>
+              {index < items.length - 1 ? (
+                <div className="mt-2 h-12 w-1 bg-emerald-200" />
+              ) : null}
             </div>
-            {index < items.length - 1 && (
-              <div className="w-1 h-12 bg-emerald-200 mt-2" />
-            )}
+            <div className="pt-2 pb-6">
+              <h4 className="text-lg font-bold text-slate-900">{item.title}</h4>
+              <p className="mt-1 text-sm text-slate-600">{item.description}</p>
+            </div>
           </div>
-          <div className="pt-2 pb-6">
-            <h4 className="font-bold text-slate-900 text-lg">{item.title}</h4>
-            <p className="text-slate-600 text-sm mt-1">{item.description}</p>
-          </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

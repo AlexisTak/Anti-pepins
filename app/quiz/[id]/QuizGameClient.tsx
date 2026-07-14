@@ -2,6 +2,18 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import {
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  Lightbulb,
+  Loader2,
+  PartyPopper,
+  ThumbsUp,
+  X,
+  XCircle,
+  type LucideIcon,
+} from 'lucide-react';
 import { MainLayout } from '@/components/layout';
 import { Button } from '@/components/ui';
 import type { Quiz, QuizQuestion, QuizResult } from '@/types';
@@ -10,8 +22,7 @@ interface QuizGameClientProps {
   readonly quizId: string;
 }
 
-// Fonction pour mélanger un tableau (Fisher-Yates shuffle)
-function shuffleArray<T>(array: T[]): T[] {
+function shuffleArray<T>(array: readonly T[]): T[] {
   const shuffled = [...array];
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -20,7 +31,13 @@ function shuffleArray<T>(array: T[]): T[] {
   return shuffled;
 }
 
-export default function QuizGameClient({ quizId }: QuizGameClientProps) {
+function resultTier(score: number): { icon: LucideIcon; message: string; classes: string } {
+  if (score >= 80) return { icon: PartyPopper, message: 'Excellent !',     classes: 'text-emerald-600' };
+  if (score >= 60) return { icon: ThumbsUp,    message: 'Bien joué !',     classes: 'text-amber-600' };
+  return                  { icon: Lightbulb,  message: 'Continuez à apprendre.', classes: 'text-brand-600' };
+}
+
+export default function QuizGameClient({ quizId }: QuizGameClientProps): React.JSX.Element {
   const router = useRouter();
 
   const [quiz, setQuiz] = useState<Quiz | null>(null);
@@ -43,17 +60,13 @@ export default function QuizGameClient({ quizId }: QuizGameClientProps) {
         }
 
         const data = await res.json();
-        
-        // Mélanger les réponses de chaque question
+
         if (data.data?.questions) {
           const shuffledQuestions = data.data.questions.map((question: QuizQuestion) => ({
             ...question,
             answers: shuffleArray(question.answers || []),
           }));
-          setQuiz({
-            ...data.data,
-            questions: shuffledQuestions,
-          });
+          setQuiz({ ...data.data, questions: shuffledQuestions });
         } else {
           setQuiz(data.data);
         }
@@ -68,18 +81,16 @@ export default function QuizGameClient({ quizId }: QuizGameClientProps) {
   }, [quizId]);
 
   const currentQuestion = quiz?.questions?.[currentQuestionIndex];
+  const totalQuestions = quiz?.questions?.length ?? 0;
 
   const handleAnswerSelect = (answerId: string) => {
     if (currentQuestion) {
-      setUserAnswers((prev) => ({
-        ...prev,
-        [currentQuestion.id]: answerId,
-      }));
+      setUserAnswers((prev) => ({ ...prev, [currentQuestion.id]: answerId }));
     }
   };
 
   const handleNext = () => {
-    if (currentQuestionIndex < (quiz?.questions?.length ?? 0) - 1) {
+    if (currentQuestionIndex < totalQuestions - 1) {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
     }
   };
@@ -117,10 +128,13 @@ export default function QuizGameClient({ quizId }: QuizGameClientProps) {
   if (loading) {
     return (
       <MainLayout>
-        <div className="min-h-[60vh] flex items-center justify-center">
+        <div className="flex min-h-[60vh] items-center justify-center">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-4 border-slate-300 border-t-emerald-600 mx-auto mb-4"></div>
-            <p className="text-slate-600 font-semibold">Chargement du quiz...</p>
+            <Loader2
+              className="mx-auto mb-4 h-12 w-12 animate-spin text-brand-600"
+              aria-hidden="true"
+            />
+            <p className="font-semibold text-slate-600">Chargement du quiz…</p>
           </div>
         </div>
       </MainLayout>
@@ -130,9 +144,13 @@ export default function QuizGameClient({ quizId }: QuizGameClientProps) {
   if (!quiz) {
     return (
       <MainLayout>
-        <div className="min-h-[60vh] flex items-center justify-center">
+        <div className="flex min-h-[60vh] items-center justify-center">
           <div className="text-center">
-            <p className="text-red-600 text-lg font-bold mb-4">❌ Quiz non trouvé</p>
+            <XCircle
+              className="mx-auto mb-4 h-12 w-12 text-red-500"
+              aria-hidden="true"
+            />
+            <p className="mb-4 text-lg font-bold text-red-600">Quiz non trouvé</p>
             <Button onClick={() => router.push('/quiz')} variant="primary">
               Retour aux quiz
             </Button>
@@ -142,51 +160,47 @@ export default function QuizGameClient({ quizId }: QuizGameClientProps) {
     );
   }
 
-  // Result screen
   if (result) {
-    const percentage = result.score;
-    const emoji =
-      percentage >= 80 ? '🎉' : percentage >= 60 ? '👍' : '💪';
-    const message =
-      percentage >= 80
-        ? 'Excellent!'
-        : percentage >= 60
-        ? 'Bien joué!'
-        : 'Continuez à apprendre!';
+    const tier = resultTier(result.score);
+    const TierIcon = tier.icon;
 
     return (
       <MainLayout>
-        <div className="max-w-3xl mx-auto py-12">
+        <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
           {/* Score summary */}
-          <div className="text-center p-8 border-2 border-slate-300 bg-white shadow-[4px_4px_0_0_#d1d5db] mb-8">
-            <div className="text-6xl mb-6">{emoji}</div>
+          <div className="mb-8 rounded-2xl border-2 border-slate-200 bg-white p-8 text-center">
+            <span
+              aria-hidden="true"
+              className="mb-6 inline-flex h-20 w-20 items-center justify-center rounded-full bg-brand-100 text-brand-700"
+            >
+              <TierIcon className="h-10 w-10" />
+            </span>
 
-            <h1 className="text-3xl font-bold text-slate-900 mb-2">{message}</h1>
+            <h1 className={`mb-2 text-3xl font-bold ${tier.classes}`}>
+              {tier.message}
+            </h1>
 
             <div className="mb-8">
-              <div className="text-5xl font-bold text-emerald-600 mb-2">
-                {percentage}%
+              <div className="mb-2 text-5xl font-bold text-brand-600">
+                {result.score}%
               </div>
-              <p className="text-slate-600 font-semibold">
+              <p className="font-semibold text-slate-600">
                 {result.correct_answers}/{result.total_questions} bonnes réponses
               </p>
             </div>
 
-            {/* Score breakdown */}
-            <div className="bg-slate-50 border-2 border-slate-300 p-6 mb-8 text-left">
+            <div className="rounded-2xl border-2 border-slate-200 bg-slate-50 p-6 text-left">
               <div className="space-y-3">
                 <div className="flex justify-between font-semibold">
-                  <span className="text-slate-700">Score:</span>
-                  <span className="text-emerald-600">{result.score}/100</span>
+                  <span className="text-slate-700">Score</span>
+                  <span className="text-brand-600">{result.score}/100</span>
                 </div>
                 <div className="flex justify-between font-semibold">
-                  <span className="text-slate-700">Bonnes réponses:</span>
-                  <span className="text-emerald-600">
-                    {result.correct_answers}
-                  </span>
+                  <span className="text-slate-700">Bonnes réponses</span>
+                  <span className="text-emerald-600">{result.correct_answers}</span>
                 </div>
                 <div className="flex justify-between font-semibold">
-                  <span className="text-slate-700">Mauvaises réponses:</span>
+                  <span className="text-slate-700">Mauvaises réponses</span>
                   <span className="text-red-600">
                     {result.total_questions - result.correct_answers}
                   </span>
@@ -197,57 +211,74 @@ export default function QuizGameClient({ quizId }: QuizGameClientProps) {
 
           {/* Review section */}
           <div className="mb-8">
-            <h2 className="text-2xl font-bold text-slate-900 mb-4">📋 Révision des réponses</h2>
-            
+            <h2 className="mb-4 text-2xl font-bold text-slate-900">Révision des réponses</h2>
+
             {quiz.questions?.map((question, index) => {
               const userAnswerId = userAnswers[question.id];
-              const userAnswer = question.answers?.find(a => a.id === userAnswerId);
-              const correctAnswer = question.answers?.find(a => a.is_correct);
+              const userAnswer = question.answers?.find((a) => a.id === userAnswerId);
+              const correctAnswer = question.answers?.find((a) => a.is_correct);
               const isCorrect = userAnswerId === correctAnswer?.id;
 
               return (
                 <div
                   key={question.id}
-                  className={`mb-6 p-6 border-2 ${isCorrect ? 'border-emerald-500 bg-emerald-50' : 'border-red-500 bg-red-50'} shadow-[2px_2px_0_0_${isCorrect ? '#10b981' : '#ef4444'}]`}
+                  className={`mb-6 rounded-2xl border-2 p-6 ${
+                    isCorrect
+                      ? 'border-emerald-200 bg-emerald-50'
+                      : 'border-red-200 bg-red-50'
+                  }`}
                 >
-                  <div className="flex items-start gap-3 mb-4">
-                    <span className="text-2xl font-bold">
+                  <div className="mb-4 flex items-start gap-3">
+                    <span className="text-2xl font-bold text-slate-900">
                       {index + 1}.
                     </span>
                     <div className="flex-1">
-                      <h3 className="text-lg font-bold text-slate-900">{question.question_text}</h3>
+                      <h3 className="text-lg font-bold text-slate-900">
+                        {question.question_text}
+                      </h3>
                     </div>
-                    <span className={`text-2xl ${isCorrect ? 'text-emerald-600' : 'text-red-600'}`}>
-                      {isCorrect ? '✓' : '✗'}
+                    <span aria-hidden="true">
+                      {isCorrect ? (
+                        <CheckCircle2 className="h-6 w-6 text-emerald-600" />
+                      ) : (
+                        <XCircle className="h-6 w-6 text-red-600" />
+                      )}
                     </span>
                   </div>
 
-                  {/* User answer */}
-                  <div className="mb-4 ml-8">
-                    <p className="text-sm font-semibold text-slate-600 mb-2">Votre réponse:</p>
-                    <div className={`p-3 border-2 ${isCorrect ? 'border-emerald-400 bg-white' : 'border-red-400 bg-white'}`}>
+                  <div className="ml-0 sm:ml-8">
+                    <p className="mb-2 text-sm font-semibold text-slate-600">Votre réponse&nbsp;:</p>
+                    <div
+                      className={`rounded-lg border-2 bg-white p-3 ${
+                        isCorrect ? 'border-emerald-300' : 'border-red-300'
+                      }`}
+                    >
                       {userAnswer?.answer_text || '(Non répondu)'}
                     </div>
                   </div>
 
-                  {/* Correct answer (show only if user was wrong) */}
-                  {!isCorrect && correctAnswer && (
-                    <div className="ml-8">
-                      <p className="text-sm font-semibold text-slate-600 mb-2">Bonne réponse:</p>
-                      <div className="p-3 border-2 border-emerald-500 bg-emerald-100">
-                        ✓ {correctAnswer.answer_text}
+                  {!isCorrect && correctAnswer ? (
+                    <div className="ml-0 mt-3 sm:ml-8">
+                      <p className="mb-2 text-sm font-semibold text-slate-600">Bonne réponse&nbsp;:</p>
+                      <div className="flex items-center gap-2 rounded-lg border-2 border-emerald-300 bg-emerald-100 p-3">
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                        {correctAnswer.answer_text}
                       </div>
                     </div>
-                  )}
+                  ) : null}
 
-                  {/* Explanation */}
-                  {question.explanation && (
-                    <div className="mt-4 ml-8 p-3 border-2 border-slate-400 bg-white">
-                      <p className="text-sm text-slate-700">
-                        <span className="font-semibold">💡 Explication:</span> {question.explanation}
+                  {question.explanation ? (
+                    <div className="ml-0 mt-4 flex items-start gap-2 rounded-lg border-2 border-amber-200 bg-amber-50 p-3 sm:ml-8">
+                      <Lightbulb
+                        className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
+                        aria-hidden="true"
+                      />
+                      <p className="text-sm text-amber-900">
+                        <span className="font-semibold">Explication&nbsp;:</span>{' '}
+                        {question.explanation}
                       </p>
                     </div>
-                  )}
+                  ) : null}
                 </div>
               );
             })}
@@ -255,11 +286,7 @@ export default function QuizGameClient({ quizId }: QuizGameClientProps) {
 
           {/* Actions */}
           <div className="space-y-3">
-            <Button
-              onClick={() => router.push('/quiz')}
-              variant="primary"
-              className="w-full"
-            >
+            <Button onClick={() => router.push('/quiz')} variant="primary" className="w-full">
               Retour aux quiz
             </Button>
             <Button
@@ -279,100 +306,108 @@ export default function QuizGameClient({ quizId }: QuizGameClientProps) {
     );
   }
 
-  // Quiz screen
   return (
     <MainLayout>
-      <div className="max-w-3xl mx-auto py-8">
-        {/* Header */}
+      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-8">
-          <div className="flex items-center justify-between mb-4">
+          <div className="mb-4 flex items-center justify-between">
             <h1 className="text-2xl font-bold text-slate-900">{quiz.title}</h1>
             <button
               onClick={() => router.push('/quiz')}
-              className="text-slate-600 hover:text-slate-900 text-2xl font-bold"
+              className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
               aria-label="Fermer"
             >
-              ✕
+              <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
 
-          {/* Progress bar */}
-          <div className="h-3 bg-slate-300 border-2 border-slate-300 overflow-hidden shadow-[2px_2px_0_0_#d1d5db]">
+          <div
+            className="h-2 overflow-hidden rounded-full bg-slate-200"
+            role="progressbar"
+            aria-valuenow={currentQuestionIndex + 1}
+            aria-valuemin={1}
+            aria-valuemax={totalQuestions}
+            aria-label={`Question ${currentQuestionIndex + 1} sur ${totalQuestions}`}
+          >
             <div
-              className="bg-emerald-600 h-full transition-all duration-300"
-              style={{
-                width: `${((currentQuestionIndex + 1) / (quiz.questions?.length ?? 10)) * 100}%`,
-              }}
-            ></div>
+              className="h-full bg-brand-600 transition-all duration-300"
+              style={{ width: `${((currentQuestionIndex + 1) / Math.max(totalQuestions, 1)) * 100}%` }}
+            />
           </div>
-          <p className="text-sm font-semibold text-slate-600 mt-3">
-            Question {currentQuestionIndex + 1}/{quiz.questions?.length ?? 10}
+          <p className="mt-3 text-sm font-semibold text-slate-600">
+            Question {currentQuestionIndex + 1}/{totalQuestions}
           </p>
         </div>
 
-        {error && (
-          <div className="mb-8 p-4 border-2 border-red-500 bg-red-50 text-red-700 font-semibold shadow-[2px_2px_0_0_#fecaca]">
-            ⚠️ Erreur: {error}
+        {error ? (
+          <div
+            role="alert"
+            className="mb-8 flex items-start gap-3 rounded-lg border-l-4 border-red-400 bg-red-50 p-4"
+          >
+            <AlertTriangle
+              className="mt-0.5 h-5 w-5 shrink-0 text-red-600"
+              aria-hidden="true"
+            />
+            <p className="text-red-900"><strong>Erreur&nbsp;:</strong> {error}</p>
           </div>
-        )}
+        ) : null}
 
-        {/* Question */}
-        {currentQuestion && (
-          <div className="mb-8 p-8 border-2 border-slate-300 bg-white shadow-[3px_3px_0_0_#d1d5db]">
-            <h2 className="text-xl font-bold text-slate-900 mb-8">
+        {currentQuestion ? (
+          <div className="mb-8 rounded-2xl border-2 border-slate-200 bg-white p-8">
+            <h2 className="mb-8 text-xl font-bold text-slate-900">
               {currentQuestion.question_text}
             </h2>
 
-            {/* Answers */}
             <div className="space-y-3">
-              {currentQuestion.answers?.map((answer) => (
-                <label
-                  key={answer.id}
-                  className={`flex items-center p-4 border-2 cursor-pointer transition-all font-semibold ${
-                    userAnswers[currentQuestion.id] === answer.id
-                      ? 'bg-emerald-50 border-emerald-500 text-emerald-900 shadow-[2px_2px_0_0_#10b981]'
-                      : 'bg-white border-slate-300 text-slate-900 hover:bg-slate-50 shadow-[2px_2px_0_0_#d1d5db]'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name={`question-${currentQuestion.id}`}
-                    value={answer.id}
-                    checked={userAnswers[currentQuestion.id] === answer.id}
-                    onChange={() => handleAnswerSelect(answer.id)}
-                    className="w-4 h-4 accent-emerald-600"
-                  />
-                  <span className="ml-3">{answer.answer_text}</span>
-                </label>
-              ))}
+              {currentQuestion.answers?.map((answer) => {
+                const isSelected = userAnswers[currentQuestion.id] === answer.id;
+                return (
+                  <label
+                    key={answer.id}
+                    className={`flex cursor-pointer items-center rounded-xl border-2 p-4 font-semibold transition ${
+                      isSelected
+                        ? 'border-brand-500 bg-brand-50 text-brand-900'
+                        : 'border-slate-200 bg-white text-slate-900 hover:border-brand-300 hover:bg-slate-50'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name={`question-${currentQuestion.id}`}
+                      value={answer.id}
+                      checked={isSelected}
+                      onChange={() => handleAnswerSelect(answer.id)}
+                      className="h-4 w-4 accent-brand-600"
+                    />
+                    <span className="ml-3">{answer.answer_text}</span>
+                  </label>
+                );
+              })}
             </div>
           </div>
-        )}
+        ) : null}
 
-        {/* Navigation */}
-        <div className="flex items-center justify-between gap-4">
-          <Button
-            onClick={handlePrevious}
-            disabled={currentQuestionIndex === 0}
-            variant="secondary"
-          >
-            ← Précédent
+        <div className="flex flex-col-reverse items-stretch justify-between gap-3 sm:flex-row sm:items-center">
+          <Button onClick={handlePrevious} disabled={currentQuestionIndex === 0} variant="secondary">
+            Précédent
           </Button>
 
-          {currentQuestionIndex === (quiz.questions?.length ?? 10) - 1 ? (
-            <Button
-              onClick={handleSubmit}
-              disabled={submitting}
-              variant="primary"
-            >
-              {submitting ? 'Envoi en cours...' : '✓ Terminer'}
+          {currentQuestionIndex === totalQuestions - 1 ? (
+            <Button onClick={handleSubmit} disabled={submitting} variant="primary">
+              {submitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  Envoi en cours…
+                </>
+              ) : (
+                <>
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                  Terminer
+                </>
+              )}
             </Button>
           ) : (
-            <Button
-              onClick={handleNext}
-              variant="primary"
-            >
-              Suivant →
+            <Button onClick={handleNext} variant="primary">
+              Suivant
             </Button>
           )}
         </div>

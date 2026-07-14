@@ -2,11 +2,30 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { MainLayout, SectionHeader } from '@/components/layout';
+import { Award, CheckCircle2, ClipboardList, Loader2, TrendingUp, XCircle } from 'lucide-react';
+import { SectionHeader } from '@/components/layout';
+import { LinkButton } from '@/components/ui';
 import type { QuizResult } from '@/types';
 
-export default function QuizResultsClient() {
-  const [results, setResults] = useState<any[]>([]);
+const STAT_CONFIG: ReadonlyArray<{ key: 'count' | 'avg' | 'best' | 'correct'; label: string; icon: typeof CheckCircle2 }> = [
+  { key: 'count',   label: 'Quiz complétés',  icon: ClipboardList },
+  { key: 'avg',     label: 'Score moyen',     icon: TrendingUp },
+  { key: 'best',    label: 'Meilleur score',  icon: Award },
+  { key: 'correct', label: 'Bonnes réponses', icon: CheckCircle2 },
+];
+
+function scoreColor(score: number): string {
+  if (score >= 80) return 'text-emerald-600';
+  if (score >= 60) return 'text-amber-600';
+  return 'text-red-600';
+}
+
+interface QuizResultWithQuiz extends QuizResult {
+  readonly quiz?: { title?: string; category?: { name?: string } };
+}
+
+export default function QuizResultsClient(): React.JSX.Element {
+  const [results, setResults] = useState<QuizResultWithQuiz[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,10 +58,13 @@ export default function QuizResultsClient() {
 
   if (loading) {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center">
+      <div className="flex min-h-[60vh] items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-4 border-slate-300 border-t-emerald-600 mx-auto mb-4"></div>
-          <p className="text-slate-600 font-semibold">Chargement...</p>
+          <Loader2
+            className="mx-auto mb-4 h-12 w-12 animate-spin text-brand-600"
+            aria-hidden="true"
+          />
+          <p className="font-semibold text-slate-600">Chargement…</p>
         </div>
       </div>
     );
@@ -50,100 +72,135 @@ export default function QuizResultsClient() {
 
   if (error) {
     return (
-      <div className="text-center py-12">
-        <p className="text-red-600 text-lg font-bold mb-4">❌ {error}</p>
-        <Link href="/quiz" className="inline-block px-6 py-3 bg-emerald-600 text-white font-semibold border-2 border-slate-300 shadow-[2px_2px_0_0_#d1d5db] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3px_3px_0_0_#d1d5db] transition-all">
+      <div className="mx-auto max-w-2xl px-4 py-16 text-center sm:px-6 lg:px-8">
+        <XCircle
+          className="mx-auto mb-4 h-12 w-12 text-red-500"
+          aria-hidden="true"
+        />
+        <p className="mb-6 text-lg font-bold text-red-600">{error}</p>
+        <LinkButton href="/quiz" variant="primary" size="lg">
           Aller aux quiz
-        </Link>
+        </LinkButton>
       </div>
     );
   }
 
   if (results.length === 0) {
     return (
-      <div className="text-center py-12 p-6 border-2 border-dashed border-slate-300 bg-slate-50">
-        <p className="text-slate-600 text-lg font-semibold mb-6">
-          📝 Vous n'avez pas encore complété de quiz.
-        </p>
-        <Link href="/quiz" className="inline-block px-6 py-3 bg-emerald-600 text-white font-semibold border-2 border-slate-300 shadow-[2px_2px_0_0_#d1d5db] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3px_3px_0_0_#d1d5db] transition-all">
-          Commencer un quiz
-        </Link>
+      <div className="mx-auto max-w-2xl px-4 py-16 text-center sm:px-6 lg:px-8">
+        <div className="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-6">
+          <ClipboardList
+            className="mx-auto mb-4 h-12 w-12 text-slate-400"
+            aria-hidden="true"
+          />
+          <p className="mb-6 text-lg font-semibold text-slate-600">
+            Vous n&apos;avez pas encore complété de quiz.
+          </p>
+          <LinkButton href="/quiz" variant="primary" size="lg">
+            Commencer un quiz
+          </LinkButton>
+        </div>
       </div>
     );
   }
 
   const avgScore = Math.round(
-    results.reduce((sum, r) => sum + r.score, 0) / results.length
+    results.reduce((sum, r) => sum + r.score, 0) / results.length,
   );
-  const bestScore = Math.max(...results.map(r => r.score));
+  const bestScore = Math.max(...results.map((r) => r.score));
   const totalCorrect = results.reduce((sum, r) => sum + r.correct_answers, 0);
+
+  const statValues: Record<'count' | 'avg' | 'best' | 'correct', string> = {
+    count:   String(results.length),
+    avg:     `${avgScore}%`,
+    best:    `${bestScore}%`,
+    correct: String(totalCorrect),
+  };
 
   return (
     <div>
       {/* Hero Section */}
-      <div className="bg-gradient-to-r from-emerald-50 to-emerald-100 py-12 border-b-4 border-slate-300 shadow-[0_4px_0_0_#d1d5db] -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 mb-12">
-        <SectionHeader
-          title="📊 Mes Résultats"
-          subtitle="Suivez votre progression et vos performances"
-          align="center"
-        />
-      </div>
+      <section className="border-b border-slate-200 bg-slate-50 py-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeader
+            title="Mes résultats"
+            subtitle="Suivez votre progression et vos performances aux quiz."
+            align="center"
+          />
+        </div>
+      </section>
 
-      {/* Statistics */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-12">
-        {[
-          { label: 'Quiz complétés', value: results.length, emoji: '✓' },
-          { label: 'Score moyen', value: `${avgScore}%`, emoji: '📈' },
-          { label: 'Meilleur score', value: `${bestScore}%`, emoji: '🏆' },
-          { label: 'Bonnes réponses', value: totalCorrect, emoji: '✅' },
-        ].map((stat) => (
-          <div key={stat.label} className="p-6 border-2 border-slate-300 bg-white shadow-[2px_2px_0_0_#d1d5db]">
-            <div className="text-3xl font-bold text-emerald-600 mb-2">
-              {stat.emoji} {stat.value}
-            </div>
-            <p className="text-slate-600 font-semibold text-sm">{stat.label}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* Results List */}
-      <div>
-        <h2 className="text-2xl font-bold text-slate-900 mb-6">Historique</h2>
-        <div className="space-y-4">
-          {results.map((result, index) => (
-            <div key={index} className="p-6 border-2 border-slate-300 bg-white hover:bg-emerald-50 transition-colors shadow-[2px_2px_0_0_#d1d5db]">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-lg font-bold text-slate-900">
-                    {result.quiz?.title || 'Quiz'}
-                  </h3>
-                  <p className="text-slate-600 text-sm">
-                    {result.quiz?.category?.name || 'Catégorie inconnue'}
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        {/* Statistics */}
+        <div className="mb-12 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
+          {STAT_CONFIG.map((stat) => {
+            const Icon = stat.icon;
+            return (
+              <div
+                key={stat.key}
+                className="rounded-2xl border-2 border-slate-200 bg-white p-6"
+              >
+                <div className="mb-3 flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-100 text-brand-700"
+                  >
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <p className="text-sm font-semibold text-slate-600">
+                    {stat.label}
                   </p>
                 </div>
+                <p className="text-3xl font-bold text-brand-600">
+                  {statValues[stat.key]}
+                </p>
+              </div>
+            );
+          })}
+        </div>
 
-                <div className="text-right">
-                  <div className={`text-3xl font-bold mb-2 ${
-                    result.score >= 80
-                      ? 'text-emerald-600'
-                      : result.score >= 60
-                      ? 'text-yellow-600'
-                      : 'text-red-600'
-                  }`}>
-                    {result.score}%
-                  </div>
-                  <p className="text-slate-600 text-sm font-semibold">
-                    {result.correct_answers}/{result.total_questions} réponses
-                  </p>
-                  {result.completed_at && (
-                    <p className="text-slate-500 text-xs mt-1">
-                      {new Date(result.completed_at).toLocaleDateString('fr-FR')}
+        {/* Results List */}
+        <div>
+          <h2 className="mb-6 text-2xl font-bold text-slate-900">Historique</h2>
+          <div className="space-y-4">
+            {results.map((result, index) => (
+              <div
+                key={index}
+                className="rounded-2xl border-2 border-slate-200 bg-white p-6 transition-colors hover:border-brand-300 hover:bg-brand-50"
+              >
+                <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+                  <div className="min-w-0">
+                    <h3 className="text-lg font-bold text-slate-900">
+                      {result.quiz?.title || 'Quiz'}
+                    </h3>
+                    <p className="text-sm text-slate-600">
+                      {result.quiz?.category?.name || 'Catégorie inconnue'}
                     </p>
-                  )}
+                  </div>
+
+                  <div className="text-left sm:text-right">
+                    <div className={`mb-1 text-3xl font-bold ${scoreColor(result.score)}`}>
+                      {result.score}%
+                    </div>
+                    <p className="text-sm font-semibold text-slate-600">
+                      {result.correct_answers}/{result.total_questions} réponses
+                    </p>
+                    {result.completed_at ? (
+                      <p className="mt-1 text-xs text-slate-500">
+                        {new Date(result.completed_at).toLocaleDateString('fr-FR')}
+                      </p>
+                    ) : null}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-10 text-center">
+          <LinkButton href="/quiz" variant="outline" size="lg">
+            Retour aux quiz
+          </LinkButton>
         </div>
       </div>
     </div>
