@@ -583,6 +583,54 @@ export type Database = {
         }
         Relationships: []
       }
+      siret_misuse_alerts: {
+        Row: {
+          analysis_id: string
+          claimed_name: string
+          company_address: string | null
+          company_name: string
+          contacted: boolean
+          created_at: string
+          creation_date: string | null
+          id: string
+          legal_form: string | null
+          notes: string | null
+          similarity: number
+          siren: string
+          siret: string | null
+        }
+        Insert: {
+          analysis_id: string
+          claimed_name: string
+          company_address?: string | null
+          company_name: string
+          contacted?: boolean
+          created_at?: string
+          creation_date?: string | null
+          id?: string
+          legal_form?: string | null
+          notes?: string | null
+          similarity: number
+          siren: string
+          siret?: string | null
+        }
+        Update: {
+          analysis_id?: string
+          claimed_name?: string
+          company_address?: string | null
+          company_name?: string
+          contacted?: boolean
+          created_at?: string
+          creation_date?: string | null
+          id?: string
+          legal_form?: string | null
+          notes?: string | null
+          similarity?: number
+          siren?: string
+          siret?: string | null
+        }
+        Relationships: []
+      }
       temoignages: {
         Row: {
           age: number
