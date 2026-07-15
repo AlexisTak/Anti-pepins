@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "Anti-Pépins",
+    "slug": "anti-pepins",
+    "version": "0.1.0",
+    "scheme": "antipepins",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0f1115",
+    "plugins": [
+      "expo-dev-client",
+      "./modules/call-screening/plugin",
+      [
+        "expo-share-intent",
+        {
+          "iosActivationRules": {
+            "NSExtensionActivationSupportsText": true,
+            "NSExtensionActivationSupportsWebURLWithMaxCount": 1
+          },
+          "androidIntentFilters": ["text/*"]
+        }
+      ]
+    ],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.biscuitsia.antipepins",
+      "buildNumber": "1"
+    },
+    "android": {
+      "package": "com.biscuitsia.antipepins",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#0f1115",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "appKey": "",
+      "eas": {
+        "projectId": "fdf2d911-28aa-4f49-a7b0-d12728ee186d"
+      }
+    }
+  }
+}

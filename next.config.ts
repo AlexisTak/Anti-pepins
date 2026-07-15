@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import path from "path";
 import { withBotId } from "botid/next/config";
 
 function buildContentSecurityPolicy(): string {
@@ -40,6 +41,19 @@ const contentSecurityPolicy = buildContentSecurityPolicy();
 
 const nextConfig: NextConfig = {
   //output: 'export',
+  turbopack: {
+    resolveAlias: {
+      "@anti-pepins/shared": "./packages/shared/src/index.ts",
+    },
+  },
+  // Kept for `next build --webpack` fallback; Turbopack uses `turbopack.resolveAlias`.
+  webpack(config) {
+    config.resolve.alias["@anti-pepins/shared"] = path.join(
+      __dirname,
+      "packages/shared/src/index.ts",
+    );
+    return config;
+  },
   async headers() {
     const securityHeaders = [
       { key: "Content-Security-Policy", value: contentSecurityPolicy },

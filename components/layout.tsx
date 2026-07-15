@@ -11,7 +11,7 @@ import React from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
-import { ShieldCheck, Menu, X, ChevronDown, Mail, LifeBuoy } from 'lucide-react';
+import { ShieldCheck, Menu, X, ChevronDown, Mail } from 'lucide-react';
 
 // Chargé en lazy : purement interactif, inutile au premier rendu.
 const HelpWidget = dynamic(
@@ -98,7 +98,7 @@ export function Header({ logoText = 'Anti-Pépins' }: HeaderProps): React.JSX.El
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
+      <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur supports-backdrop-filter:bg-white/80">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           {/* Logo */}
           <Link

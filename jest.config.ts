@@ -8,6 +8,7 @@ const config: Config = {
   testMatch: ['**/*.test.ts'],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/$1',
+    '^@anti-pepins/shared$': '<rootDir>/packages/shared/src/index.ts',
   },
   transform: {
     '^.+\\.tsx?$': [
