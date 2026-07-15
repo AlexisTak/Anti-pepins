@@ -67,6 +67,31 @@ function SiretShell({ children }: { children: React.ReactNode }): React.JSX.Elem
   );
 }
 
+// Le téléphone, l'email et les sources viennent d'un texte libre généré par
+// un modèle IA (recherche web) : jamais de confiance a priori avant de les
+// rendre cliquables dans le panneau admin. Un `href` non validé ouvre la
+// porte à un schéma `javascript:`/`data:` injecté par un résultat de
+// recherche compromis ou une hallucination du modèle.
+function isSafeHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+const PHONE_RE = /^[+()\d\s.-]{4,25}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function isPlausiblePhone(value: string): boolean {
+  return PHONE_RE.test(value);
+}
+
+function isPlausibleEmail(value: string): boolean {
+  return EMAIL_RE.test(value);
+}
+
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleString('fr-FR', {
     year: 'numeric',
@@ -284,17 +309,25 @@ export default function SiretAlertsPage(): React.JSX.Element {
                     {a.foundPhone && (
                       <p className="flex items-center gap-2 font-semibold text-slate-900">
                         <Phone className="h-4 w-4 text-brand-600" aria-hidden="true" />
-                        <a href={`tel:${a.foundPhone}`} className="hover:underline">
-                          {a.foundPhone}
-                        </a>
+                        {isPlausiblePhone(a.foundPhone) ? (
+                          <a href={`tel:${a.foundPhone}`} className="hover:underline">
+                            {a.foundPhone}
+                          </a>
+                        ) : (
+                          a.foundPhone
+                        )}
                       </p>
                     )}
                     {a.foundEmail && (
                       <p className="flex items-center gap-2 font-semibold text-slate-900">
                         <Mail className="h-4 w-4 text-brand-600" aria-hidden="true" />
-                        <a href={`mailto:${a.foundEmail}`} className="hover:underline">
-                          {a.foundEmail}
-                        </a>
+                        {isPlausibleEmail(a.foundEmail) ? (
+                          <a href={`mailto:${a.foundEmail}`} className="hover:underline">
+                            {a.foundEmail}
+                          </a>
+                        ) : (
+                          a.foundEmail
+                        )}
                       </p>
                     )}
                     {!a.foundPhone && !a.foundEmail && (
@@ -303,9 +336,9 @@ export default function SiretAlertsPage(): React.JSX.Element {
                     {a.contactSearchNote && (
                       <p className="text-xs text-slate-500">{a.contactSearchNote}</p>
                     )}
-                    {a.contactSources && a.contactSources.length > 0 && (
+                    {a.contactSources && a.contactSources.filter(isSafeHttpUrl).length > 0 && (
                       <ul className="flex flex-wrap gap-2 text-xs">
-                        {a.contactSources.map((src) => (
+                        {a.contactSources.filter(isSafeHttpUrl).map((src) => (
                           <li key={src}>
                             <a
                               href={src}
