@@ -18,6 +18,7 @@ import { UpdateRequiredScreen } from './src/screens/UpdateRequiredScreen';
 import { useRemoteConfig } from './src/hooks/useRemoteConfig';
 import { colors, spacing } from './src/theme';
 import { CallProtectionScreen } from './src/screens/CallProtectionScreen';
+import { syncCallBlacklist } from './src/blacklist-sync';
 
 type Tab = 'analyze' | 'scan' | 'history' | 'call-protection' | 'settings';
 
@@ -47,6 +48,11 @@ export default function App() {
     }
     resetShareIntent();
   }, [hasShareIntent, shareIntent, resetShareIntent]);
+
+  // Synchroniser la blacklist des numéros au démarrage pour le Call Screening
+  useEffect(() => {
+    syncCallBlacklist();
+  }, []);
 
   const handleTabPress = (tab: Tab) => {
     if (tab === 'history') setHistoryVisits((count) => count + 1);
