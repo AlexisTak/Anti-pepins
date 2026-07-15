@@ -311,8 +311,12 @@ export async function analyze(request: AnalyzeRequest): Promise<AnalysisResult> 
 
   // IA et threat intelligence sont indépendantes : les enchaîner doublerait
   // l'attente de l'utilisateur pour rien.
+  // SIRET/SIREN : le verdict vient exclusivement du registre SIRENE (API
+  // gouvernementale, cf. enrichSiretResult) — l'IA n'a aucun signal fiable à
+  // apporter sur une simple suite de chiffres et ne fait qu'introduire du bruit
+  // dans le score.
   const [aiResult, intel] = await Promise.all([
-    runAI(value, safeContext),
+    type === "siret" ? Promise.resolve(null) : runAI(value, safeContext),
     runThreatIntel(value, type),
   ]);
 
