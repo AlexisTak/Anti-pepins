@@ -182,26 +182,12 @@ export function isValidLuhn(input: string): boolean {
 
 // ─── Extraction ───────────────────────────────────────────────────────────────
 
-// Tolère les séparateurs de groupes usuels (espace, point, tiret) qu'un
-// utilisateur tape naturellement — ex. "123 456 789 00012" comme suggéré par
-// le formulaire. Sans ça, l'extraction échoue silencieusement sur tout SIRET/
-// SIREN saisi avec sa mise en forme habituelle et l'analyse retombe toujours
-// sur un résultat "safe" par défaut (aucun numéro extrait = aucune vérification).
-const SIRET_GROUPED_RE = /\b(\d{3}[.\-\s]?\d{3}[.\-\s]?\d{3}[.\-\s]?\d{5})\b/;
-const SIREN_GROUPED_RE = /\b(\d{3}[.\-\s]?\d{3}[.\-\s]?\d{3})\b/;
-
 export function extractSiret(value: string): string | null {
-  const match = SIRET_GROUPED_RE.exec(value);
-  if (match === null) return null;
-  const cleaned = match[1].replaceAll(/\D/g, "");
-  return cleaned.length === SIRET_LENGTH ? cleaned : null;
+  return /\b(\d{14})\b/.exec(value)?.[1] ?? null;
 }
 
 export function extractSiren(value: string): string | null {
-  const match = SIREN_GROUPED_RE.exec(value);
-  if (match === null) return null;
-  const cleaned = match[1].replaceAll(/\D/g, "");
-  return cleaned.length === SIREN_LENGTH ? cleaned : null;
+  return /\b(\d{9})\b/.exec(value)?.[1] ?? null;
 }
 
 export function extractSiretOrSiren(value: string): string | null {
