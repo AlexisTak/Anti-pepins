@@ -35,6 +35,53 @@ Puis scanner le QR code avec Expo Go (Android/iOS), ou `npm run android` /
 puis dans l'app → Réglages → URL de l'API → `http://<IP-de-votre-machine>:3000`
 (pas `localhost`, le téléphone ne le résout pas vers votre machine).
 
+## Émulateur Android
+
+Pour tester l'app sur un émulateur Android (sans device physique) :
+
+### Prérequis
+
+1. **Android Studio** installé avec :
+   - Android SDK Platform (API 29+ requis pour `CallScreeningService`)
+   - Android Emulator
+   - Une image système (ex: Pixel 6, API 34)
+
+2. **Créer un émulateur** :
+   - Ouvrir Android Studio → **Tools** → **Device Manager**
+   - **Create device** → choisir un modèle (ex: Pixel 7)
+   - Sélectionner une image système (API 34 recommandé)
+   - Finish
+
+3. **Démarrer l'émulateur** :
+   ```bash
+   # Via Android Studio : Device Manager → Play
+   # Ou en CLI :
+   emulator -list-avds  # liste les émulateurs
+   emulator -avd <nom_avd>  # démarre l'émulateur
+   ```
+
+### Lancer l'app sur l'émulateur
+
+```bash
+cd mobile
+npm run android
+```
+
+Expo installera automatiquement le custom dev client sur l'émulateur.
+
+### Limites de l'émulateur
+
+⚠️ **La Protection appels ne fonctionne PAS sur émulateur** — l'API `CallScreeningService` nécessite un appareil physique avec une carte SIM. Sur émulateur :
+- L'écran "Protection" s'affiche normalement
+- Le toggle demande la permission `ROLE_CALL_SCREENING` (refusée sur émulateur)
+- La sync blacklist fonctionne
+- **Le blocage d'appels ne peut pas être testé** (pas de réseau téléphonique émulé)
+
+Pour tester le blocage d'appels, utiliser un device physique :
+```bash
+eas build --profile development --platform android
+```
+
 ## Builds internes avec EAS
 
 Le projet utilise un **custom development client** (`expo-dev-client`) car les
