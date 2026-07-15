@@ -19,6 +19,7 @@ import { useRemoteConfig } from './src/hooks/useRemoteConfig';
 import { colors, spacing } from './src/theme';
 import { CallProtectionScreen } from './src/screens/CallProtectionScreen';
 import { syncCallBlacklist } from './src/blacklist-sync';
+import { registerCallBlacklistSync } from './src/tasks/call-blacklist-sync';
 
 type Tab = 'analyze' | 'scan' | 'history' | 'call-protection' | 'settings';
 
@@ -52,6 +53,7 @@ export default function App() {
   // Synchroniser la blacklist des numéros au démarrage pour le Call Screening
   useEffect(() => {
     syncCallBlacklist();
+    registerCallBlacklistSync().catch(console.error);
   }, []);
 
   const handleTabPress = (tab: Tab) => {
