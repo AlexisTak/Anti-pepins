@@ -56,6 +56,8 @@ import {
   analyzeImageWithAI,
   SanitizationError,
   addToHistory,
+  recordSiretMisuseAlert,
+  getSiretMisuseAlerts,
 } from '@/lib/analyzer';
 import {
   verifyWithInsee,
@@ -183,7 +185,7 @@ const RISK_SCORE_MAP = [
 const ADMIN_POST_ACTIONS = new Set<PostAction>(['manage-list', 'import']);
 
 /** Actions GET qui nécessitent un rôle admin */
-const ADMIN_GET_ACTIONS = new Set<GetAction>(['history', 'reported', 'blacklist', 'whitelist', 'export']);
+const ADMIN_GET_ACTIONS = new Set<GetAction>(['history', 'reported', 'blacklist', 'whitelist', 'export', 'siret-alerts']);
 
 // ─── Types discriminés des corps de requête ───────────────────────────────────
 
@@ -197,7 +199,8 @@ type GetAction =
   | 'whitelist'
   | 'export'
   | 'detect-type'
-  | 'verify-siret';
+  | 'verify-siret'
+  | 'siret-alerts';
 
 interface AnalyzeBody {
   readonly action?: 'analyze';
@@ -292,7 +295,8 @@ function isGetAction(value: unknown): value is GetAction {
     value === 'whitelist' ||
     value === 'export' ||
     value === 'detect-type' ||
-    value === 'verify-siret'
+    value === 'verify-siret' ||
+    value === 'siret-alerts'
   );
 }
 
@@ -451,6 +455,21 @@ export async function enrichSiretResult(
   if (inseeResult.error !== undefined) return buildInseeErrorResult(result, inseeResult.error);
   if (!inseeResult.exists)             return buildInseeNotFoundResult(result, extracted);
   if (!inseeResult.isActive)           return buildInseeInactiveResult(result, inseeResult, extracted);
+
+  if (inseeResult.nameMatch?.level === 'mismatch' && inseeResult.siren !== undefined) {
+    await recordSiretMisuseAlert({
+      analysisId:      result.analysisId,
+      siren:           inseeResult.siren,
+      siret:           inseeResult.siret,
+      companyName:     inseeResult.nameMatch.officialName,
+      companyAddress:  inseeResult.companyAddress,
+      legalForm:       inseeResult.legalForm,
+      creationDate:    inseeResult.creationDate,
+      claimedName:     inseeResult.nameMatch.claimedName,
+      similarity:      inseeResult.nameMatch.similarity,
+    });
+  }
+
   return buildInseeActiveResult(result, inseeResult);
 }
 
@@ -525,10 +544,13 @@ function buildInseeInactiveResult(
       ...result.regex,
       details: {
         ...result.regex.details,
-        inseeChecked: true,
-        inseeExists:  true,
-        inseeActive:  false,
-        companyName:  inseeResult.companyName,
+        inseeChecked:    true,
+        inseeExists:     true,
+        inseeActive:     false,
+        companyName:     inseeResult.companyName,
+        companyAddress:  inseeResult.companyAddress,
+        creationDate:    inseeResult.creationDate,
+        legalForm:       inseeResult.legalForm,
       },
     },
   };
@@ -594,6 +616,7 @@ function buildInseeActiveResult(
         companyName:    inseeResult.companyName,
         companyAddress: inseeResult.companyAddress,
         creationDate:   inseeResult.creationDate,
+        legalForm:      inseeResult.legalForm,
         nameMatch:      nameMatch ?? null,
       },
     },
@@ -970,6 +993,9 @@ const GET_HANDLERS: Readonly<Record<GetAction, GetHandler>> = {
   },
 
   'verify-siret': (p) => handleVerifySiret(p),
+
+  'siret-alerts': async (p) =>
+    ok(await getSiretMisuseAlerts(Number.parseInt(p.get('limit') ?? '50', 10))),
 };
 
 // ─── Table des handlers POST ──────────────────────────────────────────────────

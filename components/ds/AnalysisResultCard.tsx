@@ -28,8 +28,9 @@ import { RiskGauge } from '@/components/ds/RiskGauge';
 import { VerdictBanner } from '@/components/ds/VerdictBanner';
 import { SignalTimeline, type Signal } from '@/components/ds/SignalTimeline';
 import { ActionPlan, type ActionStep } from '@/components/ds/ActionPlan';
-import { Badge, Card, CardBody, CardHeader } from '@/components/ds/primitives';
+import { Alert, Badge, Card, CardBody, CardHeader } from '@/components/ds/primitives';
 import type { AnalysisContextFields } from '@/lib/analyzer/types';
+import type { NameMatchResult } from '@/lib/analyzer/siret';
 
 // ─── Types (alignés sur ce que renvoie /api/analyze) ────────────────────────
 
@@ -51,7 +52,7 @@ export interface AnalysisResultLike {
   recommendation: string;
   actions: readonly string[];
   scamTypes: readonly string[];
-  regex: { triggers?: readonly RegexTrigger[] };
+  regex: { triggers?: readonly RegexTrigger[]; details?: Record<string, unknown> };
   ai?: AIInsight | null;
   contextFields?: AnalysisContextFields;
   inputType: 'url' | 'email' | 'phone' | 'message' | 'siret' | 'image' | 'text';
@@ -178,6 +179,181 @@ function actionsToSteps(
   return steps;
 }
 
+// ─── Verdict SIRET/SIREN ──────────────────────────────────────────────────
+//
+// Réduit les vérifications (Luhn, registre SIRENE, correspondance du nom)
+// à une seule réponse directe : bon et appartient bien à l'entreprise citée,
+// ou signe de vol/usurpation. C'est la question que pose l'utilisateur —
+// le score générique de VerdictBanner ne la répond pas explicitement.
+
+type SiretVerdictTone = 'success' | 'warning' | 'danger';
+
+interface SiretVerdict {
+  readonly tone: SiretVerdictTone;
+  readonly title: string;
+  readonly detail: string;
+}
+
+function isNameMatchResult(value: unknown): value is NameMatchResult {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as { level?: unknown }).level === 'string'
+  );
+}
+
+function computeSiretVerdict(details: Record<string, unknown> | undefined): SiretVerdict | null {
+  const luhnValid = typeof details?.luhnValid === 'boolean' ? details.luhnValid : null;
+  if (luhnValid === null) return null;
+
+  if (!luhnValid) {
+    return {
+      tone: 'danger',
+      title: 'Numéro invalide',
+      detail:
+        "Ce numéro ne passe pas la vérification mathématique (Luhn) — c'est très probablement un faux numéro inventé de toutes pièces.",
+    };
+  }
+
+  const inseeChecked = details?.inseeChecked === true;
+  if (!inseeChecked) {
+    return {
+      tone: 'warning',
+      title: 'Vérification officielle impossible pour le moment',
+      detail:
+        "Le format est mathématiquement valide, mais la vérification auprès du registre SIRENE a échoué. Vérifiez manuellement sur annuaire-entreprises.data.gouv.fr avant de faire confiance à ce numéro.",
+    };
+  }
+
+  const inseeExists = details?.inseeExists === true;
+  if (!inseeExists) {
+    return {
+      tone: 'danger',
+      title: "Ce numéro n'existe pas",
+      detail:
+        "Introuvable dans le registre officiel SIRENE. C'est très probablement un faux numéro ou une usurpation d'identité — ne payez rien.",
+    };
+  }
+
+  const companyName = typeof details?.companyName === 'string' ? details.companyName : undefined;
+  const nameMatch = isNameMatchResult(details?.nameMatch) ? details.nameMatch : null;
+
+  if (nameMatch?.level === 'mismatch') {
+    return {
+      tone: 'danger',
+      title: `Ce n'est pas ${nameMatch.claimedName}`,
+      detail: `Ce numéro appartient réellement à "${nameMatch.officialName}", pas à "${nameMatch.claimedName}". Usurpation d'identité probable — ne payez rien et vérifiez votre interlocuteur.`,
+    };
+  }
+
+  const inseeActive = details?.inseeActive === true;
+  if (!inseeActive) {
+    return {
+      tone: 'warning',
+      title: 'Entreprise fermée ou radiée',
+      detail: `Ce numéro existe${companyName !== undefined ? ` (${companyName})` : ''}, mais l'entreprise est inactive. Un escroc pourrait s'en servir pour paraître légitime.`,
+    };
+  }
+
+  if (nameMatch?.level === 'partial') {
+    return {
+      tone: 'warning',
+      title: 'Correspondance partielle avec le nom fourni',
+      detail: nameMatch.message,
+    };
+  }
+
+  return {
+    tone: 'success',
+    title:
+      companyName !== undefined
+        ? `SIRET/SIREN valide — appartient bien à ${companyName}`
+        : 'SIRET/SIREN valide',
+    detail:
+      nameMatch?.level === 'exact' || nameMatch?.level === 'close'
+        ? nameMatch.message
+        : 'Ce numéro correspond à une entreprise active et bien enregistrée dans le registre officiel SIRENE.',
+  };
+}
+
+function SiretVerdictAlert({
+  details,
+}: Readonly<{ details: Record<string, unknown> | undefined }>): React.JSX.Element | null {
+  const verdict = computeSiretVerdict(details);
+  if (verdict === null) return null;
+  return (
+    <Alert tone={verdict.tone} title={verdict.title}>
+      {verdict.detail}
+    </Alert>
+  );
+}
+
+interface CompanyInfo {
+  readonly siren: string | undefined;
+  readonly name: string;
+  readonly address: string | undefined;
+  readonly legalForm: string | undefined;
+  readonly creationDate: string | undefined;
+}
+
+function extractCompanyInfo(details: Record<string, unknown> | undefined): CompanyInfo | null {
+  const name = typeof details?.companyName === 'string' ? details.companyName : undefined;
+  if (name === undefined) return null;
+  const siretExtracted =
+    typeof details?.siretExtracted === 'string' ? details.siretExtracted : undefined;
+  return {
+    siren: siretExtracted?.slice(0, 9),
+    name,
+    address: typeof details?.companyAddress === 'string' ? details.companyAddress : undefined,
+    legalForm: typeof details?.legalForm === 'string' ? details.legalForm : undefined,
+    creationDate: typeof details?.creationDate === 'string' ? details.creationDate : undefined,
+  };
+}
+
+// Coordonnées publiques (registre SIRENE) de l'entreprise réellement titulaire
+// du numéro — utile pour contacter et prévenir une entreprise dont l'identité
+// circule dans une arnaque, ou pour vérifier soi-même son interlocuteur.
+function SiretCompanyInfoPanel({
+  details,
+}: Readonly<{ details: Record<string, unknown> | undefined }>): React.JSX.Element | null {
+  const info = extractCompanyInfo(details);
+  if (info === null) return null;
+
+  const fields: Array<{ label: string; value: string }> = [];
+  if (info.siren !== undefined) fields.push({ label: 'SIREN', value: info.siren });
+  if (info.legalForm !== undefined) fields.push({ label: 'Forme juridique', value: info.legalForm });
+  if (info.address !== undefined) fields.push({ label: 'Siège social', value: info.address });
+  if (info.creationDate !== undefined) {
+    fields.push({
+      label: 'Création',
+      value: new Date(info.creationDate).toLocaleDateString('fr-FR', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      }),
+    });
+  }
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <p className="mb-3 text-sm font-semibold text-slate-700">
+        Entreprise dans le registre SIRENE
+      </p>
+      <p className="mb-2 text-base font-bold text-slate-900">{info.name}</p>
+      {fields.length > 0 ? (
+        <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+          {fields.map((f) => (
+            <div key={f.label} className="flex gap-2">
+              <dt className="w-28 shrink-0 text-slate-500">{f.label}</dt>
+              <dd className="text-slate-800">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+    </div>
+  );
+}
+
 // ─── Composant ──────────────────────────────────────────────────────────────
 
 export interface AnalysisResultCardProps {
@@ -230,6 +406,14 @@ export function AnalysisResultCard({
           imperative={imperativeForRisk(result.risk)}
           subline={sublineForResult(result)}
         />
+
+        {/* Réponse directe : bon, appartient bien à l'entreprise citée, ou vol */}
+        {result.inputType === 'siret' ? (
+          <>
+            <SiretVerdictAlert details={result.regex.details} />
+            <SiretCompanyInfoPanel details={result.regex.details} />
+          </>
+        ) : null}
 
         {/* Grille métriques : jauge + métadonnées */}
         <div className="grid gap-6 lg:grid-cols-3">

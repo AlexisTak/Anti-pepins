@@ -243,6 +243,88 @@ export async function addToHistory(
   return entry;
 }
 
+// ─── Alertes d'usurpation SIRET/SIREN ──────────────────────────────────────────
+
+export interface SiretMisuseAlertInput {
+  readonly analysisId: string;
+  readonly siren: string;
+  readonly siret?: string;
+  readonly companyName: string;
+  readonly companyAddress?: string;
+  readonly legalForm?: string;
+  readonly creationDate?: string;
+  readonly claimedName: string;
+  readonly similarity: number;
+}
+
+export interface SiretMisuseAlert extends SiretMisuseAlertInput {
+  readonly id: string;
+  readonly contacted: boolean;
+  readonly notes: string | null;
+  readonly createdAt: string;
+}
+
+/**
+ * Une entreprise réelle et active du registre SIRENE vient d'être citée sous
+ * un faux nom — son numéro circule dans une arnaque à son insu. On garde ses
+ * coordonnées publiques (registre SIRENE, pas de donnée personnelle) pour
+ * pouvoir la contacter et la prévenir.
+ */
+export async function recordSiretMisuseAlert(input: SiretMisuseAlertInput): Promise<void> {
+  try {
+    const supabase = createServerSupabaseClient();
+    const { error } = await supabase.from('siret_misuse_alerts').insert({
+      analysis_id:     input.analysisId,
+      siren:           input.siren,
+      siret:           input.siret ?? null,
+      company_name:    input.companyName,
+      company_address: input.companyAddress ?? null,
+      legal_form:      input.legalForm ?? null,
+      creation_date:   input.creationDate ?? null,
+      claimed_name:    input.claimedName,
+      similarity:      input.similarity,
+    });
+    if (error) console.error('[database] Erreur persistance alerte usurpation SIRET:', error);
+  } catch (err) {
+    console.error('[database] Erreur persistance alerte usurpation SIRET:', err);
+  }
+}
+
+export async function getSiretMisuseAlerts(limit = 50): Promise<SiretMisuseAlert[]> {
+  try {
+    const supabase = createServerSupabaseClient();
+    const { data, error } = await supabase
+      .from('siret_misuse_alerts')
+      .select('id,analysis_id,siren,siret,company_name,company_address,legal_form,creation_date,claimed_name,similarity,contacted,notes,created_at')
+      .order('created_at', { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      console.error('[database] Erreur lecture alertes usurpation SIRET:', error);
+      return [];
+    }
+
+    return (data ?? []).map((row) => ({
+      id:              row.id,
+      analysisId:      row.analysis_id,
+      siren:           row.siren,
+      siret:           row.siret ?? undefined,
+      companyName:     row.company_name,
+      companyAddress:  row.company_address ?? undefined,
+      legalForm:       row.legal_form ?? undefined,
+      creationDate:    row.creation_date ?? undefined,
+      claimedName:     row.claimed_name,
+      similarity:      row.similarity,
+      contacted:       row.contacted,
+      notes:           row.notes,
+      createdAt:       row.created_at,
+    }));
+  } catch (err) {
+    console.error('[database] Erreur lecture alertes usurpation SIRET:', err);
+    return [];
+  }
+}
+
 export async function getHistory(limit = 50): Promise<AnalysisHistory[]> {
   try {
     const supabase = createServerSupabaseClient();

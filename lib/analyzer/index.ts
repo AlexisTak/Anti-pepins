@@ -506,8 +506,10 @@ export {
   resetDatabase,
   loadListsFromSupabase,
   resetLoadFlag,
+  recordSiretMisuseAlert,
+  getSiretMisuseAlerts,
 } from "./database";
-export type { ReportedScam } from "./database";
+export type { ReportedScam, SiretMisuseAlert, SiretMisuseAlertInput } from "./database";
 
 export { extractEntities } from "./extract";
 export type { ExtractedEntities } from "./extract";
