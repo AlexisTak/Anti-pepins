@@ -10,6 +10,7 @@
     "backgroundColor": "#0f1115",
     "plugins": [
       "expo-dev-client",
+      "./modules/call-screening/plugin",
       [
         "expo-share-intent",
         {

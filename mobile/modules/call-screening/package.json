@@ -1,0 +1,14 @@
+{
+  "name": "call-screening",
+  "version": "1.0.0",
+  "main": "plugin/index.ts",
+  "scripts": {
+    "build": "tsc --build"
+  },
+  "dependencies": {
+    "expo": "~57.0.0"
+  },
+  "devDependencies": {
+    "typescript": "~5.3.0"
+  }
+}
