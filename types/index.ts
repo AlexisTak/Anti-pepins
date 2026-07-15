@@ -393,28 +393,6 @@ export interface ValidationResult<T = Record<string, unknown>> {
   readonly data?: T;
 }
 
-export interface Homepage {
-  readonly _id?: string;
-  readonly _type?: string;
-  readonly title?: string;
-  readonly layout?: "hero" | "default";
-  readonly heroTitle?: string;
-  readonly heroSubtitle?: string;
-  readonly heroImage?: { readonly asset?: SanityImageAsset };
-  readonly features?: ReadonlyArray<{
-    readonly icon?: string;
-    readonly title?: string;
-    readonly description?: string;
-  }>;
-  readonly content?: ReadonlyArray<Record<string, unknown>> | string;
-  readonly ctaSection?: {
-    readonly title?: string;
-    readonly description?: string;
-    readonly buttonText?: string;
-    readonly buttonLink?: string;
-  };
-}
-
 export type ValidationRule = {
   readonly type: string;
   readonly required?: boolean;
