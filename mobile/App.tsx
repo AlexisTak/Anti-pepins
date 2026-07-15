@@ -17,14 +17,16 @@ import { SettingsScreen } from './src/screens/SettingsScreen';
 import { UpdateRequiredScreen } from './src/screens/UpdateRequiredScreen';
 import { useRemoteConfig } from './src/hooks/useRemoteConfig';
 import { colors, spacing } from './src/theme';
+import { CallProtectionScreen } from './src/screens/CallProtectionScreen';
 
-type Tab = 'analyze' | 'scan' | 'history' | 'settings';
+type Tab = 'analyze' | 'scan' | 'history' | 'call-protection' | 'settings';
 
 const TABS: Array<{ id: Tab; label: string; icon: string }> = [
-  { id: 'analyze',  label: 'Analyser',   icon: '🔍' },
-  { id: 'scan',     label: 'Scanner',    icon: '📷' },
-  { id: 'history',  label: 'Historique', icon: '🕘' },
-  { id: 'settings', label: 'Réglages',   icon: '⚙️' },
+  { id: 'analyze',        label: 'Analyser',   icon: '🔍' },
+  { id: 'scan',           label: 'Scanner',    icon: '📷' },
+  { id: 'history',        label: 'Historique', icon: '🕘' },
+  { id: 'call-protection', label: 'Protection', icon: '🛡️' },
+  { id: 'settings',       label: 'Réglages',   icon: '⚙️' },
 ];
 
 export default function App() {
@@ -77,6 +79,7 @@ export default function App() {
         )}
         {activeTab === 'scan' && <QrScanScreen />}
         {activeTab === 'history' && <HistoryScreen refreshKey={historyVisits} />}
+        {activeTab === 'call-protection' && <CallProtectionScreen />}
         {activeTab === 'settings' && <SettingsScreen />}
       </View>
 
