@@ -41,6 +41,12 @@ const contentSecurityPolicy = buildContentSecurityPolicy();
 
 const nextConfig: NextConfig = {
   //output: 'export',
+  turbopack: {
+    resolveAlias: {
+      "@anti-pepins/shared": "./packages/shared/src/index.ts",
+    },
+  },
+  // Kept for `next build --webpack` fallback; Turbopack uses `turbopack.resolveAlias`.
   webpack(config) {
     config.resolve.alias["@anti-pepins/shared"] = path.join(
       __dirname,
