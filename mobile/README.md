@@ -80,8 +80,37 @@ Phase 2.
 | POST | `/api/mobile/v1/analyze` | Analyse d'un contenu |
 | POST | `/api/mobile/v1/report` | Signalement d'une analyse |
 | POST | `/api/mobile/v1/push-token` | Enregistrer/supprimer token push (opt-in) |
-| GET | `/api/mobile/v1/blacklist/phones` | Sync blacklist téléphones (E.164 trié + ETag) — préparé pour la Phase 2 (blocage d'appels) |
+| GET | `/api/mobile/v1/blacklist/phones` | Sync blacklist téléphones (E.164 trié + ETag) — utilisé par la Protection appels |
 | GET | `/api/mobile/v1/config` | Version minimale + feature flags |
+
+## Protection appels (Android)
+
+**Description :** Fonctionnalité de blocage natif des appels téléphoniques indésirables via l'API `CallScreeningService` d'Android. L'app rejette silencieusement les appels avant la sonnerie selon deux règles :
+
+1. **Démarchage commercial (ARCEP)** : préfixes réservés aux professionnels en France :
+   `0162`, `0163`, `0270`, `0271`, `0377`, `0378`, `0424`, `0425`, `0568`, `0569`, `0948`, `0949`
+2. **Numéros signalés** : numéros confirmés comme arnaques par la communauté Anti-Pépins (sync background toutes les 24h)
+
+**Comment activer :**
+
+1. Ouvrir l'onglet **Protection** dans l'app
+2. Activer le toggle "Activer le blocage"
+3. Accepter la permission système **"Gestion des appels"** (nécessaire pour obtenir le rôle `ROLE_CALL_SCREENING`)
+4. Configurer les règles individuelles (ARCEP / Numéros signalés)
+
+**Limites :**
+
+- **Android uniquement** — iOS ne permet pas le blocage natif d'appels tiers
+- **Appels téléphoniques uniquement** — ne bloque pas les appels VoIP in-app (WhatsApp, Messenger, Telegram, etc.)
+- **Un seul app par appareil** — si une autre app utilise `CallScreeningService`, la permission sera refusée
+- **Tests manuels requis** — aucun simulateur n'émule l'API `CallScreeningService` ; tester sur device Android physique avec `eas build --profile development --platform android`
+
+**Fichiers associés :**
+
+- `mobile/src/hooks/useCallScreening.ts` — hook React pour l'état et les actions
+- `mobile/src/screens/CallProtectionScreen.tsx` — écran UI de gestion
+- `mobile/src/tasks/call-blacklist-sync.ts` — tâche background (sync blacklist toutes les 24h)
+- `mobile/modules/call-screening/` — module natif Expo (Kotlin + plugin)
 
 ## Structure
 
