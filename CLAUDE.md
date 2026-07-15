@@ -12,6 +12,25 @@ npm test           # Jest
 npm run types:supabase  # regenerate types/supabase.ts from Supabase schema
 ```
 
+## Git Workflow
+
+**Une branche par fonctionnalité** — Chaque nouvelle feature doit être développée dans sa propre branche :
+
+```bash
+git checkout main
+git checkout -b feat/<nom-de-la-feature>
+# ... développement, commits atomiques ...
+git push -u origin feat/<nom-de-la-feature>
+```
+
+Conventions de nommage :
+- `feat/<description>` — nouvelle fonctionnalité
+- `fix/<description>` — correction de bug
+- `docs/<description>` — documentation
+- `refactor/<description>` — refactorisation sans changement fonctionnel
+
+Toujours créer la branche depuis `main` (ou la branche de développement désignée).
+
 Mobile (Expo SDK 57):
 
 ```bash
