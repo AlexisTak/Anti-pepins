@@ -262,6 +262,11 @@ export interface SiretMisuseAlert extends SiretMisuseAlertInput {
   readonly contacted: boolean;
   readonly notes: string | null;
   readonly createdAt: string;
+  readonly foundPhone: string | null;
+  readonly foundEmail: string | null;
+  readonly contactSearchNote: string | null;
+  readonly contactSources: readonly string[] | null;
+  readonly contactSearchedAt: string | null;
 }
 
 /**
@@ -295,7 +300,7 @@ export async function getSiretMisuseAlerts(limit = 50): Promise<SiretMisuseAlert
     const supabase = createServerSupabaseClient();
     const { data, error } = await supabase
       .from('siret_misuse_alerts')
-      .select('id,analysis_id,siren,siret,company_name,company_address,legal_form,creation_date,claimed_name,similarity,contacted,notes,created_at')
+      .select('id,analysis_id,siren,siret,company_name,company_address,legal_form,creation_date,claimed_name,similarity,contacted,notes,created_at,found_phone,found_email,contact_search_note,contact_sources,contact_searched_at')
       .order('created_at', { ascending: false })
       .limit(limit);
 
@@ -305,23 +310,84 @@ export async function getSiretMisuseAlerts(limit = 50): Promise<SiretMisuseAlert
     }
 
     return (data ?? []).map((row) => ({
-      id:              row.id,
-      analysisId:      row.analysis_id,
-      siren:           row.siren,
-      siret:           row.siret ?? undefined,
-      companyName:     row.company_name,
-      companyAddress:  row.company_address ?? undefined,
-      legalForm:       row.legal_form ?? undefined,
-      creationDate:    row.creation_date ?? undefined,
-      claimedName:     row.claimed_name,
-      similarity:      row.similarity,
-      contacted:       row.contacted,
-      notes:           row.notes,
-      createdAt:       row.created_at,
+      id:                row.id,
+      analysisId:        row.analysis_id,
+      siren:             row.siren,
+      siret:             row.siret ?? undefined,
+      companyName:       row.company_name,
+      companyAddress:    row.company_address ?? undefined,
+      legalForm:         row.legal_form ?? undefined,
+      creationDate:      row.creation_date ?? undefined,
+      claimedName:       row.claimed_name,
+      similarity:        row.similarity,
+      contacted:         row.contacted,
+      notes:             row.notes,
+      createdAt:         row.created_at,
+      foundPhone:        row.found_phone,
+      foundEmail:        row.found_email,
+      contactSearchNote: row.contact_search_note,
+      contactSources:    row.contact_sources,
+      contactSearchedAt: row.contact_searched_at,
     }));
   } catch (err) {
     console.error('[database] Erreur lecture alertes usurpation SIRET:', err);
     return [];
+  }
+}
+
+export interface ContactSearchUpdate {
+  readonly phone: string | null;
+  readonly email: string | null;
+  readonly note: string;
+  readonly sources: readonly string[];
+}
+
+export async function saveSiretAlertContactSearch(
+  id: string,
+  result: ContactSearchUpdate,
+): Promise<boolean> {
+  try {
+    const supabase = createServerSupabaseClient();
+    const { error } = await supabase
+      .from('siret_misuse_alerts')
+      .update({
+        found_phone:         result.phone,
+        found_email:         result.email,
+        contact_search_note: result.note,
+        contact_sources:     [...result.sources],
+        contact_searched_at: new Date().toISOString(),
+      })
+      .eq('id', id);
+
+    if (error) {
+      console.error('[database] Erreur sauvegarde recherche contact SIRET:', error);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error('[database] Erreur sauvegarde recherche contact SIRET:', err);
+    return false;
+  }
+}
+
+export async function updateSiretAlertStatus(
+  id: string,
+  fields: { readonly contacted?: boolean; readonly notes?: string },
+): Promise<boolean> {
+  try {
+    const supabase = createServerSupabaseClient();
+    const { error } = await supabase
+      .from('siret_misuse_alerts')
+      .update({ contacted: fields.contacted, notes: fields.notes })
+      .eq('id', id);
+    if (error) {
+      console.error('[database] Erreur mise à jour alerte SIRET:', error);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error('[database] Erreur mise à jour alerte SIRET:', err);
+    return false;
   }
 }
 

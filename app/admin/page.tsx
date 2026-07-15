@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createBrowserClient } from '@supabase/ssr';
-import { BarChart3, LogOut, Target } from 'lucide-react';
+import { BarChart3, Building2, LogOut, Target } from 'lucide-react';
 import { endAdminSessionFromClient } from '@/hooks/useAdminSessionHeartbeat';
 import type { Database } from '@/types/supabase';
 
@@ -776,6 +776,13 @@ export default function AdminPage() {
           >
             <Target className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
             Quiz
+          </Link>
+          <Link
+            href="/admin/siret"
+            className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+          >
+            <Building2 className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+            Analyse SIRET
           </Link>
           <button
             type="button"
