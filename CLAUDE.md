@@ -12,6 +12,25 @@ npm test           # Jest
 npm run types:supabase  # regenerate types/supabase.ts from Supabase schema
 ```
 
+## Git Workflow
+
+**Une branche par fonctionnalité** — Chaque nouvelle feature doit être développée dans sa propre branche :
+
+```bash
+git checkout main
+git checkout -b feat/<nom-de-la-feature>
+# ... développement, commits atomiques ...
+git push -u origin feat/<nom-de-la-feature>
+```
+
+Conventions de nommage :
+- `feat/<description>` — nouvelle fonctionnalité
+- `fix/<description>` — correction de bug
+- `docs/<description>` — documentation
+- `refactor/<description>` — refactorisation sans changement fonctionnel
+
+Toujours créer la branche depuis `main` (ou la branche de développement désignée).
+
 Mobile (Expo SDK 57):
 
 ```bash
@@ -36,8 +55,6 @@ UPSTASH_REDIS_REST_TOKEN
 MISTRAL_API_KEY          # optional — enables AI analysis in lib/analyzer/ai.ts
 MOBILE_APP_KEY           # optional — shared key required from the mobile app (x-app-key header); check skipped if unset
 ```
-
-Sanity CMS variables are also needed for the blog (`/blog`). Without Upstash vars, rate limiting falls back to "allow all" in dev only (see `lib/ratelimit/index.ts`).
 
 ## Architecture overview
 
@@ -72,7 +89,6 @@ The site is an anti-scam platform. Key user flows:
 - `/report` — submit a scam report (saved to Supabase `reports` table)
 - `/temoignage` — submit a testimonial (saved to `temoignages`, requires moderation)
 - `/contact` — contact form (saved to `contacts`)
-- `/blog` — articles from Sanity CMS
 - Help widget (`components/help-widget.tsx`) — floating button on all pages that directs victims to specialist associations. The platform does **not** handle individual cases.
 
 ### Mobile API (`/api/mobile/v1/`) and app (`mobile/`)

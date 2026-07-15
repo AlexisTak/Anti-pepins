@@ -393,11 +393,6 @@ export interface ValidationResult<T = Record<string, unknown>> {
   readonly data?: T;
 }
 
-export interface SanityImageAsset {
-  readonly url: string;
-  readonly metadata?: Record<string, unknown>;
-}
-
 export interface Homepage {
   readonly _id?: string;
   readonly _type?: string;

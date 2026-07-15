@@ -70,7 +70,6 @@ C'est la fonctionnalité la plus contrainte techniquement :
 ### 3.5 Alertes et prévention
 
 - Notifications push (Expo Push / FCM + APNs) : vagues d'arnaques en cours, alertes régionales.
-- Fil d'actualité : articles du blog Sanity existant (lecture seule via l'API Sanity).
 - Quiz de prévention : réutilise `GET /api/quiz` et `/api/quiz/categories`.
 - Widget "Numéro vert / associations" : reprend la logique de `components/help-widget.tsx`.
 
@@ -121,7 +120,7 @@ Aucun changement du moteur d'analyse lui-même : `lib/analyzer/` reste la source
 │ lib/analyzer/ (inchangé)    │
 └──────────┬──────────────────┘
            │
-   Supabase · Upstash · Mistral · Sanity
+   Supabase · Upstash · Mistral
 ```
 
 ---
