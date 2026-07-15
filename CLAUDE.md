@@ -37,8 +37,6 @@ MISTRAL_API_KEY          # optional — enables AI analysis in lib/analyzer/ai.t
 MOBILE_APP_KEY           # optional — shared key required from the mobile app (x-app-key header); check skipped if unset
 ```
 
-Sanity CMS variables are also needed for the blog (`/blog`). Without Upstash vars, rate limiting falls back to "allow all" in dev only (see `lib/ratelimit/index.ts`).
-
 ## Architecture overview
 
 **Stack:** Next.js 16 App Router · React 19 · TypeScript · Supabase · Tailwind 4 · Upstash Redis
@@ -72,7 +70,6 @@ The site is an anti-scam platform. Key user flows:
 - `/report` — submit a scam report (saved to Supabase `reports` table)
 - `/temoignage` — submit a testimonial (saved to `temoignages`, requires moderation)
 - `/contact` — contact form (saved to `contacts`)
-- `/blog` — articles from Sanity CMS
 - Help widget (`components/help-widget.tsx`) — floating button on all pages that directs victims to specialist associations. The platform does **not** handle individual cases.
 
 ### Mobile API (`/api/mobile/v1/`) and app (`mobile/`)

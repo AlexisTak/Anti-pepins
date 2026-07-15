@@ -5,7 +5,6 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-4.x-06B6D4)](https://tailwindcss.com/)
 [![Supabase](https://img.shields.io/badge/Supabase-Backend-3ECF8E)](https://supabase.com/)
-[![Sanity](https://img.shields.io/badge/Sanity-CMS-F03E2F)](https://www.sanity.io/)
 [![Expo](https://img.shields.io/badge/Expo-SDK_57-000.svg)](https://expo.dev/)
 [![License](https://img.shields.io/badge/License-AGPL%20v3-blue)](LICENSE)
 
@@ -25,7 +24,6 @@ Une application mobile companion (iOS/Android) est disponible pour tester en amo
 | `/report` | Signalement d'une escroquerie (sauvegardé en base) |
 | `/temoignage` | Dépôt d'un témoignage (modéré avant publication) |
 | `/contact` | Formulaire de contact |
-| `/blog` | Articles éducatifs via Sanity CMS |
 | `/quiz` | Quiz éducatif sur les arnaques |
 | `/beginners` | Guide pour les débutants |
 | Help widget | Widget flottant sur toutes les pages, redirige vers des associations spécialisées |
@@ -53,7 +51,6 @@ Une application mobile companion (iOS/Android) est disponible pour tester en amo
 | **Web** | Next.js 16 App Router, React 19, TypeScript 5 |
 | **Style** | Tailwind CSS 4 |
 | **Base de données** | Supabase (PostgreSQL + Realtime) |
-| **CMS** | Sanity.io (blog `/blog`) |
 | **Rate limiting** | Upstash Redis (sliding window) |
 | **Analyse IA** | Mistral AI (optionnel, fallback heuristique) |
 | **Mobile** | Expo SDK 57, React Native 0.86 |
@@ -72,7 +69,6 @@ Une application mobile companion (iOS/Android) est disponible pour tester en amo
 - Compte [Supabase](https://supabase.com) (obligatoire)
 - Compte [Upstash](https://upstash.com) (optionnel — rate limiting)
 - Clé [Mistral AI](https://console.mistral.ai) (optionnel — analyse IA)
-- Compte [Sanity](https://www.sanity.io) (optionnel — blog)
 - **Mobile (optionnel)** : EAS CLI, compte Expo, Android Studio / Xcode
 
 ### Démarrage rapide (Web)
@@ -115,8 +111,6 @@ npm run ios                   # iOS (macOS requis)
 | `UPSTASH_REDIS_REST_URL` | Non | Rate limiting distribué (désactivé si absent) |
 | `UPSTASH_REDIS_REST_TOKEN` | Non | Rate limiting distribué |
 | `MISTRAL_API_KEY` | Non | Analyse IA (fallback heuristique si absent) |
-| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Non | Blog (section `/blog` désactivée si absent) |
-| `NEXT_PUBLIC_SANITY_DATASET` | Non | Dataset Sanity — généralement `production` |
 
 ### Mobile
 
