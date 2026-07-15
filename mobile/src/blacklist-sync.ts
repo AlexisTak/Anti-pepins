@@ -72,5 +72,7 @@ export async function syncCallBlacklist(): Promise<{ synced: boolean; count: num
  */
 export async function getLastSyncTime(): Promise<number | null> {
   const value = await AsyncStorage.getItem(LAST_SYNC_KEY);
-  return value ? parseInt(value, 10) : null;
+  if (!value) return null;
+  const parsed = parseInt(value, 10);
+  return isNaN(parsed) ? null : parsed;
 }

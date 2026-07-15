@@ -26,8 +26,8 @@ class CallScreeningPreferences(context: Context) {
     fun getWhitelist(): Set<String> {
         val json = prefs.getString("whitelist", "[]") ?: "[]"
         return try {
-            JSONArray(json).length().let { count ->
-                (0 until count).map { JSONArray(json).getString(it) }.toSet()
+            JSONArray(json).let { arr ->
+                (0 until arr.length()).map { i -> arr.getString(i) }.toSet()
             }
         } catch (e: JSONException) {
             emptySet()
@@ -42,8 +42,8 @@ class CallScreeningPreferences(context: Context) {
     fun getBlacklist(): Set<String> {
         val json = prefs.getString("blacklist", "[]") ?: "[]"
         return try {
-            JSONArray(json).length().let { count ->
-                (0 until count).map { JSONArray(json).getString(it) }.toSet()
+            JSONArray(json).let { arr ->
+                (0 until arr.length()).map { i -> arr.getString(i) }.toSet()
             }
         } catch (e: JSONException) {
             emptySet()

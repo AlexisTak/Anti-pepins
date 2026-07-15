@@ -1,5 +1,7 @@
 package com.biscuitsia.antipepins.callscreening
 
+import android.app.Activity
+import android.content.Intent
 import android.os.Build
 import android.telecom.TelecomManager
 import androidx.annotation.RequiresApi
@@ -11,6 +13,8 @@ import expo.modules.kotlin.promise.Promise
 class CallScreeningModule : Module() {
 
     private val prefs by lazy { CallScreeningPreferences(appContext.reactContext!!) }
+    private var screeningRolePromise: Promise? = null
+    private val REQUEST_CODE_SCREENING_ROLE = 1001
 
     override fun definition() = ModuleDefinition {
         Name("CallScreening")
@@ -30,9 +34,9 @@ class CallScreeningModule : Module() {
 
             if (roleManager.isRoleAvailable(TelecomManager.ROLE_CALL_SCREENING)) {
                 val intent = roleManager.createRequestRoleIntent(TelecomManager.ROLE_CALL_SCREENING)
-                appContext.currentActivity?.startActivityForResult(intent, 1001)
-                // Le résultat est géré dans onActivityResult — on résout plus tard
-                promise.resolve("PENDING")
+                screeningRolePromise = promise
+                appContext.currentActivity?.startActivityForResult(intent, REQUEST_CODE_SCREENING_ROLE)
+                // La promesse sera résolue dans onActivityResult
             } else {
                 promise.reject("ROLE_NOT_AVAILABLE", "Call screening role not available on this device")
             }
@@ -61,9 +65,18 @@ class CallScreeningModule : Module() {
 
         // Set settings
         Function("setSettings") { settings: Map<String, Any>, promise: Promise ->
-            if (settings.containsKey("enabled")) prefs.enabled = settings["enabled"] as Boolean
-            if (settings.containsKey("blockArcep")) prefs.blockArcep = settings["blockArcep"] as Boolean
-            if (settings.containsKey("blockBlacklist")) prefs.blockBlacklist = settings["blockBlacklist"] as Boolean
+            if (settings.containsKey("enabled")) {
+                val value = settings["enabled"]
+                if (value is Boolean) prefs.enabled = value
+            }
+            if (settings.containsKey("blockArcep")) {
+                val value = settings["blockArcep"]
+                if (value is Boolean) prefs.blockArcep = value
+            }
+            if (settings.containsKey("blockBlacklist")) {
+                val value = settings["blockBlacklist"]
+                if (value is Boolean) prefs.blockBlacklist = value
+            }
             promise.resolve(true)
         }
 
@@ -110,6 +123,26 @@ class CallScreeningModule : Module() {
         Function("setBlacklist") { numbers: List<String>, promise: Promise ->
             prefs.setBlacklist(numbers.toSet())
             promise.resolve(true)
+        }
+
+        // Handle activity result for requestScreeningRole
+        OnActivityResult { requestCode, resultCode, data ->
+            if (requestCode == REQUEST_CODE_SCREENING_ROLE) {
+                when (resultCode) {
+                    Activity.RESULT_OK -> {
+                        screeningRolePromise?.resolve(true)
+                        screeningRolePromise = null
+                    }
+                    Activity.RESULT_CANCELED -> {
+                        screeningRolePromise?.reject("USER_CANCELLED", "User declined the call screening role")
+                        screeningRolePromise = null
+                    }
+                    else -> {
+                        screeningRolePromise?.reject("UNKNOWN_RESULT", "Unknown result code: $resultCode")
+                        screeningRolePromise = null
+                    }
+                }
+            }
         }
     }
 }

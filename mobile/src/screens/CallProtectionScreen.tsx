@@ -42,6 +42,7 @@ export function CallProtectionScreen() {
   }, []);
 
   const handleRequestRole = async () => {
+    setBusy(true);
     try {
       await requestRole();
     } catch (err) {
@@ -49,21 +50,37 @@ export function CallProtectionScreen() {
         'Rôle non disponible',
         "Votre appareil ne supporte pas le blocage d'appels ou une autre app utilise déjà cette fonctionnalité."
       );
+    } finally {
+      setBusy(false);
     }
   };
 
   const handleToggleMain = async (enabled: boolean) => {
-    if (!hasRole && enabled) {
-      await handleRequestRole();
-      return;
+    setBusy(true);
+    try {
+      if (!hasRole && enabled) {
+        await handleRequestRole();
+        return;
+      }
+      await updateSettings({ enabled });
+    } catch (err) {
+      Alert.alert('Erreur', "Impossible de modifier le paramètre");
+    } finally {
+      setBusy(false);
     }
-    await updateSettings({ enabled });
   };
 
   const handleUnblock = async (number: string) => {
-    await addToWhitelist(number);
-    setBlockedCalls((prev) => prev.filter((c) => c.number !== number));
-    setWhitelist((prev) => [...prev, number]);
+    setBusy(true);
+    try {
+      await addToWhitelist(number);
+      setBlockedCalls((prev) => prev.filter((c) => c.number !== number));
+      setWhitelist((prev) => [...prev, number]);
+    } catch (err) {
+      Alert.alert('Erreur', "Impossible de débloquer le numéro");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const handleClearLog = () => {
@@ -76,8 +93,15 @@ export function CallProtectionScreen() {
           text: 'Effacer',
           style: 'destructive',
           onPress: async () => {
-            await clearBlockedCalls();
-            setBlockedCalls([]);
+            setBusy(true);
+            try {
+              await clearBlockedCalls();
+              setBlockedCalls([]);
+            } catch (err) {
+              Alert.alert('Erreur', "Impossible d'effacer le journal");
+            } finally {
+              setBusy(false);
+            }
           },
         },
       ]
@@ -85,8 +109,15 @@ export function CallProtectionScreen() {
   };
 
   const handleReblock = async (number: string) => {
-    await removeFromWhitelist(number);
-    setWhitelist((prev) => prev.filter((n) => n !== number));
+    setBusy(true);
+    try {
+      await removeFromWhitelist(number);
+      setWhitelist((prev) => prev.filter((n) => n !== number));
+    } catch (err) {
+      Alert.alert('Erreur', "Impossible de rebloquer le numéro");
+    } finally {
+      setBusy(false);
+    }
   };
 
   if (loading) {

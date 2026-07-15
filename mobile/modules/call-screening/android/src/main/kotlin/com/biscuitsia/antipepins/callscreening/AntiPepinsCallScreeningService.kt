@@ -1,14 +1,19 @@
 package com.biscuitsia.antipepins.callscreening
 
+import android.content.Context
 import android.os.Build
 import android.telecom.Call
 import android.telecom.CallScreeningService
 import androidx.annotation.RequiresApi
+import androidx.annotation.VisibleForTesting
 
 @RequiresApi(Build.VERSION_CODES.N)
 class AntiPepinsCallScreeningService : CallScreeningService() {
 
-    private val prefs by lazy { CallScreeningPreferences(this) }
+    // Permet l'injection d'un mock context pour les tests
+    @VisibleForTesting
+    internal var mockContextForTest: Context? = null
+    private val prefs by lazy { CallScreeningPreferences(mockContextForTest ?: this) }
 
     // Préfixes ARCEP en E.164 (France +33)
     private val arcepPrefixes = listOf(
@@ -58,6 +63,9 @@ class AntiPepinsCallScreeningService : CallScreeningService() {
         }
     }
 
+    @VisibleForTesting
+    internal fun shouldBlockForTest(number: String): Pair<Boolean, String> = shouldBlock(number)
+
     private fun shouldBlock(number: String): Pair<Boolean, String> {
         // Protection désactivée → laisser passer
         if (!prefs.enabled) return false to ""
@@ -82,6 +90,20 @@ class AntiPepinsCallScreeningService : CallScreeningService() {
         return false to ""
     }
 
+    @VisibleForTesting
+    internal fun normalizePhoneNumberForTest(phoneNumber: String): String {
+        return phoneNumber
+            .replace("[\\s\\-.]".toRegex(), "")
+            .let {
+                if (it.startsWith("0") && it.length == 10) "+33${it.substring(1)}"
+                else if (!it.startsWith("+")) "+$it"
+                else it
+            }
+    }
+
+    @VisibleForTesting
+    internal fun allowCallForTest(): CallResponse = allowCall()
+
     private fun allowCall(): CallResponse {
         return CallResponse.Builder()
             .setDisallowCall(false)
@@ -90,6 +112,9 @@ class AntiPepinsCallScreeningService : CallScreeningService() {
             .setSkipNotification(false)
             .build()
     }
+
+    @VisibleForTesting
+    internal fun blockCallForTest(): CallResponse = blockCall()
 
     private fun blockCall(): CallResponse {
         return CallResponse.Builder()
