@@ -179,7 +179,7 @@ export default function ApiKeyRequestsPage() {
         throw new Error(result.error || 'Erreur création clé');
       }
 
-      const { key: _fullKey, stored } = result as { key: string; stored: { id: string } };
+      const { key: _fullKey, stored } = result.data as { key: string; stored: { id: string } };
 
       // 2. Mettre à jour la demande
       const updateResponse = await fetch(`/api/admin/api-key-requests/${selectedRequest.id}`, {
