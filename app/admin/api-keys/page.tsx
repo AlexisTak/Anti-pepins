@@ -371,6 +371,10 @@ export default function AdminApiKeysPage() {
         throw new Error(payload?.error ?? 'Création impossible');
       }
 
+      if (!payload?.data?.stored?.id) {
+        throw new Error('Réponse invalide du serveur lors de la création de la clé');
+      }
+
       setNewKey(payload.data);
       setShowNewKeyForm(false);
       setNewKeyName('');
