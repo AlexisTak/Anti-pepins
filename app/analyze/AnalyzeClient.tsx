@@ -47,6 +47,7 @@ import {
   Smartphone,
   Split,
   Target,
+  Users,
   XCircle,
   type LucideIcon,
 } from "lucide-react";
@@ -262,6 +263,7 @@ function isAnalyzableType(value: unknown): value is AnalyzableType {
     value === "phone" ||
     value === "text" ||
     value === "siret" ||
+    value === "rna" ||
     value === "image"
   );
 }
@@ -315,6 +317,12 @@ const ANALYSIS_TYPES = [
     icon: Building2,
     label: "Un SIRET",
     description: "Numéro d'entreprise français",
+  },
+  {
+    value: "rna" as const,
+    icon: Users,
+    label: "Une association",
+    description: "Numéro RNA (répertoire des associations)",
   },
   {
     value: "image" as const,
@@ -1608,6 +1616,88 @@ const SiretForm = memo(function SiretForm({
   );
 });
 
+interface RnaFormProps {
+  readonly value: string;
+  readonly onChange: (v: string) => void;
+  readonly hasError: boolean;
+  readonly companyName: string;
+  readonly onCompanyNameChange: (v: string) => void;
+}
+
+const RnaForm = memo(function RnaForm({
+  value,
+  onChange,
+  hasError,
+  companyName,
+  onCompanyNameChange,
+}: RnaFormProps) {
+  return (
+    <div className="space-y-6">
+      <FormField
+        label="Numéro RNA à vérifier"
+        htmlFor="rna-input"
+        hint="La lettre W suivie de 9 chiffres (ex : W751004076)"
+        required
+      >
+        <Input
+          id="rna-input"
+          type="text"
+          value={value}
+          onChange={onChange}
+          placeholder="Ex : W751004076"
+          hasError={hasError && !value}
+        />
+      </FormField>
+      <FormField
+        label="Nom de l'association"
+        htmlFor="rna-association-name"
+        hint="Saisissez le nom que votre interlocuteur vous a indiqué. Nous vérifierons qu'il correspond bien à ce numéro RNA dans le registre officiel."
+        badge="Détecte les usurpations d'identité"
+      >
+        <Input
+          id="rna-association-name"
+          type="text"
+          value={companyName}
+          onChange={onCompanyNameChange}
+          placeholder="Ex : Croix-Rouge française, Les Restos du Cœur…"
+        />
+      </FormField>
+      <div className="p-5 bg-brand-50 border-2 border-brand-200 rounded-xl">
+        <h4 className="text-base font-bold text-brand-900 mb-2">
+          ℹ️ Comment ça marche ?
+        </h4>
+        <ul className="text-sm text-brand-800 space-y-1.5">
+          <li>
+            • <strong>Existence :</strong> contrôle dans le Répertoire
+            National des Associations
+          </li>
+          <li>
+            • <strong>Statut :</strong> l&apos;association est-elle active ou
+            dissoute ?
+          </li>
+          <li>
+            • <strong>Correspondance :</strong> si vous fournissez un nom, on
+            vérifie qu&apos;il correspond bien au numéro
+          </li>
+        </ul>
+      </div>
+      <div className="p-5 bg-amber-50 border-2 border-amber-200 rounded-xl">
+        <h4 className="mb-2 flex items-center gap-2 text-base font-bold text-amber-900">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+          Pourquoi vérifier un RNA ?
+        </h4>
+        <p className="text-sm text-amber-800">
+          Les faux appels aux dons usurpent souvent l&apos;identité
+          d&apos;associations reconnues (Croix-Rouge, Restos du Cœur…) en
+          fournissant un vrai numéro RNA mais un faux nom, ou inversement. En
+          saisissant le nom, vous pouvez détecter cette usurpation avant de
+          faire un don.
+        </p>
+      </div>
+    </div>
+  );
+});
+
 interface ImageUploadFormProps {
   readonly imageBase64: string;
   readonly imageFileName: string;
@@ -2665,7 +2755,10 @@ export default function AnalyzeClient(): React.JSX.Element {
         if (validLinks.length > 0) body["emailLinks"] = validLinks;
       }
 
-      if (analysisType === "siret" && siretCompanyName.trim().length > 0) {
+      if (
+        (analysisType === "siret" || analysisType === "rna") &&
+        siretCompanyName.trim().length > 0
+      ) {
         body["claimedCompanyName"] = siretCompanyName.trim();
       }
 
@@ -2905,6 +2998,16 @@ export default function AnalyzeClient(): React.JSX.Element {
       case "siret":
         return (
           <SiretForm
+            value={mainValue}
+            onChange={handleMainValueChange}
+            hasError={isError}
+            companyName={siretCompanyName}
+            onCompanyNameChange={handleSiretCompanyChange}
+          />
+        );
+      case "rna":
+        return (
+          <RnaForm
             value={mainValue}
             onChange={handleMainValueChange}
             hasError={isError}

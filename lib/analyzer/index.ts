@@ -20,6 +20,7 @@ import { analyzeWithAI, isAIConfigured } from "./ai";
 import { calculateFinalScore, calculateConfidence } from "./scoring";
 import { isInBlacklist, isInWhitelist } from "./database";
 import { analyzeSiret } from "./siret";
+import { analyzeRna } from "./rna";
 import { extractEntities } from "./extract";
 import {
   enrichURL,
@@ -155,6 +156,10 @@ const SPECIALIZED_ANALYZERS: Partial<Record<AnalyzableType, SpecializedAnalyzer>
   siret:   (value) => {
     const r = analyzeSiret(value);
     return { regexResult: r, specializedScamTypes: ["fake-delivery", "impersonation"] };
+  },
+  rna:     (value) => {
+    const r = analyzeRna(value);
+    return { regexResult: r, specializedScamTypes: ["impersonation"] };
   },
 };
 
@@ -311,12 +316,12 @@ export async function analyze(request: AnalyzeRequest): Promise<AnalysisResult> 
 
   // IA et threat intelligence sont indépendantes : les enchaîner doublerait
   // l'attente de l'utilisateur pour rien.
-  // SIRET/SIREN : le verdict vient exclusivement du registre SIRENE (API
-  // gouvernementale, cf. enrichSiretResult) — l'IA n'a aucun signal fiable à
-  // apporter sur une simple suite de chiffres et ne fait qu'introduire du bruit
-  // dans le score.
+  // SIRET/SIREN et RNA : le verdict vient exclusivement des registres officiels
+  // (API gouvernementale, cf. enrichSiretResult/enrichRnaResult) — l'IA n'a
+  // aucun signal fiable à apporter sur une simple suite de chiffres et ne fait
+  // qu'introduire du bruit dans le score.
   const [aiResult, intel] = await Promise.all([
-    type === "siret" ? Promise.resolve(null) : runAI(value, safeContext),
+    type === "siret" || type === "rna" ? Promise.resolve(null) : runAI(value, safeContext),
     runThreatIntel(value, type),
   ]);
 
@@ -423,6 +428,9 @@ const EMAIL_DETECT_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+/;
 // Le format complet est 14 chiffres, ou avec séparateurs entre chaque groupe
 // On n'accepte pas 9 chiffres seuls car ce serait un SIREN, pas un SIRET
 const SIRET_DETECT_RE = /^(\d{14}|\d[.\-\s]\d{13})$/;
+// RNA (Répertoire National des Associations) : la lettre W suivie de 9 chiffres,
+// avec ou sans l'espace qu'un utilisateur tape naturellement après le W.
+const RNA_DETECT_RE = /^W\s?\d{9}$/i;
 
 /** Caractères admissibles dans un numéro de téléphone écrit par un humain. */
 const PHONE_SHAPE_RE = /^[+()\d\s.-]{4,25}$/;
@@ -448,6 +456,7 @@ export function detectType(value: string): AnalyzableType {
   if (URL_DETECT_RE.test(trimmed))   return "url";
   if (EMAIL_DETECT_RE.test(trimmed)) return "email";
   if (SIRET_DETECT_RE.test(trimmed)) return "siret";
+  if (RNA_DETECT_RE.test(trimmed))   return "rna";
   if (looksLikePhone(trimmed))       return "phone";
   if (trimmed.split(/\s+/).length > 3) return "message";
   return "text";
@@ -556,3 +565,13 @@ export {
   generateWarningMessage,
 } from "./siret";
 export type { SiretVerificationResult } from "./siret";
+export {
+  analyzeRna,
+  isRna,
+  extractRna,
+  containsRna,
+  formatRna,
+  verifyRnaWithGov,
+  generateRnaWarningMessage,
+} from "./rna";
+export type { RnaVerificationResult } from "./rna";

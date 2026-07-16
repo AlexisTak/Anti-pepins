@@ -20,6 +20,7 @@ import {
   Phone,
   Sparkles,
   User,
+  Users,
 } from 'lucide-react';
 // Import direct des modules frères, jamais via le barrel './index' : celui-ci
 // réexporte ce fichier, et la boucle qui en résulte fait tourner Turbopack
@@ -55,7 +56,7 @@ export interface AnalysisResultLike {
   regex: { triggers?: readonly RegexTrigger[]; details?: Record<string, unknown> };
   ai?: AIInsight | null;
   contextFields?: AnalysisContextFields;
-  inputType: 'url' | 'email' | 'phone' | 'message' | 'siret' | 'image' | 'text';
+  inputType: 'url' | 'email' | 'phone' | 'message' | 'siret' | 'rna' | 'image' | 'text';
   analysisId: string;
   timestamp: string;
 }
@@ -112,6 +113,7 @@ const INPUT_TYPE_LABEL: Record<AnalysisResultLike['inputType'], string> = {
   phone: 'Téléphone',
   message: 'Message',
   siret: 'SIRET',
+  rna: 'RNA',
   image: 'Image',
   text: 'Texte',
 };
@@ -122,6 +124,7 @@ const INPUT_TYPE_ICON: Record<AnalysisResultLike['inputType'], LucideIcon> = {
   phone: Phone,
   message: Link2,
   siret: Flag,
+  rna: Users,
   image: Link2,
   text: Link2,
 };
@@ -354,6 +357,142 @@ function SiretCompanyInfoPanel({
   );
 }
 
+// ─── Verdict RNA (associations) ──────────────────────────────────────────
+//
+// Même logique que le verdict SIRET/SIREN, adaptée aux associations : le RNA
+// n'a pas de clé de contrôle mathématique (pas de Luhn), donc le premier
+// signal disponible est directement l'existence dans le registre officiel.
+
+function computeRnaVerdict(details: Record<string, unknown> | undefined): SiretVerdict | null {
+  const rnaExtracted = typeof details?.rnaExtracted === 'string' ? details.rnaExtracted : null;
+  if (rnaExtracted === null) return null;
+
+  const govChecked = details?.govChecked === true;
+  if (!govChecked) {
+    return {
+      tone: 'warning',
+      title: 'Vérification officielle impossible pour le moment',
+      detail:
+        "La vérification auprès du Répertoire National des Associations a échoué. Vérifiez manuellement sur annuaire-entreprises.data.gouv.fr avant de faire confiance à ce numéro.",
+    };
+  }
+
+  const govExists = details?.govExists === true;
+  if (!govExists) {
+    return {
+      tone: 'danger',
+      title: "Ce numéro n'existe pas",
+      detail:
+        "Introuvable dans le Répertoire National des Associations. C'est très probablement un faux numéro ou une usurpation d'identité — ne faites aucun don.",
+    };
+  }
+
+  const associationName =
+    typeof details?.associationName === 'string' ? details.associationName : undefined;
+  const nameMatch = isNameMatchResult(details?.nameMatch) ? details.nameMatch : null;
+
+  if (nameMatch?.level === 'mismatch') {
+    return {
+      tone: 'danger',
+      title: `Ce n'est pas ${nameMatch.claimedName}`,
+      detail: `Ce numéro appartient réellement à "${nameMatch.officialName}", pas à "${nameMatch.claimedName}". Usurpation d'identité probable — ne faites aucun don et vérifiez votre interlocuteur.`,
+    };
+  }
+
+  const govActive = details?.govActive === true;
+  if (!govActive) {
+    return {
+      tone: 'warning',
+      title: 'Association dissoute',
+      detail: `Ce numéro existe${associationName !== undefined ? ` (${associationName})` : ''}, mais l'association est dissoute (radiée). Un escroc pourrait s'en servir pour paraître légitime.`,
+    };
+  }
+
+  if (nameMatch?.level === 'partial') {
+    return {
+      tone: 'warning',
+      title: 'Correspondance partielle avec le nom fourni',
+      detail: nameMatch.message,
+    };
+  }
+
+  return {
+    tone: 'success',
+    title:
+      associationName !== undefined
+        ? `RNA valide — appartient bien à ${associationName}`
+        : 'RNA valide',
+    detail:
+      nameMatch?.level === 'exact' || nameMatch?.level === 'close'
+        ? nameMatch.message
+        : 'Ce numéro correspond à une association active et bien enregistrée dans le Répertoire National des Associations.',
+  };
+}
+
+function RnaVerdictAlert({
+  details,
+}: Readonly<{ details: Record<string, unknown> | undefined }>): React.JSX.Element | null {
+  const verdict = computeRnaVerdict(details);
+  if (verdict === null) return null;
+  return (
+    <Alert tone={verdict.tone} title={verdict.title}>
+      {verdict.detail}
+    </Alert>
+  );
+}
+
+function extractAssociationInfo(details: Record<string, unknown> | undefined): CompanyInfo | null {
+  const name = typeof details?.associationName === 'string' ? details.associationName : undefined;
+  if (name === undefined) return null;
+  return {
+    siren: undefined,
+    name,
+    address: typeof details?.associationAddress === 'string' ? details.associationAddress : undefined,
+    legalForm: typeof details?.legalForm === 'string' ? details.legalForm : undefined,
+    creationDate: typeof details?.creationDate === 'string' ? details.creationDate : undefined,
+  };
+}
+
+function RnaCompanyInfoPanel({
+  details,
+}: Readonly<{ details: Record<string, unknown> | undefined }>): React.JSX.Element | null {
+  const info = extractAssociationInfo(details);
+  if (info === null) return null;
+
+  const fields: Array<{ label: string; value: string }> = [];
+  if (info.legalForm !== undefined) fields.push({ label: 'Forme juridique', value: info.legalForm });
+  if (info.address !== undefined) fields.push({ label: 'Siège social', value: info.address });
+  if (info.creationDate !== undefined) {
+    fields.push({
+      label: 'Création',
+      value: new Date(info.creationDate).toLocaleDateString('fr-FR', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      }),
+    });
+  }
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <p className="mb-3 text-sm font-semibold text-slate-700">
+        Association dans le Répertoire National des Associations
+      </p>
+      <p className="mb-2 text-base font-bold text-slate-900">{info.name}</p>
+      {fields.length > 0 ? (
+        <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+          {fields.map((f) => (
+            <div key={f.label} className="flex gap-2">
+              <dt className="w-28 shrink-0 text-slate-500">{f.label}</dt>
+              <dd className="text-slate-800">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+    </div>
+  );
+}
+
 // ─── Composant ──────────────────────────────────────────────────────────────
 
 export interface AnalysisResultCardProps {
@@ -412,6 +551,12 @@ export function AnalysisResultCard({
           <>
             <SiretVerdictAlert details={result.regex.details} />
             <SiretCompanyInfoPanel details={result.regex.details} />
+          </>
+        ) : null}
+        {result.inputType === 'rna' ? (
+          <>
+            <RnaVerdictAlert details={result.regex.details} />
+            <RnaCompanyInfoPanel details={result.regex.details} />
           </>
         ) : null}
 
