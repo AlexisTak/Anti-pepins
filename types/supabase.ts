@@ -589,9 +589,14 @@ export type Database = {
           claimed_name: string
           company_address: string | null
           company_name: string
+          contact_search_note: string | null
+          contact_searched_at: string | null
+          contact_sources: string[] | null
           contacted: boolean
           created_at: string
           creation_date: string | null
+          found_email: string | null
+          found_phone: string | null
           id: string
           legal_form: string | null
           notes: string | null
@@ -604,9 +609,14 @@ export type Database = {
           claimed_name: string
           company_address?: string | null
           company_name: string
+          contact_search_note?: string | null
+          contact_searched_at?: string | null
+          contact_sources?: string[] | null
           contacted?: boolean
           created_at?: string
           creation_date?: string | null
+          found_email?: string | null
+          found_phone?: string | null
           id?: string
           legal_form?: string | null
           notes?: string | null
@@ -619,9 +629,14 @@ export type Database = {
           claimed_name?: string
           company_address?: string | null
           company_name?: string
+          contact_search_note?: string | null
+          contact_searched_at?: string | null
+          contact_sources?: string[] | null
           contacted?: boolean
           created_at?: string
           creation_date?: string | null
+          found_email?: string | null
+          found_phone?: string | null
           id?: string
           legal_form?: string | null
           notes?: string | null

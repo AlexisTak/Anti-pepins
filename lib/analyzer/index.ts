@@ -508,8 +508,17 @@ export {
   resetLoadFlag,
   recordSiretMisuseAlert,
   getSiretMisuseAlerts,
+  saveSiretAlertContactSearch,
+  updateSiretAlertStatus,
 } from "./database";
-export type { ReportedScam, SiretMisuseAlert, SiretMisuseAlertInput } from "./database";
+export type {
+  ReportedScam,
+  SiretMisuseAlert,
+  SiretMisuseAlertInput,
+  ContactSearchUpdate,
+} from "./database";
+export { findCompanyContact, isContactSearchConfigured } from "./company-contact";
+export type { CompanyContactResult } from "./company-contact";
 
 export { extractEntities } from "./extract";
 export type { ExtractedEntities } from "./extract";
