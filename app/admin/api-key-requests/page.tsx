@@ -318,7 +318,7 @@ export default function ApiKeyRequestsPage() {
               onClick={() => setFilter(f)}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 filter === f
-                  ? 'bg-blue-600 text-white'
+                  ? 'bg-brand-600 text-white'
                   : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200'
               }`}
             >
@@ -329,7 +329,7 @@ export default function ApiKeyRequestsPage() {
 
         {loading ? (
           <div className="text-center py-12">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-600 border-t-transparent" />
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-brand-600 border-t-transparent" />
             <p className="mt-4 text-gray-600">Chargement des demandes...</p>
           </div>
         ) : error ? (
@@ -370,7 +370,7 @@ export default function ApiKeyRequestsPage() {
                         <div>
                           <p className="text-xs text-gray-500">Contact</p>
                           <p className="text-sm font-medium text-gray-900">{request.contact_name}</p>
-                          <a href={`mailto:${request.email}`} className="text-sm text-blue-600 hover:underline">{request.email}</a>
+                          <a href={`mailto:${request.email}`} className="text-sm text-brand-700 hover:underline">{request.email}</a>
                         </div>
                       </div>
                       <div className="flex items-start gap-2">
@@ -381,7 +381,7 @@ export default function ApiKeyRequestsPage() {
                             href={request.website}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-sm text-blue-600 hover:underline inline-flex items-center gap-1"
+                            className="text-sm text-brand-700 hover:underline inline-flex items-center gap-1"
                           >
                             {new URL(request.website).hostname}
                             <ExternalLink className="h-3 w-3" />
@@ -526,8 +526,8 @@ export default function ApiKeyRequestsPage() {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
-                    <p className="text-sm text-blue-800">
+                  <div className="bg-brand-50 border border-brand-200 rounded-xl p-4">
+                    <p className="text-sm text-brand-800">
                       <strong>Demande de :</strong> {selectedRequest.organization_name} ({selectedRequest.contact_name})
                       <br />
                       <strong>Site :</strong> {selectedRequest.website}
@@ -542,7 +542,7 @@ export default function ApiKeyRequestsPage() {
                       type="text"
                       value={newKeyName}
                       onChange={e => setNewKeyName(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
                       disabled={generating}
                     />
                   </div>
@@ -556,7 +556,7 @@ export default function ApiKeyRequestsPage() {
                         type="number"
                         value={newKeyQuotaDaily}
                         onChange={e => setNewKeyQuotaDaily(Number(e.target.value))}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
                         disabled={generating}
                       />
                     </div>
@@ -568,7 +568,7 @@ export default function ApiKeyRequestsPage() {
                         type="number"
                         value={newKeyQuotaMonthly}
                         onChange={e => setNewKeyQuotaMonthly(Number(e.target.value))}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
                         disabled={generating}
                       />
                     </div>
@@ -582,7 +582,7 @@ export default function ApiKeyRequestsPage() {
                       type="number"
                       value={newKeyRateLimit}
                       onChange={e => setNewKeyRateLimit(Number(e.target.value))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
                       disabled={generating}
                     />
                   </div>
@@ -596,7 +596,7 @@ export default function ApiKeyRequestsPage() {
                       value={newKeyAllowedDomains}
                       onChange={e => setNewKeyAllowedDomains(e.target.value)}
                       placeholder="example.com, *.example.com"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
                       disabled={generating}
                     />
                     <p className="text-xs text-gray-500 mt-1">
@@ -613,7 +613,7 @@ export default function ApiKeyRequestsPage() {
                       value={newKeyAllowedIps}
                       onChange={e => setNewKeyAllowedIps(e.target.value)}
                       placeholder="192.168.1.1, 10.0.0.0/8"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
                       disabled={generating}
                     />
                     <p className="text-xs text-gray-500 mt-1">
@@ -629,7 +629,7 @@ export default function ApiKeyRequestsPage() {
                       type="datetime-local"
                       value={newKeyExpiresAt}
                       onChange={e => setNewKeyExpiresAt(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
                       disabled={generating}
                     />
                     <p className="text-xs text-gray-500 mt-1">
