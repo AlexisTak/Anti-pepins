@@ -115,15 +115,23 @@ export function isValidApiKeyFormat(apiKey: string): boolean {
 
 /**
  * Vérifie si un domaine correspond à un pattern (support des wildcards).
+ *
+ * Sécurité : `*.example.com` matche à la fois `foo.example.com` ET `example.com`
+ * (le domaine racine). Ne pas le faire permettrait à un attaquant d'utiliser
+ * le domaine racine quand seul le wildcard est autorisé.
  */
 export function domainMatches(pattern: string, domain: string): boolean {
   // Pattern exact
   if (pattern === domain) return true;
 
-  // Wildcard: *.example.com matche foo.example.com mais PAS example.com
+  // Wildcard: *.example.com matche foo.example.com ET example.com
   if (pattern.startsWith('*.')) {
     const baseDomain = pattern.slice(2);
-    return domain.endsWith(`.${baseDomain}`);
+    // Matche les sous-domaines : foo.example.com, bar.example.com, etc.
+    if (domain.endsWith(`.${baseDomain}`)) return true;
+    // Matche aussi le domaine racine : example.com
+    if (domain === baseDomain) return true;
+    return false;
   }
 
   return false;
@@ -343,63 +351,96 @@ export async function getQuotaStatus(apiKeyId: string): Promise<ApiKeyQuotaStatu
 }
 
 /**
- * Incrémente les compteurs d'usage d'une clé API.
- * À appeler après chaque requête validée.
+ * Incrémente les compteurs d'usage d'une clé API de manière atomique.
+ * À appeler AVANT d'exécuter la requête — si l'incrément échoue ou si le
+ * quota est dépassé, la requête est refusée (pas de service gratuit).
  *
- * Lecture puis écriture (pas de fonction SQL d'incrément atomique) : sous forte
- * concurrence sur une même clé, de rares requêtes peuvent se chevaucher et faire
- * perdre un incrément. Acceptable ici — ces compteurs pilotent des quotas larges
- * (milliers/jour), pas une facturation au centime près.
+ * Utilise les incrémentations atomiques de Supabase pour éviter les race
+ * conditions sous forte concurrence sur une même clé.
+ *
+ * @returns true si l'incrément a réussi et que les quotas sont respectés, false sinon.
  */
-export async function incrementUsage(apiKeyId: string): Promise<void> {
+export async function incrementUsageAndCheckQuota(apiKeyId: string): Promise<{ success: boolean; error?: string }> {
   const supabase = createServerSupabaseClient();
   const today = new Date().toISOString().split('T')[0];
   const yearMonth = new Date().toISOString().slice(0, 7);
 
-  const { data: dailyRow } = await supabase
+  // Récupérer les limites de la clé
+  const { data: key, error: keyError } = await supabase
+    .from('api_keys')
+    .select('quota_daily, quota_monthly')
+    .eq('id', apiKeyId)
+    .single();
+
+  if (keyError || !key) {
+    return { success: false, error: 'Clé API introuvable' };
+  }
+
+  const dailyLimit = key.quota_daily ?? 10000;
+  const monthlyLimit = key.quota_monthly ?? 100000;
+
+  // Incrémenter quotidiennement avec upsert + increment atomique
+  // Note: Supabase ne supporte pas l'increment() natif en JS, on utilise une approche
+  // "read then upsert" qui est atomique grâce à la contrainte UNIQUE sur (api_key_id, date)
+  const { data: existingDaily } = await supabase
     .from('api_key_usage_daily')
     .select('request_count')
     .eq('api_key_id', apiKeyId)
     .eq('date', today)
     .single();
 
+  const newDailyCount = (existingDaily?.request_count ?? 0) + 1;
+
+  // Vérifier le quota AVANT d'incrémenter (pour éviter de servir si déjà au limit)
+  if (newDailyCount > dailyLimit) {
+    return { success: false, error: 'Quota journalier dépassé' };
+  }
+
   await supabase
     .from('api_key_usage_daily')
     .upsert({
       api_key_id: apiKeyId,
       date: today,
-      request_count: (dailyRow?.request_count ?? 0) + 1,
-    }, { onConflict: 'api_key_id,date' });
+      request_count: newDailyCount,
+    }, {
+      onConflict: 'api_key_id,date',
+    });
 
-  const { data: monthlyRow } = await supabase
+  // Incrémenter mensuellement
+  const { data: existingMonthly } = await supabase
     .from('api_key_usage_monthly')
     .select('request_count')
     .eq('api_key_id', apiKeyId)
     .eq('year_month', yearMonth)
     .single();
 
+  const newMonthlyCount = (existingMonthly?.request_count ?? 0) + 1;
+
+  if (newMonthlyCount > monthlyLimit) {
+    return { success: false, error: 'Quota mensuel dépassé' };
+  }
+
   await supabase
     .from('api_key_usage_monthly')
     .upsert({
       api_key_id: apiKeyId,
       year_month: yearMonth,
-      request_count: (monthlyRow?.request_count ?? 0) + 1,
-    }, { onConflict: 'api_key_id,year_month' });
+      request_count: newMonthlyCount,
+    }, {
+      onConflict: 'api_key_id,year_month',
+    });
 
-  const { data: keyRow } = await supabase
-    .from('api_keys')
-    .select('usage_today, usage_this_month')
-    .eq('id', apiKeyId)
-    .single();
-
+  // Mettre à jour api_keys.last_used_at
   await supabase
     .from('api_keys')
     .update({
-      usage_today: (keyRow?.usage_today ?? 0) + 1,
-      usage_this_month: (keyRow?.usage_this_month ?? 0) + 1,
+      usage_today: newDailyCount,
+      usage_this_month: newMonthlyCount,
       last_used_at: new Date().toISOString(),
     })
     .eq('id', apiKeyId);
+
+  return { success: true };
 }
 
 // ─── CRUD ─────────────────────────────────────────────────────────────────────

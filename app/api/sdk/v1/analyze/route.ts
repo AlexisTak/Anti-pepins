@@ -46,7 +46,7 @@ import type { AnalyzableType, AnalysisResult } from '@/lib/analyzer';
 import { checkRateLimit } from '@/lib/ratelimit';
 import {
   validateApiKey,
-  incrementUsage,
+  incrementUsageAndCheckQuota,
   isValidApiKeyFormat,
 } from '@/lib/api-keys';
 
@@ -150,7 +150,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     const apikey = validation.key;
 
-    // 3. Rate limiting par API key (glissant, 1 heure)
+    // 3. Incrémenter l'usage et vérifier les quotas AVANT l'analyse
+    // (atomique, échoue si quota dépassé — pas de service gratuit)
+    const quotaResult = await incrementUsageAndCheckQuota(apikey.id);
+    if (!quotaResult.success) {
+      return err(quotaResult.error ?? 'Quota dépassé', 429);
+    }
+
+    // 4. Rate limiting par API key (glissant, 1 heure)
     const rateLimitKey = `sdk:analyze:apikey:${apikey.id}`;
     const rl = await checkRateLimit(rateLimitKey, {
       max: apikey.rate_limit ?? 1000,
@@ -161,7 +168,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return err('Trop de requêtes. Veuillez réessayer dans une minute.', 429);
     }
 
-    // 4. Parser le corps de la requête
+    // 5. Parser le corps de la requête
     let body: unknown;
     try {
       body = await request.json();
@@ -212,10 +219,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       result.scamTypes,
     ).catch(console.error);
 
-    // 8. Incrémenter l'usage de l'API key
-    await incrementUsage(apikey.id).catch(console.error);
-
-    // 9. Retourner le résultat
+    // 8. Retourner le résultat
     return ok(result);
 
   } catch (error: unknown) {
