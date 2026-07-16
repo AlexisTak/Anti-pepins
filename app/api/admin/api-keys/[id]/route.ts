@@ -11,6 +11,7 @@ import {
   revokeApiKey,
   updateApiKey,
   getApiKeyById,
+  deleteApiKey,
 } from '@/lib/api-keys';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
@@ -122,8 +123,12 @@ export async function DELETE(
 
     const { id } = await params;
 
-    // Soft delete via révocation
-    const success = await revokeApiKey(id);
+    const existingKey = await getApiKeyById(id);
+    if (!existingKey) {
+      return err('Clé API introuvable', 404);
+    }
+
+    const success = await deleteApiKey(id);
     if (!success) {
       return err('Échec de la suppression', 500);
     }

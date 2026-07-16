@@ -9,7 +9,7 @@ import {
   Copy,
   Key,
   LogOut,
-  MoreVertical,
+  Pencil,
   Plus,
   RefreshCw,
   Shield,
@@ -159,9 +159,11 @@ interface ApiKeyCardProps {
   onRevoke: (id: string) => void;
   onRenew: (id: string) => void;
   onCopy: (key: string) => void;
+  onEdit: (apiKey: ApiKeyWithUsage) => void;
+  onDelete: (id: string) => void;
 }
 
-function ApiKeyCard({ apiKey, onRevoke, onRenew, onCopy }: ApiKeyCardProps) {
+function ApiKeyCard({ apiKey, onRevoke, onRenew, onCopy, onEdit, onDelete }: ApiKeyCardProps) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between gap-4 mb-4">
@@ -236,6 +238,14 @@ function ApiKeyCard({ apiKey, onRevoke, onRenew, onCopy }: ApiKeyCardProps) {
           <Copy className="h-3.5 w-3.5" aria-hidden="true" />
           Copier le préfixe
         </button>
+        <button
+          type="button"
+          onClick={() => onEdit(apiKey)}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200 transition-colors"
+        >
+          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+          Modifier
+        </button>
         {!apiKey.isExpired && apiKey.is_active && (
           <button
             type="button"
@@ -256,6 +266,14 @@ function ApiKeyCard({ apiKey, onRevoke, onRenew, onCopy }: ApiKeyCardProps) {
             Renouveler
           </button>
         )}
+        <button
+          type="button"
+          onClick={() => onDelete(apiKey.id)}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-100 transition-colors"
+        >
+          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+          Supprimer
+        </button>
       </div>
     </div>
   );
@@ -278,6 +296,17 @@ export default function AdminApiKeysPage() {
   const [newKeyQuotaDaily, setNewKeyQuotaDaily] = useState(10000);
   const [newKeyQuotaMonthly, setNewKeyQuotaMonthly] = useState(100000);
   const [newKeyExpiresIn, setNewKeyExpiresIn] = useState('30'); // jours
+
+  // Formulaire d'édition
+  const [editingKey, setEditingKey] = useState<ApiKeyWithUsage | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editDomains, setEditDomains] = useState('');
+  const [editIps, setEditIps] = useState('');
+  const [editRateLimit, setEditRateLimit] = useState(0);
+  const [editQuotaDaily, setEditQuotaDaily] = useState(0);
+  const [editQuotaMonthly, setEditQuotaMonthly] = useState(0);
+  const [editExpiresAt, setEditExpiresAt] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const authClient = useMemo(() => {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -442,6 +471,72 @@ export default function AdminApiKeysPage() {
   const handleCopy = useCallback((text: string) => {
     navigator.clipboard.writeText(text);
   }, []);
+
+  const handleOpenEditModal = useCallback((apiKey: ApiKeyWithUsage) => {
+    setEditingKey(apiKey);
+    setEditName(apiKey.name);
+    setEditDomains((apiKey.allowed_domains ?? []).join(', '));
+    setEditIps((apiKey.allowed_ips ?? []).join(', '));
+    setEditRateLimit(apiKey.rate_limit);
+    setEditQuotaDaily(apiKey.quota_daily);
+    setEditQuotaMonthly(apiKey.quota_monthly);
+    setEditExpiresAt(apiKey.expires_at ? apiKey.expires_at.slice(0, 10) : '');
+  }, []);
+
+  const handleUpdateKey = useCallback(async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingKey) return;
+    setSaving(true);
+    setError(null);
+
+    try {
+      const response = await fetch(`/api/admin/api-keys/${editingKey.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: editName,
+          allowedDomains: editDomains.split(',').map((d) => d.trim()).filter(Boolean),
+          allowedIps: editIps.split(',').map((d) => d.trim()).filter(Boolean),
+          rateLimit: editRateLimit,
+          quotaDaily: editQuotaDaily,
+          quotaMonthly: editQuotaMonthly,
+          expiresAt: editExpiresAt ? new Date(editExpiresAt).toISOString() : null,
+        }),
+      });
+
+      const payload = await response.json();
+
+      if (!response.ok) {
+        throw new Error(payload?.error ?? 'Mise à jour impossible');
+      }
+
+      setEditingKey(null);
+      await loadApiKeys();
+    } catch (err) {
+      console.error('[AdminApiKeys] Erreur mise à jour:', err);
+      setError(err instanceof Error ? err.message : 'Erreur lors de la mise à jour');
+    } finally {
+      setSaving(false);
+    }
+  }, [editingKey, editName, editDomains, editIps, editRateLimit, editQuotaDaily, editQuotaMonthly, editExpiresAt, loadApiKeys]);
+
+  const handleDeleteKey = useCallback(async (id: string) => {
+    if (!confirm('Supprimer définitivement cette clé API ? Cette action est irréversible.')) return;
+
+    try {
+      const response = await fetch(`/api/admin/api-keys/${id}`, { method: 'DELETE' });
+      const payload = await response.json();
+
+      if (!response.ok) {
+        throw new Error(payload?.error ?? 'Suppression impossible');
+      }
+
+      await loadApiKeys();
+    } catch (err) {
+      console.error('[AdminApiKeys] Erreur suppression:', err);
+      setError(err instanceof Error ? err.message : 'Erreur lors de la suppression');
+    }
+  }, [loadApiKeys]);
 
   return (
     <div className="flex h-screen bg-slate-50 font-sans">
@@ -680,12 +775,165 @@ export default function AdminApiKeysPage() {
                   onRevoke={handleRevokeKey}
                   onRenew={handleRenewKey}
                   onCopy={handleCopy}
+                  onEdit={handleOpenEditModal}
+                  onDelete={handleDeleteKey}
                 />
               ))}
             </div>
           )}
         </div>
       </main>
+
+      {editingKey && (
+        <div className="fixed inset-0 z-50 overflow-y-auto">
+          <div className="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
+            <div
+              className="fixed inset-0 transition-opacity bg-slate-900 bg-opacity-75"
+              onClick={() => !saving && setEditingKey(null)}
+            />
+
+            <div className="relative inline-block w-full max-w-2xl p-6 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-xl rounded-2xl">
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="text-xl font-bold text-slate-900">
+                  Modifier la clé « {editingKey.name} »
+                </h3>
+                {!saving && (
+                  <button type="button" onClick={() => setEditingKey(null)} className="text-slate-400 hover:text-slate-600">
+                    <XCircle className="h-6 w-6" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+
+              <form onSubmit={handleUpdateKey} className="space-y-4">
+                <div>
+                  <label htmlFor="edit-name" className="block text-sm font-semibold text-slate-700 mb-1">
+                    Nom de la structure
+                  </label>
+                  <input
+                    id="edit-name"
+                    type="text"
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    required
+                    disabled={saving}
+                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="edit-domains" className="block text-sm font-semibold text-slate-700 mb-1">
+                    Domaines autorisés
+                  </label>
+                  <input
+                    id="edit-domains"
+                    type="text"
+                    value={editDomains}
+                    onChange={(e) => setEditDomains(e.target.value)}
+                    placeholder="exemple.com, *.monapp.com"
+                    disabled={saving}
+                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="edit-ips" className="block text-sm font-semibold text-slate-700 mb-1">
+                    IPs autorisées
+                  </label>
+                  <input
+                    id="edit-ips"
+                    type="text"
+                    value={editIps}
+                    onChange={(e) => setEditIps(e.target.value)}
+                    placeholder="192.168.1.1, 10.0.0.0/8"
+                    disabled={saving}
+                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <label htmlFor="edit-rate" className="block text-sm font-semibold text-slate-700 mb-1">
+                      Rate limit (req/h)
+                    </label>
+                    <input
+                      id="edit-rate"
+                      type="number"
+                      value={editRateLimit}
+                      onChange={(e) => setEditRateLimit(parseInt(e.target.value) || 0)}
+                      min={0}
+                      disabled={saving}
+                      className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="edit-daily" className="block text-sm font-semibold text-slate-700 mb-1">
+                      Quota journalier
+                    </label>
+                    <input
+                      id="edit-daily"
+                      type="number"
+                      value={editQuotaDaily}
+                      onChange={(e) => setEditQuotaDaily(parseInt(e.target.value) || 0)}
+                      min={0}
+                      disabled={saving}
+                      className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="edit-monthly" className="block text-sm font-semibold text-slate-700 mb-1">
+                      Quota mensuel
+                    </label>
+                    <input
+                      id="edit-monthly"
+                      type="number"
+                      value={editQuotaMonthly}
+                      onChange={(e) => setEditQuotaMonthly(parseInt(e.target.value) || 0)}
+                      min={0}
+                      disabled={saving}
+                      className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="edit-expires" className="block text-sm font-semibold text-slate-700 mb-1">
+                    Expiration
+                  </label>
+                  <input
+                    id="edit-expires"
+                    type="date"
+                    value={editExpiresAt}
+                    onChange={(e) => setEditExpiresAt(e.target.value)}
+                    disabled={saving}
+                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  />
+                  <p className="text-xs text-slate-500 mt-1">
+                    Laissez vide pour supprimer l&apos;expiration.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-3 pt-2">
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:bg-brand-300"
+                  >
+                    {saving ? 'Enregistrement...' : 'Enregistrer'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingKey(null)}
+                    disabled={saving}
+                    className="rounded-full bg-slate-100 px-5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-200"
+                  >
+                    Annuler
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
