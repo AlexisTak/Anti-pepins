@@ -134,6 +134,118 @@ export type Database = {
         }
         Relationships: []
       }
+      api_key_usage_daily: {
+        Row: {
+          api_key_id: string
+          date: string
+          id: string
+          request_count: number
+        }
+        Insert: {
+          api_key_id: string
+          date?: string
+          id?: string
+          request_count?: number
+        }
+        Update: {
+          api_key_id?: string
+          date?: string
+          id?: string
+          request_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_key_usage_daily_api_key_id_fkey"
+            columns: ["api_key_id"]
+            isOneToOne: false
+            referencedRelation: "api_keys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      api_key_usage_monthly: {
+        Row: {
+          api_key_id: string
+          id: string
+          request_count: number
+          year_month: string
+        }
+        Insert: {
+          api_key_id: string
+          id?: string
+          request_count?: number
+          year_month: string
+        }
+        Update: {
+          api_key_id?: string
+          id?: string
+          request_count?: number
+          year_month?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_key_usage_monthly_api_key_id_fkey"
+            columns: ["api_key_id"]
+            isOneToOne: false
+            referencedRelation: "api_keys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      api_keys: {
+        Row: {
+          allowed_domains: string[]
+          allowed_ips: string[]
+          created_at: string
+          expires_at: string | null
+          id: string
+          is_active: boolean
+          key_hash: string
+          key_prefix: string
+          last_used_at: string | null
+          name: string
+          quota_daily: number
+          quota_monthly: number
+          rate_limit: number
+          usage_this_month: number
+          usage_today: number
+        }
+        Insert: {
+          allowed_domains?: string[]
+          allowed_ips?: string[]
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          key_hash: string
+          key_prefix: string
+          last_used_at?: string | null
+          name: string
+          quota_daily?: number
+          quota_monthly?: number
+          rate_limit?: number
+          usage_this_month?: number
+          usage_today?: number
+        }
+        Update: {
+          allowed_domains?: string[]
+          allowed_ips?: string[]
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          key_hash?: string
+          key_prefix?: string
+          last_used_at?: string | null
+          name?: string
+          quota_daily?: number
+          quota_monthly?: number
+          rate_limit?: number
+          usage_this_month?: number
+          usage_today?: number
+        }
+        Relationships: []
+      }
       contacts: {
         Row: {
           created_at: string

@@ -467,10 +467,7 @@ export async function revokeApiKey(apiKeyId: string): Promise<boolean> {
 
   const { error } = await supabase
     .from('api_keys')
-    .update({
-      is_active: false,
-      revoked_at: new Date().toISOString(),
-    })
+    .update({ is_active: false })
     .eq('id', apiKeyId);
 
   return !error;
@@ -531,7 +528,7 @@ export async function updateApiKey(
 ): Promise<boolean> {
   const supabase = createServerSupabaseClient();
 
-  const updateData: Record<string, unknown> = {};
+  const updateData: Database['public']['Tables']['api_keys']['Update'] = {};
 
   if (updates.name !== undefined) updateData.name = updates.name;
   if (updates.allowedDomains !== undefined) updateData.allowed_domains = updates.allowedDomains;

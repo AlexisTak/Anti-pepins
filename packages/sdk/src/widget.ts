@@ -700,8 +700,6 @@ export const Widget = {
     if (config) {
       const widgets = document.querySelectorAll('anti-pepins-widget');
       widgets.forEach((widget) => {
-        const apWidget = widget as AntiPepinsWidget;
-
         if (config.apiKey) widget.setAttribute('api-key', config.apiKey);
         if (config.theme) widget.setAttribute('theme', config.theme);
         if (config.language) widget.setAttribute('language', config.language);

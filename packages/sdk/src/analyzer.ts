@@ -18,18 +18,12 @@ import type {
   ScamType,
 } from './types';
 
-// ─── Constantes de scoring ────────────────────────────────────────────────────
-
-const SCORE_BLACKLIST = 100;
-const SCORE_WHITELIST = 0;
-
 // ─── Regex par type ───────────────────────────────────────────────────────────
 
 const URL_REGEX = /^https?:\/\/[^\s]+$/i;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^[+()?\d\s.-]{4,20}$/;
 const SIRET_REGEX = /^\d{14}$/;
-const SIREN_REGEX = /^\d{9}$/;
 
 /**
  * Détecte le type d'une valeur.
@@ -561,7 +555,7 @@ export function scoreToRisk(score: number): RiskLevel {
   return 'critical';
 }
 
-export function getRecommendations(score: number, scamTypes: ScamType[]): string[] {
+export function getRecommendations(score: number, _scamTypes: ScamType[]): string[] {
   const recommendations: string[] = [];
 
   if (score >= 70) {

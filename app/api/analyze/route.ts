@@ -66,6 +66,7 @@ import {
   formatSiret,
   generateWarningMessage,
 } from '@/lib/analyzer/siret';
+import { verifyRnaWithGov, extractRna } from '@/lib/analyzer/rna';
 import type {
   AnalyzableType,
   AnalysisContextFields,
@@ -149,7 +150,7 @@ function getClientIp(request: NextRequest): string {
 // ─── Constantes ───────────────────────────────────────────────────────────────
 
 // ⚠️ 'image' doit exister dans l'union AnalyzableType (voir note en haut du fichier)
-const VALID_TYPES = new Set<AnalyzableType>(['url', 'email', 'message', 'phone', 'text', 'siret', 'image']);
+const VALID_TYPES = new Set<AnalyzableType>(['url', 'email', 'message', 'phone', 'text', 'siret', 'rna', 'image']);
 
 const MAX_ANALYZED_LINKS   = 10;
 const MAX_VALUE_LENGTH     = 10_000;
@@ -623,6 +624,174 @@ function buildInseeActiveResult(
   };
 }
 
+// ─── Enrichissement RNA ───────────────────────────────────────────────────────
+
+export async function enrichRnaResult(
+  result: AnalysisResult,
+  rawValue: string,
+  claimedAssociationName?: string,
+): Promise<AnalysisResult> {
+  const extracted = extractRna(rawValue);
+  if (extracted === null) return result;
+
+  const govResult = await verifyRnaWithGov(extracted, claimedAssociationName);
+
+  if (govResult.error !== undefined) return buildRnaErrorResult(result, govResult.error);
+  if (!govResult.exists)             return buildRnaNotFoundResult(result, extracted);
+  if (!govResult.isActive)           return buildRnaInactiveResult(result, govResult);
+
+  return buildRnaActiveResult(result, govResult);
+}
+
+function buildRnaErrorResult(result: AnalysisResult, errorMsg: string): AnalysisResult {
+  return {
+    ...result,
+    triggers: [
+      ...result.triggers,
+      `⚠️ Vérification RNA impossible (${errorMsg}) — résultat non définitif`,
+    ],
+    regex: {
+      ...result.regex,
+      details: { ...result.regex.details, govChecked: false, govError: errorMsg },
+    },
+  };
+}
+
+function buildRnaNotFoundResult(result: AnalysisResult, extracted: string): AnalysisResult {
+  const updatedScamTypes: ScamType[] = [
+    ...new Set([...result.scamTypes, 'impersonation' as ScamType]),
+  ];
+  return {
+    ...result,
+    score:          Math.max(result.score, 75),
+    risk:           'dangerous',
+    recommendation: "Ce numéro RNA n'existe pas dans le Répertoire National des Associations. Ne faites aucun don ni paiement et ne communiquez aucune information personnelle.",
+    actions: [
+      'Ne payez rien et ne transmettez aucun document',
+      "Signalez l'Escroquerie sur signal-Escroqueries.com",
+      'Vérifiez sur annuaire-entreprises.data.gouv.fr',
+      'Contactez la DGCCRF si vous avez déjà payé',
+    ],
+    scamTypes: updatedScamTypes,
+    triggers: [
+      ...result.triggers,
+      `🚨 ${extracted} est introuvable dans le Répertoire National des Associations — faux numéro très probable`,
+    ],
+    regex: {
+      ...result.regex,
+      details: { ...result.regex.details, govChecked: true, govExists: false, govActive: false },
+    },
+  };
+}
+
+function buildRnaInactiveResult(
+  result: AnalysisResult,
+  govResult: Awaited<ReturnType<typeof verifyRnaWithGov>>,
+): AnalysisResult {
+  const updatedScamTypes: ScamType[] = [
+    ...new Set([...result.scamTypes, 'impersonation' as ScamType]),
+  ];
+  const associationLabel = govResult.associationName ?? govResult.rna ?? '';
+  const adjustedRisk: AnalysisResult['risk'] = result.score < 50 ? 'suspicious' : result.risk;
+
+  return {
+    ...result,
+    score:          Math.max(result.score, 50),
+    risk:           adjustedRisk,
+    recommendation: 'Cette association est dissoute (radiée du registre). Un escroc pourrait utiliser ce numéro pour paraître légitime.',
+    actions: [
+      "Vérifiez l'identité réelle de votre interlocuteur",
+      'Consultez annuaire-entreprises.data.gouv.fr pour les détails',
+      'Ne faites aucun don avant confirmation de l\'existence réelle de l\'association',
+    ],
+    scamTypes: updatedScamTypes,
+    triggers: [
+      ...result.triggers,
+      `⚠️ ${associationLabel} est enregistrée mais DISSOUTE dans le registre`,
+    ],
+    regex: {
+      ...result.regex,
+      details: {
+        ...result.regex.details,
+        govChecked:          true,
+        govExists:           true,
+        govActive:           false,
+        associationName:     govResult.associationName,
+        associationAddress:  govResult.associationAddress,
+        creationDate:        govResult.creationDate,
+        legalForm:           govResult.legalForm,
+      },
+    },
+  };
+}
+
+function buildRnaActiveResult(
+  result: AnalysisResult,
+  govResult: Awaited<ReturnType<typeof verifyRnaWithGov>>,
+): AnalysisResult {
+  const associationLabel = govResult.associationName ?? 'inconnue';
+  const nameMatch        = govResult.nameMatch;
+  const hasMismatch      = nameMatch?.level === 'mismatch';
+  const hasPartialMatch  = nameMatch?.level === 'partial';
+
+  const adjustedScore =
+    hasMismatch      ? Math.max(result.score, 70) :
+    hasPartialMatch  ? Math.max(result.score, 40) :
+    result.score;
+
+  const adjustedRisk: AnalysisResult['risk'] =
+    hasMismatch                               ? 'dangerous' :
+    hasPartialMatch && result.score < 40      ? 'suspicious' :
+    result.risk;
+
+  const adjustedScamTypes: ScamType[] = hasMismatch
+    ? [...new Set([...result.scamTypes, 'impersonation' as ScamType])] as ScamType[]
+    : [...result.scamTypes];
+
+  const baseRecommendation =
+    result.risk === 'safe' && !hasMismatch && !hasPartialMatch
+      ? `Numéro valide — association "${associationLabel}" active dans le Répertoire National des Associations.`
+      : result.recommendation;
+
+  const nameTrigger =
+    nameMatch !== undefined && nameMatch.level !== 'unchecked'
+      ? [nameMatch.message]
+      : [];
+
+  return {
+    ...result,
+    score:          adjustedScore,
+    risk:           adjustedRisk,
+    scamTypes:      adjustedScamTypes,
+    recommendation: hasMismatch
+      ? `Le nom d'association fourni ne correspond pas au registre RNA. Ce numéro pourrait être utilisé pour usurper l'identité de "${associationLabel}". Ne faites aucun don et vérifiez l'identité de votre interlocuteur.`
+      : baseRecommendation,
+    actions: hasMismatch
+      ? [
+          `Vérifiez le vrai nom de l'association sur annuaire-entreprises.data.gouv.fr`,
+          'Ne payez rien et ne communiquez aucune information personnelle',
+          'Signalez cette Escroquerie sur signal-Escroqueries.com',
+          'Contactez la DGCCRF si vous avez déjà payé',
+        ]
+      : result.actions,
+    triggers: [...result.triggers, ...nameTrigger],
+    regex: {
+      ...result.regex,
+      details: {
+        ...result.regex.details,
+        govChecked:          true,
+        govExists:           true,
+        govActive:           true,
+        associationName:     govResult.associationName,
+        associationAddress:  govResult.associationAddress,
+        creationDate:        govResult.creationDate,
+        legalForm:           govResult.legalForm,
+        nameMatch:           nameMatch ?? null,
+      },
+    },
+  };
+}
+
 // ─── Enrichissement Image (vision Mistral + regex) ───────────────────────────
 
 /**
@@ -755,11 +924,24 @@ async function handleAnalyze(body: unknown): Promise<NextResponse> {
   if (type === 'siret') {
     result = await enrichSiretResult(result, body.value, safeCompanyName);
     await saveToHistory(result);
-    return ok(result, { 
-      quick: false, 
+    return ok(result, {
+      quick: false,
       aiConfigured: isAIConfigured(),
       verificationCount: previousCount,
-      verificationMessage: previousCount > 0 
+      verificationMessage: previousCount > 0
+        ? `✓ Ces données ont déjà été vérifiées ${previousCount} fois par les utilisateurs`
+        : undefined,
+    });
+  }
+
+  if (type === 'rna') {
+    result = await enrichRnaResult(result, body.value, safeCompanyName);
+    await saveToHistory(result);
+    return ok(result, {
+      quick: false,
+      aiConfigured: isAIConfigured(),
+      verificationCount: previousCount,
+      verificationMessage: previousCount > 0
         ? `✓ Ces données ont déjà été vérifiées ${previousCount} fois par les utilisateurs`
         : undefined,
     });

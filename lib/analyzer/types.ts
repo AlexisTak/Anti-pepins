@@ -5,7 +5,7 @@
 
 // ─── Primitives métier ────────────────────────────────────────────────────────
 
-export type AnalyzableType = "url" | "email" | "message" | "phone" | "text" | "siret" | "image";
+export type AnalyzableType = "url" | "email" | "message" | "phone" | "text" | "siret" | "rna" | "image";
 
 export type SanitizedString = string & { readonly __brand: unique symbol };
 

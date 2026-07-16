@@ -174,7 +174,7 @@ function ApiKeyCard({ apiKey, onRevoke, onRenew, onCopy }: ApiKeyCardProps) {
             <p className="text-xs text-slate-500 font-mono">{apiKey.key_prefix}...</p>
           </div>
         </div>
-        <StatusBadge active={apiKey.is_active} expired={apiKey.is_expired} />
+        <StatusBadge active={apiKey.is_active} expired={apiKey.isExpired} />
       </div>
 
       <div className="space-y-3 mb-4">
@@ -236,7 +236,7 @@ function ApiKeyCard({ apiKey, onRevoke, onRenew, onCopy }: ApiKeyCardProps) {
           <Copy className="h-3.5 w-3.5" aria-hidden="true" />
           Copier le préfixe
         </button>
-        {!apiKey.is_expired && apiKey.is_active && (
+        {!apiKey.isExpired && apiKey.is_active && (
           <button
             type="button"
             onClick={() => onRevoke(apiKey.id)}
@@ -246,7 +246,7 @@ function ApiKeyCard({ apiKey, onRevoke, onRenew, onCopy }: ApiKeyCardProps) {
             Révoquer
           </button>
         )}
-        {apiKey.is_expired && (
+        {apiKey.isExpired && (
           <button
             type="button"
             onClick={() => onRenew(apiKey.id)}
@@ -529,7 +529,7 @@ export default function AdminApiKeysPage() {
                     </button>
                   </div>
                   <p className="text-xs text-emerald-700 mt-2">
-                    Préfixe : <span className="font-mono font-semibold">{newKey.key.stored.key_prefix}</span>
+                    Préfixe : <span className="font-mono font-semibold">{newKey.stored.key_prefix}</span>
                   </p>
                 </div>
               </div>
