@@ -35,19 +35,20 @@ CREATE INDEX idx_api_key_requests_status ON api_key_requests(status);
 CREATE INDEX idx_api_key_requests_created_at ON api_key_requests(created_at DESC);
 CREATE INDEX idx_api_key_requests_email ON api_key_requests(email);
 
--- RLS : personne ne peut lire/écrire sauf les admins via service role
+-- RLS : la clé anon (utilisée par le navigateur) ne peut qu'insérer.
+-- Aucune policy SELECT/UPDATE/DELETE n'est définie pour anon/authenticated :
+-- lecture et modification passent exclusivement par la clé service_role
+-- (qui bypass RLS nativement), depuis des routes serveur qui vérifient
+-- la session admin (isAdminRequest()). Sans policy SELECT pour anon, un
+-- client qui tenterait de lire directement la table via l'API Supabase
+-- obtiendrait un résultat vide plutôt que les données de tous les demandeurs.
 ALTER TABLE api_key_requests ENABLE ROW LEVEL SECURITY;
-
--- Policy pour lecture admins (via service role)
-CREATE POLICY "Admins can view all requests"
-  ON api_key_requests
-  FOR SELECT
-  USING (true);
 
 -- Policy pour insertion publique (seulement INSERT, pas de lecture)
 CREATE POLICY "Anyone can submit a request"
   ON api_key_requests
   FOR INSERT
+  TO anon, authenticated
   WITH CHECK (true);
 
 -- Trigger pour notifier les admins (optionnel, si pg_notify est configuré)

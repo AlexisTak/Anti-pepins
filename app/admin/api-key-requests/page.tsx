@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { createBrowserClient } from '@supabase/ssr';
 import {
   ArrowLeft,
   CheckCircle,
@@ -21,26 +20,9 @@ import {
   Plus,
 } from 'lucide-react';
 import { endAdminSessionFromClient } from '@/hooks/useAdminSessionHeartbeat';
+import type { Database } from '@/types/supabase';
 
-// Type local pour la table api_key_requests (en attendant que les types Supabase soient mis à jour)
-interface ApiKeyRequest {
-  id: string;
-  created_at: string;
-  organization_name: string;
-  contact_name: string;
-  email: string;
-  website: string;
-  use_case: string;
-  expected_volume: 'low' | 'medium' | 'high';
-  comments: string | null;
-  status: 'pending' | 'approved' | 'rejected';
-  reviewed_at: string | null;
-  reviewed_by: string | null;
-  review_notes: string | null;
-  ip_address: string | null;
-  user_agent: string | null;
-  api_key_id: string | null;
-}
+type ApiKeyRequest = Database['public']['Tables']['api_key_requests']['Row'];
 
 interface ExtendedApiKeyRequest extends ApiKeyRequest {
   isPending: boolean;
@@ -122,11 +104,6 @@ export default function ApiKeyRequestsPage() {
   const [rejectReason, setRejectReason] = useState('');
   const [rejecting, setRejecting] = useState(false);
 
-  const supabase = createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
-
   // ─── Fetch requests ─────────────────────────────────────────────────────────
 
   const fetchRequests = useCallback(async () => {
@@ -134,13 +111,14 @@ export default function ApiKeyRequestsPage() {
     setError(null);
 
     try {
-      const { data, error: fetchError } = await supabase
-        .from('api_key_requests')
-        .select('*')
-        .order('created_at', { ascending: false });
+      const response = await fetch('/api/admin/api-key-requests');
+      const result = await response.json();
 
-      if (fetchError) throw fetchError;
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || 'Erreur lors du chargement');
+      }
 
+      const data = result.data as ApiKeyRequest[];
       const extended: ExtendedApiKeyRequest[] = (data || []).map(req => ({
         ...req,
         isPending: req.status === 'pending',
@@ -155,7 +133,7 @@ export default function ApiKeyRequestsPage() {
     } finally {
       setLoading(false);
     }
-  }, [supabase]);
+  }, []);
 
   useEffect(() => {
     fetchRequests();
@@ -204,17 +182,20 @@ export default function ApiKeyRequestsPage() {
       const { key: _fullKey, stored } = result as { key: string; stored: { id: string } };
 
       // 2. Mettre à jour la demande
-      const { error: updateError } = await supabase
-        .from('api_key_requests')
-        .update({
+      const updateResponse = await fetch(`/api/admin/api-key-requests/${selectedRequest.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           status: 'approved',
-          reviewed_at: new Date().toISOString(),
-          api_key_id: stored.id,
-          review_notes: `Clé générée: ${stored.id.slice(0, 8)}...`,
-        })
-        .eq('id', selectedRequest.id);
+          apiKeyId: stored.id,
+          reviewNotes: `Clé générée: ${stored.id.slice(0, 8)}...`,
+        }),
+      });
 
-      if (updateError) throw updateError;
+      const updateResult = await updateResponse.json();
+      if (!updateResponse.ok || !updateResult.success) {
+        throw new Error(updateResult.error || 'Échec de la mise à jour de la demande');
+      }
 
       setGeneratedKey(_fullKey);
       setRequests(prev =>
@@ -230,7 +211,7 @@ export default function ApiKeyRequestsPage() {
     } finally {
       setGenerating(false);
     }
-  }, [selectedRequest, newKeyName, newKeyAllowedDomains, newKeyAllowedIps, newKeyQuotaDaily, newKeyQuotaMonthly, newKeyRateLimit, newKeyExpiresAt, supabase]);
+  }, [selectedRequest, newKeyName, newKeyAllowedDomains, newKeyAllowedIps, newKeyQuotaDaily, newKeyQuotaMonthly, newKeyRateLimit, newKeyExpiresAt]);
 
   const handleOpenRejectModal = useCallback((request: ApiKeyRequest) => {
     setSelectedRequest(request);
@@ -243,16 +224,19 @@ export default function ApiKeyRequestsPage() {
     setRejecting(true);
 
     try {
-      const { error: updateError } = await supabase
-        .from('api_key_requests')
-        .update({
+      const response = await fetch(`/api/admin/api-key-requests/${selectedRequest.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           status: 'rejected',
-          reviewed_at: new Date().toISOString(),
-          review_notes: rejectReason || 'Demande rejetée',
-        })
-        .eq('id', selectedRequest.id);
+          reviewNotes: rejectReason || 'Demande rejetée',
+        }),
+      });
 
-      if (updateError) throw updateError;
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || 'Échec du rejet');
+      }
 
       setRequests(prev =>
         prev.map(req =>
@@ -269,7 +253,7 @@ export default function ApiKeyRequestsPage() {
     } finally {
       setRejecting(false);
     }
-  }, [selectedRequest, rejectReason, supabase]);
+  }, [selectedRequest, rejectReason]);
 
   const handleCopyKey = useCallback(async () => {
     if (generatedKey) {

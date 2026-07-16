@@ -134,6 +134,71 @@ export type Database = {
         }
         Relationships: []
       }
+      api_key_requests: {
+        Row: {
+          api_key_id: string | null
+          comments: string | null
+          contact_name: string
+          created_at: string
+          email: string
+          expected_volume: string
+          id: string
+          ip_address: unknown
+          organization_name: string
+          review_notes: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          use_case: string
+          user_agent: string | null
+          website: string
+        }
+        Insert: {
+          api_key_id?: string | null
+          comments?: string | null
+          contact_name: string
+          created_at?: string
+          email: string
+          expected_volume?: string
+          id?: string
+          ip_address?: unknown
+          organization_name: string
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          use_case: string
+          user_agent?: string | null
+          website: string
+        }
+        Update: {
+          api_key_id?: string | null
+          comments?: string | null
+          contact_name?: string
+          created_at?: string
+          email?: string
+          expected_volume?: string
+          id?: string
+          ip_address?: unknown
+          organization_name?: string
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          use_case?: string
+          user_agent?: string | null
+          website?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_key_requests_api_key_id_fkey"
+            columns: ["api_key_id"]
+            isOneToOne: false
+            referencedRelation: "api_keys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       api_key_usage_daily: {
         Row: {
           api_key_id: string
