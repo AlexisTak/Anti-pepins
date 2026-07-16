@@ -116,7 +116,7 @@ function SideNav() {
           <button
             key={section.id}
             onClick={() => handleClick(section.id)}
-            className="w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors text-left"
+            className="w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition-colors text-left"
           >
             <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
             {section.label}
@@ -126,7 +126,7 @@ function SideNav() {
       <div className="pt-4 mt-4 border-t border-slate-200">
         <a
           href="/api-sdk/demande"
-          className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors justify-center"
+          className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-lg transition-colors justify-center"
         >
           <Key className="h-4 w-4" aria-hidden="true" />
           Demander une clé API
@@ -174,7 +174,7 @@ function RefTable({
             <tr key={i} className="border-b border-slate-100 last:border-0">
               {row.map((cell, j) => (
                 <td key={j} className="px-4 py-3 text-slate-600">
-                  {j === 0 ? <code className="text-blue-700 font-mono text-xs bg-blue-50 px-1.5 py-0.5 rounded">{cell}</code> : cell}
+                  {j === 0 ? <code className="text-brand-700 font-mono text-xs bg-brand-50 px-1.5 py-0.5 rounded">{cell}</code> : cell}
                 </td>
               ))}
             </tr>
@@ -197,7 +197,7 @@ export default function DocsSdkClient({
         <section className="bg-gradient-to-b from-slate-900 to-slate-800 text-white py-16">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-3 mb-4">
-              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-400/30">
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-brand-500/20 text-brand-300 border border-brand-400/30">
                 v1.0.0
               </span>
               <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
@@ -223,7 +223,7 @@ export default function DocsSdkClient({
               </a>
               <a
                 href="/api-sdk/demande"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-600 text-white font-bold rounded-lg hover:bg-brand-700 transition-colors"
               >
                 <Key className="h-4 w-4" />
                 Demander une clé API
@@ -262,13 +262,20 @@ export default function DocsSdkClient({
                     âge de domaine, etc.). Nécessite une clé API.
                   </li>
                 </ul>
-                <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mt-4">
-                  <p className="text-sm text-blue-900">
+                <div className="bg-brand-50 border border-brand-200 rounded-xl p-4 mt-4">
+                  <p className="text-sm text-brand-900">
                     <strong>Le SDK JavaScript est open source (MIT)</strong> — vous pouvez l&apos;auditer,
                     le forker, ou l&apos;utiliser en analyse locale sans dépendre de notre infrastructure.
                     Le backend (API, IA, threat intel) reste propriétaire.
                   </p>
                 </div>
+
+                <p className="font-semibold text-slate-900 mt-6">Prérequis</p>
+                <ul className="list-disc list-inside space-y-2 ml-2 text-sm">
+                  <li>Navigateurs modernes avec support des ES Modules (Chrome, Firefox, Safari, Edge — 2 dernières versions).</li>
+                  <li>Node.js ≥ 18 pour un usage côté serveur (API REST, SSR).</li>
+                  <li>Le Widget Web Component nécessite l&apos;API <code className="text-brand-700 font-mono text-xs bg-brand-50 px-1.5 py-0.5 rounded">customElements</code>, disponible nativement partout sauf sur d&apos;anciens navigateurs.</li>
+                </ul>
               </Section>
 
               <Section id="installation" title="Installation">
@@ -310,7 +317,7 @@ const result = await analyzeSMS('0612345678', 'Votre colis FR456789 est bloqué'
 
                 <p className="font-semibold text-slate-900 mt-6">Analyse via API (avec IA)</p>
                 <p className="text-sm text-slate-500">
-                  Nécessite une clé API. <a href="/api-sdk/demande" className="text-blue-600 hover:underline">Demandez-en une gratuitement</a>.
+                  Nécessite une clé API. <a href="/api-sdk/demande" className="text-brand-700 hover:text-brand-800 hover:underline">Demandez-en une gratuitement</a>.
                 </p>
                 <CodeBlock
                   lang="ts"
@@ -341,6 +348,9 @@ console.log(result.actions);        // Liste d'actions conseillées`}
                     ['analyzeSMS(phone, message, options)', 'Analyse un SMS (numéro + message)'],
                     ['analyzeMessage(message, options)', 'Analyse un message'],
                     ['detectType(value)', 'Détecte le type d\'une valeur (url/email/phone/message/text)'],
+                    ['analyzeLocal(value, options)', 'Force l\'analyse locale (regex), même si une clé API est fournie'],
+                    ['scoreToRisk(score)', 'Convertit un score numérique (0-100) en niveau de risque'],
+                    ['getRecommendations(score, scamTypes)', 'Génère les actions conseillées pour un score et des types d\'arnaque donnés'],
                   ]}
                 />
 
@@ -479,13 +489,23 @@ console.log(result.actions);        // Liste d'actions conseillées`}
 
                 <p className="font-semibold text-slate-900 mt-6">Authentification</p>
                 <p>
-                  Toutes les requêtes vers <code className="text-blue-700 font-mono text-sm bg-blue-50 px-1.5 py-0.5 rounded">/api/sdk/v1/analyze</code> nécessitent
-                  un header <code className="text-blue-700 font-mono text-sm bg-blue-50 px-1.5 py-0.5 rounded">Authorization: Bearer ap_sk_...</code>.
+                  Toutes les requêtes vers <code className="text-brand-700 font-mono text-sm bg-brand-50 px-1.5 py-0.5 rounded">/api/sdk/v1/analyze</code> nécessitent
+                  un header <code className="text-brand-700 font-mono text-sm bg-brand-50 px-1.5 py-0.5 rounded">Authorization: Bearer ap_sk_...</code>.
                 </p>
                 <p>
                   Chaque clé API dispose de quotas configurables (journalier, mensuel), d&apos;un
                   rate limit horaire, et peut être restreinte à des domaines et/ou IPs autorisés.
                 </p>
+
+                <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mt-4">
+                  <p className="text-sm text-amber-900">
+                    <strong>Clé API exposée côté client :</strong> si vous appelez l&apos;API directement
+                    depuis le navigateur (widget, fetch client), restreignez toujours la clé à vos
+                    domaines autorisés depuis <a href="/api-sdk/demande" className="underline">votre demande de clé</a> —
+                    une clé sans restriction de domaine visible dans le code source peut être réutilisée
+                    par un tiers.
+                  </p>
+                </div>
               </Section>
 
               <Section id="frameworks" title="Exemples par framework">
@@ -543,7 +563,7 @@ onMounted(() => {
 
                 <p className="font-semibold text-slate-900 mt-6">Vanilla JS</p>
                 <p className="text-sm text-slate-500">
-                  Construisez le résultat avec des méthodes DOM sûres (<code className="text-blue-700 font-mono text-xs bg-blue-50 px-1.5 py-0.5 rounded">textContent</code>),
+                  Construisez le résultat avec des méthodes DOM sûres (<code className="text-brand-700 font-mono text-xs bg-brand-50 px-1.5 py-0.5 rounded">textContent</code>),
                   jamais <code className="text-red-700 font-mono text-xs bg-red-50 px-1.5 py-0.5 rounded">innerHTML</code> avec
                   des données non fiables — un message d&apos;arnaque peut contenir du HTML/JS malveillant.
                 </p>
@@ -612,7 +632,7 @@ onMounted(() => {
               </Section>
 
               {/* Support */}
-              <div className="mt-6 bg-gradient-to-r from-slate-50 to-blue-50 border border-slate-200 rounded-2xl p-8 text-center">
+              <div className="mt-6 bg-gradient-to-r from-slate-50 to-brand-50 border border-slate-200 rounded-2xl p-8 text-center">
                 <h3 className="text-xl font-bold text-slate-900 mb-2">Besoin d&apos;aide ?</h3>
                 <p className="text-slate-600 mb-4">
                   Consultez le code source, ouvrez une issue, ou contactez-nous directement.
