@@ -145,7 +145,7 @@ export default function ApiKeyRequestForm() {
         </p>
         <button
           onClick={() => setSubmitStatus('idle')}
-          className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium"
         >
           Nouvelle demande
         </button>
@@ -183,7 +183,7 @@ export default function ApiKeyRequestForm() {
             name="organizationName"
             value={formData.organizationName}
             onChange={handleChange}
-            className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors ${
+            className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors ${
               errors.organizationName ? 'border-red-300' : 'border-gray-300'
             }`}
             placeholder="Ex: Ma Société SAS"
@@ -205,7 +205,7 @@ export default function ApiKeyRequestForm() {
             name="contactName"
             value={formData.contactName}
             onChange={handleChange}
-            className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors ${
+            className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors ${
               errors.contactName ? 'border-red-300' : 'border-gray-300'
             }`}
             placeholder="Ex: Jean Dupont"
@@ -227,7 +227,7 @@ export default function ApiKeyRequestForm() {
             name="email"
             value={formData.email}
             onChange={handleChange}
-            className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors ${
+            className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors ${
               errors.email ? 'border-red-300' : 'border-gray-300'
             }`}
             placeholder="jean@masociete.fr"
@@ -249,7 +249,7 @@ export default function ApiKeyRequestForm() {
             name="website"
             value={formData.website}
             onChange={handleChange}
-            className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors ${
+            className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors ${
               errors.website ? 'border-red-300' : 'border-gray-300'
             }`}
             placeholder="https://masociete.fr"
@@ -270,7 +270,7 @@ export default function ApiKeyRequestForm() {
             name="expectedVolume"
             value={formData.expectedVolume}
             onChange={handleChange}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors"
             disabled={isSubmitting}
           >
             {Object.values(EXPECTED_VOLUMES).map(vol => (
@@ -292,7 +292,7 @@ export default function ApiKeyRequestForm() {
             value={formData.useCase}
             onChange={handleChange}
             rows={4}
-            className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors resize-none ${
+            className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors resize-none ${
               errors.useCase ? 'border-red-300' : 'border-gray-300'
             }`}
             placeholder="Décrivez comment vous comptez utiliser l'API (type d'application, public cible, etc.)"
@@ -314,7 +314,7 @@ export default function ApiKeyRequestForm() {
             value={formData.comments}
             onChange={handleChange}
             rows={3}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors resize-none"
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors resize-none"
             placeholder="Toute information supplémentaire utile..."
             disabled={isSubmitting}
           />
@@ -324,7 +324,7 @@ export default function ApiKeyRequestForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-3 px-6 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
+          className="w-full py-3 px-6 bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
         >
           {isSubmitting ? (
             <>
@@ -347,9 +347,9 @@ export default function ApiKeyRequestForm() {
 
       <p className="mt-6 text-xs text-gray-500 text-center">
         En soumettant ce formulaire, vous acceptez nos{' '}
-        <a href="/cgu" className="text-blue-600 hover:underline">CGU</a>
+        <a href="/cgu" className="text-green-600 hover:underline">CGU</a>
         {' '}et notre{' '}
-        <a href="/rgpd" className="text-blue-600 hover:underline">politique de confidentialité</a>.
+        <a href="/rgpd" className="text-green-600 hover:underline">politique de confidentialité</a>.
       </p>
     </div>
   );
