@@ -3188,6 +3188,46 @@ export default function AnalyzeClient(): React.JSX.Element {
                 )}
               </div>
             )}
+
+            {/* API SDK Promo */}
+            <div className="mt-10">
+              <div className="bg-gradient-to-r from-blue-600 to-blue-700 rounded-2xl p-8 text-white shadow-lg">
+                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                  <div className="space-y-3">
+                    <h3 className="text-2xl font-bold">
+                      Intégrez Anti-Pépins à votre site
+                    </h3>
+                    <p className="text-blue-100 text-base max-w-xl">
+                      Développeurs, associations, professionnels : utilisez notre API pour protéger
+                      vos utilisateurs. SDK JavaScript simple, documentation complète, tarifs adaptés.
+                    </p>
+                    <div className="flex flex-wrap gap-3 pt-2">
+                      <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/30 border border-blue-400/30">
+                        <CheckCircle2 className="h-3 w-3 mr-1" aria-hidden="true" />
+                        Analyse URL, email, phone, SMS
+                      </span>
+                      <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/30 border border-blue-400/30">
+                        <CheckCircle2 className="h-3 w-3 mr-1" aria-hidden="true" />
+                        SDK JavaScript open source
+                      </span>
+                      <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/30 border border-blue-400/30">
+                        <CheckCircle2 className="h-3 w-3 mr-1" aria-hidden="true" />
+                        Rate limiting & quotas
+                      </span>
+                    </div>
+                  </div>
+                  <a
+                    href="/api-sdk/demande"
+                    className="shrink-0 inline-flex items-center gap-2 px-6 py-4 bg-white text-blue-700 font-bold rounded-xl hover:bg-blue-50 transition-colors shadow-lg"
+                  >
+                    Demander une clé API
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                  </a>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       </div>
