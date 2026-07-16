@@ -401,12 +401,20 @@ function maskSiret(value: string): string {
   return "*".repeat(cleaned.length - 4) + cleaned.slice(-4);
 }
 
+function maskRna(value: string): string {
+  const cleaned = value.trim().toUpperCase();
+  if (cleaned.length < 9) return value;
+  const digits = cleaned.slice(1);
+  return `W${"*".repeat(Math.max(0, digits.length - 4))}${digits.slice(-4)}`;
+}
+
 function maskSensitiveData(value: string, type: AnalyzableType): string {
   switch (type) {
     case "phone":  return maskPhone(value);
     case "email":  return maskEmail(value);
     case "url":    return maskUrl(value);
     case "siret":  return maskSiret(value);
+    case "rna":    return maskRna(value);
     default:       return value;
   }
 }
