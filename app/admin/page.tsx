@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createBrowserClient } from '@supabase/ssr';
-import { BarChart3, Building2, Key, LogOut, Target } from 'lucide-react';
+import { BarChart3, Building2, Key, ListTodo, LogOut, Target } from 'lucide-react';
 import { endAdminSessionFromClient } from '@/hooks/useAdminSessionHeartbeat';
 import type { Database } from '@/types/supabase';
 
@@ -790,6 +790,13 @@ export default function AdminPage() {
           >
             <Key className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
             Clés API
+          </Link>
+          <Link
+            href="/admin/api-key-requests"
+            className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+          >
+            <ListTodo className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+            Demandes de clés
           </Link>
           <button
             type="button"
