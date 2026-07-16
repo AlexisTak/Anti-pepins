@@ -1,0 +1,64 @@
+{
+  "name": "@anti-pepins/sdk",
+  "version": "1.0.0",
+  "description": "SDK Anti-Pépins — Détection d'arnaques open source",
+  "type": "module",
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./widget": {
+      "types": "./dist/widget.d.ts",
+      "import": "./dist/widget.js",
+      "require": "./dist/widget.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch",
+    "lint": "eslint src/",
+    "test": "vitest run"
+  },
+  "keywords": [
+    "anti-scam",
+    "fraud-detection",
+    "phishing",
+    "security",
+    "typescript"
+  ],
+  "author": "Anti-Pépins <contact@anti-pepins.biscuits-ia.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AlexisTak/anti-pepins.git",
+    "directory": "packages/sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/AlexisTak/anti-pepins/issues"
+  },
+  "homepage": "https://anti-pepins.biscuits-ia.com/docs/sdk",
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "vite": "^6.0.0",
+    "vite-plugin-dts": "^4.0.0",
+    "vitest": "^3.0.0"
+  },
+  "peerDependencies": {
+    "zod": "^3.0.0 || ^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "zod": {
+      "optional": true
+    }
+  }
+}
