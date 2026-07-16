@@ -25,6 +25,7 @@
   ],
   "scripts": {
     "build": "vite build",
+    "build:cdn": "node scripts/build-cdn.mjs",
     "dev": "vite build --watch",
     "lint": "eslint src/",
     "test": "vitest run"

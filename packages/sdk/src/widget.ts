@@ -492,7 +492,7 @@ class AntiPepinsWidget extends HTMLElement {
   }
 
   private attachEvents(): void {
-    const analyzeBtn = this.shadow.getElementById('ap-analyze');
+    const analyzeBtn = this.shadow.getElementById('ap-analyze') as HTMLButtonElement;
     const input = this.shadow.getElementById('ap-input') as HTMLTextAreaElement;
     const typeSelect = this.shadow.getElementById('ap-type') as HTMLSelectElement;
     const loading = this.shadow.getElementById('ap-loading');
@@ -660,7 +660,7 @@ class AntiPepinsWidget extends HTMLElement {
     if (input) input.value = value;
     if (typeSelect && type) typeSelect.value = type;
 
-    const analyzeBtn = this.shadow.getElementById('ap-analyze');
+    const analyzeBtn = this.shadow.getElementById('ap-analyze') as HTMLButtonElement;
     if (analyzeBtn) {
       analyzeBtn.click();
       // Attendre le résultat via le callback

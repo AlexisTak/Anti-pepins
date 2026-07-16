@@ -34,10 +34,6 @@ export type {
 
 export {
   detectType,
-  analyzeURL,
-  analyzeEmail,
-  analyzePhone,
-  analyzeMessage,
   analyzeLocal,
   scoreToRisk,
   getRecommendations,

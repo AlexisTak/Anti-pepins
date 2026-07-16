@@ -12,8 +12,15 @@ npm install @anti-pepins/sdk
 
 ### Via CDN
 
+Utilisez une version épinglée avec son hash d'intégrité (SRI) — voir le tag `<script>`
+exact et toujours à jour sur [la page de documentation](https://anti-pepins.biscuits-ia.com/docs/sdk#installation),
+générée automatiquement à partir du bundle publié (`npm run build:cdn`).
+
 ```html
-<script src="https://anti-pepins.biscuits-ia.com/sdk/v1.js"></script>
+<script
+  src="https://anti-pepins.biscuits-ia.com/sdk/v1.0.0.js"
+  integrity="sha384-..."
+  crossorigin="anonymous"></script>
 ```
 
 ## Utilisation

@@ -2,11 +2,14 @@ import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
 import { resolve } from 'path';
 
+// Package npm (ESM + CJS) : deux points d'entrée, pas de bundle IIFE/UMD ici
+// (Rollup n'autorise qu'un entry point unique pour ces formats).
 export default defineConfig({
   plugins: [
     dts({
       include: ['src'],
       outDir: 'dist',
+      exclude: ['src/cdn-entry.ts'],
     }),
   ],
   build: {
@@ -20,14 +23,7 @@ export default defineConfig({
         const ext = format === 'es' ? 'js' : 'cjs';
         return `${entryName}.${ext}`;
       },
-      formats: ['es', 'cjs', 'umd'],
-    },
-    rollupOptions: {
-      output: {
-        globals: {
-          zod: 'Zod',
-        },
-      },
+      formats: ['es', 'cjs'],
     },
     minify: true,
     sourcemap: true,

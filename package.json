@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run build:sdk-cdn && next build",
+    "build:sdk-cdn": "npm install --prefix packages/sdk && npm run build:cdn --prefix packages/sdk",
     "start": "next start",
     "test": "jest",
     "types:supabase": "npx supabase gen types typescript --project-id dzxuffdbhemzeetqspwn --schema public > types/supabase.ts",

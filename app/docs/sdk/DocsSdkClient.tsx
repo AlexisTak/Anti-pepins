@@ -16,6 +16,35 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 
+interface SdkManifest {
+  version: string;
+  fileName: string;
+  url: string;
+  integrity: string;
+  generatedAt: string;
+}
+
+/**
+ * Construit le tag <script> CDN à partir du manifest généré par
+ * `packages/sdk/scripts/build-cdn.mjs`. Sans manifest (ex: bundle CDN pas
+ * encore buildé en local), affiche la commande à lancer plutôt qu'un hash
+ * inventé.
+ */
+function buildCdnSnippet(manifest: SdkManifest | null): string {
+  if (!manifest) {
+    return `# Bundle CDN pas encore généré — lancez d'abord :
+# npm run build:cdn --workspace=@anti-pepins/sdk
+<script
+  src="https://anti-pepins.biscuits-ia.com/sdk/v{VERSION}.js"
+  integrity="sha384-{HASH_GENERE_AUTOMATIQUEMENT}"
+  crossorigin="anonymous"></script>`;
+  }
+  return `<script
+  src="${manifest.url}"
+  integrity="${manifest.integrity}"
+  crossorigin="anonymous"></script>`;
+}
+
 // ─── Bloc de code avec bouton copier ──────────────────────────────────────────
 
 function CodeBlock({ code, lang = 'ts' }: Readonly<{ code: string; lang?: string }>) {
@@ -158,7 +187,9 @@ function RefTable({
 
 // ─── Page principale ──────────────────────────────────────────────────────────
 
-export default function DocsSdkClient() {
+export default function DocsSdkClient({
+  manifest,
+}: Readonly<{ manifest: SdkManifest | null }>) {
   return (
     <MainLayout>
       <div className="bg-white min-h-screen">
@@ -246,25 +277,15 @@ export default function DocsSdkClient() {
 
                 <p className="font-semibold text-slate-900 mt-6">Via CDN</p>
                 <p className="text-sm text-slate-500">
-                  Utilisez une version épinglée avec un hash d&apos;intégrité (SRI) plutôt qu&apos;un
-                  alias flottant comme <code className="text-blue-700 font-mono text-xs bg-blue-50 px-1.5 py-0.5 rounded">v1.js</code> —
-                  le hash exact est fourni sur chaque{' '}
-                  <a
-                    href="https://github.com/AlexisTak/anti-pepins/releases"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-blue-600 hover:underline"
-                  >
-                    release GitHub
-                  </a>.
+                  Version épinglée avec hash d&apos;intégrité (SRI) — généré automatiquement à
+                  chaque build du SDK, jamais recopié à la main.
                 </p>
-                <CodeBlock
-                  lang="html"
-                  code={`<script
-  src="https://anti-pepins.biscuits-ia.com/sdk/v1.0.0.js"
-  integrity="sha384-REMPLACER_PAR_LE_HASH_DE_LA_RELEASE"
-  crossorigin="anonymous"></script>`}
-                />
+                <CodeBlock lang="html" code={buildCdnSnippet(manifest)} />
+                {manifest && (
+                  <p className="text-xs text-slate-400 mt-2">
+                    v{manifest.version} — généré le {new Date(manifest.generatedAt).toLocaleString('fr-FR')}
+                  </p>
+                )}
               </Section>
 
               <Section id="quickstart" title="Démarrage rapide">
@@ -552,16 +573,12 @@ onMounted(() => {
 
                 <p className="font-semibold text-slate-900 mt-6">WordPress</p>
                 <p className="text-sm text-slate-500">
-                  Épinglez toujours le script CDN à une version précise avec un hash d&apos;intégrité
+                  Épinglez toujours le script CDN à une version précise avec son hash d&apos;intégrité
                   (SRI) — évite qu&apos;une compromission du CDN n&apos;injecte du code arbitraire sur votre site.
-                  Le hash exact est fourni sur la page de release GitHub.
                 </p>
                 <CodeBlock
                   lang="php"
-                  code={`<script
-  src="https://anti-pepins.biscuits-ia.com/sdk/v1.0.0.js"
-  integrity="sha384-REMPLACER_PAR_LE_HASH_DE_LA_RELEASE"
-  crossorigin="anonymous"></script>
+                  code={`${buildCdnSnippet(manifest)}
 <anti-pepins-widget api-key="ap_sk_..." theme="light"></anti-pepins-widget>
 
 <script>
