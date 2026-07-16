@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+packages/*/node_modules
 /.pnp
 .pnp.js
 
@@ -11,6 +12,11 @@
 # next.js
 /.next/
 /out/
+
+# SDK CDN bundle — régénéré par `npm run build:sdk-cdn` (hook du build principal)
+/public/sdk/
+/packages/sdk/dist/
+/packages/sdk/dist-cdn/
 
 .env.sentry-build-plugin
 # production

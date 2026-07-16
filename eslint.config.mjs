@@ -13,6 +13,10 @@ const eslintConfig = defineConfig([
     "build/**",
     "coverage/**",
     "next-env.d.ts",
+    // Bundle CDN généré par packages/sdk/scripts/build-cdn.mjs (minifié, non source)
+    "public/sdk/**",
+    "packages/sdk/dist/**",
+    "packages/sdk/dist-cdn/**",
   ]),
   {
     rules: {

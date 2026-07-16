@@ -134,66 +134,180 @@ export type Database = {
         }
         Relationships: []
       }
-      chat_messages: {
+      api_key_requests: {
         Row: {
-          deleted_at: string | null
-          deleted_by: string | null
-          edit_count: number | null
-          edited_at: string | null
-          edited_by: string | null
-          id: string
-          sender: string
-          session_id: string
-          text: string
-          timestamp: string
-        }
-        Insert: {
-          deleted_at?: string | null
-          deleted_by?: string | null
-          edit_count?: number | null
-          edited_at?: string | null
-          edited_by?: string | null
-          id?: string
-          sender: string
-          session_id: string
-          text: string
-          timestamp?: string
-        }
-        Update: {
-          deleted_at?: string | null
-          deleted_by?: string | null
-          edit_count?: number | null
-          edited_at?: string | null
-          edited_by?: string | null
-          id?: string
-          sender?: string
-          session_id?: string
-          text?: string
-          timestamp?: string
-        }
-        Relationships: []
-      }
-      chat_sessions: {
-        Row: {
+          api_key_id: string | null
+          comments: string | null
+          contact_name: string
           created_at: string
-          expires_at: string
-          last_activity_at: string
-          session_id: string
-          session_secret: string
+          email: string
+          expected_volume: string
+          id: string
+          ip_address: unknown
+          organization_name: string
+          review_notes: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          use_case: string
+          user_agent: string | null
+          website: string
         }
         Insert: {
+          api_key_id?: string | null
+          comments?: string | null
+          contact_name: string
           created_at?: string
-          expires_at?: string
-          last_activity_at?: string
-          session_id: string
-          session_secret: string
+          email: string
+          expected_volume?: string
+          id?: string
+          ip_address?: unknown
+          organization_name: string
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          use_case: string
+          user_agent?: string | null
+          website: string
         }
         Update: {
+          api_key_id?: string | null
+          comments?: string | null
+          contact_name?: string
           created_at?: string
-          expires_at?: string
-          last_activity_at?: string
-          session_id?: string
-          session_secret?: string
+          email?: string
+          expected_volume?: string
+          id?: string
+          ip_address?: unknown
+          organization_name?: string
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          use_case?: string
+          user_agent?: string | null
+          website?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_key_requests_api_key_id_fkey"
+            columns: ["api_key_id"]
+            isOneToOne: false
+            referencedRelation: "api_keys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      api_key_usage_daily: {
+        Row: {
+          api_key_id: string
+          date: string
+          id: string
+          request_count: number
+        }
+        Insert: {
+          api_key_id: string
+          date?: string
+          id?: string
+          request_count?: number
+        }
+        Update: {
+          api_key_id?: string
+          date?: string
+          id?: string
+          request_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_key_usage_daily_api_key_id_fkey"
+            columns: ["api_key_id"]
+            isOneToOne: false
+            referencedRelation: "api_keys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      api_key_usage_monthly: {
+        Row: {
+          api_key_id: string
+          id: string
+          request_count: number
+          year_month: string
+        }
+        Insert: {
+          api_key_id: string
+          id?: string
+          request_count?: number
+          year_month: string
+        }
+        Update: {
+          api_key_id?: string
+          id?: string
+          request_count?: number
+          year_month?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_key_usage_monthly_api_key_id_fkey"
+            columns: ["api_key_id"]
+            isOneToOne: false
+            referencedRelation: "api_keys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      api_keys: {
+        Row: {
+          allowed_domains: string[]
+          allowed_ips: string[]
+          created_at: string
+          expires_at: string | null
+          id: string
+          is_active: boolean
+          key_hash: string
+          key_prefix: string
+          last_used_at: string | null
+          name: string
+          quota_daily: number
+          quota_monthly: number
+          rate_limit: number
+          usage_this_month: number
+          usage_today: number
+        }
+        Insert: {
+          allowed_domains?: string[]
+          allowed_ips?: string[]
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          key_hash: string
+          key_prefix: string
+          last_used_at?: string | null
+          name: string
+          quota_daily?: number
+          quota_monthly?: number
+          rate_limit?: number
+          usage_this_month?: number
+          usage_today?: number
+        }
+        Update: {
+          allowed_domains?: string[]
+          allowed_ips?: string[]
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          key_hash?: string
+          key_prefix?: string
+          last_used_at?: string | null
+          name?: string
+          quota_daily?: number
+          quota_monthly?: number
+          rate_limit?: number
+          usage_this_month?: number
+          usage_today?: number
         }
         Relationships: []
       }
@@ -539,6 +653,7 @@ export type Database = {
         Row: {
           amount: number | null
           contact_email: string | null
+          content_hash: string | null
           created_at: string
           description: string
           expires_at: string
@@ -554,6 +669,7 @@ export type Database = {
         Insert: {
           amount?: number | null
           contact_email?: string | null
+          content_hash?: string | null
           created_at?: string
           description: string
           expires_at?: string
@@ -569,6 +685,7 @@ export type Database = {
         Update: {
           amount?: number | null
           contact_email?: string | null
+          content_hash?: string | null
           created_at?: string
           description?: string
           expires_at?: string
@@ -580,6 +697,36 @@ export type Database = {
           scam_type?: string
           status?: string
           user_agent?: string | null
+        }
+        Relationships: []
+      }
+      scam_entity_reports: {
+        Row: {
+          first_seen: string
+          id: string
+          last_seen: string
+          report_count: number
+          report_ids: number[]
+          type: string
+          value: string
+        }
+        Insert: {
+          first_seen?: string
+          id?: string
+          last_seen?: string
+          report_count?: number
+          report_ids?: number[]
+          type: string
+          value: string
+        }
+        Update: {
+          first_seen?: string
+          id?: string
+          last_seen?: string
+          report_count?: number
+          report_ids?: number[]
+          type?: string
+          value?: string
         }
         Relationships: []
       }
@@ -646,6 +793,27 @@ export type Database = {
         }
         Relationships: []
       }
+      system_settings: {
+        Row: {
+          description: string | null
+          key: string
+          updated_at: string
+          value: string
+        }
+        Insert: {
+          description?: string | null
+          key: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          description?: string | null
+          key?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
       temoignages: {
         Row: {
           age: number
@@ -688,63 +856,157 @@ export type Database = {
         }
         Relationships: []
       }
-      volunteer_applications: {
+      workshop_registrations: {
         Row: {
-          availability: string
-          created_at: string | null
-          email: string
-          experience: string | null
-          first_name: string
+          created_at: string
           id: string
-          ip_address: unknown
-          last_name: string
-          motivation: string
-          phone: string
-          reviewed: boolean | null
-          status: string | null
-          user_agent: string | null
+          session_id: string
+          user_id: string
         }
         Insert: {
-          availability: string
-          created_at?: string | null
-          email: string
-          experience?: string | null
-          first_name: string
+          created_at?: string
           id?: string
-          ip_address?: unknown
-          last_name: string
-          motivation: string
-          phone: string
-          reviewed?: boolean | null
-          status?: string | null
-          user_agent?: string | null
+          session_id: string
+          user_id: string
         }
         Update: {
-          availability?: string
-          created_at?: string | null
-          email?: string
-          experience?: string | null
-          first_name?: string
+          created_at?: string
           id?: string
-          ip_address?: unknown
-          last_name?: string
-          motivation?: string
-          phone?: string
-          reviewed?: boolean | null
-          status?: string | null
-          user_agent?: string | null
+          session_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workshop_registrations_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "workshop_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workshop_registrations_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "workshop_sessions_with_seats"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workshop_sessions: {
+        Row: {
+          ends_at: string
+          id: string
+          is_published: boolean
+          location: string | null
+          max_seats: number
+          online: boolean
+          price_cents: number | null
+          price_label: string | null
+          starts_at: string
+          workshop_id: string
+        }
+        Insert: {
+          ends_at: string
+          id?: string
+          is_published?: boolean
+          location?: string | null
+          max_seats?: number
+          online?: boolean
+          price_cents?: number | null
+          price_label?: string | null
+          starts_at: string
+          workshop_id: string
+        }
+        Update: {
+          ends_at?: string
+          id?: string
+          is_published?: boolean
+          location?: string | null
+          max_seats?: number
+          online?: boolean
+          price_cents?: number | null
+          price_label?: string | null
+          starts_at?: string
+          workshop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workshop_sessions_workshop_id_fkey"
+            columns: ["workshop_id"]
+            isOneToOne: false
+            referencedRelation: "workshops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workshops: {
+        Row: {
+          category: string | null
+          created_at: string
+          description: string | null
+          id: string
+          is_free: boolean
+          level: string | null
+          price_cents: number
+          price_label: string | null
+          title: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_free?: boolean
+          level?: string | null
+          price_cents?: number
+          price_label?: string | null
+          title: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_free?: boolean
+          level?: string | null
+          price_cents?: number
+          price_label?: string | null
+          title?: string
         }
         Relationships: []
       }
     }
     Views: {
-      [_ in never]: never
+      workshop_sessions_with_seats: {
+        Row: {
+          ends_at: string | null
+          id: string | null
+          is_free: boolean | null
+          is_published: boolean | null
+          location: string | null
+          max_seats: number | null
+          online: boolean | null
+          price_cents: number | null
+          price_label: string | null
+          seats_left: number | null
+          starts_at: string | null
+          workshop_category: string | null
+          workshop_description: string | null
+          workshop_level: string | null
+          workshop_title: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       clean_expired_abuse_logs: { Args: never; Returns: number }
       clean_expired_audit_logs: { Args: never; Returns: number }
       clean_expired_contacts: { Args: never; Returns: number }
       hash_ip: { Args: { ip_address: string }; Returns: string }
+      increment_scam_entity_report: {
+        Args: { p_report_id: number; p_type: string; p_value: string }
+        Returns: number
+      }
       is_admin: { Args: never; Returns: boolean }
     }
     Enums: {

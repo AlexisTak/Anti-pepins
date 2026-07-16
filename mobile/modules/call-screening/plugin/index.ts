@@ -5,7 +5,7 @@ import {
   withAndroidManifest,
 } from 'expo/config-plugins';
 
-const pkg = require('../package.json');
+import pkg from '../package.json';
 
 const withCallScreeningService: ConfigPlugin = (config) => {
   return withAndroidManifest(config, async (config) => {
