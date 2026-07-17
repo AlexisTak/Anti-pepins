@@ -564,7 +564,7 @@ Create `app/deja-clique/opengraph-image.tsx`:
 ```tsx
 import { ImageResponse } from 'next/og';
 
-export const runtime = 'edge';
+export const runtime = 'nodejs';
 export const alt = 'Vous avez cliqué ? Voici les 6 étapes — Anti-Pépins';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
