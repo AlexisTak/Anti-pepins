@@ -32,21 +32,12 @@ export const metadata: Metadata = {
     type: 'website',
     url: 'https://anti-pepins.biscuits-ia.com',
     siteName: 'Anti-Pépins',
-    images: [
-      {
-        url: 'https://anti-pepins.biscuits-ia.com/logo.webp',
-        width: 1200,
-        height: 630,
-        alt: 'Logo Anti-Pépins',
-      },
-    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Anti-Pépins — Analyse de messages suspects',
     description:
       "Collez un SMS, un email ou un lien et obtenez une analyse immédiate. Gratuit, anonyme, sans inscription.",
-    images: ['https://anti-pepins.biscuits-ia.com/logo.webp'],
   },
   alternates: {
     canonical: 'https://anti-pepins.biscuits-ia.com',
