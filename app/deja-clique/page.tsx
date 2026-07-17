@@ -19,11 +19,33 @@ import { MainLayout, SectionHeader } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
 import { ActionPlan, PHONE_17 } from '@/components/ds';
 import type { ActionStep } from '@/components/ds';
+import Script from 'next/script';
+import { buildHowToSchema } from './howto-schema';
 
 export const metadata: Metadata = {
   title: 'J\'ai déjà cliqué — que faire ? Les 6 étapes immédiates',
   description:
     "Vous avez cliqué sur un lien suspect ? Voici les 6 gestes à faire dans l'ordre pour limiter les dégâts, prévenir votre banque et porter plainte.",
+  openGraph: {
+    title: "J'ai déjà cliqué — que faire ? — Anti-Pépins",
+    description:
+      "Voici les 6 gestes à faire dans l'ordre pour limiter les dégâts, prévenir votre banque et porter plainte.",
+    type: 'website',
+    url: 'https://anti-pepins.biscuits-ia.com/deja-clique',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: "J'ai déjà cliqué — que faire ? — Anti-Pépins",
+    description:
+      "Voici les 6 gestes à faire dans l'ordre pour limiter les dégâts, prévenir votre banque et porter plainte.",
+  },
+  alternates: {
+    canonical: 'https://anti-pepins.biscuits-ia.com/deja-clique',
+    languages: {
+      'fr-FR': 'https://anti-pepins.biscuits-ia.com/deja-clique',
+      fr: 'https://anti-pepins.biscuits-ia.com/deja-clique',
+    },
+  },
 };
 
 interface EmergencyStep {
@@ -178,8 +200,15 @@ export default function DejaCliquePage(): React.JSX.Element {
       : undefined,
   }));
 
+  const howToSchema = buildHowToSchema(STEPS.map((s) => ({ title: s.title, body: s.body })));
+
   return (
     <MainLayout>
+      <Script
+        id="howto-jsonld"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }}
+      />
       {/* Hero — bandeau d'urgence sobre */}
       <section
         className="border-b-4 border-amber-300 bg-amber-50 py-12 sm:py-16"

@@ -10,18 +10,11 @@ export const metadata: Metadata = {
     description: "Outil gratuit d'analyse anti-arnaque : détectez les URL, emails, numéros de téléphone et messages suspects grâce à notre technologie IA.",
     type: 'website',
     url: 'https://anti-pepins.biscuits-ia.com/analyze',
-    images: [{
-      url: 'https://anti-pepins.biscuits-ia.com/logo.webp',
-      width: 250,
-      height: 250,
-      alt: 'Analyseur d\'arnaques - Anti-Pépins',
-    }],
   },
   twitter: {
     card: 'summary_large_image',
     title: "Analyseur d'arnaques Gratuit — Anti-Pépins",
     description: "Détectez les messages suspects grâce à notre outil gratuit d'analyse anti-arnaque utilisant l'IA.",
-    images: ['https://anti-pepins.biscuits-ia.com/logo.webp'],
   },
   alternates: {
     canonical: 'https://anti-pepins.biscuits-ia.com/analyze',
