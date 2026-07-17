@@ -8,6 +8,19 @@ export const metadata: Metadata = {
   title: 'Témoignages — Anti-Pépins',
   description:
     "Découvrez les témoignages de personnes qui ont été confrontées à des arnaques en ligne et qui ont choisi de partager leur expérience.",
+  openGraph: {
+    title: 'Témoignages — Anti-Pépins',
+    description:
+      "Des personnes racontent comment elles ont été confrontées à une arnaque en ligne, et ce qu'elles ont fait pour y faire face.",
+    type: 'website',
+    url: 'https://anti-pepins.biscuits-ia.com/temoignage',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Témoignages — Anti-Pépins',
+    description:
+      "Des personnes racontent comment elles ont été confrontées à une arnaque en ligne, et ce qu'elles ont fait pour y faire face.",
+  },
   alternates: { canonical: '/temoignage' },
 };
 
