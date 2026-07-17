@@ -515,6 +515,21 @@ export async function revokeApiKey(apiKeyId: string): Promise<boolean> {
 }
 
 /**
+ * Supprime définitivement une clé API (et son historique d'usage via CASCADE).
+ * Contrairement à revokeApiKey, l'opération n'est pas réversible.
+ */
+export async function deleteApiKey(apiKeyId: string): Promise<boolean> {
+  const supabase = createServerSupabaseClient();
+
+  const { error } = await supabase
+    .from('api_keys')
+    .delete()
+    .eq('id', apiKeyId);
+
+  return !error;
+}
+
+/**
  * Liste toutes les clés API (panel admin — pas de notion de propriétaire).
  */
 export async function listApiKeys(): Promise<ApiKeyRow[] | null> {
