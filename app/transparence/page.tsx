@@ -22,6 +22,26 @@ export const metadata: Metadata = {
   title: 'Transparence — Comment fonctionne Anti-Pépins',
   description:
     "Comment fonctionne notre moteur d'analyse, qui nous sommes, comment nous finançons, quelles données nous collectons. Aucune boîte noire.",
+  openGraph: {
+    title: 'Transparence — Anti-Pépins',
+    description:
+      "Comment fonctionne notre moteur d'analyse, qui nous sommes, comment nous finançons, quelles données nous collectons.",
+    type: 'website',
+    url: 'https://anti-pepins.biscuits-ia.com/transparence',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Transparence — Anti-Pépins',
+    description:
+      "Comment fonctionne notre moteur d'analyse, qui nous sommes, comment nous finançons, quelles données nous collectons.",
+  },
+  alternates: {
+    canonical: 'https://anti-pepins.biscuits-ia.com/transparence',
+    languages: {
+      'fr-FR': 'https://anti-pepins.biscuits-ia.com/transparence',
+      fr: 'https://anti-pepins.biscuits-ia.com/transparence',
+    },
+  },
 };
 
 interface MethodItem {
