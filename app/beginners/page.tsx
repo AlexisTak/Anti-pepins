@@ -1,20 +1,17 @@
-'use client';
-
 // app/beginners/page.tsx
 // Guide pour les non-technophiles.
 // Vocabulaire simple, phrases courtes, peur d'être perdu adressée frontalement.
 
+import type { Metadata } from 'next';
 import {
   AlertTriangle,
   ArrowRight,
-  Banknote,
   CheckCircle2,
   CircleHelp,
   Clock,
   Eye,
   Flag,
   Gift,
-  KeyRound,
   Lightbulb,
   Lock,
   Mail,
@@ -23,13 +20,41 @@ import {
   ScanSearch,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
 import { MainLayout, SectionHeader } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
-import { InfoBox, ExampleCard } from '@/components/AccessibilityHelper';
+import { InfoBox, ExampleCard } from '@/components/AccessibilityInfo';
+
+const SITE_URL = 'https://anti-pepins.biscuits-ia.com';
+const PAGE_URL = `${SITE_URL}/beginners`;
+
+export const metadata: Metadata = {
+  title: 'Guide débutant : reconnaître et signaler une arnaque',
+  description:
+    "Vous n'êtes pas à l'aise avec l'informatique ? Ce guide simple explique, étape par étape et sans jargon, comment reconnaître une arnaque en ligne et la signaler.",
+  openGraph: {
+    title: 'Guide débutant : reconnaître et signaler une arnaque — Anti-Pépins',
+    description:
+      "Étape par étape et sans jargon technique : comment reconnaître une arnaque en ligne et la signaler en toute sécurité.",
+    type: 'website',
+    url: PAGE_URL,
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Guide débutant : reconnaître et signaler une arnaque — Anti-Pépins',
+    description:
+      "Étape par étape et sans jargon technique : comment reconnaître une arnaque en ligne et la signaler en toute sécurité.",
+  },
+  alternates: {
+    canonical: PAGE_URL,
+    languages: {
+      'fr-FR': PAGE_URL,
+      fr: PAGE_URL,
+    },
+  },
+};
 
 interface WarningSign {
   icon: LucideIcon;
@@ -105,9 +130,40 @@ const QUICK_QUESTIONS: readonly QuickQuestion[] = [
   { q: 'Ça coûte combien ?',                     a: 'C\'est gratuit. Toujours. On n\'a pas besoin d\'argent pour vous aider.' },
 ];
 
+const BREADCRUMB_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Accueil', item: SITE_URL },
+    { '@type': 'ListItem', position: 2, name: 'Guide débutant', item: PAGE_URL },
+  ],
+};
+
+const HOWTO_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: 'Comment reconnaître et signaler une arnaque, étape par étape',
+  description:
+    "Guide simple pour signaler une arnaque en ligne sans jargon technique, en 4 étapes.",
+  step: SIGNAL_STEPS.map((s) => ({
+    '@type': 'HowToStep',
+    position: Number(s.num),
+    name: s.title,
+    text: [s.desc, ...s.items].join(' '),
+  })),
+};
+
 export default function HowToReportPage(): React.JSX.Element {
   return (
     <MainLayout>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }}
+      />
       <div className="bg-slate-50 py-12">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <SectionHeader
