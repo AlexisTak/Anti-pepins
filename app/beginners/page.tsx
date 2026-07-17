@@ -6,14 +6,12 @@ import type { Metadata } from 'next';
 import {
   AlertTriangle,
   ArrowRight,
-  Banknote,
   CheckCircle2,
   CircleHelp,
   Clock,
   Eye,
   Flag,
   Gift,
-  KeyRound,
   Lightbulb,
   Lock,
   Mail,
@@ -22,7 +20,6 @@ import {
   ScanSearch,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   Wallet,
   type LucideIcon,
 } from 'lucide-react';

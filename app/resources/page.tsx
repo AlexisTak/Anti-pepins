@@ -221,7 +221,6 @@ const COLLECTION_SCHEMA = {
       '@type': 'CreativeWork',
       name: g.title,
       description: g.desc,
-      url: `${SITE_URL}${g.href}`,
     })),
   ),
 };
