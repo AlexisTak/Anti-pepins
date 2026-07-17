@@ -1,9 +1,8 @@
-'use client';
-
 // app/resources/page.tsx
 // Bibliothèque de guides V2. Catégorise les arnaques les plus courantes
 // avec un parcours d'urgence en tête.
 
+import type { Metadata } from 'next';
 import * as React from 'react';
 import Link from 'next/link';
 import {
@@ -27,6 +26,35 @@ import {
 import { MainLayout } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
 import { HelpBox } from '@/components/FormComponents';
+
+const SITE_URL = 'https://anti-pepins.biscuits-ia.com';
+const PAGE_URL = `${SITE_URL}/resources`;
+
+export const metadata: Metadata = {
+  title: 'Ressources & guides anti-arnaque',
+  description:
+    "Bibliothèque de guides gratuits pour identifier, éviter et signaler les arnaques en ligne : phishing, arnaques sentimentales, faux e-commerce, démarches administratives.",
+  openGraph: {
+    title: 'Ressources & guides anti-arnaque — Anti-Pépins',
+    description:
+      "Guides gratuits par type d'arnaque : phishing, arnaques sentimentales, faux e-commerce, démarches administratives. Plus le parcours d'urgence si vous avez déjà cliqué.",
+    type: 'website',
+    url: PAGE_URL,
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Ressources & guides anti-arnaque — Anti-Pépins',
+    description:
+      "Guides gratuits par type d'arnaque : phishing, arnaques sentimentales, faux e-commerce, démarches administratives.",
+  },
+  alternates: {
+    canonical: PAGE_URL,
+    languages: {
+      'fr-FR': PAGE_URL,
+      fr: PAGE_URL,
+    },
+  },
+};
 
 interface GuideItem {
   icon: LucideIcon;
@@ -172,9 +200,43 @@ const FAQ_URGENT: readonly FaqItem[] = [
   },
 ];
 
+const BREADCRUMB_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Accueil', item: SITE_URL },
+    { '@type': 'ListItem', position: 2, name: 'Ressources & guides', item: PAGE_URL },
+  ],
+};
+
+const COLLECTION_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Ressources & guides — Anti-Pépins',
+  description:
+    "Bibliothèque de guides gratuits pour identifier, éviter et signaler les arnaques en ligne.",
+  url: PAGE_URL,
+  hasPart: GUIDE_CATEGORIES.flatMap((cat) =>
+    cat.guides.map((g) => ({
+      '@type': 'CreativeWork',
+      name: g.title,
+      description: g.desc,
+      url: `${SITE_URL}${g.href}`,
+    })),
+  ),
+};
+
 export default function ResourcesPage(): React.JSX.Element {
   return (
     <MainLayout>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(COLLECTION_SCHEMA) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }}
+      />
       {/* Hero */}
       <section
         className="border-b border-slate-200 bg-slate-900 py-14 text-white"
