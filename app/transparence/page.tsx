@@ -253,7 +253,7 @@ export default function TransparencePage(): React.JSX.Element {
       <section className="bg-slate-50 py-16" aria-labelledby="limits-heading">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <SectionHeader id="limits-heading" title="Limites et questions" align="left" />
-          <dl className="space-y-3">
+          <div className="space-y-3">
             {LIMITATIONS.map((item) => (
               <details
                 key={item.q}
@@ -266,7 +266,7 @@ export default function TransparencePage(): React.JSX.Element {
                 <p className="mt-3 pl-7 text-slate-600">{item.a}</p>
               </details>
             ))}
-          </dl>
+          </div>
         </div>
       </section>
 

@@ -111,7 +111,7 @@ interface FaqItem {
 
 function FaqAccordion({ items }: { readonly items: readonly FaqItem[] }): React.JSX.Element {
   return (
-    <dl className="space-y-3">
+    <div className="space-y-3">
       {items.map((item) => (
         <details
           key={item.q}
@@ -127,7 +127,7 @@ function FaqAccordion({ items }: { readonly items: readonly FaqItem[] }): React.
           <p className="mt-3 pl-7 text-slate-600 leading-relaxed">{item.a}</p>
         </details>
       ))}
-    </dl>
+    </div>
   );
 }
 
