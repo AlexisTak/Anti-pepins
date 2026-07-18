@@ -368,7 +368,7 @@ export default function DejaCliquePage(): React.JSX.Element {
       <section className="bg-white py-16" aria-labelledby="faq-heading">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <SectionHeader id="faq-heading" title="Vos questions" align="left" />
-          <dl className="space-y-3">
+          <div className="space-y-3">
             {FAQ.map((item) => (
               <details
                 key={item.q}
@@ -390,7 +390,7 @@ export default function DejaCliquePage(): React.JSX.Element {
                 <p className="mt-3 pl-6 text-slate-600">{item.a}</p>
               </details>
             ))}
-          </dl>
+          </div>
         </div>
       </section>
 

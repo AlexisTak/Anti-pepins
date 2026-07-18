@@ -336,7 +336,7 @@ export default function HowToReportPage(): React.JSX.Element {
               Questions rapides
             </h2>
 
-            <dl className="space-y-3">
+            <div className="space-y-3">
               {QUICK_QUESTIONS.map((item) => (
                 <details
                   key={item.q}
@@ -352,7 +352,7 @@ export default function HowToReportPage(): React.JSX.Element {
                   <p className="mt-3 pl-7 text-slate-600">{item.a}</p>
                 </details>
               ))}
-            </dl>
+            </div>
           </section>
 
           {/* CTA finale */}
