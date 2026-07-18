@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { GUIDES } from './resources/guides'
 
 // ─── Constantes ───────────────────────────────────────────────────────────────
 
@@ -129,8 +130,17 @@ const staticPages: MetadataRoute.Sitemap = [
   },
 ]
 
+// ─── Pages guides (/resources/[slug]) ────────────────────────────────────────
+
+const guidePages: MetadataRoute.Sitemap = GUIDES.map(({ slug }) => ({
+  url: `${SITE_URL}/resources/${slug}`,
+  lastModified: new Date(),
+  changeFrequency: 'monthly',
+  priority: 0.7,
+}))
+
 // ─── Sitemap principal ────────────────────────────────────────────────────────
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  return staticPages
+  return [...staticPages, ...guidePages]
 }
