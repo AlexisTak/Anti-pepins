@@ -25,11 +25,11 @@ import { buildHowToSchema } from './howto-schema';
 export const metadata: Metadata = {
   title: 'J\'ai déjà cliqué — que faire ? Les 6 étapes immédiates',
   description:
-    "Vous avez cliqué sur un lien suspect ? Voici les 6 gestes à faire dans l'ordre pour limiter les dégâts, prévenir votre banque et porter plainte.",
+    "Vous avez cliqué sur un lien de phishing ou d'arnaque ? Voici les 6 gestes à faire dans l'ordre pour limiter les dégâts, prévenir votre banque et porter plainte.",
   openGraph: {
     title: "J'ai déjà cliqué — que faire ? — Anti-Pépins",
     description:
-      "Voici les 6 gestes à faire dans l'ordre pour limiter les dégâts, prévenir votre banque et porter plainte.",
+      "Après un clic sur un lien frauduleux : les 6 gestes à faire dans l'ordre pour limiter les dégâts, prévenir votre banque et porter plainte.",
     type: 'website',
     url: 'https://anti-pepins.biscuits-ia.com/deja-clique',
   },
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: "J'ai déjà cliqué — que faire ? — Anti-Pépins",
     description:
-      "Voici les 6 gestes à faire dans l'ordre pour limiter les dégâts, prévenir votre banque et porter plainte.",
+      "Après un clic sur un lien frauduleux : les 6 gestes à faire dans l'ordre pour limiter les dégâts, prévenir votre banque et porter plainte.",
   },
   alternates: {
     canonical: 'https://anti-pepins.biscuits-ia.com/deja-clique',

@@ -24,11 +24,11 @@ import { LinkButton } from '@/components/ui';
 export const metadata: Metadata = {
   title: 'Anti-Pépins — Analysez un message suspect en quelques secondes',
   description:
-    "Un SMS, un email, un lien bizarre ? Collez-le et obtenez une analyse immédiate par notre moteur de règles et notre IA. Gratuit, anonyme, sans inscription. Association loi 1901.",
+    "Un SMS, un email, un lien bizarre ? Détectez arnaques, phishing et fraudes en quelques secondes grâce à notre moteur de règles et notre IA. Gratuit, anonyme, sans inscription. Association loi 1901.",
   openGraph: {
     title: 'Anti-Pépins — Analyse de messages suspects',
     description:
-      "Collez un SMS, un email ou un lien et obtenez une analyse immédiate. Gratuit, anonyme, sans inscription.",
+      "Collez un SMS, un email ou un lien : détection immédiate d'arnaque, de phishing ou de fraude. Gratuit, anonyme, sans inscription.",
     type: 'website',
     url: 'https://anti-pepins.biscuits-ia.com',
     siteName: 'Anti-Pépins',
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Anti-Pépins — Analyse de messages suspects',
     description:
-      "Collez un SMS, un email ou un lien et obtenez une analyse immédiate. Gratuit, anonyme, sans inscription.",
+      "Collez un SMS, un email ou un lien : détection immédiate d'arnaque, de phishing ou de fraude. Gratuit, anonyme, sans inscription.",
   },
   alternates: {
     canonical: 'https://anti-pepins.biscuits-ia.com',
