@@ -33,11 +33,11 @@ const PAGE_URL = `${SITE_URL}/beginners`;
 export const metadata: Metadata = {
   title: 'Guide débutant : reconnaître et signaler une arnaque',
   description:
-    "Vous n'êtes pas à l'aise avec l'informatique ? Ce guide simple explique, étape par étape et sans jargon, comment reconnaître une arnaque en ligne et la signaler.",
+    "Vous n'êtes pas à l'aise avec l'informatique ? Ce guide simple explique, étape par étape et sans jargon, comment reconnaître une arnaque ou une fraude en ligne et la signaler.",
   openGraph: {
     title: 'Guide débutant : reconnaître et signaler une arnaque — Anti-Pépins',
     description:
-      "Étape par étape et sans jargon technique : comment reconnaître une arnaque en ligne et la signaler en toute sécurité.",
+      "Étape par étape et sans jargon technique : reconnaître une arnaque, un e-mail d'hameçonnage ou une fraude en ligne, et la signaler en toute sécurité.",
     type: 'website',
     url: PAGE_URL,
   },
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Guide débutant : reconnaître et signaler une arnaque — Anti-Pépins',
     description:
-      "Étape par étape et sans jargon technique : comment reconnaître une arnaque en ligne et la signaler en toute sécurité.",
+      "Étape par étape et sans jargon technique : reconnaître une arnaque, un e-mail d'hameçonnage ou une fraude en ligne, et la signaler en toute sécurité.",
   },
   alternates: {
     canonical: PAGE_URL,

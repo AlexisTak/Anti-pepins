@@ -5,13 +5,13 @@ import { TemoignageForm } from '@/components/TemoignageForm';
 import { TestimonialsList } from './TestimonialsList';
 
 export const metadata: Metadata = {
-  title: 'Témoignages — Anti-Pépins',
+  title: 'Témoignages de victimes d\'arnaques en ligne',
   description:
-    "Découvrez les témoignages de personnes qui ont été confrontées à des arnaques en ligne et qui ont choisi de partager leur expérience.",
+    "Découvrez les témoignages de personnes qui ont été confrontées à des arnaques et escroqueries en ligne et qui ont choisi de partager leur expérience.",
   openGraph: {
     title: 'Témoignages — Anti-Pépins',
     description:
-      "Des personnes racontent comment elles ont été confrontées à une arnaque en ligne, et ce qu'elles ont fait pour y faire face.",
+      "Des personnes racontent comment elles ont été confrontées à une arnaque ou une escroquerie en ligne, et ce qu'elles ont fait pour y faire face.",
     type: 'website',
     url: 'https://anti-pepins.biscuits-ia.com/temoignage',
   },
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Témoignages — Anti-Pépins',
     description:
-      "Des personnes racontent comment elles ont été confrontées à une arnaque en ligne, et ce qu'elles ont fait pour y faire face.",
+      "Des personnes racontent comment elles ont été confrontées à une arnaque ou une escroquerie en ligne, et ce qu'elles ont fait pour y faire face.",
   },
   alternates: { canonical: '/temoignage' },
 };

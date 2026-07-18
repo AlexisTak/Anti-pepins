@@ -33,7 +33,7 @@ const PAGE_URL = `${SITE_URL}/resources`;
 export const metadata: Metadata = {
   title: 'Ressources & guides anti-arnaque',
   description:
-    "Bibliothèque de guides gratuits pour identifier, éviter et signaler les arnaques en ligne : phishing, arnaques sentimentales, faux e-commerce, démarches administratives.",
+    "Bibliothèque de guides gratuits pour identifier, éviter et signaler les arnaques en ligne : phishing (hameçonnage), escroqueries sentimentales, faux e-commerce, démarches administratives.",
   openGraph: {
     title: 'Ressources & guides anti-arnaque — Anti-Pépins',
     description:
