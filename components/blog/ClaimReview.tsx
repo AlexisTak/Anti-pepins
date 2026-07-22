@@ -1,8 +1,5 @@
-'use client';
-
 import React from 'react';
-import { buildInlineClaimReviewJsonLd } from '@/lib/blog/jsonld';
-import { useJsonLd } from './JsonLd';
+import { buildInlineClaimReviewJsonLd, type JsonLdNode } from '@/lib/blog/jsonld';
 
 type Verdict = 'False' | 'Mostly False' | 'Mixture' | 'Mostly True' | 'True';
 
@@ -12,6 +9,7 @@ export type ClaimReviewProps = {
   reviewedUrl?: string;
   reviewedPublisher?: string;
   children?: React.ReactNode;
+  push?: (node: JsonLdNode) => void;
 };
 
 const verdictStyles: Record<Verdict, string> = {
@@ -28,16 +26,15 @@ export function ClaimReview({
   reviewedUrl,
   reviewedPublisher,
   children,
+  push,
 }: ClaimReviewProps) {
-  const { push } = useJsonLd();
-
   const node = buildInlineClaimReviewJsonLd({
     claim,
     verdict,
     reviewedUrl,
     reviewedPublisher,
   });
-  if (node) {
+  if (node && push) {
     push(node);
   }
 

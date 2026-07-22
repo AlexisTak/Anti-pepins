@@ -11,6 +11,7 @@ import {
   buildBreadcrumbJsonLd,
   buildSpeakableJsonLd,
   buildClaimReviewJsonLd,
+  type JsonLdNode,
   BASE_URL,
 } from '@/lib/blog/jsonld';
 
@@ -98,7 +99,7 @@ export default async function PostPage({
   }
 
   const claimReviewNode = buildClaimReviewJsonLd(post);
-  const jsonLdNodes = [
+  const initialNodes = [
     buildArticleJsonLd(post, author, post.frontmatter.cover?.src),
     buildBreadcrumbJsonLd(slug, post.frontmatter.categories[0], post.frontmatter.title),
     buildSpeakableJsonLd(
@@ -106,15 +107,20 @@ export default async function PostPage({
     ),
     ...(claimReviewNode ? [claimReviewNode] : []),
   ];
+  const jsonLdNodes: JsonLdNode[] = [...initialNodes];
+
+  const push = (node: JsonLdNode) => {
+    jsonLdNodes.push(node);
+  };
 
   return (
-    <JsonLdProvider initialNodes={jsonLdNodes}>
+    <JsonLdProvider>
       <main className="mx-auto max-w-7xl px-4 py-12 lg:grid lg:grid-cols-[1fr_280px] lg:gap-12">
         <article className="post-prose">
           <PostHeader post={post} author={author} />
-          <AISummary summary={post.frontmatter.aiSummary} />
-          <PostContent source={post.content} />
-          <JsonLdScript />
+          <AISummary summary={post.frontmatter.aiSummary} push={push} />
+          <PostContent source={post.content} push={push} />
+          <JsonLdScript nodes={jsonLdNodes} />
         </article>
         <aside className="hidden lg:block" aria-label="Compléments">
           {/* TOC rendered later in Task 6 */}

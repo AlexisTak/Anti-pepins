@@ -1,8 +1,5 @@
-'use client';
-
 import React from 'react';
-import { buildHowToJsonLd } from '@/lib/blog/jsonld';
-import { useJsonLd } from './JsonLd';
+import { buildHowToJsonLd, type JsonLdNode } from '@/lib/blog/jsonld';
 
 export type HowToStep = {
   name: string;
@@ -12,12 +9,13 @@ export type HowToStep = {
 export type HowToProps = {
   title: string;
   steps: readonly HowToStep[];
+  push?: (node: JsonLdNode) => void;
 };
 
-export function HowTo({ title, steps }: HowToProps) {
-  const { push } = useJsonLd();
-
-  push(buildHowToJsonLd(title, steps));
+export function HowTo({ title, steps, push }: HowToProps) {
+  if (push) {
+    push(buildHowToJsonLd(title, steps));
+  }
 
   return (
     <section className="my-6 rounded-lg border border-slate-200 bg-white p-4">

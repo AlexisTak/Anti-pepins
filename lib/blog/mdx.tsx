@@ -12,14 +12,12 @@ import {
   FAQ,
   HowTo,
   ClaimReview,
+  type JsonLdNode,
 } from '@/components/blog';
 
 const components = {
   Callout,
   ScamExample,
-  FAQ,
-  HowTo,
-  ClaimReview,
 };
 
 const mdxOptions: CompileOptions = {
@@ -44,11 +42,30 @@ export async function compileMDX(
   return { content: result.content };
 }
 
-export function PostContent({ source }: { source: string }) {
+export function PostContent({
+  source,
+  push,
+}: {
+  source: string;
+  push?: (node: JsonLdNode) => void;
+}) {
+  const componentsWithPush = {
+    ...components,
+    FAQ: (props: React.ComponentProps<typeof FAQ>) => (
+      <FAQ {...props} push={push} />
+    ),
+    HowTo: (props: React.ComponentProps<typeof HowTo>) => (
+      <HowTo {...props} push={push} />
+    ),
+    ClaimReview: (props: React.ComponentProps<typeof ClaimReview>) => (
+      <ClaimReview {...props} push={push} />
+    ),
+  };
+
   return (
     <MDXRemote
       source={source}
-      components={components}
+      components={componentsWithPush}
       options={{ mdxOptions }}
     />
   );

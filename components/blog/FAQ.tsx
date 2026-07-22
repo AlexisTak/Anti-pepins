@@ -1,13 +1,11 @@
-'use client';
-
 import React from 'react';
-import { buildFaqQuestionJsonLd } from '@/lib/blog/jsonld';
-import { useJsonLd } from './JsonLd';
+import { buildFaqQuestionJsonLd, type JsonLdNode } from '@/lib/blog/jsonld';
 
 export type FAQProps = {
   question: string;
   answer?: string;
   children?: React.ReactNode;
+  push?: (node: JsonLdNode) => void;
 };
 
 function answerText(
@@ -23,11 +21,10 @@ function answerText(
   return '';
 }
 
-export function FAQ({ question, answer, children }: FAQProps) {
-  const { push } = useJsonLd();
+export function FAQ({ question, answer, children, push }: FAQProps) {
   const text = answerText(answer, children);
 
-  if (text) {
+  if (text && push) {
     push(buildFaqQuestionJsonLd(question, text));
   }
 

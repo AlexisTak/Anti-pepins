@@ -42,3 +42,32 @@ Implemented the public blog surface: `/blog` index, `/blog/[slug]` post pages, s
 - `00ea4fb` — `fix(blog): normalize canonical/OG URLs and allow cover img element`
 
 Both commits include `Co-Authored-By: Claude <noreply@anthropic.com>`.
+
+---
+
+## Fix: server-safe JSON-LD collection (post-review critical issue)
+
+**Issue:** `JsonLdProvider` was a client component (`'use client'`) using React context. `AISummary`, `<FAQ>`, `<HowTo>`, and `<ClaimReview>` pushed JSON-LD nodes via `useJsonLd` during render, so structured data was not emitted in SSR HTML and violated React render rules.
+
+**Fix:**
+- Removed `'use client'` from `components/blog/JsonLd.tsx`, `AISummary.tsx`, `FAQ.tsx`, `HowTo.tsx`, and `ClaimReview.tsx`.
+- Simplified `JsonLdProvider` to a pass-through wrapper and `JsonLdScript` to accept a `nodes` prop.
+- Removed React context and `useJsonLd` entirely.
+- Added an optional `push?: (node: JsonLdNode) => void` prop to `AISummary`, `FAQ`, `HowTo`, `ClaimReview`, and `PostContent`.
+- In `app/blog/[slug]/page.tsx`, created a mutable `jsonLdNodes` array and a pure `push` function, passed it to `AISummary` and `PostContent`, and rendered `<JsonLdScript nodes={jsonLdNodes} />` after content.
+- Wrapped inline MDX components (`FAQ`, `HowTo`, `ClaimReview`) in `lib/blog/mdx.tsx` to bind the `push` function.
+- Left `lib/blog/jsonld.ts` builder functions and `mergeRegistryNodes` unchanged.
+- Left dead author links (`/blog/auteur/${id}`) untouched per Task 8 plan.
+
+**Files changed:**
+- `app/blog/[slug]/page.tsx`
+- `components/blog/JsonLd.tsx`
+- `components/blog/AISummary.tsx`
+- `components/blog/FAQ.tsx`
+- `components/blog/HowTo.tsx`
+- `components/blog/ClaimReview.tsx`
+- `lib/blog/mdx.tsx`
+
+**Verification:**
+- `npm test -- --coverage=false lib/blog/__tests__/jsonld.test.ts` → 7/7 passed.
+- `npm run dev` + `curl http://localhost:3000/blog/comment-reconnaitre-phishing` → SSR HTML contains `<script type="application/ld+json">` with FAQPage, Article, BreadcrumbList, and WebPage (Speakable).

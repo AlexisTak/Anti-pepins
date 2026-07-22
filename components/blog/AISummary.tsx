@@ -1,22 +1,21 @@
-'use client';
-
 import React from 'react';
 import { Lightbulb, ListChecks, HelpCircle } from 'lucide-react';
-import { buildFaqQuestionJsonLd } from '@/lib/blog/jsonld';
-import { useJsonLd } from './JsonLd';
+import { buildFaqQuestionJsonLd, type JsonLdNode } from '@/lib/blog/jsonld';
 import type { PostFrontmatter } from '@/lib/blog/schema';
 
 export function AISummary({
   summary,
+  push,
 }: {
   summary: PostFrontmatter['aiSummary'];
+  push?: (node: JsonLdNode) => void;
 }): React.ReactElement | null {
-  const { push } = useJsonLd();
-
   if (!summary) return null;
 
-  for (const faq of summary.faq) {
-    push(buildFaqQuestionJsonLd(faq.q, faq.a));
+  if (push) {
+    for (const faq of summary.faq) {
+      push(buildFaqQuestionJsonLd(faq.q, faq.a));
+    }
   }
 
   return (
