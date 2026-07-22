@@ -11,9 +11,9 @@ import {
   buildBreadcrumbJsonLd,
   buildSpeakableJsonLd,
   buildClaimReviewJsonLd,
-  type JsonLdNode,
   BASE_URL,
 } from '@/lib/blog/jsonld';
+import { createJsonLdCollector } from '@/lib/blog/jsonld-collector';
 
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
   return getAllPosts().map((post) => ({ slug: post.slug }));
@@ -107,20 +107,16 @@ export default async function PostPage({
     ),
     ...(claimReviewNode ? [claimReviewNode] : []),
   ];
-  const jsonLdNodes: JsonLdNode[] = [...initialNodes];
-
-  const push = (node: JsonLdNode) => {
-    jsonLdNodes.push(node);
-  };
+  const collector = createJsonLdCollector(initialNodes);
 
   return (
     <JsonLdProvider>
       <main className="mx-auto max-w-7xl px-4 py-12 lg:grid lg:grid-cols-[1fr_280px] lg:gap-12">
         <article className="post-prose">
           <PostHeader post={post} author={author} />
-          <AISummary summary={post.frontmatter.aiSummary} push={push} />
-          <PostContent source={post.content} push={push} />
-          <JsonLdScript nodes={jsonLdNodes} />
+          <AISummary summary={post.frontmatter.aiSummary} push={collector.push} />
+          <PostContent source={post.content} push={collector.push} />
+          <JsonLdScript nodes={collector.nodes} />
         </article>
         <aside className="hidden lg:block" aria-label="Compléments">
           {/* TOC rendered later in Task 6 */}

@@ -71,3 +71,22 @@ Both commits include `Co-Authored-By: Claude <noreply@anthropic.com>`.
 **Verification:**
 - `npm test -- --coverage=false lib/blog/__tests__/jsonld.test.ts` → 7/7 passed.
 - `npm run dev` + `curl http://localhost:3000/blog/comment-reconnaitre-phishing` → SSR HTML contains `<script type="application/ld+json">` with FAQPage, Article, BreadcrumbList, and WebPage (Speakable).
+
+---
+
+## Fix 2: avoid mutating JSON-LD array captured by `push` closure (re-review lint issue)
+
+**Issue:** In `app/blog/[slug]/page.tsx`, the `push` closure mutated `jsonLdNodes` declared in the component body, triggering `react-hooks/immutability`.
+
+**Fix:**
+- Created `lib/blog/jsonld-collector.ts` exposing `createJsonLdCollector(initialNodes)` which returns `{ nodes, push }`. The helper copies the initial array and encapsulates the mutation.
+- Refactored `app/blog/[slug]/page.tsx` to use the collector: `const collector = createJsonLdCollector(initialNodes);`, then passed `collector.push` to `AISummary` and `PostContent`, and rendered `<JsonLdScript nodes={collector.nodes} />`.
+- Removed the inline `jsonLdNodes` array and `push` closure from the page component.
+
+**Files changed:**
+- `lib/blog/jsonld-collector.ts` (new)
+- `app/blog/[slug]/page.tsx`
+
+**Verification:**
+- `npx eslint app/blog/[slug]/page.tsx lib/blog/jsonld-collector.ts` → no errors.
+- `npm test -- --coverage=false lib/blog/__tests__/jsonld.test.ts` → 7/7 passed.
