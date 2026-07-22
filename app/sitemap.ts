@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { GUIDES } from './resources/guides'
+import { getAllPosts, getAllCategories, getAllTags } from '@/lib/blog/loader'
 
 // ─── Constantes ───────────────────────────────────────────────────────────────
 
@@ -139,8 +140,98 @@ const guidePages: MetadataRoute.Sitemap = GUIDES.map(({ slug }) => ({
   priority: 0.7,
 }))
 
+// ─── Blog ─────────────────────────────────────────────────────────────────────
+
+function buildBlogSitemap(): MetadataRoute.Sitemap {
+  const posts = getAllPosts()
+  const categories = getAllCategories()
+  const tags = getAllTags()
+
+  const blogIndex: MetadataRoute.Sitemap = [
+    {
+      url: `${SITE_URL}/blog`,
+      lastModified: new Date(),
+      changeFrequency: 'daily',
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/blog/rss.xml`,
+      lastModified: new Date(),
+      changeFrequency: 'daily',
+      priority: 0.5,
+    },
+    {
+      url: `${SITE_URL}/blog/atom.xml`,
+      lastModified: new Date(),
+      changeFrequency: 'daily',
+      priority: 0.5,
+    },
+    {
+      url: `${SITE_URL}/llms.txt`,
+      lastModified: new Date(),
+      changeFrequency: 'daily',
+      priority: 0.4,
+    },
+  ]
+
+  const postPages: MetadataRoute.Sitemap = posts.map((post) => ({
+    url: `${SITE_URL}/blog/${post.slug}`,
+    lastModified: post.frontmatter.dateModified ?? post.frontmatter.datePublished,
+    changeFrequency: 'weekly',
+    priority: 0.8,
+  }))
+
+  const rawMdPages: MetadataRoute.Sitemap = posts.map((post) => ({
+    url: `${SITE_URL}/blog/${post.slug}/md`,
+    lastModified: post.frontmatter.dateModified ?? post.frontmatter.datePublished,
+    changeFrequency: 'weekly',
+    priority: 0.4,
+  }))
+
+  const ogPages: MetadataRoute.Sitemap = posts.map((post) => ({
+    url: `${SITE_URL}/api/og/${post.slug}`,
+    lastModified: post.frontmatter.dateModified ?? post.frontmatter.datePublished,
+    changeFrequency: 'weekly',
+    priority: 0.3,
+  }))
+
+  const categoryPages: MetadataRoute.Sitemap = categories.map(({ name }) => ({
+    url: `${SITE_URL}/blog/categorie/${name}`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly',
+    priority: 0.6,
+  }))
+
+  const tagPages: MetadataRoute.Sitemap = tags.map(({ name }) => ({
+    url: `${SITE_URL}/blog/tag/${name}`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly',
+    priority: 0.5,
+  }))
+
+  const authorIds = new Set(posts.map((p) => p.frontmatter.author))
+  const authorPages: MetadataRoute.Sitemap = Array.from(authorIds).map(
+    (id) => ({
+      url: `${SITE_URL}/blog/auteur/${id}`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.6,
+    }),
+  )
+
+  return [
+    ...blogIndex,
+    ...postPages,
+    ...rawMdPages,
+    ...ogPages,
+    ...categoryPages,
+    ...tagPages,
+    ...authorPages,
+  ]
+}
+
 // ─── Sitemap principal ────────────────────────────────────────────────────────
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  return [...staticPages, ...guidePages]
+  return [...staticPages, ...guidePages, ...buildBlogSitemap()]
 }

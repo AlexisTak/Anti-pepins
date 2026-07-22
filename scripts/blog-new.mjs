@@ -79,3 +79,7 @@ Rédigez ici le contenu de l'article en MDX. Utilisez les composants disponibles
 
 writeFileSync(filePath, template, 'utf-8');
 console.log(`Created ${filePath}`);
+console.log(`\nNext steps:`);
+console.log(`  1. Edit ${filePath}`);
+console.log(`  2. Run: npm run build`);
+console.log(`  3. Optional: node scripts/indexnow-submit.mjs`);
