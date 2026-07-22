@@ -31,7 +31,7 @@ export async function generateMetadata({
   const titleBase = fm.seo.title ?? fm.title;
   const title = titleBase;
   const description = fm.seo.description ?? fm.excerpt;
-  const url = `${BASE_URL}/blog/${slug}`;
+  const url = `${BASE_URL.replace(/\/$/, '')}/blog/${slug}`;
   const canonical = fm.seo.canonical ?? url;
   const noindex =
     fm.seo.noindex || (fm.draft && process.env.NODE_ENV === 'production');
@@ -65,7 +65,7 @@ export async function generateMetadata({
       siteName: 'Anti-Pepins',
       images: [
         {
-          url: `${BASE_URL}/api/og/${slug}`,
+          url: `${BASE_URL.replace(/\/$/, '')}/api/og/${slug}`,
           width: 1200,
           height: 630,
           alt: titleBase,
@@ -76,7 +76,7 @@ export async function generateMetadata({
       card: fm.social.twitterCard ?? 'summary_large_image',
       title,
       description,
-      images: [`${BASE_URL}/api/og/${slug}`],
+      images: [`${BASE_URL.replace(/\/$/, '')}/api/og/${slug}`],
     },
   };
 }

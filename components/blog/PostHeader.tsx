@@ -80,6 +80,7 @@ export function PostHeader({
 
       {fm.cover && (
         <figure className="mt-8">
+          {/* eslint-disable-next-line @next/next/no-img-element -- cover dimensions are author-controlled, not worth the next/image sizing complexity */}
           <img
             src={fm.cover.src}
             alt={fm.cover.alt}
