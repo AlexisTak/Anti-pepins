@@ -58,7 +58,7 @@ const LEARN_LINKS: readonly NavLink[] = [
   { href: '/beginners',    label: 'Guide débutants' },
   { href: '/temoignage',   label: 'Témoignages' },
   { href: '/resources',    label: 'Ressources' },
-  { href: 'https://biscuits-ia.com/blog', label: 'Blog' },
+  { href: '/blog', label: 'Blog' },
 ] as const;
 
 const FOOTER_NAV = {
@@ -67,6 +67,7 @@ const FOOTER_NAV = {
     { name: 'Analyser un message',      href: '/analyze' },
     { name: 'Signaler une arnaque',     href: '/report' },
     { name: 'Quiz',                     href: '/quiz' },
+    { name: 'Blog',                     href: '/blog' },
   ],
   legal: [
     { name: 'Mentions légales',         href: '/mentions-legales' },
