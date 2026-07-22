@@ -109,7 +109,7 @@ function CustomPanel({ prefs, onChange }: Readonly<CustomPanelProps>): React.JSX
       <div className="flex items-center justify-between px-3 py-2.5 border-b border-slate-100">
         <div>
           <p className="font-medium text-slate-800">Nécessaires</p>
-          <p className="text-xs text-slate-400">Toujours actifs</p>
+          <p className="text-xs text-slate-500">Toujours actifs</p>
         </div>
         <Toggle checked disabled onChange={() => {}} />
       </div>
@@ -117,7 +117,7 @@ function CustomPanel({ prefs, onChange }: Readonly<CustomPanelProps>): React.JSX
         <div key={r.key} className="flex items-center justify-between px-3 py-2.5 border-b last:border-0 border-slate-100">
           <div>
             <p className="font-medium text-slate-800">{r.label}</p>
-            <p className="text-xs text-slate-400">{r.desc}</p>
+            <p className="text-xs text-slate-500">{r.desc}</p>
           </div>
           <Toggle
             checked={prefs[r.key]}
@@ -170,7 +170,7 @@ export default function CookieBanner(): React.JSX.Element | null {
           <button
             type="button"
             onClick={() => save('accepted', { analytics: true, marketing: true })}
-            className="flex-1 rounded-lg bg-emerald-600 py-2 text-xs font-medium text-white hover:bg-emerald-700 transition-colors"
+            className="flex-1 rounded-lg bg-emerald-700 py-2 text-xs font-medium text-white hover:bg-emerald-800 transition-colors"
           >
             Accepter tout
           </button>
@@ -201,7 +201,7 @@ export default function CookieBanner(): React.JSX.Element | null {
           <button
             type="button"
             onClick={() => save('custom')}
-            className="w-full rounded-lg bg-emerald-600 py-2 text-xs font-medium text-white hover:bg-emerald-700 transition-colors"
+            className="w-full rounded-lg bg-emerald-700 py-2 text-xs font-medium text-white hover:bg-emerald-800 transition-colors"
           >
             Enregistrer mes choix
           </button>

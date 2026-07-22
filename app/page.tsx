@@ -583,7 +583,7 @@ plan:
             title="Questions fréquentes"
             align="left"
           />
-          <dl className="space-y-3">
+          <div className="space-y-3">
             {HOME_FAQ.map((item) => (
               <details
                 key={item.q}
@@ -599,7 +599,7 @@ plan:
                 <p className="mt-3 text-slate-600">{item.a}</p>
               </details>
             ))}
-          </dl>
+          </div>
           <div className="mt-8 text-sm text-slate-500">
             Plus de questions&nbsp;?{' '}
             <Link

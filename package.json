@@ -11,6 +11,7 @@
     "test": "jest",
     "types:supabase": "npx supabase gen types typescript --project-id dzxuffdbhemzeetqspwn --schema public > types/supabase.ts",
     "lint": "eslint .",
+    "indexnow": "node scripts/indexnow-submit.mjs",
     "prepare": "husky"
   },
   "dependencies": {

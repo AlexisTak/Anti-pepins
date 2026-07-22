@@ -111,7 +111,7 @@ interface FaqItem {
 
 function FaqAccordion({ items }: { readonly items: readonly FaqItem[] }): React.JSX.Element {
   return (
-    <dl className="space-y-3">
+    <div className="space-y-3">
       {items.map((item) => (
         <details
           key={item.q}
@@ -127,7 +127,7 @@ function FaqAccordion({ items }: { readonly items: readonly FaqItem[] }): React.
           <p className="mt-3 pl-7 text-slate-600 leading-relaxed">{item.a}</p>
         </details>
       ))}
-    </dl>
+    </div>
   );
 }
 
@@ -136,32 +136,32 @@ const GUIDE_CATEGORIES: readonly GuideCategory[] = [
     title: 'Phishing & e-mails frauduleux',
     icon: Mail,
     guides: [
-      { icon: Mail,        title: "5 signes qu'un e-mail est frauduleux",    desc: 'Repérer les faux e-mails en 2 minutes', href: '/resources' },
-      { icon: Banknote,    title: 'Faux e-mails de banque',                   desc: 'Comment votre banque ne vous contacte jamais', href: '/resources' },
+      { icon: Mail,        title: "5 signes qu'un e-mail est frauduleux",    desc: 'Repérer les faux e-mails en 2 minutes', href: '/resources/reconnaitre-email-frauduleux' },
+      { icon: Banknote,    title: 'Faux e-mails de banque',                   desc: 'Comment votre banque ne vous contacte jamais', href: '/resources/faux-email-banque' },
     ],
   },
   {
     title: 'Arnaques sentimentales',
     icon: Heart,
     guides: [
-      { icon: Heart,    title: 'Sites de rencontres : le script type',      desc: 'Reconnaître un faux profil romantique', href: '/resources' },
-      { icon: Plane,    title: '« Je suis bloqué à l\'étranger »',          desc: "L'arnaque au billet d'avion expliquée", href: '/resources' },
+      { icon: Heart,    title: 'Sites de rencontres : le script type',      desc: 'Reconnaître un faux profil romantique', href: '/resources/arnaque-sentimentale-faux-profil' },
+      { icon: Plane,    title: '« Je suis bloqué à l\'étranger »',          desc: "L'arnaque au billet d'avion expliquée", href: '/resources/arnaque-bloque-etranger' },
     ],
   },
   {
     title: 'Faux sites e-commerce',
     icon: ShoppingCart,
     guides: [
-      { icon: ScanSearch, title: 'Vérifier un site en 2 minutes',             desc: 'HTTPS, mentions légales, avis vérifiés', href: '/resources' },
-      { icon: FileWarning, title: 'Colis jamais reçu : que faire ?',          desc: 'Démarches et recours disponibles', href: '/resources' },
+      { icon: ScanSearch, title: 'Vérifier un site en 2 minutes',             desc: 'HTTPS, mentions légales, avis vérifiés', href: '/resources/verifier-site-fiable' },
+      { icon: FileWarning, title: 'Colis jamais reçu : que faire ?',          desc: 'Démarches et recours disponibles', href: '/resources/colis-jamais-recu' },
     ],
   },
   {
     title: 'Arnaques administratives',
     icon: Building2,
     guides: [
-      { icon: FileWarning, title: 'Faux remboursements impôts / CAF',         desc: "L'État ne demande jamais votre RIB par SMS", href: '/resources' },
-      { icon: CreditCard,  title: 'Faux avis de contravention',                desc: "Comment identifier l'arnaque ANTAI", href: '/resources' },
+      { icon: FileWarning, title: 'Faux remboursements impôts / CAF',         desc: "L'État ne demande jamais votre RIB par SMS", href: '/resources/faux-remboursement-impots-caf' },
+      { icon: CreditCard,  title: 'Faux avis de contravention',                desc: "Comment identifier l'arnaque ANTAI", href: '/resources/faux-avis-contravention-antai' },
     ],
   },
 ];
@@ -221,6 +221,7 @@ const COLLECTION_SCHEMA = {
       '@type': 'CreativeWork',
       name: g.title,
       description: g.desc,
+      url: `${SITE_URL}${g.href}`,
     })),
   ),
 };
