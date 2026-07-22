@@ -1,0 +1,53 @@
+import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
+import { getAllTags, getPostsByTag, getAuthor } from '@/lib/blog/loader';
+import { PostCard } from '@/components/blog/PostCard';
+
+interface TagPageProps {
+  params: Promise<{ tag: string }>;
+}
+
+export async function generateStaticParams(): Promise<{ tag: string }[]> {
+  const tags = getAllTags();
+  return tags.map((t) => ({ tag: t.name }));
+}
+
+export async function generateMetadata({
+  params,
+}: TagPageProps): Promise<Metadata> {
+  const { tag } = await params;
+  return {
+    title: `Tag ${tag}`,
+    description: `Articles tagués ${tag} sur le blog Anti-Pépins.`,
+    robots: { index: true, follow: true },
+  };
+}
+
+export default async function TagPage({
+  params,
+}: TagPageProps): Promise<React.ReactElement> {
+  const { tag } = await params;
+  const tags = getAllTags();
+  if (!tags.some((t) => t.name === tag)) {
+    notFound();
+  }
+
+  const posts = getPostsByTag(tag);
+
+  return (
+    <main className="mx-auto max-w-7xl px-4 py-12">
+      <h1 className="text-3xl font-bold text-slate-900">Tag : {tag}</h1>
+      <p className="mt-2 text-slate-600">
+        {posts.length} article{posts.length > 1 && 's'}
+      </p>
+
+      <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {posts.map((post) => {
+          const author = getAuthor(post.frontmatter.author);
+          if (!author) return null;
+          return <PostCard key={post.slug} post={post} author={author} />;
+        })}
+      </div>
+    </main>
+  );
+}
