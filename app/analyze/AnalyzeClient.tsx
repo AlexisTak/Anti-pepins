@@ -183,13 +183,15 @@ const URL_SOURCE_OPTIONS = [
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_IMAGE_SIZE_BYTES = 8 * 1024 * 1024;
 
-// Stats
-const STATS = {
-  analysesToday: 1247,
-  scamsDetected: 89234,
-  avgAnalysisTime: "2.3s",
-  accuracyRate: "98.7%",
-};
+// Valeurs marketing honnêtes : nous n'affichons plus de chiffres inventés
+// (précision 98,7 %, analyses du jour, etc.) car ils ne sont ni sourcés ni
+// vérifiables. Les sections utilisent désormais des formulations factuelles.
+const TRUST_PILLARS = [
+  { icon: Search, label: "Analyse instantanée", detail: "URL, email, téléphone, SMS, SIRET" },
+  { icon: AlertTriangle, label: "Liste noire communautaire", detail: "Enrichie par les signalements vérifiés" },
+  { icon: Clock, label: "Résultat en quelques secondes", detail: "Règles + IA optionnelle" },
+  { icon: Award, label: "Transparence", detail: "Code source public, RGPD" },
+] as const;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -220,17 +222,6 @@ function useClipboard(timeoutMs = 2000) {
 }
 
 // ─── Composants UI ────────────────────────────────────────────────────────────
-
-const StatCard = memo(function StatCard({ icon: Icon, label, value, sublabel }: { icon: LucideIcon; label: string; value: string | number; sublabel?: string }) {
-  return (
-    <div className="flex flex-col items-center justify-center p-4 bg-white rounded-xl border border-slate-200 shadow-sm">
-      <Icon className="h-6 w-6 text-brand-600 mb-2" aria-hidden="true" />
-      <dt className="text-sm font-medium text-slate-600">{label}</dt>
-      <dd className="text-2xl font-bold text-slate-900">{value}</dd>
-      {sublabel && <dd className="text-xs text-slate-400 mt-1">{sublabel}</dd>}
-    </div>
-  );
-});
 
 const TrustBadge = memo(function TrustBadge({ icon: Icon, title, description }: { icon: LucideIcon; title: string; description: string }) {
   return (
@@ -306,7 +297,7 @@ const HeroSection = memo(function HeroSection() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full border border-white/20 mb-6">
           <Zap className="h-4 w-4 text-yellow-300" aria-hidden="true" />
-          <span className="text-sm font-medium text-white">Analyse gratuite • Résultat immédiat • 100% confidentiel</span>
+          <span className="text-sm font-medium text-white">Analyse gratuite • Résultat immédiat • Contenu brut non conservé</span>
         </div>
         <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-tight mb-6">
           Analyse Arnaque Gratuite
@@ -314,13 +305,12 @@ const HeroSection = memo(function HeroSection() {
           <span className="text-brand-200">Détectez Phishing & Scams</span>
         </h1>
         <p className="text-xl text-brand-100 max-w-3xl mx-auto mb-8 leading-relaxed">
-          Vérifiez instantanément URLs, emails, SMS et messages suspects grâce à notre IA.
-          Top 1 Google en précision pour la détection d&apos;arnaques en français.
+          Vérifiez instantanément URLs, emails, SMS et messages suspects grâce à notre moteur de règles et à l&apos;IA optionnelle. Un outil français, gratuit et transparent pour détecter les arnaques.
         </p>
         <div className="flex flex-wrap justify-center gap-4 text-sm text-brand-100">
-          <span className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4" /> {STATS.analysesToday} analyses aujourd&apos;hui</span>
-          <span className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4" /> {STATS.scamsDetected.toLocaleString()} arnaques détectées</span>
-          <span className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4" /> {STATS.accuracyRate} de précision</span>
+          <span className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4" /> Code source public</span>
+          <span className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4" /> Sans inscription</span>
+          <span className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4" /> Spécialisé arnaques francophones</span>
         </div>
       </div>
     </section>
@@ -333,7 +323,7 @@ const TrustBadgesSection = memo(function TrustBadgesSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <TrustBadge icon={Shield} title="100% Gratuit" description="Sans inscription, sans limite" />
-          <TrustBadge icon={Lock} title="Confidentiel" description="Aucune donnée stockée" />
+          <TrustBadge icon={Lock} title="Confidentiel" description="Contenu brut non conservé, images jamais stockées" />
           <TrustBadge icon={Bot} title="IA Avancée" description="Mistral AI + règles expertes" />
           <TrustBadge icon={Database} title="Listes Noires" description="Mises à jour en temps réel" />
         </div>
@@ -342,17 +332,23 @@ const TrustBadgesSection = memo(function TrustBadgesSection() {
   );
 });
 
-const StatsSection = memo(function StatsSection() {
+const TrustPillarsSection = memo(function TrustPillarsSection() {
   return (
     <section id="statistiques" className="py-16 bg-slate-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl font-bold text-center text-slate-900 mb-4">Statistiques en Temps Réel</h2>
-        <p className="text-lg text-slate-600 text-center mb-12 max-w-2xl mx-auto">Découvrez l&apos;impact de notre outil dans la lutte contre les arnaques.</p>
+        <h2 className="text-3xl font-bold text-center text-slate-900 mb-4">Un outil transparent</h2>
+        <p className="text-lg text-slate-600 text-center mb-12 max-w-2xl mx-auto">Nous n&apos;affichons pas de chiffres inventés : voici ce que Anti-Pépins garantit concrètement.</p>
         <dl className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard icon={Search} label="Analyses aujourd'hui" value={STATS.analysesToday} />
-          <StatCard icon={AlertTriangle} label="Arnaques détectées" value={STATS.scamsDetected.toLocaleString()} sublabel="Depuis le lancement" />
-          <StatCard icon={Clock} label="Temps moyen d'analyse" value={STATS.avgAnalysisTime} />
-          <StatCard icon={Award} label="Taux de précision" value={STATS.accuracyRate} />
+          {TRUST_PILLARS.map(({ icon: Icon, label, detail }) => (
+            <div
+              key={label}
+              className="flex flex-col items-center justify-center p-4 bg-white rounded-xl border border-slate-200 shadow-sm"
+            >
+              <Icon className="h-6 w-6 text-brand-600 mb-2" aria-hidden="true" />
+              <dt className="text-sm font-medium text-slate-600">{label}</dt>
+              <dd className="text-sm font-bold text-slate-900">{detail}</dd>
+            </div>
+          ))}
         </dl>
       </div>
     </section>
@@ -495,8 +491,8 @@ const ScamExamplesSection = memo(function ScamExamplesSection() {
 const FAQSection = memo(function FAQSection() {
   const faqs = [
     { q: "Comment fonctionne l'analyse d'arnaque ?", a: "Notre analyseur combine l'IA Mistral avec des règles expertes. Il vérifie les URLs contre les listes noires, analyse le contenu sémantique, détecte le phishing, vérifie l'âge du domaine, et identifie le typosquatting." },
-    { q: "L'analyse est-elle gratuite ?", a: "Oui, 100% gratuite, sans inscription et sans limite. Anti-Pépins est un service public pour protéger contre les arnaques." },
-    { q: "Mes données sont-elles conservées ?", a: "Non, analyses anonymes et confidentielles. Aucune donnée personnelle stockée. Images jamais conservées." },
+    { q: "L'analyse est-elle gratuite ?", a: "Oui, l'analyse est gratuite, sans inscription et sans limite d'utilisation. Anti-Pépins est porté par l'association Biscuits IA." },
+    { q: "Mes données sont-elles conservées ?", a: "Le contenu brut que vous collez (URL, message, email, téléphone, SIRET, image) n'est pas conservé tel quel. Seules des métadonnées anonymisées (score, type de risque, horodatage) sont stockées pour les statistiques. Les images sont analysées puis immédiatement oubliées." },
     { q: "Que faire si arnaque détectée ?", a: "Suivez nos recommandations : ne cliquez pas, ne répondez pas, bloquez l'expéditeur, signalez sur Pharos.gouv.fr. Pour SMS, transférez au 33700." },
     { q: "Comment signaler une arnaque ?", a: "Via notre formulaire de signalement. Les signalements vérifiés alimentent nos listes noires. Aussi sur Pharos.gouv.fr ou 33700." },
     { q: "Peut-on analyser des images ?", a: "Oui, notre IA lit les captures d'écran, photos de SMS, emails. Elle extrait le texte et analyse les éléments visuels." },
@@ -611,7 +607,7 @@ const ComparisonSection = memo(function ComparisonSection() {
     <section id="comparaison" className="py-16 bg-slate-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="text-3xl font-bold text-center text-slate-900 mb-4">Comparaison</h2>
-        <p className="text-lg text-slate-600 text-center mb-12 max-w-2xl mx-auto">Pourquoi Anti-Pépins est le meilleur choix pour les francophones.</p>
+        <p className="text-lg text-slate-600 text-center mb-12 max-w-2xl mx-auto">Pourquoi Anti-Pépins est adapté aux arnaques francophones.</p>
         <div className="overflow-x-auto">
           <table className="w-full bg-white rounded-2xl border border-slate-200 overflow-hidden">
             <thead className="bg-slate-100">
@@ -949,7 +945,7 @@ export default function AnalyzeClient(): React.JSX.Element {
       <HowItWorksSection />
       <ReliabilitySection />
       <WhatIsCheckedSection />
-      <StatsSection />
+      <TrustPillarsSection />
       <ScamExamplesSection />
       <TechnologiesSection />
       <ComparisonSection />

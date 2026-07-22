@@ -36,7 +36,7 @@ const VALUES: readonly Value[] = [
 export const metadata: Metadata = {
   title: 'À propos — Anti-Pépins',
   description:
-    "Qui sommes-nous, comment fonctionne Anti-Pépins, et pourquoi ce projet reste 100% indépendant. Association loi 1901.",
+    "Qui sommes-nous, comment fonctionne Anti-Pépins, et pourquoi ce projet reste indépendant. Association loi 1901.",
   openGraph: {
     title: 'À propos — Anti-Pépins',
     description: "Anti-Pépins, association loi 1901, protège les internautes des arnaques en ligne.",
@@ -64,7 +64,7 @@ export default function AboutPage(): React.JSX.Element {
     url: 'https://anti-pepins.biscuits-ia.com',
     logo: 'https://anti-pepins.biscuits-ia.com/logo.webp',
     description:
-      "Collectif contre les arnaques en ligne. Association loi 1901, gratuit, anonyme, sans inscription.",
+      "Collectif contre les arnaques en ligne. Association loi 1901, gratuit, sans inscription.",
     parentOrganization: {
       '@type': 'NGO',
       name: 'Biscuits IA',
@@ -98,18 +98,17 @@ export default function AboutPage(): React.JSX.Element {
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-600">
             Nous aidons les internautes français à reconnaître, signaler et
-            éviter les arnaques en ligne. Gratuitement, anonymement, sans
-            inscription.
+            éviter les arnaques en ligne. Gratuitement, sans inscription.
           </p>
         </div>
       </section>
 
       <StatsSection
         stats={[
-          { value: '2 400+', label: 'Arnaques signalées' },
-          { value: '12',     label: 'Associations partenaires' },
+          { value: 'Communautaire', label: 'Signalements vérifiés' },
+          { value: 'Partenaires', label: 'Associations et acteurs de prévention' },
           { value: '< 5 s',  label: "Temps d'analyse moyen" },
-          { value: '100 %',  label: 'Anonyme et gratuit' },
+          { value: '100 %',  label: 'Gratuit et sans inscription' },
         ]}
       />
 
@@ -125,8 +124,8 @@ export default function AboutPage(): React.JSX.Element {
               qui se tourner.
             </p>
             <p>
-              Nous avons donc créé <strong>un outil d&apos;analyse gratuit et
-              anonyme</strong> qui permet, en quelques secondes, de savoir si
+              Nous avons donc créé <strong>un outil d&apos;analyse gratuit,
+              sans inscription</strong> qui permet, en quelques secondes, de savoir si
               un message est légitime. Et un <strong>collectif
               d&apos;entraide</strong> où chaque signalement rend la
               communauté un peu plus forte.
@@ -224,9 +223,9 @@ export default function AboutPage(): React.JSX.Element {
               Experts en sécurité informatique, droit du numérique et
               médiation associative.
             </HelpBox>
-            <HelpBox title="100% bénévole" icon={HandHeart} variant="info">
-              Tous les contributeurs sont bénévoles. Aucun利益 ne transite par
-              le projet.
+            <HelpBox title="Porté par des bénévoles" icon={HandHeart} variant="info">
+              L&apos;équipe opérationnelle est bénévole. Le projet vit sans but
+              lucratif et sans distribution de dividendes.
             </HelpBox>
           </div>
         </div>

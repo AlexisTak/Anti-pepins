@@ -48,7 +48,7 @@ const FAQS = [
   {
     question: 'Puis-je rester anonyme ?',
     answer:
-      'Oui, vous pouvez signaler une arnaque de manière anonyme.',
+      'Vous pouvez signaler une arnaque sans créer de compte et sans fournir d\'email. Seule l\'adresse IP est conservée temporairement pour la lutte contre les abus.',
   },
   {
     question: 'Combien de temps pour une réponse ?',
