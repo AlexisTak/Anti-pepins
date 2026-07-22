@@ -30,9 +30,9 @@ function authorSameAs(author: Author): string[] {
   );
 }
 
-function verdictToRatingValue(
-  verdict: 'False' | 'Mostly False' | 'Mixture' | 'Mostly True' | 'True',
-): number {
+type Verdict = 'False' | 'Mostly False' | 'Mixture' | 'Mostly True' | 'True';
+
+function verdictToRatingValue(verdict: Verdict): number {
   const map: Record<string, number> = {
     False: 1,
     'Mostly False': 2,
@@ -41,6 +41,31 @@ function verdictToRatingValue(
     True: 5,
   };
   return map[verdict] ?? 3;
+}
+
+function buildClaimReviewed(
+  claim: string,
+  reviewedUrl?: string,
+  reviewedPublisher?: string,
+): JsonLdNode {
+  return {
+    '@type': 'Claim',
+    name: claim,
+    ...(reviewedUrl ? { url: reviewedUrl } : {}),
+    ...(reviewedPublisher
+      ? { author: { '@type': 'Organization', name: reviewedPublisher } }
+      : {}),
+  };
+}
+
+function buildReviewRating(verdict: Verdict): JsonLdNode {
+  return {
+    '@type': 'Rating',
+    alternateName: verdict,
+    worstRating: 1,
+    bestRating: 5,
+    ratingValue: verdictToRatingValue(verdict),
+  };
 }
 
 export function buildArticleJsonLd(
@@ -144,6 +169,42 @@ export function buildHowToJsonLd(
   };
 }
 
+export function buildFaqQuestionJsonLd(q: string, a: string): JsonLdNode {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: a,
+    },
+  };
+}
+
+export interface InlineClaimReviewInput {
+  readonly claim: string;
+  readonly verdict: Verdict;
+  readonly reviewedUrl?: string;
+  readonly reviewedPublisher?: string;
+}
+
+export function buildInlineClaimReviewJsonLd(
+  input: InlineClaimReviewInput,
+): JsonLdNode | null {
+  if (!input.reviewedUrl && !input.reviewedPublisher) return null;
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ClaimReview',
+    claimReviewed: buildClaimReviewed(
+      input.claim,
+      input.reviewedUrl,
+      input.reviewedPublisher,
+    ),
+    reviewRating: buildReviewRating(input.verdict),
+  };
+}
+
 export function buildClaimReviewJsonLd(post: Post): JsonLdNode | null {
   const cr = post.frontmatter.claimReview;
   if (!cr) return null;
@@ -159,21 +220,12 @@ export function buildClaimReviewJsonLd(post: Post): JsonLdNode | null {
       name: 'Anti-Pepins',
       url: BASE_URL,
     },
-    claimReviewed: {
-      '@type': 'Claim',
-      name: cr.claim,
-      ...(cr.claimReviewedUrl ? { url: cr.claimReviewedUrl } : {}),
-      ...(cr.claimReviewedPublisher
-        ? { author: { '@type': 'Organization', name: cr.claimReviewedPublisher } }
-        : {}),
-    },
-    reviewRating: {
-      '@type': 'Rating',
-      alternateName: cr.verdict,
-      worstRating: 1,
-      bestRating: 5,
-      ratingValue: verdictToRatingValue(cr.verdict),
-    },
+    claimReviewed: buildClaimReviewed(
+      cr.claim,
+      cr.claimReviewedUrl,
+      cr.claimReviewedPublisher,
+    ),
+    reviewRating: buildReviewRating(cr.verdict),
   };
 }
 
@@ -187,4 +239,39 @@ export function buildSpeakableJsonLd(selector: string | string[]): JsonLdNode {
       cssSelector: selectors,
     },
   };
+}
+
+function dedupeQuestions(questions: readonly JsonLdNode[]): JsonLdNode[] {
+  const seen = new Set<string>();
+  return questions.filter((q) => {
+    const name = String(q.name ?? '').toLowerCase();
+    if (seen.has(name)) return false;
+    seen.add(name);
+    return true;
+  });
+}
+
+export function mergeRegistryNodes(nodes: readonly JsonLdNode[]): JsonLdNode[] {
+  const questions: JsonLdNode[] = [];
+  const others: JsonLdNode[] = [];
+
+  for (const node of nodes) {
+    if (node['@type'] === 'Question') {
+      questions.push(node);
+    } else {
+      others.push(node);
+    }
+  }
+
+  const result: JsonLdNode[] = [...others];
+
+  if (questions.length > 0) {
+    result.unshift({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: dedupeQuestions(questions),
+    });
+  }
+
+  return result;
 }

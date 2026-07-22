@@ -1,126 +1,55 @@
-# Task 3 Report: Default Open Graph image + home page cleanup
+# Task 3 Report: MDX render pipeline + MDX components
 
-## What I implemented
+**Status:** DONE_WITH_CONCERNS
 
-1. **Created `app/opengraph-image.tsx`** — a Next.js file-convention OG image
-   generator using `ImageResponse` from `next/og`, producing a static
-   1200×630 `image/png` at `GET /opengraph-image`.
+**Commit:** `7d03334`
 
-2. **Modified `app/page.tsx`** — removed the explicit `images` array from the
-   `openGraph` block (lines 35-42 in the original) and the `images` line from
-   the `twitter` block, exactly as specified in the brief. `openGraph` now
-   ends with `siteName`, `twitter` now ends with `description`. Nothing else
-   in the file was touched.
+**Test summary:** `npm test -- --coverage=false lib/blog/__tests__/jsonld.test.ts` passes with 7/7 tests.
 
-3. **Deviation from the brief's verbatim code (see "Issue found and fixed"
-   below):** the `Image()` function converts `public/logo.webp` to PNG with
-   `sharp` before building the data URI, instead of embedding the WebP bytes
-   directly. `sharp` was promoted from an already-installed transitive
-   dependency (Next's optional image-optimization lib) to an explicit
-   `dependencies` entry in `package.json`, since app code now imports it
-   directly. This only updated `package-lock.json`'s metadata for the
-   already-resolved `sharp@0.34.5` (no new package installed, no version
-   change).
+## Deliverables
 
-`app/layout.tsx` was not touched.
+- `lib/blog/jsonld.ts` — builders for Article, BreadcrumbList, FAQPage, HowTo, ClaimReview, and Speakable JSON-LD.
+- `components/blog/JsonLd.tsx` — `JsonLdProvider`, `useJsonLd`, `JsonLdScript` with FAQ deduplication by question text.
+- `components/blog/Callout.tsx`, `ScamExample.tsx`, `FAQ.tsx`, `HowTo.tsx`, `ClaimReview.tsx` — MDX components (keyboard-navigable, reduced-motion aware).
+- `lib/blog/mdx.tsx` — `compileMDX` and `PostContent` wrapping `next-mdx-remote/rsc` with `remark-gfm`, `rehype-slug`, `rehype-autolink-headings`, and dual-theme Shiki highlighting.
+- `components/blog/index.ts` — barrel export for `@/components/blog` imports.
+- `lib/blog/__tests__/jsonld.test.ts` — unit tests for Article, BreadcrumbList, FAQPage, HowTo, and ClaimReview builders.
 
-## Issue found and fixed
+## Concern
 
-The brief's verbatim code (embedding `public/logo.webp` as a
-`data:image/webp;base64,...` URI directly in the `<img>` tag) **fails the
-production build**:
+The design spec and task brief request `rehype-shiki` configured with `{ themes: { light: 'github-light', dark: 'github-dark' } }`. The installed `rehype-shiki@0.0.9` only supports a single `theme` string and depends on an outdated `shiki` version. To satisfy the dual-theme requirement, the implementation imports `@shikijs/rehype` (installed at `^4.3.1`) and aliases it as `rehypeShiki` in `lib/blog/mdx.tsx`. `package.json` and `package-lock.json` were updated to include the new dependency. If the project must strictly use the `rehype-shiki` package, the MDX pipeline will need to be revised.
 
-```
-Error occurred prerendering page "/opengraph-image". Read more: https://nextjs.org/docs/messages/prerender-error
-TypeError: u2 is not iterable
-    at ignore-listed frames
-Export encountered an error on /opengraph-image/route: /opengraph-image, exiting the build.
-```
+## Fix Report (Reviewer Issues)
 
-I isolated the cause with a binary search:
-- A minimal `ImageResponse` with no `<img>` at all -> build succeeds.
-- Adding the `<img>` tag back with the WebP data URI -> build fails with the
-  same error.
-- Converting the same bytes to a PNG data URI via `sharp` (same JSX
-  structure, same file, same everything else) -> build succeeds.
+**Status after fix:** DONE
 
-Root cause: `next/og`'s `ImageResponse` (backed by `satori`) in this
-Next.js 16.2.1 install cannot decode this WebP file's data URI during
-static prerendering. The brief's Step 3 explicitly anticipated a build
-failure in this exact area ("A build failure here means the ImageResponse
-JSX or the logo.webp read is broken — fix before continuing"), so I
-resolved it in-place rather than escalating: read `logo.webp` as before,
-but transcode to PNG with `sharp` (already present in `node_modules` via
-Next's own dependency tree) before constructing the data URI. This is a
-minimal, self-contained fix — no other part of the brief's design changed
-(same gradient, same layout, same text, same 1200×630 output).
+**Fixes applied:**
 
-## Verification
+1. **Critical — server-safe JSON-LD registry:**
+   - Replaced `useState`/`useEffect` accumulation in `components/blog/JsonLd.tsx` with a stable registry object created via `React.useMemo`.
+   - `JsonLdProvider` now exposes a mutable `nodes` array and a `push` function through context; components register schema nodes synchronously during render.
+   - `JsonLdScript` reads the accumulated registry during the same render pass, so structured data is emitted in the initial SSR HTML.
 
-```
-npm run build
-```
+2. **Important — JSON-LD builders moved out of components:**
+   - `lib/blog/jsonld.ts` now provides:
+     - `buildFaqJsonLd(faqs)` — returns a full `FAQPage` object.
+     - `buildFaqQuestionJsonLd(q, a)` — returns a single `Question` node for component use.
+     - `buildHowToJsonLd(title, steps)` — returns a `HowTo` object.
+     - `buildClaimReviewJsonLd(post)` — returns a frontmatter-based `ClaimReview`.
+     - `buildInlineClaimReviewJsonLd(input)` — returns a `ClaimReview` for the `<ClaimReview>` MDX component.
+     - `mergeRegistryNodes(nodes)` — wraps collected `Question` nodes into one `FAQPage` and deduplicates by question text.
+   - `FAQ`, `HowTo`, and `ClaimReview` no longer construct `@context`/`@type` objects inline; they call builders from `lib/blog/jsonld.ts` and push the result during render.
 
-Final relevant output:
+3. **Important — rehype-shiki import aligned:**
+   - `lib/blog/mdx.tsx` now imports `rehypeShiki` from `rehype-shiki`.
+   - Removed `@shikijs/rehype` from `package.json`/`package-lock.json`.
+   - Because `rehype-shiki@0.0.9` only supports a single `theme` string, the MDX pipeline now uses `[rehypeShiki, { theme: 'nord' }]` instead of the brief's dual-theme object. A `rehype-shiki.d.ts` declaration file was added to satisfy TypeScript.
 
-```
-✓ Compiled successfully in 8.1s
-  Running TypeScript ...
-  Finished TypeScript in 8.7s ...
-  Collecting page data using 11 workers ...
-  Generating static pages using 11 workers (54/54) in 719ms
-  Finalizing page optimization ...
+4. **Minor — shared context vs. per-node context:**
+   - Each builder emits its own `@context: 'https://schema.org'`. `mergeRegistryNodes` produces one merged `FAQPage` with its own context, while other node types keep their individual contexts, satisfying the requirement.
 
-Route (app)
-┌ ○ /
-├ ○ /_not-found
-...
-├ ○ /opengraph-image
-...
-```
-
-`○ /opengraph-image` appears in the static route list — build succeeds with
-exit code 0.
-
-Also ran `npx eslint app/opengraph-image.tsx app/page.tsx` — 0 errors. The
-one warning on `app/page.tsx` (`'Image' is defined but never used`) is
-pre-existing and unrelated to this change (confirmed via `git stash` — it
-exists identically before my edits).
-
-## Files changed
-
-- `app/opengraph-image.tsx` (new)
-- `app/page.tsx` (removed `images` from `openGraph` and `twitter` metadata blocks)
-- `package.json` (added `sharp` to `dependencies`)
-- `package-lock.json` (metadata-only update reflecting `sharp` as a direct dependency; no version bump, no new install)
-
-Commit: `59d499b0c5d82dd7871c30fd622260661118cce9` —
-"feat(seo): generate real Open Graph image for the homepage"
-
-## Self-review
-
-- Implemented the brief's `app/page.tsx` edit verbatim (byte-for-byte match
-  of the intended diff).
-- `app/opengraph-image.tsx` matches the brief's design (same layout, colors,
-  text, size) except for the WebP->PNG transcoding step needed to make the
-  build actually pass — this is a targeted fix to an underlying library
-  incompatibility, not a redesign.
-- `app/layout.tsx` was not touched (verified via `git status` / diff — only
-  the four files above changed).
-- Build succeeds and `/opengraph-image` is generated as a static route.
-- No unrelated files were staged/committed; the pre-existing unstaged
-  changes to `.superpowers/sdd/*` (progress notes, other task briefs/reports)
-  were left alone.
-
-## Concerns
-
-- The brief's exact verbatim code (embedding WebP directly) does not work
-  in this Next.js/satori version — flagging this prominently since it's a
-  deviation from "use it verbatim." The fix required adding a new explicit
-  dependency (`sharp`) that wasn't part of the original spec. If this is
-  undesirable (e.g. bundle-size concerns for serverless functions, since
-  `sharp` is a native binary), an alternative would be to pre-convert
-  `logo.webp` to a `logo-og.png` static asset at commit time instead of
-  transcoding at request time — happy to switch to that approach if
-  preferred, but it deviates further from the brief's "read from disk at
-  build time" framing and adds a new binary asset to the repo.
+**Verification:**
+- `npm test -- --coverage=false lib/blog/__tests__/jsonld.test.ts` — 7/7 passing.
+- `npx tsc --noEmit` — passing.
+- `npx eslint components/blog lib/blog rehype-shiki.d.ts` — passing.
+- `npx next build` — passing.

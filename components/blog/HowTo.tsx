@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React from 'react';
+import { buildHowToJsonLd } from '@/lib/blog/jsonld';
 import { useJsonLd } from './JsonLd';
 
 export type HowToStep = {
@@ -16,19 +17,7 @@ export type HowToProps = {
 export function HowTo({ title, steps }: HowToProps) {
   const { push } = useJsonLd();
 
-  useEffect(() => {
-    push({
-      '@context': 'https://schema.org',
-      '@type': 'HowTo',
-      name: title,
-      step: steps.map((step, index) => ({
-        '@type': 'HowToStep',
-        position: index + 1,
-        name: step.name,
-        text: step.text,
-      })),
-    });
-  }, [push, title, steps]);
+  push(buildHowToJsonLd(title, steps));
 
   return (
     <section className="my-6 rounded-lg border border-slate-200 bg-white p-4">

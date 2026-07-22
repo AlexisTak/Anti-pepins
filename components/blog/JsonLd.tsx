@@ -1,15 +1,16 @@
 'use client';
 
-import React, { useCallback, useMemo, useState } from 'react';
+import React from 'react';
+import { mergeRegistryNodes, type JsonLdNode } from '@/lib/blog/jsonld';
 
-export type JsonLdNode = Record<string, unknown>;
+export type { JsonLdNode };
 
-type RegistryContextValue = {
+type Registry = {
   nodes: JsonLdNode[];
   push: (node: JsonLdNode) => void;
 };
 
-const RegistryContext = React.createContext<RegistryContextValue>({
+const RegistryContext = React.createContext<Registry>({
   nodes: [],
   push: () => {},
 });
@@ -21,36 +22,30 @@ export function JsonLdProvider({
   children: React.ReactNode;
   initialNodes?: JsonLdNode[];
 }) {
-  const [nodes, setNodes] = useState<JsonLdNode[]>(initialNodes);
-
-  const push = useCallback((node: JsonLdNode) => {
-    setNodes((prev) => {
-      if (node['@type'] === 'Question') {
-        const name = String(node.name ?? '');
-        const exists = prev.some(
-          (n) =>
-            n['@type'] === 'Question' && String(n.name ?? '').toLowerCase() === name.toLowerCase(),
-        );
-        if (exists) return prev;
-      }
-      return [...prev, node];
-    });
-  }, []);
-
-  const value = useMemo(() => ({ nodes, push }), [nodes, push]);
+  const registry = React.useMemo<Registry>(() => {
+    const reg: Registry = {
+      nodes: initialNodes,
+      push: (node) => {
+        reg.nodes = mergeNode(reg.nodes, node);
+      },
+    };
+    return reg;
+  }, [initialNodes]);
 
   return (
-    <RegistryContext.Provider value={value}>{children}</RegistryContext.Provider>
+    <RegistryContext.Provider value={registry}>
+      {children}
+    </RegistryContext.Provider>
   );
 }
 
-export function useJsonLd(): RegistryContextValue {
+export function useJsonLd(): Registry {
   return React.useContext(RegistryContext);
 }
 
 export function JsonLdScript(): React.ReactElement | null {
   const { nodes } = useJsonLd();
-  const merged = useMemo(() => mergeNodes(nodes), [nodes]);
+  const merged = mergeRegistryNodes(nodes);
 
   if (merged.length === 0) return null;
 
@@ -62,37 +57,39 @@ export function JsonLdScript(): React.ReactElement | null {
   );
 }
 
-function dedupeQuestions(questions: JsonLdNode[]): JsonLdNode[] {
-  const seen = new Set<string>();
-  return questions.filter((q) => {
-    const name = String(q.name ?? '').toLowerCase();
-    if (seen.has(name)) return false;
-    seen.add(name);
-    return true;
-  });
+function nodeName(node: JsonLdNode): string {
+  return String(node.name ?? '').toLowerCase();
 }
 
-function mergeNodes(nodes: JsonLdNode[]): JsonLdNode[] {
-  const questions: JsonLdNode[] = [];
-  const others: JsonLdNode[] = [];
-
-  for (const node of nodes) {
-    if (node['@type'] === 'Question') {
-      questions.push(node);
-    } else {
-      others.push(node);
-    }
+function claimReviewName(node: JsonLdNode): string {
+  const claimReviewed = node.claimReviewed;
+  if (claimReviewed && typeof claimReviewed === 'object') {
+    return String((claimReviewed as Record<string, unknown>).name ?? '').toLowerCase();
   }
+  return '';
+}
 
-  const result: JsonLdNode[] = [...others];
-
-  if (questions.length > 0) {
-    result.unshift({
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: dedupeQuestions(questions),
-    });
+function mergeNode(nodes: JsonLdNode[], node: JsonLdNode): JsonLdNode[] {
+  if (node['@type'] === 'Question') {
+    const name = nodeName(node);
+    const exists = nodes.some(
+      (n) => n['@type'] === 'Question' && nodeName(n) === name,
+    );
+    if (exists) return nodes;
   }
-
-  return result;
+  if (node['@type'] === 'HowTo') {
+    const name = nodeName(node);
+    const exists = nodes.some(
+      (n) => n['@type'] === 'HowTo' && nodeName(n) === name,
+    );
+    if (exists) return nodes;
+  }
+  if (node['@type'] === 'ClaimReview') {
+    const claim = claimReviewName(node);
+    const exists = nodes.some(
+      (n) => n['@type'] === 'ClaimReview' && claimReviewName(n) === claim,
+    );
+    if (exists) return nodes;
+  }
+  return [...nodes, node];
 }

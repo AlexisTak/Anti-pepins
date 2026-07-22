@@ -4,7 +4,7 @@ import type { CompileOptions } from '@mdx-js/mdx';
 import remarkGfm from 'remark-gfm';
 import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
-import rehypeShiki from '@shikijs/rehype';
+import rehypeShiki from 'rehype-shiki';
 
 import {
   Callout,
@@ -27,7 +27,7 @@ const mdxOptions: CompileOptions = {
   rehypePlugins: [
     rehypeSlug,
     [rehypeAutolinkHeadings, { behavior: 'wrap' }],
-    [rehypeShiki, { themes: { light: 'github-light', dark: 'github-dark' } }],
+    [rehypeShiki, { theme: 'nord' }],
   ],
 };
 

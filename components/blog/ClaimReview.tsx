@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React from 'react';
+import { buildInlineClaimReviewJsonLd } from '@/lib/blog/jsonld';
 import { useJsonLd } from './JsonLd';
 
 type Verdict = 'False' | 'Mostly False' | 'Mixture' | 'Mostly True' | 'True';
@@ -21,17 +22,6 @@ const verdictStyles: Record<Verdict, string> = {
   True: 'bg-green-100 text-green-900 border-green-300',
 };
 
-function verdictToValue(verdict: Verdict): number {
-  const map: Record<Verdict, number> = {
-    False: 1,
-    'Mostly False': 2,
-    Mixture: 3,
-    'Mostly True': 4,
-    True: 5,
-  };
-  return map[verdict] ?? 3;
-}
-
 export function ClaimReview({
   claim,
   verdict,
@@ -41,29 +31,15 @@ export function ClaimReview({
 }: ClaimReviewProps) {
   const { push } = useJsonLd();
 
-  useEffect(() => {
-    if (!reviewedUrl && !reviewedPublisher) return;
-
-    push({
-      '@context': 'https://schema.org',
-      '@type': 'ClaimReview',
-      claimReviewed: {
-        '@type': 'Claim',
-        name: claim,
-        ...(reviewedUrl ? { url: reviewedUrl } : {}),
-        ...(reviewedPublisher
-          ? { author: { '@type': 'Organization', name: reviewedPublisher } }
-          : {}),
-      },
-      reviewRating: {
-        '@type': 'Rating',
-        alternateName: verdict,
-        worstRating: 1,
-        bestRating: 5,
-        ratingValue: verdictToValue(verdict),
-      },
-    });
-  }, [push, claim, verdict, reviewedUrl, reviewedPublisher]);
+  const node = buildInlineClaimReviewJsonLd({
+    claim,
+    verdict,
+    reviewedUrl,
+    reviewedPublisher,
+  });
+  if (node) {
+    push(node);
+  }
 
   const style = verdictStyles[verdict] ?? verdictStyles.Mixture;
 

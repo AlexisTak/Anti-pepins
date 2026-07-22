@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useMemo } from 'react';
+import React from 'react';
+import { buildFaqQuestionJsonLd } from '@/lib/blog/jsonld';
 import { useJsonLd } from './JsonLd';
 
 export type FAQProps = {
@@ -24,21 +25,11 @@ function answerText(
 
 export function FAQ({ question, answer, children }: FAQProps) {
   const { push } = useJsonLd();
-  const text = useMemo(
-    () => answerText(answer, children),
-    [answer, children],
-  );
+  const text = answerText(answer, children);
 
-  useEffect(() => {
-    push({
-      '@type': 'Question',
-      name: question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text,
-      },
-    });
-  }, [push, question, text]);
+  if (text) {
+    push(buildFaqQuestionJsonLd(question, text));
+  }
 
   return (
     <details className="my-6 rounded-lg border border-slate-200 bg-white group-open:shadow-sm">
