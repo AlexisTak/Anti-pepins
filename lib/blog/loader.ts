@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import { readdir, readFile } from 'fs/promises';
+import { readdirSync, readFileSync } from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 import readingTime from 'reading-time';
@@ -31,18 +31,15 @@ function isMissingDirError(error: unknown): boolean {
   );
 }
 
-const loadData = cache(async function loadData(): Promise<{
-  posts: Post[];
-  authors: Map<string, Author>;
-}> {
+function readAuthors(): Map<string, Author> {
   const authorsById = new Map<string, Author>();
 
   try {
-    const authorFiles = await readdir(AUTHORS_DIR);
+    const authorFiles = readdirSync(AUTHORS_DIR);
     for (const file of authorFiles) {
       if (!file.endsWith('.mdx')) continue;
       const filePath = path.join(AUTHORS_DIR, file);
-      const raw = await readFile(filePath, 'utf-8');
+      const raw = readFileSync(filePath, 'utf-8');
       const parsed = matter(raw);
       const frontmatter = validateAuthorFrontmatter(parsed.data);
       const author: Author = {
@@ -56,14 +53,18 @@ const loadData = cache(async function loadData(): Promise<{
     if (!isMissingDirError(error)) throw error;
   }
 
+  return authorsById;
+}
+
+function readPosts(authorsById: Map<string, Author>): Post[] {
   const posts: Post[] = [];
 
   try {
-    const postFiles = await readdir(POSTS_DIR);
+    const postFiles = readdirSync(POSTS_DIR);
     for (const file of postFiles) {
       if (!file.endsWith('.mdx')) continue;
       const filePath = path.join(POSTS_DIR, file);
-      const raw = await readFile(filePath, 'utf-8');
+      const raw = readFileSync(filePath, 'utf-8');
       const parsed = matter(raw);
       const frontmatter = validatePostFrontmatter(parsed.data);
       const slug = frontmatter.slug ?? path.basename(file, '.mdx');
@@ -94,52 +95,62 @@ const loadData = cache(async function loadData(): Promise<{
     b.frontmatter.datePublished.localeCompare(a.frontmatter.datePublished),
   );
 
-  return { posts, authors: authorsById };
+  return posts;
+}
+
+const loadData = cache(function loadData(): {
+  posts: Post[];
+  authors: Map<string, Author>;
+} {
+  const authors = readAuthors();
+  const posts = readPosts(authors);
+  return { posts, authors };
 });
 
-export const getAllPosts = cache(async function getAllPosts(
+export const getAllPosts = cache(function getAllPosts(
   opts?: LoaderOptions,
-): Promise<Post[]> {
-  const { posts } = await loadData();
+): Post[] {
+  const { posts } = loadData();
   return posts.filter((post) => shouldInclude(post, opts));
 });
 
-export const getPostBySlug = cache(async function getPostBySlug(
+export const getPostBySlug = cache(function getPostBySlug(
   slug: string,
   opts?: LoaderOptions,
-): Promise<Post | null> {
-  const posts = await getAllPosts(opts);
+): Post | null {
+  const posts = getAllPosts(opts);
   return posts.find((post) => post.slug === slug) ?? null;
 });
 
-export const getPostsByCategory = cache(async function getPostsByCategory(
+export const getPostsByCategory = cache(function getPostsByCategory(
   cat: string,
   opts?: LoaderOptions,
-): Promise<Post[]> {
-  const posts = await getAllPosts(opts);
+): Post[] {
+  const posts = getAllPosts(opts);
   return posts.filter((post) => post.frontmatter.categories.includes(cat));
 });
 
-export const getPostsByTag = cache(async function getPostsByTag(
+export const getPostsByTag = cache(function getPostsByTag(
   tag: string,
   opts?: LoaderOptions,
-): Promise<Post[]> {
-  const posts = await getAllPosts(opts);
+): Post[] {
+  const posts = getAllPosts(opts);
   return posts.filter((post) => post.frontmatter.tags.includes(tag));
 });
 
-export const getPostsByAuthor = cache(async function getPostsByAuthor(
+export const getPostsByAuthor = cache(function getPostsByAuthor(
   authorId: string,
   opts?: LoaderOptions,
-): Promise<Post[]> {
-  const posts = await getAllPosts(opts);
+): Post[] {
+  const posts = getAllPosts(opts);
   return posts.filter((post) => post.frontmatter.author === authorId);
 });
 
-export const getAllCategories = cache(async function getAllCategories(): Promise<
-  { name: string; count: number }[]
-> {
-  const posts = await getAllPosts();
+export const getAllCategories = cache(function getAllCategories(): {
+  name: string;
+  count: number;
+}[] {
+  const posts = getAllPosts();
   const counts = new Map<string, number>();
   for (const post of posts) {
     for (const cat of post.frontmatter.categories) {
@@ -151,10 +162,11 @@ export const getAllCategories = cache(async function getAllCategories(): Promise
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 });
 
-export const getAllTags = cache(async function getAllTags(): Promise<
-  { name: string; count: number }[]
-> {
-  const posts = await getAllPosts();
+export const getAllTags = cache(function getAllTags(): {
+  name: string;
+  count: number;
+}[] {
+  const posts = getAllPosts();
   const counts = new Map<string, number>();
   for (const post of posts) {
     for (const tag of post.frontmatter.tags) {
@@ -166,9 +178,7 @@ export const getAllTags = cache(async function getAllTags(): Promise<
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 });
 
-export const getAuthor = cache(async function getAuthor(
-  id: string,
-): Promise<Author | null> {
-  const { authors } = await loadData();
+export const getAuthor = cache(function getAuthor(id: string): Author | null {
+  const { authors } = loadData();
   return authors.get(id) ?? null;
 });
