@@ -1,26 +1,121 @@
-# Task 4 Brief — Sync blacklist `blacklist-sync.ts`
+### Task 4: `/analyze` Open Graph image + cleanup
 
-## Contexte
-Task 4/6 dans le plan "Android Call Screening". Tasks 1-3 sont ✅ — on crée la sync de la blacklist depuis l'API.
+**Files:**
+- Create: `app/analyze/opengraph-image.tsx`
+- Modify: `app/analyze/page.tsx:8-25`
 
-## Files à créer
-- `mobile/src/blacklist-sync.ts`
-- `mobile/src/__tests__/blacklist-sync.test.ts`
+**Interfaces:**
+- Consumes: nothing (text/shape only, no image asset).
+- Produces: a static-generated `image/png` at `GET /analyze/opengraph-image` (1200×630), auto-wired into `/analyze`'s metadata.
 
-## Files à modifier
-- `mobile/App.tsx` — appeler `syncCallBlacklist()` au lancement
+- [ ] **Step 1: Create the analyze OG image generator**
 
-## Interfaces
-- **Consumes :** `GET /api/mobile/v1/blacklist/phones` (via `src/api.ts` ou fetch direct), `CallScreening.setBlacklist()` (Task 1)
-- **Produces :** `syncCallBlacklist()` fonction + `getLastSyncTime()`
+Create `app/analyze/opengraph-image.tsx`:
 
-## Global Constraints
-- Endpoint : `GET /api/mobile/v1/blacklist/phones` (ETag, E.164 triés)
-- Stockage ETag : AsyncStorage (`call-blacklist-etag`)
-- Échec silencieux : le service continue avec la dernière liste
+```tsx
+import { ImageResponse } from 'next/og';
 
-## Code de référence
-Plan Task 4 contient le code complet — le suivre.
+export const runtime = 'edge';
+export const alt = "Analyseur d'arnaques gratuit — Anti-Pépins";
+export const size = { width: 1200, height: 630 };
+export const contentType = 'image/png';
 
-## Report
-Écrire dans : `.superpowers/sdd/task-4-report.md`
+export default async function Image(): Promise<ImageResponse> {
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: '#FFFFFF',
+          padding: 80,
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            backgroundColor: '#FEF2F2',
+            border: '4px solid #FECACA',
+            borderRadius: 24,
+            padding: '32px 48px',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 96,
+              height: 96,
+              marginRight: 24,
+              borderRadius: 48,
+              backgroundColor: '#DC2626',
+              color: '#FFFFFF',
+              fontSize: 40,
+              fontWeight: 700,
+            }}
+          >
+            92
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <div style={{ display: 'flex', fontSize: 24, fontWeight: 700, color: '#B91C1C', textTransform: 'uppercase' }}>
+              Critique — 92/100
+            </div>
+            <div style={{ display: 'flex', fontSize: 32, fontWeight: 700, color: '#0F172A' }}>
+              Ne cliquez pas sur ce lien
+            </div>
+          </div>
+        </div>
+        <div style={{ display: 'flex', marginTop: 48, fontSize: 56, fontWeight: 700, color: '#0F172A', textAlign: 'center' }}>
+          Analyseur d&apos;arnaques gratuit
+        </div>
+        <div style={{ display: 'flex', marginTop: 16, fontSize: 28, color: '#475569' }}>
+          Anti-Pépins — IA + 200 règles, résultat en 5 secondes
+        </div>
+      </div>
+    ),
+    { ...size }
+  );
+}
+```
+
+- [ ] **Step 2: Remove the now-redundant explicit images from `/analyze` metadata**
+
+Edit `app/analyze/page.tsx` — in the `openGraph` block, delete the `images` array (currently lines 13-18):
+
+```typescript
+    images: [{
+      url: 'https://anti-pepins.biscuits-ia.com/logo.webp',
+      width: 250,
+      height: 250,
+      alt: 'Analyseur d\'arnaques - Anti-Pépins',
+    }],
+```
+
+so `openGraph` ends with `url: 'https://anti-pepins.biscuits-ia.com/analyze',` (no trailing `images` key), and in the `twitter` block, delete the `images` line (currently line 24):
+
+```typescript
+    images: ['https://anti-pepins.biscuits-ia.com/logo.webp'],
+```
+
+so `twitter` ends with `description` (no trailing `images` key).
+
+- [ ] **Step 3: Verify with a production build**
+
+Run: `npm run build`
+Expected: build succeeds; route summary includes `/analyze/opengraph-image`.
+
+- [ ] **Step 4: Commit**
+
+```bash
+git add app/analyze/opengraph-image.tsx app/analyze/page.tsx
+git commit -m "feat(seo): generate real Open Graph image for /analyze"
+```
+
+---
+

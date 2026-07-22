@@ -610,7 +610,7 @@ const ComparisonSection = memo(function ComparisonSection() {
   return (
     <section id="comparaison" className="py-16 bg-slate-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl font-bold text-center text-slate-900 mb-4">Comparaison avec les Concurrents</h2>
+        <h2 className="text-3xl font-bold text-center text-slate-900 mb-4">Comparaison</h2>
         <p className="text-lg text-slate-600 text-center mb-12 max-w-2xl mx-auto">Pourquoi Anti-Pépins est le meilleur choix pour les francophones.</p>
         <div className="overflow-x-auto">
           <table className="w-full bg-white rounded-2xl border border-slate-200 overflow-hidden">

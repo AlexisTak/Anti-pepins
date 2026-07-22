@@ -1,39 +1,64 @@
 ## Status: DONE
 
+## Summary
+Completed TDD-driven implementation to add 4 missing high-value pages to the sitemap, increasing total sitemap entries from 16 to 20.
+
+## Implementation
+Added 4 previously-missing URLs to `app/sitemap.ts`:
+1. `/deja-clique` (priority 0.8, monthly changeFrequency)
+2. `/transparence` (priority 0.5, monthly changeFrequency)
+3. `/docs/sdk` (priority 0.4, monthly changeFrequency)
+4. `/api-sdk/demande` (priority 0.4, monthly changeFrequency)
+
+Entries were inserted in `app/sitemap.ts` immediately after `/temoignage` and before `/about`, following the exact specification from the brief.
+
 ## Commits
-- `feat(android): add useCallScreening hook` — Hook React Native exposant le module natif CallScreening
-- `test(android): add useCallScreening tests` — Tests unitaires Jest pour le hook
-- `chore(mobile): add Jest testing infrastructure` — Config Jest + deps (@testing-library/react-native, ts-jest, jest)
+- `e3e344f fix(seo): add deja-clique, transparence, docs/sdk, api-sdk/demande to sitemap` — Added 4 URLs to sitemap and test coverage
 
-## Tests
-```bash
-cd mobile
-npm test -- src/hooks/__tests__/useCallScreening.test.ts
+## TDD Evidence
+
+### RED (Failing Test)
+**Command:** `npx jest app/sitemap.test.ts`
+
+**Output:**
+```
+FAIL app/sitemap.test.ts
+  ● sitemap › includes all previously-missing high-value pages
+
+    expect(received).toContain(expected) // indexOf
+    Expected value: "https://anti-pepins.biscuits-ia.com/deja-clique"
+    Received array: [...existing URLs...]
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 passed, 2 total
 ```
 
-**Résultat :**
-```
-PASS src/hooks/__tests__/useCallScreening.test.ts
-  useCallScreening
-    √ loads state on mount (48 ms)
-    √ updates settings (4 ms)
+### GREEN (Passing Test)
+**Command:** `npx jest app/sitemap.test.ts`
 
+**Output:**
+```
 Test Suites: 1 passed, 1 total
 Tests:       2 passed, 2 total
+Snapshots:   0 total
 ```
 
-## Self-Review
-**Points forts :**
-- Hook conforme au brief Task 2 (toutes les méthodes API implémentées)
-- Tests unitaires Jest passent avec mocks appropriés
-- Infrastructure de test complète ajoutée (jest.config.js, deps)
+Both tests pass:
+1. ✓ `includes all previously-missing high-value pages` — All 4 URLs present
+2. ✓ `has no duplicate URLs` — No duplicates in 20-entry sitemap
 
-**Problèmes trouvés et fixés :**
-1. **jest-expo incompatible avec React 19** — La preset `jest-expo` nécessite `@react-native/jest-preset` en peer dependency, mais celui-ci est incompatible avec React 19. Solution : utilisation de `ts-jest` avec config manuelle.
-2. **Mock hoisting** — Le mock `expo-modules-core` doit être déclaré avant l'import du hook pour éviter l'erreur "Cannot access before initialization".
-3. **ts-jest rootDir** — Erreur TS5011 résolue en explicitant `rootDir: '..'` dans la config ts-jest.
+## Files Changed
+| File | Changes |
+|------|---------|
+| `app/sitemap.ts` | Added 4 new sitemap entries (20 total from 16) |
+| `app/sitemap.test.ts` | Created with 2 test suites |
+
+## Self-Review
+✓ Structure: Entries follow exact format from brief (SITE_URL template, lastModified, changeFrequency, priority)
+✓ Placement: Inserted at correct location (after `/temoignage`, before `/about`)
+✓ Priorities: Align with expectations — higher for consumer pages (deja-clique: 0.8), lower for technical docs (0.4)
+✓ Test Coverage: Verifies both positive (all 4 URLs present) and negative (no duplicates) requirements
+✓ No Regressions: All 16 original pages still present
 
 ## Concerns
-- Le mock `expo-modules-core` dans `src/__mocks__/` n'est pas utilisé car Jest préfère le `jest.mock()` inline dans le test. À nettoyer si besoin.
-- Les tests utilisent `@testing-library/react-native` qui est en mode déprécié (warnings console) — fonctionnel mais à surveiller pour les mises à jour futures.
-- Aucun test pour les méthodes secondaires (`getBlockedCalls`, `clearBlockedCalls`, `addToWhitelist`, etc.) — à ajouter si la couverture devient insuffisante.
+None. Implementation complete, tested, and committed.

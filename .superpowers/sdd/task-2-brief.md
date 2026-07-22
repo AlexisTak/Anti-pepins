@@ -1,28 +1,86 @@
-# Task 2 Brief — Hook JS `useCallScreening`
+### Task 2: Complete the sitemap
 
-## Contexte
-Task 2/6 dans le plan "Android Call Screening". Task 1 (module natif) est ✅ — maintenant on crée le hook JS qui expose le module à React.
+**Files:**
+- Modify: `app/sitemap.ts`
+- Test: `app/sitemap.test.ts`
 
-## Files à créer
-- `mobile/src/hooks/useCallScreening.ts`
-- `mobile/src/hooks/__tests__/useCallScreening.test.ts`
+**Interfaces:**
+- Consumes: nothing new.
+- Produces: `sitemap()` (default export, unchanged signature `async () => MetadataRoute.Sitemap`) now includes 4 more URLs, for a total of 20.
 
-## Global Constraints (verbatim du plan)
-- **API JS :** `requestScreeningRole()`, `hasScreeningRole()`, `getSettings()`, `setSettings()`, `getBlockedCallLog()`, `clearBlockedCallLog()`, `addToWhitelist()`, `removeFromWhitelist()`, `getWhitelist()`, `setBlacklist()`
-- Le module natif s'appelle `CallScreening` (via `expo-modules-core`)
+- [ ] **Step 1: Write the failing test**
 
-## Interfaces
-- **Consumes :** `CallScreening` module natif (Task 1 ✅)
-- **Produces :** `useCallScreening()` hook avec state + actions
+Create `app/sitemap.test.ts`:
 
-## Code de référence
-Le plan `docs/superpowers/plans/2026-07-15-android-call-screening.md` Task 2 contient le code complet TypeScript pour le hook et les tests.
+```typescript
+import sitemap from './sitemap';
 
-## Report
-Écrire dans : `.superpowers/sdd/task-2-report.md`
+describe('sitemap', () => {
+  it('includes all previously-missing high-value pages', async () => {
+    const result = await sitemap();
+    const urls = result.map((entry) => entry.url);
 
-## Tests
-```bash
-cd mobile
-npm test -- src/hooks/__tests__/useCallScreening.test.ts
+    expect(urls).toContain('https://anti-pepins.biscuits-ia.com/deja-clique');
+    expect(urls).toContain('https://anti-pepins.biscuits-ia.com/transparence');
+    expect(urls).toContain('https://anti-pepins.biscuits-ia.com/docs/sdk');
+    expect(urls).toContain('https://anti-pepins.biscuits-ia.com/api-sdk/demande');
+  });
+
+  it('has no duplicate URLs', async () => {
+    const result = await sitemap();
+    const urls = result.map((entry) => entry.url);
+    expect(new Set(urls).size).toBe(urls.length);
+  });
+});
 ```
+
+- [ ] **Step 2: Run test to verify it fails**
+
+Run: `npx jest app/sitemap.test.ts`
+Expected: FAIL — none of the 4 URLs are present yet.
+
+- [ ] **Step 3: Add the missing entries**
+
+Edit `app/sitemap.ts` — append these four entries to `staticPages`, right after the `/temoignage` entry (before `/about`):
+
+```typescript
+  {
+    url: `${SITE_URL}/deja-clique`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly',
+    priority: 0.8,
+  },
+  {
+    url: `${SITE_URL}/transparence`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly',
+    priority: 0.5,
+  },
+  {
+    url: `${SITE_URL}/docs/sdk`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly',
+    priority: 0.4,
+  },
+  {
+    url: `${SITE_URL}/api-sdk/demande`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly',
+    priority: 0.4,
+  },
+```
+
+- [ ] **Step 4: Run test to verify it passes**
+
+Run: `npx jest app/sitemap.test.ts`
+Expected: PASS (2 tests).
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add app/sitemap.ts app/sitemap.test.ts
+git commit -m "fix(seo): add deja-clique, transparence, docs/sdk, api-sdk/demande to sitemap"
+```
+
+---
+

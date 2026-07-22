@@ -1,48 +1,99 @@
-# Task 1 Brief — Module natif Kotlin CallScreeningService
+### Task 1: Unblock AI crawlers in `robots.ts`
 
-## Context
-Task 1 sur 6 dans le plan "Android Call Screening". C'est la fondation : module natif Expo + service Android qui bloque les appels.
+**Files:**
+- Modify: `app/robots.ts`
+- Test: `app/robots.test.ts`
 
-## Files à créer
-- `mobile/modules/call-screening/android/src/main/kotlin/com/biscuitsia/antipepins/callscreening/AntiPepinsCallScreeningService.kt`
-- `mobile/modules/call-screening/android/src/main/kotlin/com/biscuitsia/antipepins/callscreening/CallScreeningModule.kt`
-- `mobile/modules/call-screening/android/src/main/kotlin/com/biscuitsia/antipepins/callscreening/CallScreeningPreferences.kt`
-- `mobile/modules/call-screening/android/build.gradle`
-- `mobile/modules/call-screening/plugin/index.ts`
-- `mobile/modules/call-screening/plugin/tsconfig.json`
-- `mobile/modules/call-screening/plugin/package.json`
+**Interfaces:**
+- Consumes: nothing new.
+- Produces: `robots()` (default export, unchanged signature) now returns a `rules` array with a single entry instead of two.
 
-## Files à modifier
-- `mobile/package.json` — ajouter `expo-modules-core`
-- `mobile/app.json` — ajouter le plugin `"./modules/call-screening/plugin"`
+- [ ] **Step 1: Write the failing test**
 
-## Global Constraints (verbatim du plan)
-- **Package:** `com.biscuitsia.antipepins`
-- **Min SDK:** Android 10 (API 29)
-- **Préfixes ARCEP (E.164) :** `+33162`, `+33163`, `+33270`, `+33271`, `+33377`, `+33378`, `+33424`, `+33425`, `+33568`, `+33569`, `+33948`, `+33949`
-- **Stockage natif:** SharedPreferences dédié (`anti_pepins_call_screening`)
-- **Journal:** 500 entrées max, FIFO
-- **API JS:** `requestScreeningRole()`, `hasScreeningRole()`, `getSettings()`, `setSettings()`, `getBlockedCallLog()`, `clearBlockedCallLog()`, `addToWhitelist()`, `removeFromWhitelist()`, `getWhitelist()`, `setBlacklist()`
+Create `app/robots.test.ts`:
 
-## Code de référence
-Le plan contient le code complet Kotlin/TS pour chaque fichier — s'y tenir strictement.
+```typescript
+import robots from './robots';
 
-## Report
-Écrire le rapport dans : `.superpowers/sdd/task-1-report.md`
+describe('robots', () => {
+  it('does not block AI crawlers (AEO)', () => {
+    const result = robots();
+    const blockedAgents = result.rules
+      ? (Array.isArray(result.rules) ? result.rules : [result.rules])
+          .filter((rule) => {
+            const disallow = Array.isArray(rule.disallow) ? rule.disallow : [rule.disallow];
+            return disallow.includes('/');
+          })
+          .flatMap((rule) => (Array.isArray(rule.userAgent) ? rule.userAgent : [rule.userAgent]))
+      : [];
 
-Format :
-```markdown
-## Status: DONE | NEEDS_CONTEXT | BLOCKED
+    expect(blockedAgents).not.toContain('GPTBot');
+    expect(blockedAgents).not.toContain('anthropic-ai');
+    expect(blockedAgents).not.toContain('CCBot');
+    expect(blockedAgents).not.toContain('Google-Extended');
+  });
 
-## Commits
-<liste des commits créés>
+  it('still blocks internal routes for all crawlers', () => {
+    const result = robots();
+    const rules = Array.isArray(result.rules) ? result.rules : [result.rules];
+    const wildcardRule = rules.find((rule) => rule.userAgent === '*');
 
-## Tests
-<commandes run + résultats>
+    expect(wildcardRule?.disallow).toEqual(
+      expect.arrayContaining(['/api/', '/studio/', '/_next/', '/admin/'])
+    );
+  });
 
-## Self-Review
-<points forts, problèmes trouvés et fixés>
-
-## Concerns
-<doutes ou questions pour la review>
+  it('still references the sitemap and host', () => {
+    const result = robots();
+    expect(result.sitemap).toBe('https://anti-pepins.biscuits-ia.com/sitemap.xml');
+    expect(result.host).toBe('https://anti-pepins.biscuits-ia.com');
+  });
+});
 ```
+
+- [ ] **Step 2: Run test to verify it fails**
+
+Run: `npx jest app/robots.test.ts`
+Expected: FAIL on the first test — `blockedAgents` contains `'GPTBot'` etc. (the current rule blocks them).
+
+- [ ] **Step 3: Remove the AI-crawler-blocking rule**
+
+Edit `app/robots.ts` — replace the whole `rules` array (currently has two entries) with just the wildcard rule:
+
+```typescript
+export default function robots(): MetadataRoute.Robots {
+  return {
+    rules: [
+      {
+        userAgent: '*',
+        allow: '/',
+        disallow: [
+          '/api/',
+          '/studio/',
+          '/_next/',
+          '/admin/',
+        ],
+      },
+    ],
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
+  }
+}
+```
+
+Also delete the now-stale comment above it (`// Bloque les bots qui ignorent noindex et spamment les crawl budgets`) and its associated rule block — both are removed by the replacement above.
+
+- [ ] **Step 4: Run test to verify it passes**
+
+Run: `npx jest app/robots.test.ts`
+Expected: PASS (3 tests).
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add app/robots.ts app/robots.test.ts
+git commit -m "fix(seo): unblock AI crawlers for AEO visibility"
+```
+
+---
+

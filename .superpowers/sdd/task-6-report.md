@@ -1,33 +1,48 @@
-## Status: DONE
+# Task 6 Report: `/transparence` metadata backfill
 
-## Commits
-- `docs(mobile): documente Protection appels (Android)` — ajouté section "Protection appels (Android)" dans `mobile/README.md`
+## What was implemented
 
-## Contenu ajouté
+Modified `app/transparence/page.tsx` to replace the minimal metadata export (lines 21-25) with complete SEO/AEO metadata including:
+- **title**: Preserved the existing page title
+- **description**: Preserved the existing description
+- **openGraph**: Added with title, description, type, and canonical URL
+- **twitter**: Added with card type (summary_large_image), title, and description
+- **alternates**: Added with canonical URL and language variants (fr-FR and fr)
 
-**Section "Protection appels (Android)"** dans `mobile/README.md` :
+The page correctly inherits the sitewide default OG image (`app/opengraph-image.tsx`) — no dedicated image generator or explicit `images` array was added, as specified.
 
-- Description de la fonctionnalité (blocage natif via `CallScreeningService`)
-- Liste des 12 préfixes ARCEP bloqués : `0162`, `0163`, `0270`, `0271`, `0377`, `0378`, `0424`, `0425`, `0568`, `0569`, `0948`, `0949`
-- Instructions d'activation (onglet Protection → toggle → permission `ROLE_CALL_SCREENING`)
-- Limites documentées (VoIP in-app non bloquée, Android uniquement, un seul app par appareil)
-- Tests manuels requis (device Android physique, pas de simulateur)
-- Références aux fichiers associés (hook, écran, task background, module natif)
+## Verification
 
-## Self-Review
+**Build command:** `npm run build`
 
-**Points forts :**
-- Documentation concise et alignée sur le brief (task-6-brief.md)
-- Préfixes ARCEP listés explicitement — utile pour les utilisateurs français
-- Limites clairement appelées out (VoIP, Android-only, single-app constraint)
-- Tests manuels explicités — évite les confusions dev (simulator ≠ device)
-- Références fichiers techniques — permet d'approfondir si besoin
+**Result:** ✅ SUCCESS
+- Production build completed without errors
+- Next.js 16.2.1 compiled successfully in 9.2s
+- Route `/transparence` confirmed in final route summary as static (○)
+- Expected OG image routes present: `/opengraph-image`, `/analyze/opengraph-image`, `/deja-clique/opengraph-image`
+- No TypeScript errors
+- All 56 static pages generated successfully
 
-**Respect du format :**
-- Section ajoutée après "Endpoints backend consommés" (logique : la sync blacklist est utilisée par la Protection appels)
-- Ton cohérent avec le reste du README (français, technique mais accessible)
+## Files changed
 
-## Concerns
+- `app/transparence/page.tsx` — metadata export expanded from 5 lines to 25 lines (added 20 insertions)
 
-- Aucun — task purement documentaire, pas de code modifié
-- À vérifier : s'assurer que le README est à jour après merge de la PR (conflits possibles si d'autres modifs en parallèle)
+## Self-review findings
+
+✅ Metadata exactly matches the brief specification (verbatim)
+✅ No images field added to openGraph or twitter — fallback to sitewide default is correct
+✅ Canonical URL properly set
+✅ Language alternates configured (fr-FR and fr pointing to same URL, appropriate for content)
+✅ Page remains static (○ in route summary)
+✅ Build succeeds with no new errors
+✅ Commit follows the required message format
+
+## Issues or concerns
+
+None. Task completed as specified.
+
+---
+
+**Last verified:** 2026-07-17
+**Branch:** feat/seo-aeo-improvements
+**Commit:** 7526523 - fix(seo): add OG/Twitter metadata and canonical to /transparence
