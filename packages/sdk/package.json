@@ -1,5 +1,5 @@
 {
-  "name": "@anti-pepins/sdk",
+  "name": "@biscuits-ia/sdk",
   "version": "1.0.0",
   "description": "SDK Anti-Pépins — Détection d'arnaques open source",
   "type": "module",
