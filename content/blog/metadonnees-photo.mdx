@@ -1,0 +1,115 @@
+---
+title: "Métadonnées photo : ce qu'elles révèlent et comment les nettoyer"
+excerpt: "Vos photos trahissent votre localisation, votre matériel et vos habitudes. Apprenez à supprimer les EXIF et protéger votre vie privée avant de partager."
+datePublished: "2026-06-20T08:00:00Z"
+author: alexis
+categories:
+  - protection
+tags:
+  - metadonnees-photo
+  - exif-donnees
+  - geolocalisation-photo
+  - vie-privee-photo
+  - supprimer-metadonnees
+aiSummary:
+  tldr: "Les métadonnées EXIF d'une photo révèlent votre position GPS exacte, votre modèle d'appareil et la date du cliché : il faut les nettoyer avant tout partage public."
+  bullets:
+    - "Les EXIF embarquent coordonnées GPS, modèle d'appareil, date et heure de la prise de vue."
+    - "Un cambrioleur peut localiser votre domicile à partir d'une simple photo de vacances partagée en ligne."
+    - "Désactivez la géolocalisation de l'appareil photo de votre smartphone par défaut."
+    - "Supprimez les EXIF avant de publier : Windows, Mac, iOS et Android proposent tous une option."
+    - "Les réseaux sociaux compressent souvent les images, ce qui efface partiellement les EXIF — mais pas toujours."
+  faq:
+    - q: "Qu'est-ce que les métadonnées EXIF d'une photo ?"
+      a: "Ce sont des informations techniques automatiquement enregistrées par l'appareil : coordonnées GPS, modèle d'appareil photo, date, heure, et parfois même le numéro de série. Elles sont invisibles à l'œil mais lisibles par quiconque télécharge le fichier."
+    - q: "WhatsApp et Instagram suppriment-ils les EXIF ?"
+      a: "Souvent oui, car ces plateformes recompressent les images. Mais ce n'est pas garanti pour tous les services, et la compression peut disparaître demain. Ne comptez jamais sur une plateforme pour protéger votre vie privée : nettoyez la photo vous-même."
+    - q: "Comment vérifier les métadonnées d'une photo ?"
+      a: "Sur Windows : clic droit > Propriétés > Détails. Sur Mac : ouvrez l'image dans Aperçu > Outils > Afficher l'inspecteur. En ligne, l'outil gratuit ExifData.com affiche toutes les informations embarquées dans le fichier."
+---
+
+Chaque photo prise avec un smartphone embarque une **carte d'identité invisible** : les métadonnées EXIF. Coordonnées GPS à quelques mètres près, modèle d'appareil, date, heure, parfois même orientation du téléphone. La photo que vous postez sur Facebook, un forum de petites annonces ou un groupe WhatsApp peut ainsi révéler où vous habitez, quand vous êtes parti en vacances, et quel matériel vous utilisez. Comprendre ce que sont les **EXIF données**, c'est reprendre le contrôle de votre **vie privée photo**.
+
+<Callout type="info" title="Ce que vos photos disent sans parler">
+  Une photo partagée sans nettoyage peut révéler : votre adresse exacte (géolocalisation photo), vos dates de vacances (mention « absent » implicite), votre matériel high-tech (modèle d'appareil, valeur estimée), vos habitudes de vie (heures des clichés, lieux fréquents).
+</Callout>
+
+## Que révèlent vraiment les EXIF ?
+
+Les **métadonnées photo** (Exchangeable Image File Format) regroupent plus d'une centaine d'informations techniques. Les plus sensibles pour votre sécurité :
+
+- **Coordonnées GPS** : latitude, longitude, et parfois altitude, à quelques mètres près.
+- **Date et heure** exactes de la prise de vue.
+- **Modèle d'appareil** et numéro de série (surtout sur les reflex et certains smartphones).
+- **Orientation** de l'appareil, miniatures intégrées, logiciel utilisé pour la retouche.
+
+Combinées entre elles, ces informations dessinent un portrait très précis de votre vie quotidienne, exploitable par un cambrioleur, un stalker ou un escroc utilisant l'**[ingénierie sociale](/blog/ingenierie-sociale)** pour vous piéger.
+
+<ScamExample
+  sender="Pseudo-voyageur sur un groupe Facebook"
+  channel="Réseaux sociaux"
+  hook="Superbes photos de votre voyage en Bretagne ! On échange nos bonnes adresses ?"
+  request="Je pourrais avoir votre adresse exacte pour vous envoyer une carte postale depuis mon village ? Votre maison a l'air magnifique sur la photo du salon."
+/>
+
+## Pourquoi c'est un risque concret
+
+Une photo de votre salon partagée sur Leboncoin, un selfie devant votre maison posté sur Instagram en mode public, une photo de votre nouvelle voiture envoyée par e-mail à un « acheteur » : à chaque fois, les EXIF GPS et la date donnent une information exploitable. Les **réglages de confidentialité sur les réseaux sociaux** (profil privé, masquage de la localisation) sont une première barrière, mais insuffisante : une fois l'image téléchargée, les métadonnées restent dans le fichier. Pour une protection complète, activez aussi vos [réglages de vie privée sur les réseaux sociaux](/blog/reseaux-sociaux-securite).
+
+## Comment supprimer les métadonnées photo
+
+Avant de partager une photo, prenez 30 secondes pour la nettoyer. Voici la méthode selon votre appareil.
+
+**Sur Windows (10/11) :**
+1. Clic droit sur le fichier > **Propriétés** > onglet **Détails**.
+2. En bas, cliquez sur **Supprimer les propriétés et les informations personnelles**.
+3. Cochez « Créer une copie avec toutes les propriétés possibles supprimées » > **OK**.
+
+**Sur Mac :**
+1. Ouvrez l'image dans **Aperçu**.
+2. Menu **Outils** > **Afficher l'inspecteur** (ou `Cmd + I`).
+3. Onglet **EXIF** : cliquez sur **Supprimer les informations de localisation**.
+4. Pour aller plus loin, utilisez l'app gratuite **ImageOptim** qui nettoie toutes les EXIF en lot.
+
+**Sur iOS (iPhone) :**
+1. **Réglages** > **Confidentialité et sécurité** > **Service de localisation** > **Appareil photo**.
+2. Choisissez **Jamais** pour empêcher l'enregistrement futur.
+3. Pour les photos déjà prises, ouvrez l'app **Photos**, sélectionnez la ou les images, **Partager** > **Options** (en haut) > désactivez **Tous les EXIF**, puis envoyez.
+
+**Sur Android :**
+1. **Paramètres** > **Applications** > **Appareil photo** > **Autorisations** > désactivez **Localisation**.
+2. Pour nettoyer une photo existante : ouvrez-la dans **Google Photos**, **⋮** > **Modifier** (ou utilisez l'app gratuite **Scrambled Exif** qui supprime tout en un clic).
+
+## Désactivez la géolocalisation par défaut
+
+La meilleure protection reste la prévention : coupez la géolocalisation de votre appareil photo au niveau du système. Sans coordonnées GPS enregistrées, aucune fuite n'est possible. Combinez ce réflexe avec un VPN et un antivirus à jour pour une hygiène numérique complète.
+
+<FAQ
+  question="Les plateformes comme WhatsApp ou Instagram suppriment-elles automatiquement les EXIF ?"
+  answer="La plupart des messageries (WhatsApp, Signal, Messenger) recompressent les images et retirent l'essentiel des EXIF à l'envoi. Mais ce n'est ni garanti ni pérenne : la compression peut disparaître, et certains services conservent les métadonnées pour leurs propres usages. Ne comptez jamais sur la plateforme : nettoyez la photo vous-même."
+/>
+
+## Que faire si vous êtes victime
+
+Si vous avez déjà partagé une photo contenant votre adresse GPS, chaque minute compte :
+
+- **Supprimez immédiatement** la publication sur la plateforme concernée.
+- **Prévenez vos proches** pour qu'ils ne repartagent pas l'image.
+- **Déposez une main courante** à la gendarmerie ou au commissariat si vous constatez un comportement de repérage.
+- **Contactez le 17** en cas de menace ou de harcèlement avéré.
+
+À n'importe quelle étape, le bouton d'aide flottant d'Anti-Pépins (en bas à droite de chaque page) vous met gratuitement en relation avec les associations d'aide aux victimes : **France Victimes au 116 006** (appel gratuit, anonyme), **Cybermalveillance.gouv.fr** pour un diagnostic technique, ou **Info Escroqueries au 0 805 805 817**.
+
+## Analysez et signalez gratuitement
+
+Vous voulez vérifier ce que révèle une photo avant de la partager ? Deux réflexes sur Anti-Pépins :
+
+- **[Analysez](/analyze)** un lien, un message ou un profil suspect : notre moteur croise heuristiques, listes de signalement et IA.
+- **[Signalez](/report)** toute tentative d'arnaque : chaque signalement enrichit la base collective et protège d'autres utilisateurs.
+
+Pour aller plus loin, retrouvez notre [page d'accueil Anti-Pépins](/) et nos guides sur la [sécurité des réseaux sociaux](/blog/reseaux-sociaux-securite) et l'[ingénierie sociale](/blog/ingenierie-sociale).
+
+**Sources :**
+- [CNIL — Métadonnées : ces informations invisibles qui vous trahissent](https://www.cnil.fr/fr/metadata)
+- [Cybermalveillance.gouv.fr — Fiche réflexe : protéger ses données personnelles](https://www.cybermalveillance.gouv.fr/tous-nos-contenus/fiche-reflexe/)
+- [ANSSI — Bonnes pratiques de sécurité numérique](https://www.ssi.gouv.fr/particulier/bonnes-pratiques/)
