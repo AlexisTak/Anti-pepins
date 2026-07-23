@@ -182,3 +182,21 @@ export const getAuthor = cache(function getAuthor(id: string): Author | null {
   const { authors } = loadData();
   return authors.get(id) ?? null;
 });
+
+export const POSTS_PER_PAGE = 6;
+
+/**
+ * Découpe une liste de posts en pages. Chaque page contient
+ * au plus `POSTS_PER_PAGE` articles. Statique au build (SSG).
+ */
+export function paginatePosts<T extends { frontmatter: { datePublished: string } }>(
+  posts: T[],
+  pageSize: number = POSTS_PER_PAGE,
+): T[][] {
+  if (pageSize <= 0) return [posts];
+  const pages: T[][] = [];
+  for (let i = 0; i < posts.length; i += pageSize) {
+    pages.push(posts.slice(i, i + pageSize));
+  }
+  return pages;
+}

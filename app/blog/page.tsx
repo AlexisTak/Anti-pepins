@@ -1,8 +1,13 @@
 import type { Metadata } from 'next';
-import { getAllPosts, getAuthor } from '@/lib/blog/loader';
-import { PostCard } from '@/components/blog/PostCard';
+import {
+  getAllPosts,
+  getAuthor,
+  paginatePosts,
+  POSTS_PER_PAGE,
+} from '@/lib/blog/loader';
 import { MainLayout } from '@/components/layout';
 import { blogListingOgImageUrl } from '@/lib/blog/og';
+import { PostGrid } from '@/components/blog/PostGrid';
 
 const TITLE = 'Blog Anti-Pépins';
 const DESCRIPTION =
@@ -39,22 +44,34 @@ export const metadata: Metadata = {
 };
 
 export default function BlogIndexPage(): React.ReactElement {
-  const posts = getAllPosts();
+  const allPosts = getAllPosts();
+  const [firstPage, ...rest] = paginatePosts(allPosts, POSTS_PER_PAGE);
+  const totalPages = 1 + rest.length;
 
   return (
     <MainLayout>
-      <main className="mx-auto max-w-7xl px-4 py-12">
-        <h1 className="text-3xl font-bold text-slate-900">Blog</h1>
-        <p className="mt-2 text-slate-600">
-          Guides pratiques pour repérer et signaler les arnaques.
-        </p>
-        <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {posts.map((post) => {
-            const author = getAuthor(post.frontmatter.author);
-            if (!author) return null;
-            return <PostCard key={post.slug} post={post} author={author} />;
-          })}
-        </div>
+      <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-20">
+        <header className="mx-auto max-w-3xl text-center">
+          <p className="text-sm font-semibold uppercase tracking-wider text-brand-700">
+            Blog Anti-Pépins
+          </p>
+          <h1 className="mt-3 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl text-balance">
+            Guides pour repérer et signaler les arnaques
+          </h1>
+          <p className="mt-4 text-lg text-slate-600 leading-relaxed text-pretty">
+            {allPosts.length} articles écrits par notre équipe pour vous aider à
+            identifier les fraudes, protéger vos comptes et réagir en cas de
+            problème.
+          </p>
+        </header>
+        <PostGrid
+          posts={firstPage ?? []}
+          pagination={
+            totalPages > 1
+              ? { basePath: '/blog', currentPage: 1, totalPages }
+              : undefined
+          }
+        />
       </main>
     </MainLayout>
   );
