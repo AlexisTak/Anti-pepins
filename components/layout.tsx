@@ -300,7 +300,7 @@ export function Footer({ logoText = 'Anti-Pépins' }: HeaderProps): React.JSX.El
             </div>
             <p className="text-sm text-slate-600 leading-relaxed">
               Vos signalements aident toute la communauté à rester en sécurité en ligne.
-              Une initiative de l'association <strong>Biscuits IA</strong> (loi 1901).
+              Une initiative de l&apos;association <strong>Biscuits IA</strong> (loi 1901).
             </p>
             <ul className="space-y-1.5 text-sm text-slate-600">
               <li className="flex items-center gap-2">

@@ -5,6 +5,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Toaster, type ToasterProps } from "react-hot-toast";
 import { Analytics } from "@vercel/analytics/next";
 import CookieBanner from "@/components/CookieBanner";
+import { blogListingOgImageUrl } from "@/lib/blog/og";
 
 // Lexend : conçu pour réduire la charge de lecture (séniors, dyslexie).
 const lexend = Lexend({
@@ -84,9 +85,12 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     images: [
       {
-        url: "/logo.webp", // TODO: remplacer par une vraie og-image.png 1200×630
-        width: 512,
-        height: 512,
+        url: blogListingOgImageUrl({
+          title: `${SITE_NAME}`,
+          subtitle: 'Signalement d\'escroquerie en ligne',
+        }),
+        width: 1200,
+        height: 630,
         alt: `${SITE_NAME} — Plateforme de signalement d'escroquerie`,
       },
     ],
@@ -94,12 +98,17 @@ export const metadata: Metadata = {
 
   // ── Twitter / X ──────────────────────────────────────────────────────────────
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     site: "@AntiPepins",
     creator: "@AntiPepins",
     title: `${SITE_NAME} — Signalement d'escroquerie en ligne`,
     description: DESCRIPTION,
-    images: ["/logo.webp"],
+    images: [
+      blogListingOgImageUrl({
+        title: `${SITE_NAME}`,
+        subtitle: 'Signalement d\'escroquerie en ligne',
+      }),
+    ],
   },
 
   // ── Icônes ───────────────────────────────────────────────────────────────────
