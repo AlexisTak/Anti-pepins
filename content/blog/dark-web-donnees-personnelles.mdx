@@ -1,0 +1,110 @@
+---
+title: "Dark web et données personnelles : que faire ?"
+excerpt: "Vos données sur le dark web ? Fuites LinkedIn, Facebook, HIBP : comment vérifier et réagir vite en France face à une exposition."
+datePublished: "2026-07-05T08:00:00Z"
+author: alexis
+categories:
+  - protection
+tags:
+  - dark-web
+  - fuites-de-donnees
+  - have-i-been-pwned
+  - hameconnage
+  - cybersecurite
+aiSummary:
+  tldr: "Le dark web est la face cachée d'Internet où s'échangent des données personnelles volées : vérifier sur Have I Been Pwned et changer ses mots de passe limite la casse."
+  bullets:
+    - "Le dark web n'est qu'une petite partie du deep web, accessible via des navigateurs spéciaux comme Tor."
+    - "Les fuites LinkedIn (2021), Facebook (2021) ou avoir-données ont exposé des milliards d'adresses e-mail."
+    - "Have I Been Pwned permet de vérifier gratuitement si vos identifiants circulent déjà."
+    - "Une fuite expose au phishing ciblé, à l'usurpation d'identité et au credential stuffing."
+    - "En cas de fuite avérée, changez vos mots de passe, activez la MFA et signalez à la CNIL."
+  faq:
+    - q: "Dark web et deep web, c'est la même chose ?"
+      a: "Non. Le deep web désigne tout ce qui n'est pas indexé par Google (boîte mail, compte bancaire en ligne). Le dark web en est une petite partie, volontairement cachée et accessible uniquement via des réseaux comme Tor."
+    - q: "Que faire si Have I Been Pwned confirme une fuite ?"
+      a: "Changez immédiatement le mot de passe du service concerné et de tous les comptes où vous réutilisiez le même couple e-mail/mot de passe. Activez la double authentification et surveillez vos relevés bancaires."
+    - q: "Comment faire supprimer mes données du dark web ?"
+      a: "Le dark web étant par définition hors juridiction, une suppression totale est rarement possible. En France, vous pouvez demander le déréférencement des pages qui exposent vos données via la CNIL et déposer plainte pour fuite auprès de la Cnil ou du procureur."
+---
+
+Chaque année, des milliards d'identifiants volés s'échangent sur le **dark web** — la face cachée d'Internet, accessible uniquement via des navigateurs comme Tor. Le sujet n'est plus réservé aux experts : la majorité des Français ont déjà vu leurs **données personnelles** fuiter sans le savoir, à cause d'une **fuite de données** massive sur LinkedIn, Facebook, ou un site sur lequel ils étaient inscrits. Bonne nouvelle : il existe des gestes simples pour savoir si **mes données sont sur le dark web**, et des réflexes précis pour limiter les dégâts.
+
+## Dark web, deep web : de quoi parle-t-on vraiment ?
+
+Le **deep web** désigne tout ce que Google n'indexe pas : votre boîte mail, votre compte bancaire, vos dossiers médicaux. C'est normal et légitime. Le **dark web** n'en est qu'une infime partie : des réseaux chiffrés et anonymes, volontairement cachés, où s'échangent des bases de données piratées, des identifiants volés et des outils d'arnaque. C'est cette portion qui inquiète, car c'est là qu'atterrissent vos identifiants après une **fuite de données personnelles**.
+
+## L'ampleur des fuites en France et dans le monde
+
+Quelques chiffres suffisent à prendre la mesure du problème :
+
+- **LinkedIn (2021)** : 700 millions d'utilisateurs concernés, dont plusieurs millions de Français.
+- **Facebook (2021)** : 533 millions de comptes exposés, numéros de téléphone inclus.
+- **Collection #1 à #5** : plusieurs milliards de couples e-mail/mot de passe mis en vente entre 2019 et 2021.
+- **France 2024-2025** : la CNIL a enregistré plus de 4 000 violations de données déclarées en 2024, en hausse constante.
+
+Autrement dit : si vous utilisez Internet depuis plus de cinq ans, il y a de fortes chances qu'une de vos adresses e-mail circule déjà.
+
+## Vérifiez si vos données ont fuité avec Have I Been Pwned
+
+[Have I Been Pwned](https://haveibeenpwned.com) (HIBP) est le service de référence, créé par le spécialiste australien Troy Hunt et recommandé par l'ANSSI. Il recense les principales **fuites de données** connues et vous dit, gratuitement, si votre e-mail y figure.
+
+Le mini-tutoriel tient en trois étapes :
+
+1. Rendez-vous sur [haveibeenpwned.com](https://haveibeenpwned.com) et saisissez votre adresse e-mail principale.
+2. Le service liste les fuites dans lesquelles elle apparaît, avec la date et le type de données exposées (mot de passe, téléphone, adresse postale).
+3. Recommencez avec toutes vos adresses professionnelles et personnelles, puis avec vos mots de passe via l'onglet *Pwned Passwords*.
+
+<Callout type="warning" title="Si HIBP vous signale une fuite">
+  Ne paniquez pas, mais ne tardez pas. Le risque n'est pas la fuite elle-même, mais l'usage qu'en font les escrocs : phishing ciblé, tentatives de connexion automatiques sur vos autres comptes, et parfois usurpation d'identité.
+</Callout>
+
+## Comment vos données sont exploitées après une fuite
+
+Une fois votre e-mail et votre mot de passe dans une base piratée, plusieurs scénarios se présentent :
+
+- **Credential stuffing** : des robots testent automatiquement le couple sur des centaines de sites (banque, messagerie, réseaux sociaux).
+- **Spear phishing** : les attaquants utilisent vos vraies données (nom, employeur, RIB) pour rendre leurs e-mails crédibles — c'est précisément la technique que nous décortiquons dans notre [phishing guide](/blog/phishing-guide).
+- **Usurpation d'identité** : avec un scan de carte d'identité ou un RIB, les fraudeurs ouvrent des comptes en votre nom. Notre dossier [usurpation d'identité](/blog/usurpation-identite) détaille les réflexes à adopter.
+
+<ScamExample
+  sender="Service Conformité Crédit Agricole"
+  channel="Email"
+  hook="Bonjour Marc, nous avons détecté une connexion inhabituelle sur votre compte depuis Lille. Conformément à nos obligations, merci de confirmer votre identité avant le 03/07."
+  request="Cliquer sur le lien et saisir identifiant, mot de passe et code de carte bancaire pour 'valider' l'opération."
+/>
+
+Dans cet exemple, l'escroc connaît votre banque, votre ville, et votre prénom — toutes informations issues d'une fuite précédente. C'est ce qui rend l'attaque redoutablement crédible.
+
+## Que faire si vous êtes victime d'une fuite
+
+Réagir vite limite la casse. Voici la marche à suivre, dans l'ordre.
+
+1. **Changez immédiatement le mot de passe** du service concerné, et de tous les comptes où vous utilisiez le même couple. C'est précisément la raison d'être d'un [gestionnaire de mots de passe](/blog/password-managers) : un mot de passe unique par site.
+2. **Activez la double authentification (MFA)** sur tous les comptes importants.
+3. **Demandez le déréférencement** des pages qui exposent vos données via le formulaire dédié de la [CNIL](https://www.cnil.fr/fr/dereferencement-dun-contenu).
+4. **Déclarez la violation** à la CNIL si vous êtes concerné en tant qu'entreprise, ou consultez la page [« Réagir en cas de violation de données personnelles »](https://www.cnil.fr/fr/reagir-en-cas-de-violation-de-donnees-personnelles) en tant que particulier.
+5. **Déposez plainte** sur [pre-plainte-en-ligne.gouv.fr](https://www.pre-plainte-en-ligne.gouv.fr) en cas d'usurpation d'identité avérée.
+
+<FAQ
+  question="La CNIL peut-elle vraiment faire supprimer mes données du dark web ?"
+  answer="La CNIL ne peut pas intervenir sur des serveurs hébergés à l'étranger, mais elle peut obtenir le déréférencement des pages qui exposent vos données sur les moteurs de recherche français, et obliger les entreprises responsables d'une fuite à vous informer et à renforcer leur sécurité. En cas de fraude, déposez plainte : le procureur peut saisir les autorités étrangères via Eurojust."
+/>
+
+Si vous vous sentez dépassé, le **help-widget d'Anti-Pépins** (bouton « Besoin d'aide ? » en bas à droite de chaque page) vous met gratuitement en relation avec **France Victimes (116 006)**, **Cybermalveillance.gouv.fr** et **Info Escroqueries (0 805 805 817)**.
+
+## Analysez et signalez gratuitement
+
+Un e-mail suspect exploite peut-être vos données fuitées ? Deux outils Anti-Pépins vous attendent, sans inscription :
+
+- **[Analyser un email ou un lien suspect](/analyze)** : notre moteur croise heuristiques, listes de signalement et IA pour vous donner un verdict immédiat.
+- **[Signaler une arnaque](/report)** : votre témoignage enrichit la base collective et protège d'autres victimes.
+
+Pour aller plus loin, la [mission d'Anti-Pépins](/) est d'aider les Français à reprendre le contrôle de leurs données, sans jargon et sans panique.
+
+---
+
+**Sources officielles :**
+- [CNIL — Réagir en cas de violation de données personnelles](https://www.cnil.fr/fr/reagir-en-cas-de-violation-de-donnees-personnelles)
+- [Cybermalveillance.gouv.fr — Fuites de données](https://www.cybermalveillance.gouv.fr/)
+- [ANSSI — Bonnes pratiques de cybersécurité](https://www.ssi.gouv.fr/guide/bonnes-pratiques-de-cybersecurite/)

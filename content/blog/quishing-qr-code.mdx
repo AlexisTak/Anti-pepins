@@ -1,0 +1,79 @@
+---
+title: "Quishing : l'arnaque au faux QR code expliquée"
+excerpt: "Quishing, phishing par QR code : comment repérer un QR code frauduleux sur un parcmètre, une borne ou un email, et quoi faire si vous avez scanné."
+datePublished: "2026-07-10T08:00:00Z"
+author: alexis
+categories:
+  - arnaques-connues
+tags:
+  - quishing
+  - qr-code
+  - phishing-qr
+  - arnaque-qr-code
+  - faux-qr
+aiSummary:
+  tldr: "Le quishing est un phishing par QR code : un QR code frauduleux colle sur du mobilier urbain ou envoye par email renvoie vers un faux site qui derobe vos donnees bancaires."
+  bullets:
+    - "Le quishing a explode en 2025 : +458 % de signalements en France selon plusieurs etudes sectorielles."
+    - "Les QR codes parcmetres, bornes VE et emails de livraison sont les leurres les plus frequents."
+    - "Un QR code qui mene vers un site de paiement inconnu est presque toujours une arnaque QR code."
+    - "Utilisez l'apercu d'URL de votre appareil avant d'ouvrir le lien, ou analysez-le gratuitement sur Anti-Pepins."
+    - "Signalez tout QR code frauduleux sur /report : chaque signalement alimente notre base collaborative."
+  faq:
+    - q: "Qu'est-ce que le quishing exactement ?"
+      a: "Le quishing est un phishing par QR code. L'escroc colle un faux QR code sur du mobilier (parcmetre, borne, affiche) ou l'integre dans un email ; une fois scanne, il renvoie vers un site miroir qui imite un service officiel pour voler vos identifiants ou vos coordonnees bancaires."
+    - q: "Comment reconnaitre un QR code frauduleux ?"
+      a: "Un autocollant pose par-dessus un QR code officiel, un lien raccourci apres scan, une URL qui ne correspond pas au service attendu ou une page de paiement ouverte sans contexte sont des signaux d'alerte. Verifiez toujours l'URL dans la barre d'adresse avant de saisir la moindre information."
+    - q: "Que faire si j'ai scanné un QR code suspect ?"
+      a: "Ne saisissez aucune information, fermez la page, changez vos mots de passe depuis un autre appareil, faites opposition bancaire si un paiement a ete tente, puis signalez le QR code sur Anti-Pepins et sur la plateforme 33700 ou Phishing Initiative."
+---
+
+Vous garez votre voiture, vous sortez votre téléphone pour payer le parcmètre, et c'est exactement à ce moment-là qu'un escroc vous attend : derrière un petit autocollant noir et blanc posé sur le vrai QR code officiel, un **faux QR code** vous mène vers un site miroir qui imite à la perfection la page de paiement de la ville. Vous tapez votre carte bleue, elle est débitée deux fois et vos données partent dans la nature. Bienvenue dans le **quishing** — contraction de *QR code* et de *phishing* —, l'une des arnaques qui a le plus explosé en France en 2025. Le CERT-Fortinet et plusieurs rapports sectoriels évoquent une croissance de plus de 450 % des signalements de **phishing QR code** sur la dernière année, et la méthode s'invite désormais dans les emails, les SMS et même les PDF joints à des factures.
+
+## Le quishing, définition et principe
+
+Le **quishing** (parfois écrit *QR phishing*) est une attaque par **phishing QR code** : au lieu d'un lien cliquable dans un email, l'escroc fait passer son piège par un QR code à scanner. Le QR code a un avantage énorme pour lui : vous ne voyez pas l'URL avant d'avoir scanné. Impossible de « survoler » comme sur un email de phishing classique, et sur mobile l'URL complète est souvent tronquée. Résultat : vous arrivez sur un **site miroir** ([faux site, quasi parfait](/blog/sites-miroirs)) qui imite un service de paiement, un opérateur de recharge ou un transporteur, et vous saisissez vos données en toute confiance.
+
+## Les scénarios de quishing les plus fréquents en France
+
+Les attaquants ciblent les QR codes que les Français scannent au quotidien, sans y penser.
+
+- **Faux QR code parcmètre arnaque** : un autocollant recouvre le QR code officiel sur l'horodateur et renvoie vers un site de paiement frauduleux. Les villes de Bordeaux, Lyon et Paris ont publié des alertes municipales en 2025.
+- **Quishing dans un email** : un email imite un transporteur (Colissimo, Chronopost, DPD) ou un opérateur et propose de « scanner le QR code pour suivre votre colis » — variante directe du [phishing email](/blog/phishing-guide).
+- **Faux QR code sur borne de recharge VE** : des bornes électriques publiques ont été retrouvées avec des autocollants frauduleux redirigeant vers un faux site de paiement à l'étranger.
+- **QR code sur affiche, flyer ou arrêté municipal** : un faux avis de stationnement à régler, une affiche de marché, un QR code de menu au restaurant — tous peuvent être remplacés.
+
+<Callout type="warning" title="Regle d'or anti-quishing">
+  Apres avoir scanne un QR code, regardez systematiquement l'URL affichee par votre appareil avant d'ouvrir le lien. Si le domaine ne correspond pas au service attendu (par exemple `paypal-secure-pay.top` au lieu de `paypal.com`), ne poursuivez pas.
+</Callout>
+
+## Un exemple typique de quishing
+
+<ScamExample
+  sender="Horodateur municipal (autocollant frauduleux)"
+  channel="Parcmètre"
+  hook="Scannez ce QR code pour payer votre stationnement en 30 secondes, sans application."
+  request="Ouvrir le lien, saisir numero d'immatriculation et coordonnees bancaires sur un site miroir imitant la ville."
+/>
+
+## Comment vous proteger du quishing
+
+Avant de scanner un QR code, prenez trois secondes pour observer : l'autocollant est-il pose par-dessus un autre ? Le QR code est-il imprime directement sur le mobilier ou simplement colle ? Sur les emails, la meme regle que pour le [smishing par SMS](/blog/smishing-alert) s'applique : un QR code dans un message inattendu est suspect. Apres scan, verifiez l'URL dans la barre d'adresse de votre telephone. Au moindre doute, tapez vous-meme l'adresse officielle du service (par exemple `paybyphone.fr` ou `montpellier.fr`) plutot que de suivre le QR code. Et pour un second avis immediat, vous pouvez [analyser gratuitement l'URL derriere le QR code sur Anti-Pepins](/analyze) : notre moteur croise heuristiques, listes de signalement et IA pour vous donner un verdict.
+
+## Que faire si vous etes victime de quishing
+
+Si vous avez scanne un **QR code frauduleux** et saisi une information, chaque minute compte :
+
+- **Faites opposition immediatement** aupres de votre banque si un paiement a ete tente, ou si vos coordonnees bancaires ont ete saisies.
+- **Changez vos mots de passe** depuis un autre appareil, et activez la double authentification (MFA) sur vos comptes sensibles.
+- **Conservez les preuves** : capture d'ecran du QR code, de l'URL de destination, du message ou de l'email recu.
+- **Le help-widget d'Anti-Pepins** (bouton « Besoin d'aide ? » en bas a droite de chaque page) vous oriente gratuitement vers les bons interlocuteurs : Info Escroqueries (0 805 805 817), France Victimes (116 006, appel gratuit) ou **Cybermalveillance.gouv.fr**, l'autorite francaise de reference pour l'assistance aux victimes.
+
+## Analysez et signalez gratuitement
+
+Vous avez repere un **QR code suspect** sur un parcmetre, une borne ou dans un email ? Deux outils Anti-Pepins sont a votre disposition, sans inscription :
+
+- **[Analyser une URL derriere un QR code](/analyze)** : collez le lien obtenu apres scan (ou l'URL affichee par votre telephone) et obtenez un verdict immediat.
+- **[Signaler un faux QR code ou une arnaque](/report)** : votre temoignage enrichit notre base collaborative et aide a proteger les autres usagers.
+
+Pour aller plus loin sur les techniques de phishing, consultez notre [guide complet du phishing en France](/blog/phishing-guide), notre article sur les [sites miroirs et faux sites](/blog/sites-miroirs), et notre panorama du [smishing par SMS](/blog/smishing-alert). Et pour comprendre notre mission, retrouvez [Anti-Pepins : proteger les Francais contre les arnaques en ligne](/).
