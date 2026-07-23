@@ -1,0 +1,5 @@
+# Local auth — not committed. Get a Granular Access Token at:
+# https://www.npmjs.com/settings/~/tokens
+# Enable "Bypass 2FA for publish" + scope to @anti-pepins/sdk
+# Then uncomment and paste:
+# //registry.npmjs.org/:_authToken=npm_xxxxxxxxxxxxxxxxxxxxxxxx

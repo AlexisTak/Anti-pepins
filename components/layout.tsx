@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 // components/layout.tsx
 // Layout principal V2 — Institutional Tech.
@@ -7,15 +7,15 @@
 // - Footer 4 colonnes : Navigation / Légal / Communauté / À propos
 // - Bouton flottant unique (HelpWidget) — plus de doublon Signaler/Aide
 
-import React from 'react';
-import Link from 'next/link';
-import dynamic from 'next/dynamic';
-import { usePathname } from 'next/navigation';
-import { ShieldCheck, Menu, X, ChevronDown, Mail } from 'lucide-react';
+import React from "react";
+import Link from "next/link";
+import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
+import { ShieldCheck, Menu, X, ChevronDown, Mail } from "lucide-react";
 
 // Chargé en lazy : purement interactif, inutile au premier rendu.
 const HelpWidget = dynamic(
-  () => import('@/components/help-widget').then((m) => m.HelpWidget),
+  () => import("@/components/help-widget").then((m) => m.HelpWidget),
   { ssr: false },
 );
 
@@ -37,7 +37,7 @@ export interface SectionHeaderProps {
   readonly id?: string;
   readonly title: string;
   readonly subtitle?: string;
-  readonly align?: 'left' | 'center';
+  readonly align?: "left" | "center";
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -46,47 +46,49 @@ export interface SectionHeaderProps {
 // ─────────────────────────────────────────────────────────────────────────
 
 const PRIMARY_NAV: readonly NavLink[] = [
-  { href: '/analyze', label: 'Analyser' },
-  { href: '/report',  label: 'Signaler' },
-  { href: '/apprendre', label: 'Apprendre' },
-  { href: '/about',   label: 'À propos' },
+  { href: "/analyze", label: "Analyser" },
+  { href: "/report", label: "Signaler" },
+  { href: "/apprendre", label: "Apprendre" },
+  { href: "/about", label: "À propos" },
+  { href: "/blog", label: "Blog" },
 ] as const;
 
 const LEARN_LINKS: readonly NavLink[] = [
-  { href: '/quiz',         label: 'Quiz' },
-  { href: '/faq',          label: 'Questions fréquentes' },
-  { href: '/beginners',    label: 'Guide débutants' },
-  { href: '/temoignage',   label: 'Témoignages' },
-  { href: '/resources',    label: 'Ressources' },
-  { href: '/blog', label: 'Blog' },
+  { href: "/quiz", label: "Quiz" },
+  { href: "/faq", label: "Questions fréquentes" },
+  { href: "/beginners", label: "Guide débutants" },
+  { href: "/temoignage", label: "Témoignages" },
+  { href: "/resources", label: "Ressources" },
 ] as const;
 
 const FOOTER_NAV = {
   main: [
-    { name: 'Accueil',                  href: '/' },
-    { name: 'Analyser un message',      href: '/analyze' },
-    { name: 'Signaler une arnaque',     href: '/report' },
-    { name: 'Quiz',                     href: '/quiz' },
-    { name: 'Blog',                     href: '/blog' },
+    { name: "Accueil", href: "/" },
+    { name: "Analyser un message", href: "/analyze" },
+    { name: "Signaler une arnaque", href: "/report" },
+    { name: "Quiz", href: "/quiz" },
+    { name: "Blog", href: "/blog" },
   ],
   legal: [
-    { name: 'Mentions légales',         href: '/mentions-legales' },
-    { name: 'RGPD',                     href: '/rgpd' },
-    { name: 'CGU',                      href: '/cgu' },
-    { name: 'Politique de cookies',     href: '/politique-cookies' },
-    { name: 'Accessibilité',            href: '/accessibilite' },
+    { name: "Mentions légales", href: "/mentions-legales" },
+    { name: "RGPD", href: "/rgpd" },
+    { name: "CGU", href: "/cgu" },
+    { name: "Politique de cookies", href: "/politique-cookies" },
+    { name: "Accessibilité", href: "/accessibilite" },
   ],
   community: [
-    { name: 'À propos',                 href: '/about' },
-    { name: 'Témoignages',              href: '/temoignage' },
-    { name: 'Contact',                  href: '/contact' },
-    { name: 'Biscuits IA (association)', href: 'https://biscuits-ia.com/' },
+    { name: "À propos", href: "/about" },
+    { name: "Témoignages", href: "/temoignage" },
+    { name: "Contact", href: "/contact" },
+    { name: "Biscuits IA (association)", href: "https://biscuits-ia.com/" },
   ],
 } as const;
 
-const BISCUITS_IA_URL = 'https://biscuits-ia.com/';
+const BISCUITS_IA_URL = "https://biscuits-ia.com/";
 
-export function Header({ logoText = 'Anti-Pépins' }: HeaderProps): React.JSX.Element {
+export function Header({
+  logoText = "Anti-Pépins",
+}: HeaderProps): React.JSX.Element {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
   const [isLearnOpen, setIsLearnOpen] = React.useState(false);
@@ -95,7 +97,7 @@ export function Header({ logoText = 'Anti-Pépins' }: HeaderProps): React.JSX.El
   // Pas besoin d'effet - la navigation ré-endosse le composant
 
   const isActive = (href: string) =>
-    href === '/' ? pathname === '/' : pathname.startsWith(href);
+    href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
     <>
@@ -107,7 +109,10 @@ export function Header({ logoText = 'Anti-Pépins' }: HeaderProps): React.JSX.El
             className="flex shrink-0 items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 rounded"
             aria-label={`${logoText} — accueil`}
           >
-            <ShieldCheck className="h-7 w-7 text-brand-600" aria-hidden="true" />
+            <ShieldCheck
+              className="h-7 w-7 text-brand-600"
+              aria-hidden="true"
+            />
             <span className="text-base font-bold text-slate-900 sm:text-lg">
               {logoText}
             </span>
@@ -119,7 +124,7 @@ export function Header({ logoText = 'Anti-Pépins' }: HeaderProps): React.JSX.El
             aria-label="Navigation principale"
           >
             {PRIMARY_NAV.map((link) => {
-              if (link.href === '/apprendre') {
+              if (link.href === "/apprendre") {
                 return (
                   <div
                     key={link.href}
@@ -132,15 +137,15 @@ export function Header({ logoText = 'Anti-Pépins' }: HeaderProps): React.JSX.El
                       aria-expanded={isLearnOpen}
                       aria-haspopup="true"
                       className={[
-                        'inline-flex h-11 items-center gap-1 rounded-md px-3 text-sm font-semibold transition-colors',
+                        "inline-flex h-11 items-center gap-1 rounded-md px-3 text-sm font-semibold transition-colors",
                         isActive(link.href)
-                          ? 'bg-brand-50 text-brand-700'
-                          : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900',
-                      ].join(' ')}
+                          ? "bg-brand-50 text-brand-700"
+                          : "text-slate-700 hover:bg-slate-100 hover:text-slate-900",
+                      ].join(" ")}
                     >
                       {link.label}
                       <ChevronDown
-                        className={`h-4 w-4 transition-transform ${isLearnOpen ? 'rotate-180' : ''}`}
+                        className={`h-4 w-4 transition-transform ${isLearnOpen ? "rotate-180" : ""}`}
                         aria-hidden="true"
                       />
                     </button>
@@ -153,8 +158,14 @@ export function Header({ logoText = 'Anti-Pépins' }: HeaderProps): React.JSX.El
                           <Link
                             key={l.href}
                             href={l.href}
-                            target={l.href.startsWith('http') ? '_blank' : undefined}
-                            rel={l.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                            target={
+                              l.href.startsWith("http") ? "_blank" : undefined
+                            }
+                            rel={
+                              l.href.startsWith("http")
+                                ? "noopener noreferrer"
+                                : undefined
+                            }
                             role="menuitem"
                             className="block rounded px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 hover:text-slate-900"
                           >
@@ -170,13 +181,13 @@ export function Header({ logoText = 'Anti-Pépins' }: HeaderProps): React.JSX.El
                 <Link
                   key={link.href}
                   href={link.href}
-                  aria-current={isActive(link.href) ? 'page' : undefined}
+                  aria-current={isActive(link.href) ? "page" : undefined}
                   className={[
-                    'inline-flex h-11 items-center rounded-md px-3 text-sm font-semibold transition-colors',
+                    "inline-flex h-11 items-center rounded-md px-3 text-sm font-semibold transition-colors",
                     isActive(link.href)
-                      ? 'bg-brand-50 text-brand-700'
-                      : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900',
-                  ].join(' ')}
+                      ? "bg-brand-50 text-brand-700"
+                      : "text-slate-700 hover:bg-slate-100 hover:text-slate-900",
+                  ].join(" ")}
                 >
                   {link.label}
                 </Link>
@@ -202,7 +213,7 @@ export function Header({ logoText = 'Anti-Pépins' }: HeaderProps): React.JSX.El
             onClick={() => setIsMenuOpen((p) => !p)}
             aria-expanded={isMenuOpen}
             aria-controls="mobile-menu"
-            aria-label={isMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+            aria-label={isMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
           >
             {isMenuOpen ? (
               <X className="h-6 w-6" aria-hidden="true" />
@@ -221,7 +232,7 @@ export function Header({ logoText = 'Anti-Pépins' }: HeaderProps): React.JSX.El
           >
             <div className="space-y-1 px-2 pb-3 pt-2">
               {PRIMARY_NAV.map((link) => {
-                if (link.href === '/apprendre') {
+                if (link.href === "/apprendre") {
                   return (
                     <div key={link.href} className="space-y-1">
                       <button
@@ -232,7 +243,7 @@ export function Header({ logoText = 'Anti-Pépins' }: HeaderProps): React.JSX.El
                       >
                         Apprendre
                         <ChevronDown
-                          className={`h-4 w-4 transition-transform ${isLearnOpen ? 'rotate-180' : ''}`}
+                          className={`h-4 w-4 transition-transform ${isLearnOpen ? "rotate-180" : ""}`}
                           aria-hidden="true"
                         />
                       </button>
@@ -242,8 +253,14 @@ export function Header({ logoText = 'Anti-Pépins' }: HeaderProps): React.JSX.El
                             <Link
                               key={l.href}
                               href={l.href}
-                              target={l.href.startsWith('http') ? '_blank' : undefined}
-                              rel={l.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                              target={
+                                l.href.startsWith("http") ? "_blank" : undefined
+                              }
+                              rel={
+                                l.href.startsWith("http")
+                                  ? "noopener noreferrer"
+                                  : undefined
+                              }
                               className="block rounded-md px-3 py-2 text-sm text-slate-600 hover:bg-slate-100"
                             >
                               {l.label}
@@ -258,13 +275,13 @@ export function Header({ logoText = 'Anti-Pépins' }: HeaderProps): React.JSX.El
                   <Link
                     key={link.href}
                     href={link.href}
-                    aria-current={isActive(link.href) ? 'page' : undefined}
+                    aria-current={isActive(link.href) ? "page" : undefined}
                     className={[
-                      'flex items-center rounded-md px-3 py-3 text-base font-semibold',
+                      "flex items-center rounded-md px-3 py-3 text-base font-semibold",
                       isActive(link.href)
-                        ? 'bg-brand-50 text-brand-700'
-                        : 'text-slate-700 hover:bg-slate-100',
-                    ].join(' ')}
+                        ? "bg-brand-50 text-brand-700"
+                        : "text-slate-700 hover:bg-slate-100",
+                    ].join(" ")}
                   >
                     {link.label}
                   </Link>
@@ -285,7 +302,9 @@ export function Header({ logoText = 'Anti-Pépins' }: HeaderProps): React.JSX.El
   );
 }
 
-export function Footer({ logoText = 'Anti-Pépins' }: HeaderProps): React.JSX.Element {
+export function Footer({
+  logoText = "Anti-Pépins",
+}: HeaderProps): React.JSX.Element {
   const currentYear = new Date().getFullYear();
 
   return (
@@ -295,28 +314,46 @@ export function Footer({ logoText = 'Anti-Pépins' }: HeaderProps): React.JSX.El
           {/* Brand */}
           <div className="space-y-4 lg:col-span-1">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-7 w-7 text-brand-600" aria-hidden="true" />
-              <span className="text-lg font-bold text-slate-900">{logoText}</span>
+              <ShieldCheck
+                className="h-7 w-7 text-brand-600"
+                aria-hidden="true"
+              />
+              <span className="text-lg font-bold text-slate-900">
+                {logoText}
+              </span>
             </div>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Vos signalements aident toute la communauté à rester en sécurité en ligne.
-              Une initiative de l&apos;association <strong>Biscuits IA</strong> (loi 1901).
+              Vos signalements aident toute la communauté à rester en sécurité
+              en ligne. Une initiative de l&apos;association{" "}
+              <strong>Biscuits IA</strong> (loi 1901).
             </p>
             <ul className="space-y-1.5 text-sm text-slate-600">
               <li className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                <ShieldCheck
+                  className="h-4 w-4 text-emerald-600"
+                  aria-hidden="true"
+                />
                 Aucune donnée revendue
               </li>
               <li className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                <ShieldCheck
+                  className="h-4 w-4 text-emerald-600"
+                  aria-hidden="true"
+                />
                 Hébergé en Europe
               </li>
               <li className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                <ShieldCheck
+                  className="h-4 w-4 text-emerald-600"
+                  aria-hidden="true"
+                />
                 Code source public
               </li>
               <li className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                <ShieldCheck
+                  className="h-4 w-4 text-emerald-600"
+                  aria-hidden="true"
+                />
                 Conforme RGPD
               </li>
             </ul>
@@ -324,9 +361,9 @@ export function Footer({ logoText = 'Anti-Pépins' }: HeaderProps): React.JSX.El
 
           {(
             [
-              { title: 'Navigation', links: FOOTER_NAV.main },
-              { title: 'Légal',      links: FOOTER_NAV.legal },
-              { title: 'Communauté', links: FOOTER_NAV.community },
+              { title: "Navigation", links: FOOTER_NAV.main },
+              { title: "Légal", links: FOOTER_NAV.legal },
+              { title: "Communauté", links: FOOTER_NAV.community },
             ] as const
           ).map((column) => (
             <div key={column.title}>
@@ -335,13 +372,13 @@ export function Footer({ logoText = 'Anti-Pépins' }: HeaderProps): React.JSX.El
               </h3>
               <ul className="space-y-2.5">
                 {column.links.map((link) => {
-                  const external = link.href.startsWith('http');
+                  const external = link.href.startsWith("http");
                   return (
                     <li key={link.name}>
                       <Link
                         href={link.href}
-                        target={external ? '_blank' : undefined}
-                        rel={external ? 'noopener noreferrer' : undefined}
+                        target={external ? "_blank" : undefined}
+                        rel={external ? "noopener noreferrer" : undefined}
                         className="text-sm text-slate-600 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 rounded"
                       >
                         {link.name}
@@ -407,15 +444,15 @@ export function SectionHeader({
   id,
   title,
   subtitle,
-  align = 'center',
+  align = "center",
 }: SectionHeaderProps): React.JSX.Element {
   return (
     <div
       id={id}
       className={[
-        'mb-10 px-4',
-        align === 'center' ? 'text-center' : 'text-left',
-      ].join(' ')}
+        "mb-10 px-4",
+        align === "center" ? "text-center" : "text-left",
+      ].join(" ")}
     >
       <h2 className="relative inline-block text-3xl font-bold text-slate-900 sm:text-4xl">
         {title}
@@ -424,8 +461,10 @@ export function SectionHeader({
           className="absolute -bottom-2 left-0 h-1 w-16 rounded bg-brand-500"
         />
       </h2>
-      {subtitle != null && subtitle !== '' ? (
-        <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-600">{subtitle}</p>
+      {subtitle != null && subtitle !== "" ? (
+        <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-600">
+          {subtitle}
+        </p>
       ) : null}
     </div>
   );

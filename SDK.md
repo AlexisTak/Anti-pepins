@@ -52,11 +52,11 @@ Le SDK Anti-Pépins propose deux modes d'analyse :
 ### Option 2 : npm
 
 ```bash
-npm install @anti-pepins/sdk
+npm install @biscuits-ia/sdk
 ```
 
 ```ts
-import { analyzeURL } from '@anti-pepins/sdk';
+import { analyzeURL } from '@biscuits-ia/sdk';
 
 const result = await analyzeURL('https://site-suspect.com');
 console.log(`Risque: ${result.risk} (${result.score}/100)`);
@@ -69,9 +69,9 @@ console.log(`Risque: ${result.risk} (${result.score}/100)`);
 ### npm / yarn / pnpm
 
 ```bash
-npm install @anti-pepins/sdk
-yarn add @anti-pepins/sdk
-pnpm add @anti-pepins/sdk
+npm install @biscuits-ia/sdk
+yarn add @biscuits-ia/sdk
+pnpm add @biscuits-ia/sdk
 ```
 
 ### CDN
@@ -108,7 +108,7 @@ L'analyseur local fonctionne sans backend. Idéal pour :
 ### Utilisation de base
 
 ```ts
-import { analyze } from '@anti-pepins/sdk';
+import { analyze } from '@biscuits-ia/sdk';
 
 // Détection automatique du type
 const result = await analyze('https://site-suspect.com');
@@ -126,7 +126,7 @@ import {
   analyzePhone,
   analyzeSMS,
   analyzeMessage,
-} from '@anti-pepins/sdk';
+} from '@biscuits-ia/sdk';
 
 // URL
 const urlResult = await analyzeURL('https://paypal-secure.verify.com');
@@ -193,7 +193,7 @@ Pour une analyse complète avec IA, utilisez l'API backend.
 ### Utilisation
 
 ```ts
-import { analyze } from '@anti-pepins/sdk';
+import { analyze } from '@biscuits-ia/sdk';
 
 const result = await analyze('https://site-suspect.com', {
   apiKey: 'ap_sk_abc123...',
@@ -292,7 +292,7 @@ Le widget Web Component s'intègre en une ligne HTML.
 ### JavaScript
 
 ```ts
-import { Widget } from '@anti-pepins/sdk';
+import { Widget } from '@biscuits-ia/sdk';
 
 // Initialisation
 Widget.init({
@@ -321,7 +321,7 @@ Widget.destroy();
 'use client';
 
 import { useEffect } from 'react';
-import { Widget, analyzeURL } from '@anti-pepins/sdk';
+import { Widget, analyzeURL } from '@biscuits-ia/sdk';
 
 export default function Analyzer() {
   useEffect(() => {
@@ -369,7 +369,7 @@ export default function Analyzer() {
 
 <script setup lang="ts">
 import { onMounted, onUnmounted } from 'vue';
-import { Widget } from '@anti-pepins/sdk';
+import { Widget } from '@biscuits-ia/sdk';
 
 const apiKey = import.meta.env.VITE_ANTI_PEPINS_KEY;
 
@@ -390,7 +390,7 @@ onUnmounted(() => {
 'use client';
 
 import { useEffect } from 'react';
-import { Widget } from '@anti-pepins/sdk';
+import { Widget } from '@biscuits-ia/sdk';
 
 export default function AntiPepinsWidget() {
   useEffect(() => {
@@ -409,7 +409,7 @@ export default function AntiPepinsWidget() {
 ```ts
 // anti-pepins-widget.component.ts
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Widget } from '@anti-pepins/sdk';
+import { Widget } from '@biscuits-ia/sdk';
 
 @Component({
   selector: 'app-anti-pepins-widget',
@@ -479,7 +479,7 @@ echo '<anti-pepins-widget></anti-pepins-widget>';
 ### Erreurs courantes
 
 ```ts
-import { analyze } from '@anti-pepins/sdk';
+import { analyze } from '@biscuits-ia/sdk';
 
 try {
   const result = await analyze('invalid-url');
