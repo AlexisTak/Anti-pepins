@@ -1,8 +1,9 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { getAllCategories, getPostsByCategory } from '@/lib/blog/loader';
-import { getAuthor } from '@/lib/blog/loader';
+import { getAllCategories, getPostsByCategory, getAuthor } from '@/lib/blog/loader';
 import { PostCard } from '@/components/blog/PostCard';
+import { MainLayout } from '@/components/layout';
+import { blogListingOgImageUrl } from '@/lib/blog/og';
 
 interface CategoryPageProps {
   params: Promise<{ cat: string }>;
@@ -17,9 +18,30 @@ export async function generateMetadata({
   params,
 }: CategoryPageProps): Promise<Metadata> {
   const { cat } = await params;
+  const title = `Catégorie ${cat} — Blog Anti-Pépins`;
+  const description = `Articles dans la catégorie ${cat} pour apprendre à repérer et signaler les arnaques en ligne.`;
+  const url = `/blog/categorie/${cat}`;
+  const ogImage = blogListingOgImageUrl({ title: `Catégorie ${cat}`, subtitle: 'Blog Anti-Pépins' });
+
   return {
-    title: `Catégorie ${cat}`,
-    description: `Articles dans la catégorie ${cat} sur le blog Anti-Pépins.`,
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+      locale: 'fr_FR',
+      siteName: 'Anti-Pépins',
+      url,
+      images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [ogImage],
+    },
     robots: { index: true, follow: true },
   };
 }
@@ -36,21 +58,23 @@ export default async function CategoryPage({
   const posts = getPostsByCategory(cat);
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-12">
-      <h1 className="text-3xl font-bold text-slate-900">
-        Catégorie : {cat}
-      </h1>
-      <p className="mt-2 text-slate-600">
-        {posts.length} article{posts.length > 1 && 's'}
-      </p>
+    <MainLayout>
+      <main className="mx-auto max-w-7xl px-4 py-12">
+        <h1 className="text-3xl font-bold text-slate-900">
+          Catégorie : {cat}
+        </h1>
+        <p className="mt-2 text-slate-600">
+          {posts.length} article{posts.length > 1 && 's'}
+        </p>
 
-      <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {posts.map((post) => {
-          const author = getAuthor(post.frontmatter.author);
-          if (!author) return null;
-          return <PostCard key={post.slug} post={post} author={author} />;
-        })}
-      </div>
-    </main>
+        <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {posts.map((post) => {
+            const author = getAuthor(post.frontmatter.author);
+            if (!author) return null;
+            return <PostCard key={post.slug} post={post} author={author} />;
+          })}
+        </div>
+      </main>
+    </MainLayout>
   );
 }

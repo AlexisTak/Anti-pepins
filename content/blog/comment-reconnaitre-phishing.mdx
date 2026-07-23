@@ -8,6 +8,9 @@ categories:
 tags:
   - phishing
   - email
+  - hameconnage
+  - cybersecurite
+  - arnaque
 aiSummary:
   tldr: "Les arnaques par e-mail exploitent l'urgence et l'apparence officielle pour voler vos identifiants ; quelques réflexes simples suffisent à les déjouer."
   bullets:
@@ -24,7 +27,7 @@ aiSummary:
       a: "Oui, les attaquants imitent parfaitement les banques. Ne cliquez jamais sur les liens : connectez-vous directement via l'application officielle ou le site tapé à la main."
 ---
 
-Le phishing reste l'une des arnaques les plus répandues sur Internet. Un message se fait passer pour votre banque, un service de livraison ou votre employeur et vous pousse à cliquer sur un lien. Quelques minutes plus tard, vos identifiants sont volés. Heureusement, quelques réflexes suffisent à éviter le piège.
+Apprendre à **reconnaître un email phishing** est aujourd'hui un réflexe citoyen : le phishing reste l'une des arnaques les plus répandues sur Internet, et un simple message usurpant votre banque, un service de livraison ou votre employeur peut vous pousser à cliquer en quelques secondes et vider vos comptes. Bonne nouvelle : quelques réflexes suffisent à détecter phishing et à éviter le piège avant qu'il ne soit trop tard.
 
 ## Vérifiez l'adresse de l'expéditeur
 
@@ -42,6 +45,64 @@ Sur la plupart des navigateurs et clients e-mail, un survol du lien affiche l'UR
   question="Le message contient le logo officiel, est-ce forcément légitime ?"
   answer="Non. Les logos et mises en page se copient facilement. Seule l'adresse d'expédition et la destination réelle du lien comptent vraiment."
 />
+
+## Les 7 signaux d'alerte d'un email phishing
+
+Avant d'ouvrir un message, parcourez mentalement cette checklist. Un seul signal ne suffit pas à condamner l'e-mail, mais la combinaison de deux ou trois doit immédiatement déclencher la méfiance.
+
+| # | Signal d'alerte | Exemple concret |
+|---|-----------------|-----------------|
+| 1 | **Expéditeur incohérent** | "Service Client BNP" mais `<noreply@bnp-securite.com>` |
+| 2 | **Urgence artificielle** | "Votre compte sera bloqué dans 24 h" |
+| 3 | **Fautes d'orthographe / tournures bizarres** | "Chère client, votre paiment est refusé" |
+| 4 | **Salutation générique** | "Madame, Monsieur" au lieu de votre nom |
+| 5 | **Demande de clic sur un lien** | Bouton "Vérifier mon compte" ou URL raccourcie |
+| 6 | **Pièce jointe inattendue** | Facture .zip ou .html que vous n'attendiez pas |
+| 7 | **Demande d'identifiants / mot de passe** | Aucun organisme sérieux ne le demande par e-mail |
+
+> **À retenir :** un email phishing combine presque toujours urgence + demande d'action. Si vous devez cliquer, c'est suspect. Pour aller plus loin, consultez notre article chapeau [Phishing : ne mords pas à l'hameçon](/blog/phishing-guide) et notre guide technique pour [analyser les en-têtes d'un email](/blog/analyser-emails).
+
+## 5 étapes pour reconnaître un email phishing
+
+Voici une méthode simple, à appliquer dans l'ordre, dès qu'un message vous met mal à l'aise.
+
+1. **Vérifiez l'adresse de l'expéditeur.** Sur ordinateur, survolez le nom de l'expéditeur pour afficher le domaine complet. Un seul caractère déplacé — `paypall.com` au lieu de `paypal.com` — suffit à confondre la technique du [site miroir](/blog/sites-miroirs).
+2. **Examinez le lien avant de cliquer.** Survolez l'URL : méfiez-vous des raccourcisseurs, des domaines en `.top` ou `.xyz` et des adresses trop chargées de chiffres.
+3. **Repérez la pression psychologique.** "Compte bloqué", "paiement refusé", "remboursement à valider" : ces formulations visent à court-circuiter votre jugement.
+4. **Vérifiez la cohérence du message.** Salutation générique, fautes inhabituelles, pièce jointe que vous n'attendiez pas ? Trois drapeaux rouges.
+5. **Passez par le canal officiel.** En cas de doute, fermez l'e-mail, ouvrez votre application bancaire ou tapez vous-même l'URL du site. Et pour un second avis technique, vous pouvez [analyser gratuitement le lien ou l'email sur Anti-Pépins](/analyze).
+
+## Que faire si vous êtes victime d'un email phishing
+
+Si vous avez déjà cliqué ou saisi un mot de passe, chaque minute compte :
+
+- **Changez immédiatement le mot de passe** concerné, depuis un autre appareil, et activez la [double authentification (MFA)](/blog/mfa-importance).
+- **Prévenez votre banque** si des coordonnées bancaires sont en jeu (faites opposition).
+- **Conservez les preuves** : capture d'écran de l'e-mail, en-têtes, URL du site frauduleux.
+- **Signalez l'arnaque** sur les plateformes spécialisées et auprès d'Anti-Pépins.
+
+> **À noter :** si vous avez déjà cliqué et transmis un mot de passe, le **help-widget d'Anti-Pépins** (bouton « Besoin d'aide ? » en bas à droite de chaque page) vous oriente gratuitement vers les bons interlocuteurs — Info Escroqueries (0 805 805 817), France Victimes (116 006, appel gratuit) ou Cybermalveillance.gouv.fr.
+
+## Signaler un email phishing : les bons réflexes
+
+Signaler phishing permet de faire bloquer les sites frauduleux et d'alerter d'autres victimes. En France, deux plateformes de référence complètent le signalement sur Anti-Pépins :
+
+- **[Phishing Initiative](https://www.phishing-initiative.fr/)** : plateforme française (association Phishing Initiative, soutenue par le Ministère de l'Intérieur) qui transmet les URL signalées aux navigateurs pour les faire bloquer.
+- **[Signal-Spam](https://www.signal-spam.fr/)** : association loi 1901, partenaire de la CNIL, qui centralise les signalements de spams, SMS et e-mails frauduleux.
+- **[Anti-Pépins – Signaler une arnaque](/report)** : notre formulaire dédié, qui alimente notre base collaborative de scams.
+
+> **Règle d'or :** ne supprimez jamais l'e-mail suspect avant de l'avoir signalé. Il constitue la preuve qui permettra de protéger d'autres internautes.
+
+## Analysez et signalez gratuitement
+
+Vous avez reçu un email douteux ? Deux outils Anti-Pépins sont à votre disposition, sans inscription :
+
+- **[Analyser un email ou un lien suspect](/analyze)** : notre moteur croise heuristiques, listes de signalement et IA pour vous donner un verdict immédiat.
+- **[Signaler une arnaque](/report)** : votre témoignage enrichit notre base et aide la communauté à rester informée.
+
+Et pour comprendre notre approche globale, retrouvez la [mission d'Anti-Pépins : protéger les Français contre les arnaques en ligne](/).
+
+---
 
 ## N'oubliez pas le bon réflexe final
 

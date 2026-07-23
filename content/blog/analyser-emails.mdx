@@ -1,0 +1,96 @@
+---
+title: "Analyser les en-têtes d'un email suspect : guide technique"
+excerpt: "Apprendre à analyser les en-têtes d'un email pour vérifier l'expéditeur, détecter le spoofing et confirmer un phishing (SPF, DKIM, DMARC)."
+datePublished: "2026-04-22T08:00:00Z"
+author: alexis
+categories:
+  - premiers-pas
+tags:
+  - email
+  - headers
+  - spoofing
+  - dmarc
+  - spf
+aiSummary:
+  tldr: "Les en-têtes d'un email (Return-Path, Received, Authentication-Results) révèlent qui a vraiment envoyé le message et permettent de confirmer un spoofing."
+  bullets:
+    - "Le nom affiché peut être usurpé : seul le contenu du header fait foi."
+    - "Un Return-Path qui ne correspond pas au domaine annoncé = spoofing probable."
+    - "SPF, DKIM et DMARC sont les trois boussoles d'authentification email."
+    - "Gmail, Outlook et Apple Mail exposent les headers en quelques clics."
+    - "En cas de doute, faites analyser l'email sur Anti-Pépins avant toute action."
+  faq:
+    - q: "Comment afficher les en-têtes complets d'un email ?"
+      a: "Dans Gmail : ouvrez le message, cliquez sur les trois points puis « Afficher l'original ». Dans Outlook : Fichier > Propriétés > en-têtes Internet. Dans Apple Mail : Ctrl+clic > Afficher la source."
+    - q: "Que vérifier en priorité dans un header ?"
+      a: "Le Return-Path, le champ From, la chaîne Received (IP d'origine) et le bloc Authentication-Results (résultats SPF, DKIM, DMARC)."
+    - q: "Un email peut-il passer SPF, DKIM et DMARC et être frauduleux ?"
+      a: "Oui. Un attaquant peut envoyer depuis un domaine compromis ou usurper un expéditeur légitime. Les headers confirment l'authentification, pas l'intention."
+---
+
+Le nom affiché dit « Service Paiment BNP », l'adresse dit `contact@bnpparibas.net`, mais quelque chose cloche. Avant de cliquer, prenez deux minutes pour **analyser les en-têtes email** : ces métadonnées invisibles disent exactement d'où vient le message et par quels serveurs il est passé. C'est la seule façon fiable de **vérifier l'expéditeur email** sans se fier à l'apparence.
+
+## Pourquoi les en-têtes ne mentent pas
+
+L'affichage (« de : Banque de France ») est défini par l'expéditeur : n'importe qui peut écrire ce qu'il veut. En revanche, le **header email** est ajouté par les serveurs de messagerie successifs. Chaque `Received:`, chaque `Return-Path`, chaque signature cryptographique DKIM laisse une trace vérifiable. C'est précisément ce que les protocoles **DMARC SPF DKIM** sont censés garantir.
+
+## Mini-tutoriel : afficher les headers
+
+**Gmail (web)**
+
+1. Ouvrez le message suspect.
+2. Cliquez sur les trois points verticaux en haut à droite.
+3. Sélectionnez « Afficher l'original ».
+
+**Outlook (desktop)**
+
+1. Double-cliquez sur le message pour l'ouvrir hors du listing.
+2. Fichier > Propriétés.
+3. Le champ « En-têtes Internet » contient tout le flux.
+
+**Apple Mail**
+
+1. `Ctrl + clic` sur le message.
+2. « Afficher la source » ou « Voir le message brut ».
+
+<Callout type="info" title="Copier pour analyse">
+  Sur la page « Message original » de Gmail, cliquez sur « Télécharger l'original » pour obtenir un fichier `.eml` complet, prêt à être transmis à un outil ou à l'équipe d'Anti-Pépins.
+</Callout>
+
+## Les champs clés à inspecter
+
+Une fois le header affiché, recherchez ces lignes en priorité :
+
+- **Return-Path** : l'adresse vers laquelle les bounces (rejets) seront envoyés. Si elle ne correspond pas au domaine de l'expéditeur affiché, c'est un **spoofing email** quasi certain.
+- **From:** vs **Return-Path** : une incohérence entre les deux est un signal fort.
+- **Authentication-Results** : bloc synthétique produit par le serveur destinataire, listant les verdicts `spf=pass`, `dkim=pass`, `dmarc=pass`. Un `fail` ou `none` sur les trois doit alerter.
+- **Received: from** (le dernier, le plus bas dans le header) : il indique l'IP d'origine réelle du message — utile pour géolocaliser le serveur émetteur.
+
+<FAQ
+  question="J'ai SPF=pass, DKIM=pass et DMARC=pass : c'est forcément légitime ?"
+  answer="Non, c'est authentifié, pas forcément honnête. L'attaquant a pu envoyer depuis un domaine qu'il contrôle réellement (par exemple un domaine compromis) ou usurper un expéditeur autorisé. L'authentification garantit l'identité technique du serveur, pas l'intention de l'émetteur."
+/>
+
+## Vérifier un email suspect : la marche à suivre
+
+1. **Ne cliquez sur rien** dans le message tant qu'il n'est pas vérifié.
+2. **Affichez les headers** via la méthode décrite ci-dessus.
+3. **Comparez** le `From` et le `Return-Path` : tout écart est suspect.
+4. **Notez l'IP d'origine** dans le dernier `Received:` et cherchez-la sur un service de réputation ( AbuseIPDB, VirusTotal ).
+5. **Analysez l'email gratuitement** sur [Anti-Pépins](/analyze) : collez l'adresse de l'expéditeur, le sujet ou le contenu du message pour obtenir un score de risque instantané.
+
+<Callout type="info" title="Bon réflexe Anti-Pépins">
+  L'**analyse d'email** est le point d'entrée le plus efficace contre le phishing : vous obtenez un verdict en quelques secondes, sans cliquer sur le moindre lien du message suspect.
+</Callout>
+
+## Que faire si vous êtes victime
+
+Si vous avez déjà cliqué, saisi un mot de passe ou transmis un code : ne restez pas seul face à la situation. Le **help-widget d'Anti-Pépins** (bouton « Besoin d'aide ? » en bas à droite de chaque page) vous oriente gratuitement vers les bons interlocuteurs — Info Escroqueries (0 805 805 817), France Victimes (116 006) ou Cybermalveillance.gouv.fr.
+
+Pour aller plus loin sur l'écosystème, retrouvez nos autres guides sur [la page d'accueil d'Anti-Pépins](https://anti-pepins.fr), notamment l'article sur [comment reconnaître un e-mail phishing en 5 étapes](/blog/comment-reconnaitre-phishing).
+
+## Sources
+
+- [ANSSI — Comprendre SPF, DKIM et DMARC](https://www.ssi.gouv.fr/entreprise/precautions-elementaires/filtrer-les-messages-avant-pretention/)
+- [Cybermalveillance.gouv.fr — Phishing : comment le détecter](https://www.cybermalveillance.gouv.fr/tous-nos-contenus/bonnes-pratiques/phishing)
+- [CNIL — Reconnaître un message frauduleux](https://www.cnil.fr/fr/identifier-un-message-frauduleux)

@@ -1,0 +1,90 @@
+---
+title: "Faux site et site miroir : comment repérer l'arnaque"
+excerpt: "Apprenez à identifier un site miroir, un faux site web et une attaque homographe avant de saisir vos identifiants ou vos coordonnées bancaires."
+datePublished: "2026-06-15T08:00:00Z"
+author: alexis
+categories:
+  - arnaques-connues
+tags:
+  - site-miroir
+  - homograph-attack
+  - phishing-url
+  - faux-site
+  - typosquatting
+aiSummary:
+  tldr: "Un site miroir est une copie quasi parfaite d'un site officiel, conçue pour voler vos identifiants. Vérifiez toujours l'URL, la présence du HTTPS, l'orthographe du domaine et les mentions légales avant toute saisie."
+  bullets:
+    - "Un site miroir imite à l'identique un site officiel pour voler vos identifiants ou vos coordonnées bancaires."
+    - "Le HTTPS et le cadenas ne suffisent plus : un site frauduleux peut obtenir un certificat SSL gratuit."
+    - "Les attaques homographes utilisent des caractères Unicode (cyrilliques, grecs) visuellement proches des lettres latines."
+    - "Vérifiez l'URL caractère par caractère, surtout sur mobile où l'affichage est tronqué."
+    - "Signalez tout site suspect sur Anti-Pépins pour protéger la communauté."
+  faq:
+    - q: "Qu'est-ce qu'un site miroir exactement ?"
+      a: "Un site miroir est une copie visuellement identique d'un site officiel (banque, e-commerce, administration), hébergée sur un domaine légèrement différent. Il sert à piéger les victimes qui saisissent leurs identifiants ou leurs coordonnées de paiement."
+    - q: "Comment vérifier si un site est frauduleux ?"
+      a: "Contrôlez l'URL caractère par caractère, vérifiez les mentions légales, le nom de domaine via un whois, la présence d'un SIRET pour les sites français, et comparez l'orthographe avec le site officiel tapé à la main."
+    - q: "Le cadenas HTTPS garantit-il qu'un site est fiable ?"
+      a: "Non. Le cadenas indique seulement que la connexion est chiffrée. N'importe qui peut obtenir un certificat SSL gratuit, y compris des escrocs. Le HTTPS ne prouve pas la légitimité du site."
+---
+
+Un **site miroir** est une copie quasi parfaite d'un site officiel (banque, site marchand, administration), hébergée sur un nom de domaine légèrement modifié. L'objectif : piéger les victimes pour qu'elles saisissent leurs identifiants, leurs mots de passe ou leurs coordonnées bancaires. Cette technique de **faux site web** fait partie des arnaques les plus lucratives, et les exemples célèbres — `amaz0n.com` au lieu de `amazon.com`, ou `paypall.com` avec deux « l » — pullulent depuis plus de quinze ans.
+
+## Comment fonctionne un site miroir ?
+
+L'escroc enregistre un domaine qui ressemble au site officiel, puis recopie la page d'accueil, le logo, les couleurs et parfois l'intégralité du parcours de connexion. La victime arrive sur le site via un lien reçu par e-mail, SMS ou publicité. Elle saisit ses identifiants, qui sont immédiatement transmis à l'attaquant. Pendant ce temps, le site renvoie un message d'erreur, et la victime, pas plus inquiète que cela, retente sa chance sur le vrai site — laissant à l'escroc le temps d'exploiter ses accès.
+
+<Callout type="warning" title="HTTPS ne suffit plus">
+  Un cadenas dans la barre d'adresse ne garantit pas qu'un site est fiable. N'importe qui peut obtenir un certificat SSL gratuit auprès de Let's Encrypt. Le HTTPS chiffre la connexion, mais ne dit rien sur l'identité de l'éditeur du site.
+</Callout>
+
+## Les signes distinctifs d'un site frauduleux
+
+| Signal d'alerte | Ce qu'il faut vérifier |
+|---|---|
+| URL inhabituelle | Un caractère remplacé, un suffixe exotique (`.top`, `.xyz`, `.country`) ou des chiffres inattendus |
+| Orthographe du domaine | `paypa1.com` au lieu de `paypal.com`, `g00gle.com` au lieu de `google.com` |
+| Cadenas absent ou trompeur | Un cadenas sur une URL anormale reste suspect |
+| Mentions légales absentes | Tout site français doit afficher des mentions légales avec un numéro SIRET |
+| Fautes de français | Formulations maladroites, dates incongrues, logos flous |
+| Redirection | Une page qui vous renvoie vers un autre domaine après soumission |
+
+## L'attaque homographe, plus subtile que le typosquatting
+
+Le **typosquatting** s'appuie sur des fautes de frappe (`amazom.com`). L'**attaque homographe**, elle, utilise des caractères Unicode visuellement identiques à des lettres latines mais appartenant à d'autres alphabets. Par exemple, le « а » cyrillique ressemble à s'y méprendre au « a » latin : `аpple.com` peut ainsi rediriger vers un site frauduleux alors que l'URL semble correcte.
+
+Sur la plupart des navigateurs récents, ces caractères s'affichent en Punycode (`xn--pple-43d.com`) dans la barre d'adresse. C'est un réflexe à adopter : cliquer sur l'URL pour voir sa version réelle avant toute saisie.
+
+<ScamExample
+  sender="Service client Amazon"
+  channel="Email"
+  hook="Une activité suspecte a été détectée sur votre compte. Vérifiez votre identité en cliquant ci-dessous."
+  request="Saisissez vos identifiants Amazon et votre numéro de carte bancaire sur le lien fourni pour confirmer votre compte."
+/>
+
+## Que faire si vous êtes victime ?
+
+Si vous avez saisi vos identifiants ou vos coordonnées bancaires sur un site suspect, chaque minute compte :
+
+- **Changez immédiatement vos mots de passe** depuis un autre appareil (ordinateur sain, téléphone d'un proche).
+- **Faites opposition** sur votre carte bancaire en appelant le numéro au dos.
+- **Prévenez votre banque** : un conseiller peut surveiller les transactions et bloquer les virements.
+- **Déposez plainte** sur la plateforme [THESEE](https://www.service-public.fr/particuliers/vosdroits/F33271) ou au commissariat.
+- **Gardez toutes les preuves** : captures d'écran de l'URL, de l'e-mail reçu, relevés bancaires.
+
+Pour un accompagnement personnalisé, le **help-widget d'Anti-Pépins**, disponible en bas de chaque page, vous oriente gratuitement vers des associations d'aide aux victimes comme **France Victimes** (116 006, appel gratuit) ou **Cybermalveillance.gouv.fr**.
+
+<FAQ
+  question="Comment reconnaître un lien frauduleux dans un SMS ou un email ?"
+  answer="Survolez le lien sans cliquer pour voir l'URL réelle. Méfiez-vous des raccourcisseurs (bit.ly, tinyurl) et des domaines qui imitent un site officiel avec une faute ou un suffixe inhabituel. En cas de doute, tapez vous-même l'adresse officielle dans votre navigateur."
+/>
+
+## Analysez et signalez gratuitement
+
+Avant de cliquer ou de saisir quoi que ce soit, utilisez notre outil d'analyse sur [/analyze](/analyze) : il vérifie gratuitement si un lien, un e-mail, un numéro de téléphone ou un message correspond à une arnaque connue. Si vous avez repéré un **site frauduleux** qui n'est pas encore référencé, signalez-le via notre formulaire [/report](/report) : chaque signalement aide à protéger les autres internautes et à enrichir notre base de données collaborative.
+
+## Pour aller plus loin
+
+L'**ANSSI** (Agence nationale de la sécurité des systèmes d'information) publie régulièrement des alertes sur les nouvelles campagnes de phishing et de typosquatting. La plateforme **Cybermalveillance.gouv.fr** propose également des guides pratiques pour vérifier l'authenticité d'un site et signaler une arnaque en ligne. Enfin, la **CNIL** rappelle que tout site français doit afficher ses mentions légales, hébergeur et responsable de traitement — leur absence est un indice supplémentaire.
+
+Retrouver d'autres analyses sur la [page d'accueil](/) d'Anti-Pépins, votre réflexe anti-arnaques.

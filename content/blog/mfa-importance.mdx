@@ -1,0 +1,87 @@
+---
+title: "MFA / 2FA : activez la double authentification sur tous vos comptes"
+excerpt: "Le MFA bloque plus de 99 % des attaques par compromission de compte : activez la double authentification (2FA) sur vos comptes sensibles."
+datePublished: "2026-01-25T08:00:00Z"
+author: alexis
+categories:
+  - protection
+tags:
+  - mfa
+  - 2fa
+  - authentification
+  - totp
+  - sim-swap
+  - passkey
+aiSummary:
+  tldr: "L'authentification multifacteur (MFA) ajoute un second verrou indispensable : selon Microsoft, 99 % des comptes piratés n'en avaient pas."
+  bullets:
+    - "Le MFA ajoute une preuve en plus du mot de passe : application TOTP, clé physique ou passkey FIDO2."
+    - "Préférez Google Authenticator, Authy ou une clé physique aux codes reçus par SMS."
+    - "Le SMS reste vulnérable au SIM swap : un attaquant peut récupérer votre numéro."
+    - "Les passkeys FIDO2 remplacent peu à peu le mot de passe par une cryptographie locale."
+  faq:
+    - q: "Quelle est la différence entre MFA, 2FA et double authentification ?"
+      a: "Ce sont trois appellations pour la même idée : ajouter au moins une preuve d'identité en plus du mot de passe. 2FA signifie « two-factor authentication » et désigne le cas le plus courant, à deux facteurs."
+    - q: "Google Authenticator ou Authy : quelle application choisir ?"
+      a: "Google Authenticator est simple et gratuit, mais ne synchronise pas vos codes entre appareils. Authy propose la synchronisation chiffrée sur le cloud, pratique si vous changez de téléphone."
+    - q: "Les passkeys vont-ils remplacer la double authentification ?"
+      a: "Oui, à terme. Une passkey FIDO2 repose sur une clé cryptographique stockée sur votre appareil, protégée par votre empreinte ou votre code PIN : pas de mot de passe à voler, pas de code à intercepter."
+---
+
+Un mot de passe seul ne protège plus rien. Selon Microsoft, **99 % des comptes compromis n'avaient pas activé d'authentification multifacteur (MFA)**. Un seul phishing, une seule fuite de données, et votre identifiant est dans la nature. Activez la double authentification (2FA) sur tous vos comptes sensibles : c'est le verrou supplémentaire qui sauve vos comptes quand le mot de passe tombe.
+
+Le MFA (Multi-Factor Authentication) repose sur trois familles de preuves : ce que vous savez (mot de passe), ce que vous possédez (téléphone, clé de sécurité) et ce que vous êtes (empreinte, reconnaissance faciale). Un pirate qui récupère votre mot de passe ne peut rien faire s'il ne possède pas aussi votre second facteur.
+
+<Callout type="info" title="L'essentiel en une phrase">
+  Sans MFA, votre compte n'est protégé que par une seule information : votre mot de passe. Avec la double authentification, il faut en plus prouver que vous détenez un appareil ou une clé que vous seul possédez.
+</Callout>
+
+## Quelle méthode de MFA choisir ?
+
+Toutes les doubles authentifications ne se valent pas. Voici la hiérarchie à retenir, de la plus forte à la plus faible.
+
+| Méthode | Force | Pourquoi |
+| --- | --- | --- |
+| Clé physique FIDO2 / passkey | Excellente | Clé cryptographique locale, immunisée contre le phishing et le SIM swap. |
+| Application TOTP (Google Authenticator, Authy) | Très bonne | Code à 6 chiffres renouvelé toutes les 30 secondes, généré hors-ligne. |
+| Notification push (Microsoft, Google) | Bonne | Validation sur un appareil de confiance, plus simple que le code. |
+| SMS | Faible | Vulnérable au SIM swap, à la interception SS7 et aux défauts de réseau. |
+| E-mail de secours | Très faible | Si votre boîte mail est compromise, le second facteur est lui aussi compromis. |
+
+### L'attaque SIM swap, à connaître absolument
+
+Le **SIM swap** consiste, pour un escroc, à convaincre votre opérateur mobile de transférer votre numéro sur une carte SIM qu'il contrôle. Une fois le numéro détourné, il reçoit vos SMS, donc vos codes de double authentification. Plusieurs cas médiatisés en France ont concerné des personnalités et des entrepreneurs — l'ANSSI documente régulièrement ce risque dans ses alertes.
+
+<FAQ
+  question="L'application Google Authenticator suffit-elle, ou faut-il préférer Authy ?"
+  answer="Les deux reposent sur le standard TOTP et offrent un niveau de sécurité équivalent. Google Authenticator reste 100 % local sur le téléphone : si vous perdez l'appareil sans sauvegarde, vous perdez vos codes. Authy synchronise vos comptes sur le cloud de manière chiffrée, ce qui évite de se retrouver verrouillé hors de ses comptes après un changement de téléphone."
+/>
+
+## Exemple concret d'arnaque
+
+<ScamExample
+  sender="Alerte sécurité - votre banque"
+  channel="SMS"
+  hook="Connexion détectée depuis un nouvel appareil. Si ce n'est pas vous, confirmez votre identité ici."
+  request="Cliquer sur le lien, saisir votre identifiant puis le code SMS reçu pour « annuler l'opération »."
+/>
+
+Dans ce scénario, la victime clique, saisit son mot de passe, puis valide le code reçu par SMS. Si la banque envoie un second code ou un lien de validation, l'escroc le récupère en temps réel. Avec un TOTP dans une application comme Google Authenticator, le code change toutes les 30 secondes et n'est lisible que sur l'appareil de la victime.
+
+## Les passkeys, prochaine étape
+
+Les **passkeys FIDO2** constituent l'évolution moderne du MFA. Au lieu d'un mot de passe + code, votre appareil génère une clé cryptographique unique par site, débloquée par votre empreinte ou Face ID. Le mot de passe ne circule plus : il n'y a donc plus rien à voler via phishing. Google, Apple et Microsoft intègrent désormais nativement les passkeys sur leurs principaux services. C'est la méthode recommandée par la CNIL pour les services les plus sensibles.
+
+<FAQ
+  question="Faut-il activer la 2FA partout ou seulement sur la banque et les mails ?"
+  answer="Commencez par votre boîte mail principale, votre banque, votre opérateur télécom et tout compte lié à la facturation (Amazon, PayPal, Apple, Google). Ce sont les points de bascule : un pirate qui prend le contrôle de votre mail peut réinitialiser tous vos autres comptes."
+/>
+
+## Que faire si vous êtes victime
+
+Si vous suspectez un piratage de compte malgré la MFA, ou si vous avez activé la 2FA par SMS et que vous venez de subir un SIM swap, agissez vite. Le bouton d'aide d'Anti-Pépins (en bas de cette page) vous oriente vers les associations spécialisées — **Info Escroqueries (0 805 805 817)**, **Cybermalveillance.gouv.fr** et votre banque. La plateforme n'accompagne pas les victimes en direct, mais vous redirige vers les bons interlocuteurs.
+
+## À lire aussi sur Anti-Pépins
+
+- [Comprendre et choisir un gestionnaire de mots de passe](/blog/password-managers)
+- [Accueil Anti-Pépins](https://anti-pepins.example) — outils gratuits d'analyse et de signalement

@@ -13,6 +13,7 @@ import { TableOfContents } from '@/components/blog/TableOfContents';
 import { ReadingProgress } from '@/components/blog/ReadingProgress';
 import { RelatedPosts } from '@/components/blog/RelatedPosts';
 import { PostCta } from '@/components/blog/PostCta';
+import { MainLayout } from '@/components/layout';
 import {
   buildArticleJsonLd,
   buildBreadcrumbJsonLd,
@@ -44,8 +45,12 @@ export async function generateMetadata({
   const noindex =
     fm.seo.noindex || (fm.draft && process.env.NODE_ENV === 'production');
 
+  const ogImageUrl = `${BASE_URL.replace(/\/$/, '')}/api/og/${slug}`;
+
   return {
-    title,
+    title: {
+      absolute: `${title} | Anti-Pépins`,
+    },
     description,
     alternates: { canonical },
     robots: noindex
@@ -70,10 +75,10 @@ export async function generateMetadata({
       section: fm.categories[0],
       tags: fm.tags,
       locale: 'fr_FR',
-      siteName: 'Anti-Pepins',
+      siteName: 'Anti-Pépins',
       images: [
         {
-          url: `${BASE_URL.replace(/\/$/, '')}/api/og/${slug}`,
+          url: ogImageUrl,
           width: 1200,
           height: 630,
           alt: titleBase,
@@ -81,10 +86,10 @@ export async function generateMetadata({
       ],
     },
     twitter: {
-      card: fm.social.twitterCard ?? 'summary_large_image',
+      card: fm.social?.twitterCard ?? 'summary_large_image',
       title,
       description,
-      images: [`${BASE_URL.replace(/\/$/, '')}/api/og/${slug}`],
+      images: [ogImageUrl],
     },
   };
 }
@@ -130,23 +135,25 @@ export default async function PostPage({
   const collector = createJsonLdCollector(initialNodes);
 
   return (
-    <JsonLdProvider>
-      <ReadingProgress />
-      <main className="mx-auto max-w-7xl px-4 py-12 lg:grid lg:grid-cols-[1fr_280px] lg:gap-12">
-        <article className="post-prose">
-          <PostHeader post={post} author={author} />
-          <AISummary summary={post.frontmatter.aiSummary} push={collector.push} />
-          <PostContent source={post.content} push={collector.push} />
-          <PostCta />
-          <AuthorCard author={author} />
-          <ShareButtons url={postUrl} title={post.frontmatter.title} description={post.frontmatter.excerpt} />
-          <RelatedPosts posts={related} authors={authorsById} />
-          <JsonLdScript nodes={collector.nodes} />
-        </article>
-        <aside className="hidden lg:block" aria-label="Compléments">
-          <TableOfContents headings={post.headings} />
-        </aside>
-      </main>
-    </JsonLdProvider>
+    <MainLayout>
+      <JsonLdProvider>
+        <ReadingProgress />
+        <main className="mx-auto max-w-7xl px-4 py-12 lg:grid lg:grid-cols-[1fr_280px] lg:gap-12">
+          <article className="post-prose">
+            <PostHeader post={post} author={author} />
+            <AISummary summary={post.frontmatter.aiSummary} push={collector.push} />
+            <PostContent source={post.content} push={collector.push} />
+            <PostCta />
+            <AuthorCard author={author} />
+            <ShareButtons url={postUrl} title={post.frontmatter.title} description={post.frontmatter.excerpt} />
+            <RelatedPosts posts={related} authors={authorsById} />
+            <JsonLdScript nodes={collector.nodes} />
+          </article>
+          <aside className="hidden lg:block" aria-label="Compléments">
+            <TableOfContents headings={post.headings} />
+          </aside>
+        </main>
+      </JsonLdProvider>
+    </MainLayout>
   );
 }
