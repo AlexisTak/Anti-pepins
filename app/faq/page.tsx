@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import FAQClient from "./FAQClient";
-import Script from "next/script";
 
 export const metadata: Metadata = {
   title: 'FAQ : vos questions sur les arnaques',
@@ -101,7 +100,7 @@ export default function FAQPage() {
   return (
     <>
       {/* FAQ Schema.org structured data */}
-      <Script
+      <script
         id="faq-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{

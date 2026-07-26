@@ -5,7 +5,6 @@
 
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Script from 'next/script';
 import {
   ArrowRight,
   ClipboardPaste,
@@ -105,7 +104,7 @@ export default function CommentCaMarchePage(): React.JSX.Element {
 
   return (
     <MainLayout>
-      <Script
+      <script
         id="howto-jsonld"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd) }}

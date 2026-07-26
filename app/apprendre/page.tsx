@@ -6,7 +6,6 @@
 
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Script from 'next/script';
 import {
   ArrowRight,
   BookOpen,
@@ -129,7 +128,7 @@ export default function ApprendrePage(): React.JSX.Element {
 
   return (
     <MainLayout>
-      <Script
+      <script
         id="apprendre-itemlist-jsonld"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}

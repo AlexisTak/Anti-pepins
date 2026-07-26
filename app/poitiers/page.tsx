@@ -1,11 +1,10 @@
 // app/poitiers/page.tsx
 // SEO local (Phase 6) — page unique et substantielle pour Poitiers /
 // Nouvelle-Aquitaine plutôt que 3 pages « doorway » quasi identiques
-// (sanctionnées par Google). Ajoute un schema LocalBusiness + areaServed.
+// (sanctionnées par Google). Ajoute un schema NGO + areaServed.
 
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Script from 'next/script';
 import {
   ArrowRight,
   MapPin,
@@ -67,22 +66,27 @@ const LOCAL_SERVICES: readonly LocalService[] = [
 ];
 
 export default function PoitiersPage(): React.JSX.Element {
-  const localBusinessJsonLd = {
+  // `NGO` (sous-type d'`Organization`) et non `LocalBusiness` : ce dernier
+  // désigne un établissement physique où le public se rend et exige une
+  // `address` complète. L'association n'a pas de locaux ouverts au public, et
+  // inventer une adresse serait une donnée structurée fausse. La pertinence
+  // locale est portée par `areaServed`, pas par le type.
+  const organizationJsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'LocalBusiness',
-    '@id': `${PAGE_URL}#localbusiness`,
+    '@type': 'NGO',
+    '@id': `${PAGE_URL}#organization`,
     name: 'Anti-Pépins — Biscuits IA',
     description:
       "Association de prévention contre les arnaques numériques basée à Poitiers, au service des habitants de la Nouvelle-Aquitaine.",
     url: PAGE_URL,
     logo: `${SITE_URL}/logo.webp`,
     image: `${SITE_URL}/logo.webp`,
-    priceRange: 'Gratuit',
+    // Pas de `streetAddress` : l'association n'a pas d'accueil physique. On
+    // déclare seulement la ville de rattachement, qui est exacte.
     address: {
       '@type': 'PostalAddress',
       addressLocality: 'Poitiers',
       addressRegion: 'Nouvelle-Aquitaine',
-      postalCode: '86000',
       addressCountry: 'FR',
     },
     areaServed: [
@@ -99,10 +103,10 @@ export default function PoitiersPage(): React.JSX.Element {
 
   return (
     <MainLayout>
-      <Script
-        id="localbusiness-jsonld"
+      <script
+        id="organization-jsonld"
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
       />
 
       {/* ── HERO ──────────────────────────────────────────────────────── */}

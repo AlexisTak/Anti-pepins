@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Script from 'next/script';
 import { Home, Mail, Megaphone, ShieldX } from 'lucide-react';
 import { MainLayout } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
@@ -35,16 +34,14 @@ export default function NotFound(): React.JSX.Element {
 
   return (
     <MainLayout>
-      <Script
+      <script
         id="not-found-breadcrumb-schema"
         type="application/ld+json"
-        strategy="beforeInteractive"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <Script
+      <script
         id="not-found-webpage-schema"
         type="application/ld+json"
-        strategy="beforeInteractive"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageSchema) }}
       />
 

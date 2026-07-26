@@ -19,7 +19,6 @@ import { MainLayout, SectionHeader } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
 import { ActionPlan, PHONE_17 } from '@/components/ds';
 import type { ActionStep } from '@/components/ds';
-import Script from 'next/script';
 import { buildHowToSchema } from './howto-schema';
 
 export const metadata: Metadata = {
@@ -204,7 +203,7 @@ export default function DejaCliquePage(): React.JSX.Element {
 
   return (
     <MainLayout>
-      <Script
+      <script
         id="howto-jsonld"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }}

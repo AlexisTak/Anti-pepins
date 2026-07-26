@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Script from 'next/script';
 import {
   Bird,
   Eye,
@@ -74,7 +73,7 @@ export default function AboutPage(): React.JSX.Element {
 
   return (
     <MainLayout>
-      <Script
+      <script
         id="organization-jsonld"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
