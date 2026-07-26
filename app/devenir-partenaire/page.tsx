@@ -21,9 +21,9 @@ const SITE_URL = 'https://anti-pepins.biscuits-ia.com';
 const PAGE_URL = `${SITE_URL}/devenir-partenaire`;
 
 export const metadata: Metadata = {
-  title: 'Devenir partenaire d\'Anti-Pépins',
+  title: 'Devenir partenaire',
   description:
-    "Mairie, CCAS, France Services, association ou établissement scolaire ? Protégez vos citoyens et usagers contre les arnaques numériques. Partenariat gratuit et sans engagement : contactez-nous.",
+    "Mairie, CCAS, France Services, association ou école ? Protégez vos usagers des arnaques numériques avec nos outils et supports. Gratuit et sans engagement.",
   openGraph: {
     title: 'Devenir partenaire — Anti-Pépins',
     description:

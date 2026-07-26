@@ -2,8 +2,8 @@ import { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
 export const metadata: Metadata = {
-  title: 'Comment signaler une arnaque ? - Guide pour débutants - Anti-Pépins',
-  description: 'Guide simple étape par étape pour signaler une arnaque en ligne, même si vous ne maîtrisez pas l\'informatique. Instructions claires, sans jargon technique.',
+  title: 'Signaler une arnaque : guide pour débutants',
+  description: "Vous n'êtes pas à l'aise avec l'informatique ? Ce guide vous montre, étape par étape et sans jargon, comment reconnaître une arnaque en ligne et la signaler.",
   keywords: ['comment signaler une arnaque', 'guide débutant', 'arnaque simple', 'aide informatique', 'non technicien'],
   alternates: { canonical: '/beginners' },
 };

@@ -3,8 +3,9 @@ import ApiKeyRequestForm from './ApiKeyRequestForm';
 import { MainLayout } from '@/components/layout';
 
 export const metadata: Metadata = {
-  title: 'Demander une clé API - Anti-Pépins',
-  description: 'Obtenez une clé API pour intégrer notre détecteur d\'arnaques dans votre site ou application.',
+  title: 'Demander une clé API',
+  description: "Intégrez la détection d'arnaques Anti-Pépins à votre site ou application : demandez gratuitement une clé API et analysez URL, emails et SMS depuis votre code.",
+  alternates: { canonical: '/api-sdk/demande' },
 };
 
 export default function ApiKeyRequestPage() {
@@ -34,7 +35,7 @@ export default function ApiKeyRequestPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
               </div>
-              <h3 className="font-semibold text-slate-900">Analyse rapide</h3>
+              <h2 className="font-semibold text-slate-900">Analyse rapide</h2>
               <p className="text-sm text-slate-600 mt-1">Détection en temps réel des menaces</p>
             </div>
             <div className="text-center">
@@ -43,7 +44,7 @@ export default function ApiKeyRequestPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                 </svg>
               </div>
-              <h3 className="font-semibold text-slate-900">Fiable</h3>
+              <h2 className="font-semibold text-slate-900">Fiable</h2>
               <p className="text-sm text-slate-600 mt-1">Base de données mise à jour en continu</p>
             </div>
             <div className="text-center">
@@ -52,7 +53,7 @@ export default function ApiKeyRequestPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
                 </svg>
               </div>
-              <h3 className="font-semibold text-slate-900">SDK simple</h3>
+              <h2 className="font-semibold text-slate-900">SDK simple</h2>
               <p className="text-sm text-slate-600 mt-1">Intégration en quelques lignes de code</p>
             </div>
           </div>

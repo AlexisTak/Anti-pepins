@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
 export const metadata: Metadata = {
-  title: 'Ressources utiles contre les arnaques - Anti-Pépins',
+  title: 'Ressources et numéros utiles',
   description:
-    'Numéros officiels, plateformes de signalement et guides pratiques pour vous protéger des escroqueries en ligne : 33700, Pharos, Signal Conso, Cybermalveillance…',
+    '33700, Pharos, SignalConso, Cybermalveillance : les numéros officiels, plateformes de signalement et guides pratiques pour agir contre les arnaques en ligne.',
   keywords: ['ressources anti-arnaque', 'signalement officiel', 'Pharos', '33700', 'Cybermalveillance', 'aide victime escroquerie'],
   alternates: { canonical: '/resources' },
 };

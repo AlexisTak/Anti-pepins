@@ -34,9 +34,9 @@ const VALUES: readonly Value[] = [
 ] as const;
 
 export const metadata: Metadata = {
-  title: 'À propos — Anti-Pépins',
+  title: 'Qui sommes-nous ?',
   description:
-    "Qui sommes-nous, comment fonctionne Anti-Pépins, et pourquoi ce projet reste 100% indépendant. Association loi 1901.",
+    "Anti-Pépins est une association loi 1901 sans investisseur ni publicité. Découvrez notre mission, notre équipe et pourquoi nous restons 100 % indépendants.",
   openGraph: {
     title: 'À propos — Anti-Pépins',
     description: "Anti-Pépins, association loi 1901, protège les internautes des arnaques en ligne.",

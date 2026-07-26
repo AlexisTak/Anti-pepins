@@ -19,9 +19,9 @@ import { MainLayout, SectionHeader } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
 
 export const metadata: Metadata = {
-  title: 'Transparence — Comment fonctionne Anti-Pépins',
+  title: 'Transparence : notre méthode, nos comptes',
   description:
-    "Comment fonctionne notre moteur d'analyse, qui nous sommes, comment nous finançons, quelles données nous collectons. Aucune boîte noire.",
+    "Comment notre moteur note un message, qui nous sommes, comment nous sommes financés et quelles données nous gardons. Tout est public, aucune boîte noire.",
   openGraph: {
     title: 'Transparence — Anti-Pépins',
     description:

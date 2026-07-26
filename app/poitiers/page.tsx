@@ -20,9 +20,9 @@ const SITE_URL = 'https://anti-pepins.biscuits-ia.com';
 const PAGE_URL = `${SITE_URL}/poitiers`;
 
 export const metadata: Metadata = {
-  title: 'Prévention des arnaques numériques à Poitiers (Nouvelle-Aquitaine)',
+  title: 'Prévention des arnaques à Poitiers',
   description:
-    "Biscuits IA, association basée à Poitiers, aide les habitants de la Nouvelle-Aquitaine à détecter les arnaques, le phishing et les fraudes en ligne. Outil gratuit, ateliers et ressources de cybersécurité citoyenne.",
+    "Association basée à Poitiers, nous aidons les habitants de la Nouvelle-Aquitaine à détecter les arnaques en ligne : outil gratuit, ateliers et ressources locales.",
   openGraph: {
     title: 'Prévention des arnaques numériques à Poitiers — Anti-Pépins',
     description:
@@ -164,7 +164,7 @@ export default function PoitiersPage(): React.JSX.Element {
                   >
                     <Icon className="h-5 w-5" />
                   </span>
-                  <h2 className="text-lg font-bold text-slate-900">{s.title}</h2>
+                  <h3 className="text-lg font-bold text-slate-900">{s.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate-600">
                     {s.desc}
                   </p>

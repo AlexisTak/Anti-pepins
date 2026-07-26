@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import ReportClient from './ReportClient';
 
 export const metadata: Metadata = {
-  title: 'Signaler une arnaque | Aidez à Protéger les Autres - Anti-Pépins',
-  description: 'Partagez votre expérience pour aider les autres à éviter les arnaques. Votre témoignage est précieux et contribue à la protection de notre communauté contre les escroqueries.',
+  title: 'Signaler une arnaque en ligne',
+  description: "Vous avez repéré une arnaque ? Signalez-la en 2 minutes : votre témoignage alimente notre liste noire et protège les prochaines victimes. Anonyme et gratuit.",
   keywords: ['signaler arnaque', 'témoignage arnaque', 'déclarer escroquerie', 'signalement arnaque en ligne', 'protection contre les arnaques', 'arnaque internet', 'arnaque téléphone', 'arnaque email'],
   openGraph: {
     title: 'Signaler une arnaque — Anti-Pépins',

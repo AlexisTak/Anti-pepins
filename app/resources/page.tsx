@@ -31,9 +31,9 @@ const SITE_URL = 'https://anti-pepins.biscuits-ia.com';
 const PAGE_URL = `${SITE_URL}/resources`;
 
 export const metadata: Metadata = {
-  title: 'Ressources & guides anti-arnaque',
+  title: 'Guides anti-arnaque gratuits',
   description:
-    "Bibliothèque de guides gratuits pour identifier, éviter et signaler les arnaques en ligne : phishing (hameçonnage), escroqueries sentimentales, faux e-commerce, démarches administratives.",
+    "Phishing, arnaque sentimentale, faux site e-commerce, faux service public : un guide clair par type d'arnaque pour la reconnaître, l'éviter et la signaler.",
   openGraph: {
     title: 'Ressources & guides anti-arnaque — Anti-Pépins',
     description:

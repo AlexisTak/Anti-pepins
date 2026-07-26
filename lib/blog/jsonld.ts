@@ -87,7 +87,10 @@ export function buildArticleJsonLd(
   return {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    headline: fm.seo?.title ?? fm.title,
+    // `fm.title` et non `fm.seo.title` : le headline des données structurées
+    // doit refléter le titre visible (le H1), pas la variante raccourcie
+    // réservée à la balise <title>.
+    headline: fm.title,
     description: fm.seo?.description ?? fm.excerpt,
     image: images.map(absoluteUrl),
     datePublished: fm.datePublished,

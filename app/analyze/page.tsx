@@ -5,14 +5,11 @@ const SITE_URL = "https://anti-pepins.biscuits-ia.com";
 const PAGE_URL = `${SITE_URL}/analyze`;
 
 export const metadata: Metadata = {
-  // ── Title optimisé SEO (50-60 chars) ───────────────────────────────────────
-  title: {
-    default: "Analyse Arnaque Gratuite | Détecter Phishing, Scam, URL Suspecte - Anti-Pépins",
-    template: `%s | Anti-Pépins`,
-  },
+  // ── Title optimisé SEO (50-60 chars, marque ajoutée par le template racine) ─
+  title: "Analyser un lien, un SMS ou un email suspect",
 
   // ── Meta description (150-160 chars) ───────────────────────────────────────
-  description: "Analysez gratuitement URLs, emails, SMS et messages pour détecter les arnaques, phishing et sites frauduleux. IA + règles expertes. Résultat immédiat. Confidentiel.",
+  description: "Collez une URL, un email, un numéro ou un SMS : notre analyse gratuite vous dit en quelques secondes si c'est une arnaque. Sans inscription, confidentiel.",
 
   // ── Keywords ───────────────────────────────────────────────────────────────
   keywords: [
@@ -39,7 +36,7 @@ export const metadata: Metadata = {
 
   // ── Open Graph ─────────────────────────────────────────────────────────────
   openGraph: {
-    title: "Analyse Arnaque Gratuite | Détecteur Phishing & Scam - Anti-Pépins",
+    title: "Analyser un lien, un SMS ou un email suspect — Anti-Pépins",
     description: "Outil gratuit d'analyse anti-arnaque : détectez les URLs, emails, numéros et messages suspects grâce à notre IA. Résultat immédiat, confidentiel.",
     type: "website",
     url: PAGE_URL,
@@ -50,7 +47,7 @@ export const metadata: Metadata = {
   // ── Twitter Cards ──────────────────────────────────────────────────────────
   twitter: {
     card: "summary_large_image",
-    title: "Analyse Arnaque Gratuite | Détecteur Phishing & Scam",
+    title: "Analyser un lien, un SMS ou un email suspect",
     description: "Outil gratuit d'analyse anti-arnaque : détectez les URLs, emails, numéros et messages suspects grâce à notre IA.",
     creator: "@AntiPepins",
     site: "@AntiPepins",

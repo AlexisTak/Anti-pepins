@@ -7,7 +7,7 @@ import { LinkButton } from '@/components/ui';
 const SITE_URL = 'https://anti-pepins.biscuits-ia.com';
 
 export const metadata: Metadata = {
-  title: '404 — Page non trouvée | Anti-Pépins',
+  title: { absolute: '404 — Page non trouvée | Anti-Pépins' },
   description:
     "La page demandée n'existe pas (ou plus). Revenez à l'accueil, signalez une arnaque, ou contactez-nous.",
   robots: { index: false, follow: true },

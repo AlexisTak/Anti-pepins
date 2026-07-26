@@ -38,6 +38,12 @@ export interface SectionHeaderProps {
   readonly title: string;
   readonly subtitle?: string;
   readonly align?: "left" | "center";
+  /**
+   * Niveau du titre rendu. `h2` par défaut : le composant sert d'en-tête de
+   * section. Passer `as="h1"` quand il tient lieu de titre de page (pages
+   * légales, /contact, /quiz…), sinon la page n'a aucun H1.
+   */
+  readonly as?: "h1" | "h2" | "h3";
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -450,6 +456,7 @@ export function SectionHeader({
   title,
   subtitle,
   align = "center",
+  as: Heading = "h2",
 }: SectionHeaderProps): React.JSX.Element {
   return (
     <div
@@ -459,13 +466,13 @@ export function SectionHeader({
         align === "center" ? "text-center" : "text-left",
       ].join(" ")}
     >
-      <h2 className="relative inline-block text-3xl font-bold text-slate-900 sm:text-4xl">
+      <Heading className="relative inline-block text-3xl font-bold text-slate-900 sm:text-4xl">
         {title}
         <span
           aria-hidden="true"
           className="absolute -bottom-2 left-0 h-1 w-16 rounded bg-brand-500"
         />
-      </h2>
+      </Heading>
       {subtitle != null && subtitle !== "" ? (
         <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-600">
           {subtitle}

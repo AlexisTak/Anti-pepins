@@ -17,6 +17,10 @@ interface PageProps {
 const TITLE = 'Blog Anti-Pépins';
 const DESCRIPTION =
   'Conseils, guides et actualités pour repérer, éviter et signaler les arnaques en ligne.';
+// Description SEO plus longue que `DESCRIPTION` (réservée au sous-titre de
+// l'image OG, où le texte doit rester court).
+const SEO_DESCRIPTION =
+  "Phishing, faux SMS, arnaques bancaires ou sentimentales : nos articles décryptent les techniques des escrocs et vous donnent les réflexes pour les déjouer.";
 
 /**
  * Pré-rendu SSG de toutes les pages sauf la première (déjà servie par
@@ -48,7 +52,7 @@ export async function generateMetadata({
 
   return {
     title: { absolute: title },
-    description: DESCRIPTION,
+    description: `${SEO_DESCRIPTION} Page ${currentPage}.`,
     alternates: { canonical: url },
     openGraph: {
       title,

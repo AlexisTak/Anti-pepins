@@ -5,9 +5,9 @@ import { TemoignageForm } from '@/components/TemoignageForm';
 import { TestimonialsList } from './TestimonialsList';
 
 export const metadata: Metadata = {
-  title: 'Témoignages de victimes d\'arnaques en ligne',
+  title: 'Témoignages de victimes d\'arnaques',
   description:
-    "Découvrez les témoignages de personnes qui ont été confrontées à des arnaques et escroqueries en ligne et qui ont choisi de partager leur expérience.",
+    "Ils ont été visés par un faux conseiller bancaire, un colis fantôme ou une arnaque sentimentale. Lisez leurs récits, comprenez les pièges, partagez le vôtre.",
   openGraph: {
     title: 'Témoignages — Anti-Pépins',
     description:

@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import ContactClient from './ContactClient';
 
 export const metadata: Metadata = {
-  title: 'Contactez-nous - Anti Pepins',
-  description: "Une question, une suggestion, ou besoin d'aide ? Notre collectif est là pour vous accompagner.",
+  title: 'Nous contacter',
+  description: "Une question, une suggestion, un partenariat ou un signalement à approfondir ? Écrivez-nous : notre équipe bénévole vous répond sous quelques jours ouvrés.",
   keywords: ['contact anti arnaque', 'signaler arnaque', 'aide arnaque', 'support anti arnaque', 'collectif anti arnaque'],
   alternates: { canonical: '/contact' },
   openGraph: {

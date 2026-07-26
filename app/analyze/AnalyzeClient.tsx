@@ -238,7 +238,7 @@ const TrustBadge = memo(function TrustBadge({ icon: Icon, title, description }: 
     <div className="flex items-start gap-3 p-3 bg-brand-50 rounded-lg border border-brand-200">
       <Icon className="h-5 w-5 text-brand-600 shrink-0 mt-0.5" aria-hidden="true" />
       <div>
-        <h4 className="text-sm font-bold text-brand-900">{title}</h4>
+        <h3 className="text-sm font-bold text-brand-900">{title}</h3>
         <p className="text-xs text-brand-700 mt-0.5">{description}</p>
       </div>
     </div>
@@ -330,8 +330,13 @@ const HeroSection = memo(function HeroSection() {
 
 const TrustBadgesSection = memo(function TrustBadgesSection() {
   return (
-    <section className="py-12 bg-white border-b border-slate-200">
+    <section className="py-12 bg-white border-b border-slate-200" aria-labelledby="trust-badges-heading">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Titre visuellement masqué : les badges portent des h3, sans ce h2 le
+            plan du document sauterait de h1 à h3. */}
+        <h2 id="trust-badges-heading" className="sr-only">
+          Ce que garantit notre analyse
+        </h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <TrustBadge icon={Shield} title="100% Gratuit" description="Sans inscription, sans limite" />
           <TrustBadge icon={Lock} title="Confidentiel" description="Aucune donnée stockée" />

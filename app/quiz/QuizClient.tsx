@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, ArrowRight, Loader2, Shield } from 'lucide-react';
-import { SectionHeader } from '@/components/layout';
+import { AlertTriangle, ArrowRight, Loader2 } from 'lucide-react';
 import type { Quiz, QuizCategory } from '@/types';
 
 const DIFFICULTY_LABEL: Record<string, { label: string; classes: string }> = {
@@ -73,28 +72,6 @@ export default function QuizClient() {
 
   return (
     <div>
-      {/* Hero Section */}
-      <section className="border-b border-slate-200 bg-slate-50 py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-3 flex items-center justify-center gap-2">
-            <span
-              aria-hidden="true"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-100 text-brand-700"
-            >
-              <Shield className="h-5 w-5" />
-            </span>
-            <span className="rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-700">
-              Quiz
-            </span>
-          </div>
-          <SectionHeader
-            title="Testez vos réflexes anti-arnaque"
-            subtitle="Apprenez à reconnaître les techniques utilisées par les escrocs, en quelques minutes."
-            align="center"
-          />
-        </div>
-      </section>
-
       {error ? (
         <div
           role="alert"

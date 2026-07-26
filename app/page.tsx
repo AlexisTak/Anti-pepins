@@ -21,9 +21,11 @@ import { MainLayout, SectionHeader, StatsSection } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
 
 export const metadata: Metadata = {
-  title: 'Anti-Pépins — Analysez un message suspect en quelques secondes',
+  // `absolute` : sans ça, le template racine `%s | Anti-Pépins` doublerait la
+  // marque puisque le titre d'accueil la contient déjà.
+  title: { absolute: 'Anti-Pépins — Vérifier si un message est une arnaque' },
   description:
-    "Un SMS, un email, un lien bizarre ? Détectez arnaques, phishing et fraudes en quelques secondes grâce à notre moteur de règles et notre IA. Gratuit, anonyme, sans inscription. Association loi 1901.",
+    "Un SMS, un email ou un lien bizarre ? Collez-le : notre moteur et notre IA détectent l'arnaque en quelques secondes. Gratuit, anonyme, sans inscription.",
   openGraph: {
     title: 'Anti-Pépins — Analyse de messages suspects',
     description:

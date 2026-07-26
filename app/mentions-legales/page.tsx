@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { MainLayout, SectionHeader } from '@/components/layout';
 
 export const metadata: Metadata = {
-  title: 'Mentions légales - Anti Pepins',
-  description: "Mentions légales du site Anti Pepins, une initiative de l'association Biscuits IA.",
+  title: 'Mentions légales',
+  description: "Éditeur, hébergeur, directeur de publication et cadre légal du site Anti-Pépins, ainsi que la procédure de signalement d'un contenu illicite (LCEN).",
   alternates: { canonical: '/mentions-legales' },
 };
 
@@ -13,8 +13,9 @@ export default function MentionsLegalesPage() {
       <section className="bg-slate-50 py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
+            as="h1"
             title="Mentions légales"
-            subtitle="Informations légales relatives au site Anti Pepins"
+            subtitle="Informations légales relatives au site Anti-Pépins"
           />
         </div>
       </section>

@@ -157,6 +157,7 @@ export default function ContactClient(): React.JSX.Element {
       <section className="bg-slate-50 py-12" aria-labelledby="main-heading">
         <div className="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8">
           <SectionHeader
+            as="h1"
             id="main-heading"
             title="Nous contacter"
             subtitle="Nous vous répondrons au plus vite"
