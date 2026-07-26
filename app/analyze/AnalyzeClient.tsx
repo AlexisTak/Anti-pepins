@@ -24,6 +24,7 @@ import { MainLayout } from "@/components/layout";
 import { Button, TextArea, Select, Input } from "@/components/ui";
 import { CloudflareTurnstile } from "@/components/CloudflareTurnstile";
 import { AnalysisResultCard } from "@/components/ds/AnalysisResultCard";
+import { AnalyzeShareActions } from "@/components/social-share";
 import type { AnalysisResult, AnalyzableType, AnalysisContextFields } from "@/lib/analyzer";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -938,6 +939,7 @@ export default function AnalyzeClient(): React.JSX.Element {
                 <div ref={resultRef} className="pt-6 border-t border-slate-200">
                   <AnalysisResultCard result={result} onCopy={handleCopyResult} copied={copied} />
                   {copied && <p className="text-center text-emerald-700 font-semibold mt-2">Résultat copié !</p>}
+                  <AnalyzeShareActions risk={result.risk} />
                 </div>
               )}
             </div>

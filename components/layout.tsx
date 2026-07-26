@@ -81,6 +81,7 @@ const FOOTER_NAV = {
     { name: "À propos", href: "/about" },
     { name: "Partenaires", href: "/partenaires" },
     { name: "Devenir partenaire", href: "/devenir-partenaire" },
+    { name: "Badge pour votre site", href: "/widget" },
     { name: "Poitiers & Nouvelle-Aquitaine", href: "/poitiers" },
     { name: "Témoignages", href: "/temoignage" },
     { name: "Contact", href: "/contact" },
