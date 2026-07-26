@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { MainLayout } from '@/components/layout';
 import { Button } from '@/components/ui';
+import { QuizShareActions } from '@/components/social-share';
 import type { Quiz, QuizQuestion, QuizResult } from '@/types';
 
 interface QuizGameClientProps {
@@ -208,6 +209,13 @@ export default function QuizGameClient({ quizId }: QuizGameClientProps): React.J
               </div>
             </div>
           </div>
+
+          {/* Partage viral du score */}
+          <QuizShareActions
+            score={result.score}
+            correct={result.correct_answers}
+            total={result.total_questions}
+          />
 
           {/* Review section */}
           <div className="mb-8">
