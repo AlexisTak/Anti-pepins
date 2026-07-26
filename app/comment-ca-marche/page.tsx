@@ -159,7 +159,7 @@ export default function CommentCaMarchePage(): React.JSX.Element {
                     >
                       <Icon className="h-6 w-6" />
                     </span>
-                    <span className="font-mono text-sm font-bold text-brand-600">
+                    <span className="font-mono text-sm font-bold text-brand-700">
                       {step.num}
                     </span>
                   </div>

@@ -186,7 +186,7 @@ export default function ApprendrePage(): React.JSX.Element {
                     >
                       <Icon className="h-5 w-5" />
                     </span>
-                    <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-500">
+                    <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
                       {r.duration}
                     </span>
                   </div>
