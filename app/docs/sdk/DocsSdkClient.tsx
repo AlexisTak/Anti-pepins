@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { useState, useCallback } from 'react';
-import { MainLayout } from '@/components/layout';
+import React, { useState, useCallback } from "react";
+import { MainLayout } from "@/components/layout";
 import {
   Copy,
   Check,
@@ -14,7 +14,7 @@ import {
   ExternalLink,
   Key,
   AlertTriangle,
-} from 'lucide-react';
+} from "lucide-react";
 
 interface SdkManifest {
   version: string;
@@ -47,7 +47,10 @@ function buildCdnSnippet(manifest: SdkManifest | null): string {
 
 // ─── Bloc de code avec bouton copier ──────────────────────────────────────────
 
-function CodeBlock({ code, lang = 'ts' }: Readonly<{ code: string; lang?: string }>) {
+function CodeBlock({
+  code,
+  lang = "ts",
+}: Readonly<{ code: string; lang?: string }>) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = useCallback(async () => {
@@ -93,24 +96,26 @@ interface NavSection {
 }
 
 const NAV_SECTIONS: NavSection[] = [
-  { id: 'introduction', label: 'Introduction', icon: BookOpen },
-  { id: 'installation', label: 'Installation', icon: Package },
-  { id: 'quickstart', label: 'Démarrage rapide', icon: Terminal },
-  { id: 'api-reference', label: 'Référence API', icon: Code2 },
-  { id: 'widget', label: 'Widget', icon: Puzzle },
-  { id: 'rest-api', label: 'API REST', icon: Settings2 },
-  { id: 'frameworks', label: 'Frameworks', icon: Code2 },
-  { id: 'errors', label: 'Codes d\'erreur', icon: AlertTriangle },
+  { id: "introduction", label: "Introduction", icon: BookOpen },
+  { id: "installation", label: "Installation", icon: Package },
+  { id: "quickstart", label: "Démarrage rapide", icon: Terminal },
+  { id: "api-reference", label: "Référence API", icon: Code2 },
+  { id: "widget", label: "Widget", icon: Puzzle },
+  { id: "rest-api", label: "API REST", icon: Settings2 },
+  { id: "frameworks", label: "Frameworks", icon: Code2 },
+  { id: "errors", label: "Codes d'erreur", icon: AlertTriangle },
 ];
 
 function SideNav() {
   const handleClick = useCallback((id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document
+      .getElementById(id)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
 
   return (
     <nav className="space-y-1 sticky top-24">
-      {NAV_SECTIONS.map(section => {
+      {NAV_SECTIONS.map((section) => {
         const Icon = section.icon;
         return (
           <button
@@ -126,7 +131,7 @@ function SideNav() {
       <div className="pt-4 mt-4 border-t border-slate-200">
         <a
           href="/api-sdk/demande"
-          className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-lg transition-colors justify-center"
+          className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-bold text-white bg-brand-700 hover:bg-brand-800 rounded-lg transition-colors justify-center"
         >
           <Key className="h-4 w-4" aria-hidden="true" />
           Demander une clé API
@@ -144,7 +149,10 @@ function Section({
   children,
 }: Readonly<{ id: string; title: string; children: React.ReactNode }>) {
   return (
-    <section id={id} className="scroll-mt-24 py-10 border-b border-slate-100 last:border-0">
+    <section
+      id={id}
+      className="scroll-mt-24 py-10 border-b border-slate-100 last:border-0"
+    >
       <h2 className="text-2xl font-black text-slate-900 mb-6">{title}</h2>
       <div className="space-y-4 text-slate-700 leading-relaxed">{children}</div>
     </section>
@@ -162,8 +170,11 @@ function RefTable({
       <table className="w-full text-sm">
         <thead>
           <tr className="bg-slate-50 border-b border-slate-200">
-            {headers.map(h => (
-              <th key={h} className="px-4 py-3 text-left font-bold text-slate-700">
+            {headers.map((h) => (
+              <th
+                key={h}
+                className="px-4 py-3 text-left font-bold text-slate-700"
+              >
                 {h}
               </th>
             ))}
@@ -174,7 +185,13 @@ function RefTable({
             <tr key={i} className="border-b border-slate-100 last:border-0">
               {row.map((cell, j) => (
                 <td key={j} className="px-4 py-3 text-slate-600">
-                  {j === 0 ? <code className="text-brand-700 font-mono text-xs bg-brand-50 px-1.5 py-0.5 rounded">{cell}</code> : cell}
+                  {j === 0 ? (
+                    <code className="text-brand-700 font-mono text-xs bg-brand-50 px-1.5 py-0.5 rounded">
+                      {cell}
+                    </code>
+                  ) : (
+                    cell
+                  )}
                 </td>
               ))}
             </tr>
@@ -204,12 +221,12 @@ export default function DocsSdkClient({
                 MIT Open Source
               </span>
             </div>
-            <h1 className="text-4xl sm:text-5xl font-black mb-4">
+            <h1 className="text-4xl sm:text-5xl text-blue-50 font-black mb-4">
               Documentation SDK
             </h1>
             <p className="text-xl text-slate-300 max-w-2xl">
-              Intégrez la détection d&apos;arnaques Anti-Pépins dans votre site ou application
-              en quelques lignes de code.
+              Intégrez la détection d&apos;arnaques Anti-Pépins dans votre site
+              ou application en quelques lignes de code.
             </p>
             <div className="flex flex-wrap gap-3 mt-6">
               <a
@@ -223,7 +240,7 @@ export default function DocsSdkClient({
               </a>
               <a
                 href="/api-sdk/demande"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-600 text-white font-bold rounded-lg hover:bg-brand-700 transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-700 text-white font-bold rounded-lg hover:bg-brand-800 transition-colors"
               >
                 <Key className="h-4 w-4" />
                 Demander une clé API
@@ -244,37 +261,50 @@ export default function DocsSdkClient({
             <div className="min-w-0">
               <Section id="introduction" title="Introduction">
                 <p>
-                  Le SDK Anti-Pépins permet d&apos;analyser des URLs, emails, numéros de téléphone,
-                  SMS et messages pour détecter les arnaques, directement depuis votre site web
-                  ou application.
+                  Le SDK Anti-Pépins permet d&apos;analyser des URLs, emails,
+                  numéros de téléphone, SMS et messages pour détecter les
+                  arnaques, directement depuis votre site web ou application.
                 </p>
-                <p>
-                  Deux modes de fonctionnement :
-                </p>
+                <p>Deux modes de fonctionnement :</p>
                 <ul className="list-disc list-inside space-y-2 ml-2">
                   <li>
-                    <strong>Analyse locale</strong> — entièrement côté client, basée sur des règles
-                    regex. Aucune clé API requise, fonctionne hors ligne.
+                    <strong>Analyse locale</strong> — entièrement côté client,
+                    basée sur des règles regex. Aucune clé API requise,
+                    fonctionne hors ligne.
                   </li>
                   <li>
-                    <strong>Analyse via API</strong> — envoie la requête à notre backend pour une
-                    analyse complète incluant l&apos;IA et le threat intelligence (Safe Browsing,
-                    âge de domaine, etc.). Nécessite une clé API.
+                    <strong>Analyse via API</strong> — envoie la requête à notre
+                    backend pour une analyse complète incluant l&apos;IA et le
+                    threat intelligence (Safe Browsing, âge de domaine, etc.).
+                    Nécessite une clé API.
                   </li>
                 </ul>
                 <div className="bg-brand-50 border border-brand-200 rounded-xl p-4 mt-4">
                   <p className="text-sm text-brand-900">
-                    <strong>Le SDK JavaScript est open source (MIT)</strong> — vous pouvez l&apos;auditer,
-                    le forker, ou l&apos;utiliser en analyse locale sans dépendre de notre infrastructure.
-                    Le backend (API, IA, threat intel) reste propriétaire.
+                    <strong>Le SDK JavaScript est open source (MIT)</strong> —
+                    vous pouvez l&apos;auditer, le forker, ou l&apos;utiliser en
+                    analyse locale sans dépendre de notre infrastructure. Le
+                    backend (API, IA, threat intel) reste propriétaire.
                   </p>
                 </div>
 
                 <p className="font-semibold text-slate-900 mt-6">Prérequis</p>
                 <ul className="list-disc list-inside space-y-2 ml-2 text-sm">
-                  <li>Navigateurs modernes avec support des ES Modules (Chrome, Firefox, Safari, Edge — 2 dernières versions).</li>
-                  <li>Node.js ≥ 18 pour un usage côté serveur (API REST, SSR).</li>
-                  <li>Le Widget Web Component nécessite l&apos;API <code className="text-brand-700 font-mono text-xs bg-brand-50 px-1.5 py-0.5 rounded">customElements</code>, disponible nativement partout sauf sur d&apos;anciens navigateurs.</li>
+                  <li>
+                    Navigateurs modernes avec support des ES Modules (Chrome,
+                    Firefox, Safari, Edge — 2 dernières versions).
+                  </li>
+                  <li>
+                    Node.js ≥ 18 pour un usage côté serveur (API REST, SSR).
+                  </li>
+                  <li>
+                    Le Widget Web Component nécessite l&apos;API{" "}
+                    <code className="text-brand-700 font-mono text-xs bg-brand-50 px-1.5 py-0.5 rounded">
+                      customElements
+                    </code>
+                    , disponible nativement partout sauf sur d&apos;anciens
+                    navigateurs.
+                  </li>
                 </ul>
               </Section>
 
@@ -284,19 +314,23 @@ export default function DocsSdkClient({
 
                 <p className="font-semibold text-slate-900 mt-6">Via CDN</p>
                 <p className="text-sm text-slate-500">
-                  Version épinglée avec hash d&apos;intégrité (SRI) — généré automatiquement à
-                  chaque build du SDK, jamais recopié à la main.
+                  Version épinglée avec hash d&apos;intégrité (SRI) — généré
+                  automatiquement à chaque build du SDK, jamais recopié à la
+                  main.
                 </p>
                 <CodeBlock lang="html" code={buildCdnSnippet(manifest)} />
                 {manifest && (
                   <p className="text-xs text-slate-400 mt-2">
-                    v{manifest.version} — généré le {new Date(manifest.generatedAt).toLocaleString('fr-FR')}
+                    v{manifest.version} — généré le{" "}
+                    {new Date(manifest.generatedAt).toLocaleString("fr-FR")}
                   </p>
                 )}
               </Section>
 
               <Section id="quickstart" title="Démarrage rapide">
-                <p className="font-semibold text-slate-900">Analyse locale (sans clé API)</p>
+                <p className="font-semibold text-slate-900">
+                  Analyse locale (sans clé API)
+                </p>
                 <p className="text-sm text-slate-500">
                   Fonctionne entièrement côté client avec des règles regex.
                 </p>
@@ -315,9 +349,18 @@ const result = await analyzeMessage('Votre colis est bloqué...');
 const result = await analyzeSMS('0612345678', 'Votre colis FR456789 est bloqué');`}
                 />
 
-                <p className="font-semibold text-slate-900 mt-6">Analyse via API (avec IA)</p>
+                <p className="font-semibold text-slate-900 mt-6">
+                  Analyse via API (avec IA)
+                </p>
                 <p className="text-sm text-slate-500">
-                  Nécessite une clé API. <a href="/api-sdk/demande" className="text-brand-700 hover:text-brand-800 hover:underline">Demandez-en une gratuitement</a>.
+                  Nécessite une clé API.{" "}
+                  <a
+                    href="/api-sdk/demande"
+                    className="text-brand-700 hover:text-brand-800 hover:underline"
+                  >
+                    Demandez-en une gratuitement
+                  </a>
+                  .
                 </p>
                 <CodeBlock
                   lang="ts"
@@ -337,24 +380,49 @@ console.log(result.actions);        // Liste d'actions conseillées`}
               </Section>
 
               <Section id="api-reference" title="Référence API (SDK)">
-                <p className="font-semibold text-slate-900">Fonctions d&apos;analyse</p>
+                <p className="font-semibold text-slate-900">
+                  Fonctions d&apos;analyse
+                </p>
                 <RefTable
-                  headers={['Fonction', 'Description']}
+                  headers={["Fonction", "Description"]}
                   rows={[
-                    ['analyze(value, options)', 'Analyse générique, auto-détecte le type'],
-                    ['analyzeURL(url, options)', 'Analyse une URL'],
-                    ['analyzeEmail(email, options)', 'Analyse un email'],
-                    ['analyzePhone(phone, options)', 'Analyse un numéro de téléphone'],
-                    ['analyzeSMS(phone, message, options)', 'Analyse un SMS (numéro + message)'],
-                    ['analyzeMessage(message, options)', 'Analyse un message'],
-                    ['detectType(value)', 'Détecte le type d\'une valeur (url/email/phone/message/text)'],
-                    ['analyzeLocal(value, options)', 'Force l\'analyse locale (regex), même si une clé API est fournie'],
-                    ['scoreToRisk(score)', 'Convertit un score numérique (0-100) en niveau de risque'],
-                    ['getRecommendations(score, scamTypes)', 'Génère les actions conseillées pour un score et des types d\'arnaque donnés'],
+                    [
+                      "analyze(value, options)",
+                      "Analyse générique, auto-détecte le type",
+                    ],
+                    ["analyzeURL(url, options)", "Analyse une URL"],
+                    ["analyzeEmail(email, options)", "Analyse un email"],
+                    [
+                      "analyzePhone(phone, options)",
+                      "Analyse un numéro de téléphone",
+                    ],
+                    [
+                      "analyzeSMS(phone, message, options)",
+                      "Analyse un SMS (numéro + message)",
+                    ],
+                    ["analyzeMessage(message, options)", "Analyse un message"],
+                    [
+                      "detectType(value)",
+                      "Détecte le type d'une valeur (url/email/phone/message/text)",
+                    ],
+                    [
+                      "analyzeLocal(value, options)",
+                      "Force l'analyse locale (regex), même si une clé API est fournie",
+                    ],
+                    [
+                      "scoreToRisk(score)",
+                      "Convertit un score numérique (0-100) en niveau de risque",
+                    ],
+                    [
+                      "getRecommendations(score, scamTypes)",
+                      "Génère les actions conseillées pour un score et des types d'arnaque donnés",
+                    ],
                   ]}
                 />
 
-                <p className="font-semibold text-slate-900 mt-6">AnalyzeOptions</p>
+                <p className="font-semibold text-slate-900 mt-6">
+                  AnalyzeOptions
+                </p>
                 <CodeBlock
                   lang="ts"
                   code={`interface AnalyzeOptions {
@@ -366,7 +434,9 @@ console.log(result.actions);        // Liste d'actions conseillées`}
 }`}
                 />
 
-                <p className="font-semibold text-slate-900 mt-6">AnalysisResult</p>
+                <p className="font-semibold text-slate-900 mt-6">
+                  AnalysisResult
+                </p>
                 <CodeBlock
                   lang="ts"
                   code={`interface AnalysisResult {
@@ -389,17 +459,19 @@ console.log(result.actions);        // Liste d'actions conseillées`}
 
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mt-4">
                   <p className="text-sm text-amber-900">
-                    <strong>Fallback automatique :</strong> si l&apos;appel API échoue (réseau, timeout,
-                    clé invalide), le SDK bascule automatiquement sur l&apos;analyse locale plutôt que
-                    de lever une exception.
+                    <strong>Fallback automatique :</strong> si l&apos;appel API
+                    échoue (réseau, timeout, clé invalide), le SDK bascule
+                    automatiquement sur l&apos;analyse locale plutôt que de
+                    lever une exception.
                   </p>
                 </div>
               </Section>
 
               <Section id="widget" title="Widget Web Component">
                 <p>
-                  Un composant HTML prêt à l&apos;emploi, sans framework requis. Fonctionne dans
-                  n&apos;importe quel site (React, Vue, WordPress, HTML statique...).
+                  Un composant HTML prêt à l&apos;emploi, sans framework requis.
+                  Fonctionne dans n&apos;importe quel site (React, Vue,
+                  WordPress, HTML statique...).
                 </p>
                 <CodeBlock
                   lang="html"
@@ -416,7 +488,9 @@ console.log(result.actions);        // Liste d'actions conseillées`}
 </script>`}
                 />
 
-                <p className="font-semibold text-slate-900 mt-6">Personnalisation avancée</p>
+                <p className="font-semibold text-slate-900 mt-6">
+                  Personnalisation avancée
+                </p>
                 <CodeBlock
                   lang="html"
                   code={`<anti-pepins-widget
@@ -429,32 +503,40 @@ console.log(result.actions);        // Liste d'actions conseillées`}
 </anti-pepins-widget>`}
                 />
 
-                <p className="font-semibold text-slate-900 mt-6">WidgetConfig</p>
+                <p className="font-semibold text-slate-900 mt-6">
+                  WidgetConfig
+                </p>
                 <RefTable
-                  headers={['Propriété', 'Type', 'Description']}
+                  headers={["Propriété", "Type", "Description"]}
                   rows={[
-                    ['apiKey', 'string', 'Clé API (optionnelle pour analyse locale)'],
-                    ['endpoint', 'string', 'Endpoint API personnalisé'],
-                    ['theme', "'light' | 'dark' | 'auto'", 'Thème visuel'],
-                    ['language', "'fr' | 'en'", 'Langue de l\'interface'],
-                    ['primaryColor', 'string', 'Couleur primaire (CSS)'],
-                    ['borderRadius', 'string', 'Rayon de bordure (CSS)'],
-                    ['hideLogo', 'boolean', 'Masque le logo Anti-Pépins'],
-                    ['hideFooter', 'boolean', 'Masque le footer'],
-                    ['compact', 'boolean', 'Mode compact'],
-                    ['onAnalyze', '(result) => void', 'Callback après analyse'],
-                    ['onError', '(error) => void', 'Callback en cas d\'erreur'],
+                    [
+                      "apiKey",
+                      "string",
+                      "Clé API (optionnelle pour analyse locale)",
+                    ],
+                    ["endpoint", "string", "Endpoint API personnalisé"],
+                    ["theme", "'light' | 'dark' | 'auto'", "Thème visuel"],
+                    ["language", "'fr' | 'en'", "Langue de l'interface"],
+                    ["primaryColor", "string", "Couleur primaire (CSS)"],
+                    ["borderRadius", "string", "Rayon de bordure (CSS)"],
+                    ["hideLogo", "boolean", "Masque le logo Anti-Pépins"],
+                    ["hideFooter", "boolean", "Masque le footer"],
+                    ["compact", "boolean", "Mode compact"],
+                    ["onAnalyze", "(result) => void", "Callback après analyse"],
+                    ["onError", "(error) => void", "Callback en cas d'erreur"],
                   ]}
                 />
               </Section>
 
               <Section id="rest-api" title="API REST (backend)">
                 <p>
-                  Pour les intégrations backend-to-backend (sans SDK), utilisez directement
-                  l&apos;API REST avec votre clé API.
+                  Pour les intégrations backend-to-backend (sans SDK), utilisez
+                  directement l&apos;API REST avec votre clé API.
                 </p>
 
-                <p className="font-semibold text-slate-900 mt-4">POST /api/sdk/v1/analyze</p>
+                <p className="font-semibold text-slate-900 mt-4">
+                  POST /api/sdk/v1/analyze
+                </p>
                 <CodeBlock
                   lang="bash"
                   code={`curl -X POST https://anti-pepins.biscuits-ia.com/api/sdk/v1/analyze \\
@@ -469,41 +551,61 @@ console.log(result.actions);        // Liste d'actions conseillées`}
 
                 <p className="font-semibold text-slate-900 mt-6">Paramètres</p>
                 <RefTable
-                  headers={['Champ', 'Type', 'Description']}
+                  headers={["Champ", "Type", "Description"]}
                   rows={[
-                    ['type', "'url' | 'email' | 'phone' | 'message' | 'text'", 'Optionnel, auto-détecté si absent'],
-                    ['value', 'string', 'Requis — valeur à analyser'],
-                    ['context', 'string', 'Optionnel — contexte additionnel'],
+                    [
+                      "type",
+                      "'url' | 'email' | 'phone' | 'message' | 'text'",
+                      "Optionnel, auto-détecté si absent",
+                    ],
+                    ["value", "string", "Requis — valeur à analyser"],
+                    ["context", "string", "Optionnel — contexte additionnel"],
                   ]}
                 />
 
-                <p className="font-semibold text-slate-900 mt-6">GET /api/sdk/v1/config</p>
+                <p className="font-semibold text-slate-900 mt-6">
+                  GET /api/sdk/v1/config
+                </p>
                 <p className="text-sm text-slate-500">
-                  Retourne la configuration du SDK (thèmes, langues, feature flags, limites).
-                  Ne nécessite pas d&apos;authentification.
+                  Retourne la configuration du SDK (thèmes, langues, feature
+                  flags, limites). Ne nécessite pas d&apos;authentification.
                 </p>
                 <CodeBlock
                   lang="bash"
                   code="curl https://anti-pepins.biscuits-ia.com/api/sdk/v1/config"
                 />
 
-                <p className="font-semibold text-slate-900 mt-6">Authentification</p>
-                <p>
-                  Toutes les requêtes vers <code className="text-brand-700 font-mono text-sm bg-brand-50 px-1.5 py-0.5 rounded">/api/sdk/v1/analyze</code> nécessitent
-                  un header <code className="text-brand-700 font-mono text-sm bg-brand-50 px-1.5 py-0.5 rounded">Authorization: Bearer ap_sk_...</code>.
+                <p className="font-semibold text-slate-900 mt-6">
+                  Authentification
                 </p>
                 <p>
-                  Chaque clé API dispose de quotas configurables (journalier, mensuel), d&apos;un
-                  rate limit horaire, et peut être restreinte à des domaines et/ou IPs autorisés.
+                  Toutes les requêtes vers{" "}
+                  <code className="text-brand-700 font-mono text-sm bg-brand-50 px-1.5 py-0.5 rounded">
+                    /api/sdk/v1/analyze
+                  </code>{" "}
+                  nécessitent un header{" "}
+                  <code className="text-brand-700 font-mono text-sm bg-brand-50 px-1.5 py-0.5 rounded">
+                    Authorization: Bearer ap_sk_...
+                  </code>
+                  .
+                </p>
+                <p>
+                  Chaque clé API dispose de quotas configurables (journalier,
+                  mensuel), d&apos;un rate limit horaire, et peut être
+                  restreinte à des domaines et/ou IPs autorisés.
                 </p>
 
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mt-4">
                   <p className="text-sm text-amber-900">
-                    <strong>Clé API exposée côté client :</strong> si vous appelez l&apos;API directement
-                    depuis le navigateur (widget, fetch client), restreignez toujours la clé à vos
-                    domaines autorisés depuis <a href="/api-sdk/demande" className="underline">votre demande de clé</a> —
-                    une clé sans restriction de domaine visible dans le code source peut être réutilisée
-                    par un tiers.
+                    <strong>Clé API exposée côté client :</strong> si vous
+                    appelez l&apos;API directement depuis le navigateur (widget,
+                    fetch client), restreignez toujours la clé à vos domaines
+                    autorisés depuis{" "}
+                    <a href="/api-sdk/demande" className="underline">
+                      votre demande de clé
+                    </a>{" "}
+                    — une clé sans restriction de domaine visible dans le code
+                    source peut être réutilisée par un tiers.
                   </p>
                 </div>
               </Section>
@@ -563,9 +665,16 @@ onMounted(() => {
 
                 <p className="font-semibold text-slate-900 mt-6">Vanilla JS</p>
                 <p className="text-sm text-slate-500">
-                  Construisez le résultat avec des méthodes DOM sûres (<code className="text-brand-700 font-mono text-xs bg-brand-50 px-1.5 py-0.5 rounded">textContent</code>),
-                  jamais <code className="text-red-700 font-mono text-xs bg-red-50 px-1.5 py-0.5 rounded">innerHTML</code> avec
-                  des données non fiables — un message d&apos;arnaque peut contenir du HTML/JS malveillant.
+                  Construisez le résultat avec des méthodes DOM sûres (
+                  <code className="text-brand-700 font-mono text-xs bg-brand-50 px-1.5 py-0.5 rounded">
+                    textContent
+                  </code>
+                  ), jamais{" "}
+                  <code className="text-red-700 font-mono text-xs bg-red-50 px-1.5 py-0.5 rounded">
+                    innerHTML
+                  </code>{" "}
+                  avec des données non fiables — un message d&apos;arnaque peut
+                  contenir du HTML/JS malveillant.
                 </p>
                 <CodeBlock
                   lang="html"
@@ -593,8 +702,9 @@ onMounted(() => {
 
                 <p className="font-semibold text-slate-900 mt-6">WordPress</p>
                 <p className="text-sm text-slate-500">
-                  Épinglez toujours le script CDN à une version précise avec son hash d&apos;intégrité
-                  (SRI) — évite qu&apos;une compromission du CDN n&apos;injecte du code arbitraire sur votre site.
+                  Épinglez toujours le script CDN à une version précise avec son
+                  hash d&apos;intégrité (SRI) — évite qu&apos;une compromission
+                  du CDN n&apos;injecte du code arbitraire sur votre site.
                 </p>
                 <CodeBlock
                   lang="php"
@@ -611,17 +721,37 @@ onMounted(() => {
 
               <Section id="errors" title="Codes d'erreur">
                 <RefTable
-                  headers={['Code HTTP', 'Erreur', 'Cause']}
+                  headers={["Code HTTP", "Erreur", "Cause"]}
                   rows={[
-                    ['400', 'invalid_format', 'Clé API mal formée ou champ value manquant/vide'],
-                    ['401', 'not_found', 'Clé API inexistante'],
-                    ['403', 'revoked', 'Clé API révoquée'],
-                    ['403', 'expired', 'Clé API expirée'],
-                    ['403', 'domain_not_allowed', 'Domaine non autorisé pour cette clé'],
-                    ['403', 'ip_not_allowed', 'IP non autorisée pour cette clé'],
-                    ['429', 'quota_exceeded', 'Quota journalier ou mensuel dépassé'],
-                    ['429', 'rate_limited', 'Trop de requêtes (rate limit horaire)'],
-                    ['500', '—', 'Erreur interne du serveur'],
+                    [
+                      "400",
+                      "invalid_format",
+                      "Clé API mal formée ou champ value manquant/vide",
+                    ],
+                    ["401", "not_found", "Clé API inexistante"],
+                    ["403", "revoked", "Clé API révoquée"],
+                    ["403", "expired", "Clé API expirée"],
+                    [
+                      "403",
+                      "domain_not_allowed",
+                      "Domaine non autorisé pour cette clé",
+                    ],
+                    [
+                      "403",
+                      "ip_not_allowed",
+                      "IP non autorisée pour cette clé",
+                    ],
+                    [
+                      "429",
+                      "quota_exceeded",
+                      "Quota journalier ou mensuel dépassé",
+                    ],
+                    [
+                      "429",
+                      "rate_limited",
+                      "Trop de requêtes (rate limit horaire)",
+                    ],
+                    ["500", "—", "Erreur interne du serveur"],
                   ]}
                 />
                 <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 mt-4">
@@ -633,9 +763,12 @@ onMounted(() => {
 
               {/* Support */}
               <div className="mt-6 bg-gradient-to-r from-slate-50 to-brand-50 border border-slate-200 rounded-2xl p-8 text-center">
-                <h3 className="text-xl font-bold text-slate-900 mb-2">Besoin d&apos;aide ?</h3>
+                <h3 className="text-xl font-bold text-slate-900 mb-2">
+                  Besoin d&apos;aide ?
+                </h3>
                 <p className="text-slate-600 mb-4">
-                  Consultez le code source, ouvrez une issue, ou contactez-nous directement.
+                  Consultez le code source, ouvrez une issue, ou contactez-nous
+                  directement.
                 </p>
                 <div className="flex flex-wrap justify-center gap-3">
                   <a

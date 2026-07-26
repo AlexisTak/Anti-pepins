@@ -66,7 +66,8 @@ const FOOTER_NAV = {
     { name: "Accueil", href: "/" },
     { name: "Analyser un message", href: "/analyze" },
     { name: "Signaler une arnaque", href: "/report" },
-    { name: "Quiz", href: "/quiz" },
+    { name: "Comment ça marche", href: "/comment-ca-marche" },
+    { name: "Apprendre", href: "/apprendre" },
     { name: "Blog", href: "/blog" },
   ],
   legal: [
@@ -78,6 +79,9 @@ const FOOTER_NAV = {
   ],
   community: [
     { name: "À propos", href: "/about" },
+    { name: "Partenaires", href: "/partenaires" },
+    { name: "Devenir partenaire", href: "/devenir-partenaire" },
+    { name: "Poitiers & Nouvelle-Aquitaine", href: "/poitiers" },
     { name: "Témoignages", href: "/temoignage" },
     { name: "Contact", href: "/contact" },
     { name: "Biscuits IA (association)", href: "https://biscuits-ia.com/" },

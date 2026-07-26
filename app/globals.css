@@ -179,12 +179,12 @@
   }
 
   a {
-    color: var(--color-brand-600);
+    color: var(--color-brand-700);
     text-underline-offset: 3px;
   }
 
   a:hover {
-    color: var(--color-brand-700);
+    color: var(--color-brand-800);
   }
 
   /* Focus visible global — WCAG 2.4.7 + 2.4.11 */

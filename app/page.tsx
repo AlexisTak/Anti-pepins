@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import Script from 'next/script';
 import {
@@ -144,6 +143,74 @@ const HOME_FAQ = [
   },
 ];
 
+interface ScamDemo {
+  tag: string;
+  level: 'Critique' | 'Élevé';
+  score: number;
+  message: string;
+  signals: readonly string[];
+  advice: string;
+}
+
+const SCAM_DEMOS: readonly ScamDemo[] = [
+  {
+    tag: 'Faux colis Chronopost',
+    level: 'Critique',
+    score: 94,
+    message:
+      "Votre colis est en attente. Des frais de douane de 1,99 € sont requis : chronopost-livraison.info/regler",
+    signals: [
+      'Domaine créé récemment, hors chronopost.fr',
+      'Micro-paiement pour capturer votre carte',
+      "Ton d'urgence et lien raccourci",
+    ],
+    advice:
+      "Ne payez jamais de « frais » par SMS. Suivez le colis sur le site officiel du transporteur.",
+  },
+  {
+    tag: 'Faux remboursement bancaire',
+    level: 'Critique',
+    score: 91,
+    message:
+      "BANQUE : un débit suspect de 499 € a été détecté. Confirmez ou bloquez : secure-verif-banque.com",
+    signals: [
+      'Imite votre banque sans la nommer précisément',
+      'Peur du débit pour vous faire cliquer vite',
+      'Demande vos identifiants sur un faux site',
+    ],
+    advice:
+      "Votre banque ne demande jamais vos codes par lien. Appelez le numéro au dos de votre carte.",
+  },
+  {
+    tag: 'Faux compte Ameli',
+    level: 'Élevé',
+    score: 82,
+    message:
+      "Assurance Maladie : un remboursement de 172,40 € est en attente. Mettez à jour vos coordonnées : ameli-remboursement.net",
+    signals: [
+      'Promesse de remboursement pour appâter',
+      'Domaine « ameli-…net » au lieu d’ameli.fr',
+      'Formulaire réclamant RIB et pièce d’identité',
+    ],
+    advice:
+      "Connectez-vous vous-même sur ameli.fr en tapant l’adresse. Aucun remboursement ne transite par SMS.",
+  },
+  {
+    tag: 'Faux support technique',
+    level: 'Élevé',
+    score: 78,
+    message:
+      "Alerte Microsoft : votre PC est infecté. Appelez immédiatement le 01 84 XX XX XX pour être dépanné.",
+    signals: [
+      'Fausse alerte pour provoquer la panique',
+      'Numéro à appeler tenu par les escrocs',
+      'Objectif : prise de contrôle à distance',
+    ],
+    advice:
+      "Microsoft n’affiche jamais de numéro à appeler. Fermez la page, ne composez rien.",
+  },
+];
+
 export default function HomePage(): React.JSX.Element {
   const orgJsonLd = {
     '@context': 'https://schema.org',
@@ -238,7 +305,7 @@ export default function HomePage(): React.JSX.Element {
                   />
                   <button
                     type="submit"
-                    className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 text-base font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 sm:px-8"
+                    className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-700 px-6 text-base font-semibold text-white shadow-sm transition-colors hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 sm:px-8"
                   >
                     <ScanSearch className="h-5 w-5" aria-hidden="true" />
                     Analyser
@@ -482,7 +549,7 @@ export default function HomePage(): React.JSX.Element {
               >
                 <span
                   aria-hidden="true"
-                  className="absolute -top-3 left-6 inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white shadow"
+                  className="absolute -top-3 left-6 inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700 text-sm font-bold text-white shadow"
                 >
                   {step.num}
                 </span>
@@ -495,6 +562,83 @@ export default function HomePage(): React.JSX.Element {
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      {/* ── EXEMPLES D'ARNAQUES ───────────────────────────────────────── */}
+      <section className="bg-white py-16 sm:py-20" aria-labelledby="demos-heading">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeader
+            id="demos-heading"
+            title="Des arnaques bien réelles, décryptées"
+            subtitle="Voici comment notre analyse voit passer les pièges les plus courants. Reconnaissez-les avant de cliquer."
+          />
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {SCAM_DEMOS.map((demo) => {
+              const critical = demo.level === 'Critique';
+              return (
+                <article
+                  key={demo.tag}
+                  className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+                >
+                  <div className="flex items-center justify-between gap-3 border-b border-slate-100 bg-slate-50 px-5 py-3">
+                    <span className="text-sm font-semibold text-slate-900">
+                      {demo.tag}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
+                        critical
+                          ? 'bg-red-100 text-red-700'
+                          : 'bg-amber-100 text-amber-800'
+                      }`}
+                    >
+                      <AlertOctagon className="h-3.5 w-3.5" aria-hidden="true" />
+                      {demo.level} — {demo.score}/100
+                    </span>
+                  </div>
+                  <div className="flex flex-1 flex-col gap-4 p-5">
+                    <blockquote className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm italic text-slate-700">
+                      « {demo.message} »
+                    </blockquote>
+                    <div>
+                      <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+                        Signaux détectés
+                      </p>
+                      <ul className="space-y-1.5">
+                        {demo.signals.map((s) => (
+                          <li
+                            key={s}
+                            className="flex items-start gap-2 text-sm text-slate-700"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${
+                                critical ? 'bg-red-500' : 'bg-amber-500'
+                              }`}
+                            />
+                            <span>{s}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="mt-auto flex items-start gap-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">
+                      <CheckCircle2
+                        className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+                        aria-hidden="true"
+                      />
+                      <span>{demo.advice}</span>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          <div className="mt-10 text-center">
+            <LinkButton href="/analyze" variant="primary" size="lg">
+              <ScanSearch className="h-5 w-5" aria-hidden="true" />
+              <span className="ml-2">Tester mon propre message</span>
+            </LinkButton>
+          </div>
         </div>
       </section>
 
