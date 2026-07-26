@@ -40,6 +40,30 @@ const staticPages: MetadataRoute.Sitemap = [
     priority: 0.7,
   },
   {
+    url: `${SITE_URL}/comment-ca-marche`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly',
+    priority: 0.8,
+  },
+  {
+    url: `${SITE_URL}/apprendre`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly',
+    priority: 0.7,
+  },
+  {
+    url: `${SITE_URL}/partenaires`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly',
+    priority: 0.6,
+  },
+  {
+    url: `${SITE_URL}/devenir-partenaire`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly',
+    priority: 0.6,
+  },
+  {
     url: `${SITE_URL}/beginners`,
     lastModified: new Date(),
     changeFrequency: 'monthly',
@@ -83,6 +107,12 @@ const staticPages: MetadataRoute.Sitemap = [
   },
   {
     url: `${SITE_URL}/about`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly',
+    priority: 0.5,
+  },
+  {
+    url: `${SITE_URL}/poitiers`,
     lastModified: new Date(),
     changeFrequency: 'monthly',
     priority: 0.5,
