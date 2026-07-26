@@ -306,7 +306,7 @@ export default function ContactClient(): React.JSX.Element {
                 <button
                   type="submit"
                   disabled={isSubmitting || !formData.acceptTerms}
-                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-3 font-bold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-700 py-3 font-bold text-white transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <>

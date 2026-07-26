@@ -131,7 +131,7 @@ function SideNav() {
       <div className="pt-4 mt-4 border-t border-slate-200">
         <a
           href="/api-sdk/demande"
-          className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-lg transition-colors justify-center"
+          className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-bold text-white bg-brand-700 hover:bg-brand-800 rounded-lg transition-colors justify-center"
         >
           <Key className="h-4 w-4" aria-hidden="true" />
           Demander une clé API
@@ -240,7 +240,7 @@ export default function DocsSdkClient({
               </a>
               <a
                 href="/api-sdk/demande"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-600 text-white font-bold rounded-lg hover:bg-brand-700 transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-700 text-white font-bold rounded-lg hover:bg-brand-800 transition-colors"
               >
                 <Key className="h-4 w-4" />
                 Demander une clé API

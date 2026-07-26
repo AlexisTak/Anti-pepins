@@ -251,7 +251,7 @@ export default function HowToReportPage(): React.JSX.Element {
                   <div className="mb-2 flex items-center gap-3">
                     <span
                       aria-hidden="true"
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-600 text-base font-bold text-white"
+                      className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-700 text-base font-bold text-white"
                     >
                       {step.num}
                     </span>

@@ -305,7 +305,7 @@ export default function HomePage(): React.JSX.Element {
                   />
                   <button
                     type="submit"
-                    className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 text-base font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 sm:px-8"
+                    className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-700 px-6 text-base font-semibold text-white shadow-sm transition-colors hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 sm:px-8"
                   >
                     <ScanSearch className="h-5 w-5" aria-hidden="true" />
                     Analyser
@@ -549,7 +549,7 @@ export default function HomePage(): React.JSX.Element {
               >
                 <span
                   aria-hidden="true"
-                  className="absolute -top-3 left-6 inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white shadow"
+                  className="absolute -top-3 left-6 inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-700 text-sm font-bold text-white shadow"
                 >
                   {step.num}
                 </span>

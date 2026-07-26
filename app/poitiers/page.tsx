@@ -134,7 +134,7 @@ export default function PoitiersPage(): React.JSX.Element {
           <div className="mt-8">
             <Link
               href="/analyze"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 text-base font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-700 px-6 text-base font-semibold text-white shadow-sm transition-colors hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
             >
               <ScanSearch className="h-5 w-5" aria-hidden="true" />
               Analyser un message suspect
@@ -203,7 +203,7 @@ export default function PoitiersPage(): React.JSX.Element {
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Link
               href="/devenir-partenaire"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-800"
             >
               Devenir partenaire
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

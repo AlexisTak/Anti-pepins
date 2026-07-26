@@ -375,7 +375,7 @@ const HowItWorksSection = memo(function HowItWorksSection() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {steps.map((step, index) => (
             <div key={index} className="relative p-6 bg-white rounded-2xl border-2 border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-              <div className="absolute -top-4 -left-4 w-10 h-10 bg-brand-600 rounded-full flex items-center justify-center text-white font-bold shadow-lg">{index + 1}</div>
+              <div className="absolute -top-4 -left-4 w-10 h-10 bg-brand-700 rounded-full flex items-center justify-center text-white font-bold shadow-lg">{index + 1}</div>
               <step.icon className="h-8 w-8 text-brand-600 mb-4" aria-hidden="true" />
               <h3 className="text-lg font-bold text-slate-900 mb-2">{step.title}</h3>
               <p className="text-slate-600">{step.description}</p>
@@ -783,7 +783,7 @@ export default function AnalyzeClient(): React.JSX.Element {
   return (
     <MainLayout>
       {/* Skip link pour accessibilité */}
-      <a href="#analyze-form" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-brand-600 text-white px-6 py-3 rounded-xl z-50 font-bold shadow-lg focus:ring-4 focus:ring-brand-300">
+      <a href="#analyze-form" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-brand-700 text-white px-6 py-3 rounded-xl z-50 font-bold shadow-lg focus:ring-4 focus:ring-brand-300">
         Aller au formulaire d'analyse
       </a>
 
