@@ -86,9 +86,9 @@ interface PromiseItem {
 const PROMISES: readonly PromiseItem[] = [
   {
     icon: Lock,
-    title: 'Aucun message stocké',
+    title: 'Contenu brut non conservé',
     body:
-      "Le contenu que vous collez est traité en mémoire pour produire le verdict, puis immédiatement oublié. Aucun log applicatif, aucune base de données, aucun cache.",
+      "Le message, l'URL, l'email, le numéro ou l'image que vous collez sert uniquement à produire le verdict. Il n'est pas stocké tel quel. Seules des métadonnées anonymisées (type d'analyse, score, horodatage) sont conservées pour les statistiques.",
   },
   {
     icon: CheckCircle2,
@@ -129,7 +129,7 @@ interface FundingItem {
 }
 
 const FUNDING: readonly FundingItem[] = [
-  { source: 'Dons d\'associations', amount: '62 %', detail: '12 associations partenaires' },
+  { source: 'Dons d\'associations', amount: '62 %', detail: 'Associations et acteurs de prévention' },
   { source: 'Mécénat d\'entreprise', amount: '28 %', detail: 'Pas de contrepartie commerciale' },
   { source: 'Cotisations adhérents', amount: '10 %', detail: 'Biscuits IA loi 1901' },
 ];
@@ -145,8 +145,8 @@ const LIMITATIONS: readonly LimitationItem[] = [
     a: 'Oui. Aucun système n\'est parfait. Une analyse à 50 % de risque peut être légitime, et une à 20 % peut être une nouvelle arnaque. En cas de doute, contactez votre banque, le 33700, ou déposez une plainte sur THÈSE.',
   },
   {
-    q: 'Pourquoi ne stockez-vous rien ?',
-    a: 'Pour deux raisons. (1) Une victime a le droit d\'utiliser notre outil sans laisser de traces exploitables. (2) Moins nous stockons, moins nous risquons de subir une fuite.',
+    q: 'Quelles données conservez-vous exactement ?',
+    a: 'Pour l\'analyse anonyme : uniquement des métadonnées (type de contenu, score de risque, horodatage, valeur masquée). Le contenu brut et les images ne sont pas conservés. Pour les signalements, contact, témoignages et newsletter : nous conservons les données que vous choisissez de nous transmettre, dans les limites de notre politique RGPD.',
   },
   {
     q: 'Vous financez-vous par la publicité ?',

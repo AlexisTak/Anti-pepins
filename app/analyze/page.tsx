@@ -173,7 +173,7 @@ const FAQ_SCHEMA = {
       name: "L'analyse est-elle vraiment gratuite ?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Oui, l'analyse est 100% gratuite, sans inscription et sans limite. Anti-Pépins est un service public destiné à protéger les citoyens contre les arnaques en ligne.",
+        text: "Oui, l'analyse est gratuite, sans inscription et sans limite d'utilisation. Anti-Pépins est un service public porté par l'association Biscuits IA.",
       },
     },
     {
@@ -181,7 +181,7 @@ const FAQ_SCHEMA = {
       name: "Mes données sont-elles conservées ?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Non, vos analyses sont anonymes et confidentielles. Nous ne stockons aucune donnée personnelle identifiable. Les images envoyées ne sont jamais conservées. Seules les statistiques anonymes sont agrégées pour améliorer le service.",
+        text: "Le contenu brut que vous soumettez (URL, message, email, téléphone, SIRET, image) n'est pas conservé tel quel. Nous stockons uniquement des métadonnées anonymisées (type d'analyse, score de risque, horodatage) pour les statistiques et l'amélioration du service. Les images sont analysées puis immédiatement oubliées.",
       },
     },
     {
@@ -317,7 +317,7 @@ const FAQ_SCHEMA = {
       name: "Pourquoi utiliser Anti-Pépins plutôt qu'un autre outil ?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Anti-Pépins combine IA avancée, règles expertes, listes noires communautaires, vérifications officielles (SIRENE), et Safe Browsing. C'est un outil français, gratuit, confidentiel, spécialisé dans les arnaques francophones.",
+        text: "Anti-Pépins combine IA avancée, règles expertes, listes noires communautaires, vérifications officielles (SIRENE), et Safe Browsing. C'est un outil français, gratuit, sans inscription, spécialisé dans les arnaques francophones. Le contenu analysé n'est pas conservé tel quel.",
       },
     },
   ],

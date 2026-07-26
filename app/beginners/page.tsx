@@ -112,8 +112,8 @@ const SIGNAL_STEPS: readonly SignalStep[] = [
     desc: 'Une fois le formulaire rempli, cliquez en bas. Et c\'est fini !',
     items: [
       'Votre nom n\'apparaît jamais publiquement',
-      'C\'est 100 % gratuit',
-      'Vous pouvez même rester anonyme',
+      'C\'est gratuit',
+      'Aucun email requis pour signaler',
     ],
   },
 ];
@@ -124,8 +124,8 @@ interface QuickQuestion {
 }
 
 const QUICK_QUESTIONS: readonly QuickQuestion[] = [
-  { q: 'Vous allez vous servir de mes infos ?',   a: 'NON. Vos données sont protégées. Personne n\'y a accès sauf notre équipe qui les analyse.' },
-  { q: 'Est-ce qu\'on peut me tracer ?',          a: 'NON. C\'est 100 % anonyme. Nous ne collectons pas votre adresse IP ni votre localisation.' },
+  { q: 'Vous allez vous servir de mes infos ?',   a: 'Non. Vos données ne sont pas revendues. Seule notre équipe de modération y accède lorsque cela est nécessaire au traitement d\'un signalement, conformément à notre politique de confidentialité.' },
+  { q: 'Est-ce qu\'on peut me tracer ?',          a: 'Nous ne géolocalisons pas les utilisateurs. Votre adresse IP est conservée temporairement (12 mois) uniquement pour limiter les abus automatisés.' },
   { q: 'Je peux signaler un SMS par SMS ?',      a: 'Pour les SMS malveillants, envoyez le message au 33700 (gratuit, depuis votre téléphone). Sinon, utilisez le formulaire sur ce site.' },
   { q: 'Ça coûte combien ?',                     a: 'C\'est gratuit. Toujours. On n\'a pas besoin d\'argent pour vous aider.' },
 ];

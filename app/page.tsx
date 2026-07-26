@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Anti-Pépins — Analyse de messages suspects',
     description:
-      "Collez un SMS, un email ou un lien : détection immédiate d'arnaque, de phishing ou de fraude. Gratuit, anonyme, sans inscription.",
+      "Collez un SMS, un email ou un lien : détection immédiate d'arnaque, de phishing ou de fraude. Gratuit, sans inscription.",
     type: 'website',
     url: 'https://anti-pepins.biscuits-ia.com',
     siteName: 'Anti-Pépins',
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Anti-Pépins — Analyse de messages suspects',
     description:
-      "Collez un SMS, un email ou un lien : détection immédiate d'arnaque, de phishing ou de fraude. Gratuit, anonyme, sans inscription.",
+      "Collez un SMS, un email ou un lien : détection immédiate d'arnaque, de phishing ou de fraude. Gratuit, sans inscription.",
   },
   alternates: {
     canonical: 'https://anti-pepins.biscuits-ia.com',
@@ -120,7 +120,7 @@ interface TrustBadge {
 }
 
 const TRUST_BADGES: readonly TrustBadge[] = [
-  { icon: Lock,         title: 'Aucune donnée revendue',         detail: 'Hébergement Europe, RGPD strict' },
+  { icon: Lock,         title: 'Contenu non conservé',           detail: 'Vos messages et images ne sont pas stockés' },
   { icon: BadgeCheck,   title: 'Association loi 1901',           detail: 'Gouvernance associative, pas une startup' },
   { icon: ShieldCheck,  title: 'Code source public',              detail: 'Tout le moteur est auditable' },
   { icon: HeartHandshake, title: 'Entraide, pas de business',     detail: "Pas de pub, pas d'algorithme addictif" },
@@ -129,7 +129,7 @@ const TRUST_BADGES: readonly TrustBadge[] = [
 const HOME_FAQ = [
   {
     q: "Mon message est-il conservé ?",
-    a: "Non. Le contenu que vous collez sert uniquement à produire l'analyse et n'est pas stocké sur nos serveurs.",
+    a: "Le contenu brut que vous collez (SMS, email, lien, image) n'est pas conservé. Nous stockons uniquement des métadonnées anonymisées (type d'analyse, score de risque, horodatage) pour améliorer le service et produire des statistiques.",
   },
   {
     q: "L'analyse est-elle fiable ?",
@@ -221,7 +221,7 @@ export default function HomePage(): React.JSX.Element {
     url: 'https://anti-pepins.biscuits-ia.com',
     logo: 'https://anti-pepins.biscuits-ia.com/logo.webp',
     description:
-      'Collectif contre les arnaques en ligne. Association loi 1901, gratuit, anonyme, sans inscription.',
+      'Collectif contre les arnaques en ligne. Association loi 1901, gratuit, sans inscription.',
     parentOrganization: {
       '@type': 'NGO',
       name: 'Biscuits IA',
@@ -314,16 +314,16 @@ export default function HomePage(): React.JSX.Element {
                   </button>
                 </div>
                 <p id="hero-q-hint" className="mt-2 text-sm text-slate-500">
-                  Gratuit · Anonyme · Sans inscription · 5 secondes
+                  Gratuit · Sans inscription · 5 secondes
                 </p>
               </form>
 
               {/* Puces de réassurance */}
               <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
                 {[
-                  'Aucun message stocké',
+                  'Contenu brut non conservé',
                   'Compatible malvoyant',
-                  'Conseillé par 12 associations',
+                  'Recommandé par des associations partenaires',
                 ].map((label) => (
                   <li key={label} className="flex items-center gap-1.5">
                     <CheckCircle2
@@ -440,10 +440,10 @@ export default function HomePage(): React.JSX.Element {
 
       <StatsSection
         stats={[
-          { value: '2 400+',        label: 'Arnaques signalées' },
+          { value: 'Communautaire', label: 'Signalements vérifiés' },
           { value: '200',           label: 'Règles de détection' },
           { value: '< 5 s',         label: "Temps d'analyse moyen" },
-          { value: '100 %',         label: 'Anonyme et gratuit' },
+          { value: '100 %',         label: 'Gratuit et sans inscription' },
         ]}
       />
 

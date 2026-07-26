@@ -57,7 +57,7 @@ const INITIAL_FORM: FormData = {
 };
 
 const TRUST_BULLETS: ReadonlyArray<{ label: string; emphasis: string; tail: string }> = [
-  { label: '100% anonyme',   emphasis: 'pas d\'inscription, pas d\'e-mail requis', tail: '' },
+  { label: 'Sans inscription', emphasis: 'pas d\'inscription, pas d\'e-mail requis', tail: '' },
   { label: '3 minutes',      emphasis: 'suffisent pour remplir le formulaire',     tail: '' },
   { label: 'Détection auto', emphasis: 'Chaque signalement', tail: ' améliore notre détection automatique' },
 ];
@@ -212,8 +212,10 @@ export default function ReportClient(): React.JSX.Element {
             <p className="mb-6 flex items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-center text-sm text-slate-700">
               <Lock className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
               <span>
-                <strong className="text-emerald-900">Anonymat garanti</strong> — aucune
-                donnée personnelle n&apos;est requise. Nous ne collectons pas votre adresse IP.
+                <strong className="text-emerald-900">Anonymat partiel</strong> — aucune
+                donnée personnelle n&apos;est requise. Votre adresse IP est conservée pendant 12 mois
+                uniquement pour la lutte contre les abus (rate limiting), conformément à notre
+                politique de confidentialité.
               </span>
             </p>
 
