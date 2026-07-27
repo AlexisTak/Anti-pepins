@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAllPosts, getAuthor } from '@/lib/blog/loader';
 import { BASE_URL } from '@/lib/blog/jsonld';
+import { COCON_PAGES } from '@/lib/seo/cocon';
 
 export const dynamic = 'force-static';
 
@@ -27,6 +28,18 @@ export async function GET(): Promise<NextResponse> {
   lines.push(`- [Contact](${base}/contact)`);
   lines.push(`- [FAQ](${base}/faq)`);
   lines.push(`- [Documentation API mobile](${base}/docs/sdk)`);
+  lines.push(`- [Méthode d'analyse et limites](${base}/transparence)`);
+  lines.push(`- [Sécurité et protection des données](${base}/securite)`);
+  lines.push('');
+
+  // ── Pages piliers ─────────────────────────────────────────────────────────
+  // Placées avant les articles : ce sont les réponses de référence, celles
+  // qu'un moteur génératif doit citer plutôt qu'un article de détail.
+  lines.push('## Vérifier une arnaque — pages de référence');
+  lines.push('');
+  for (const page of COCON_PAGES) {
+    lines.push(`- [${page.h1}](${base}/${page.slug}) — ${page.metaDescription}`);
+  }
   lines.push('');
 
   // ── Blog (index + pagination) ─────────────────────────────────────────────

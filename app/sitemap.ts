@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { GUIDES } from './resources/guides'
 import { getAllPosts, getAllCategories, getAllTags } from '@/lib/blog/loader'
+import { COCON_PAGES } from '@/lib/seo/cocon'
 
 // ─── Constantes ───────────────────────────────────────────────────────────────
 
@@ -100,6 +101,12 @@ const staticPages: MetadataRoute.Sitemap = [
     priority: 0.5,
   },
   {
+    url: `${SITE_URL}/securite`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly',
+    priority: 0.5,
+  },
+  {
     url: `${SITE_URL}/docs/sdk`,
     lastModified: new Date(),
     changeFrequency: 'monthly',
@@ -113,12 +120,6 @@ const staticPages: MetadataRoute.Sitemap = [
   },
   {
     url: `${SITE_URL}/about`,
-    lastModified: new Date(),
-    changeFrequency: 'monthly',
-    priority: 0.5,
-  },
-  {
-    url: `${SITE_URL}/poitiers`,
     lastModified: new Date(),
     changeFrequency: 'monthly',
     priority: 0.5,
@@ -166,6 +167,17 @@ const staticPages: MetadataRoute.Sitemap = [
     priority: 0.2,
   },
 ]
+
+// ─── Pages piliers du cocon sémantique ───────────────────────────────────────
+// Priorité 0.85 : sous l'accueil (1.0) et /analyze (0.9), au-dessus des
+// articles (0.8). Ce sont les pages d'entrée organiques visées.
+
+const coconPages: MetadataRoute.Sitemap = COCON_PAGES.map((page) => ({
+  url: `${SITE_URL}/${page.slug}`,
+  lastModified: new Date(page.updated),
+  changeFrequency: 'monthly',
+  priority: 0.85,
+}))
 
 // ─── Pages guides (/resources/[slug]) ────────────────────────────────────────
 
@@ -269,5 +281,5 @@ function buildBlogSitemap(): MetadataRoute.Sitemap {
 // ─── Sitemap principal ────────────────────────────────────────────────────────
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  return [...staticPages, ...guidePages, ...buildBlogSitemap()]
+  return [...staticPages, ...coconPages, ...guidePages, ...buildBlogSitemap()]
 }

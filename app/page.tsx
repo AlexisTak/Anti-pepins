@@ -22,7 +22,10 @@ import { LinkButton } from '@/components/ui';
 export const metadata: Metadata = {
   // `absolute` : sans ça, le template racine `%s | Anti-Pépins` doublerait la
   // marque puisque le titre d'accueil la contient déjà.
-  title: { absolute: 'Anti-Pépins — Vérifier si un message est une arnaque' },
+  // Titre demandé par la direction du projet. 66 caractères : il sera
+  // probablement tronqué en fin de chaîne sur mobile — l'information utile
+  // (« Détecteur d'arnaques IA gratuit ») est donc placée avant la parenthèse.
+  title: { absolute: "Anti-Pépins — Détecteur d'arnaques IA gratuit (SMS, emails, liens)" },
   description:
     "Un SMS, un email ou un lien bizarre ? Collez-le : notre moteur et notre IA détectent l'arnaque en quelques secondes. Gratuit, anonyme, sans inscription.",
   openGraph: {
