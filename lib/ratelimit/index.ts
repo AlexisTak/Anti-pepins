@@ -38,6 +38,14 @@ function getLimiter(max: number, windowMs: number): Ratelimit {
   return limiterCache.get(key)!;
 }
 
+// Un seul log par démarrage à froid : l'absence de config ne change pas d'une
+// requête à l'autre, et la répéter noierait les autres erreurs runtime.
+let hasLoggedMissingConfig = false;
+
+function isUpstashConfigured(): boolean {
+  return Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
+}
+
 /**
  * Rate limiting distribué via Upstash Redis (fonctionne en serverless multi-instance).
  * En dev sans Upstash configuré, laisse passer toutes les requêtes.
@@ -46,9 +54,25 @@ export async function checkRateLimit(
   key: string,
   { max, windowMs }: RateLimitOptions,
 ): Promise<RateLimitResult> {
-  if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
-    // Dev sans Redis : pas de limitation
-    return { allowed: true, remaining: max - 1, resetAt: Date.now() + windowMs };
+  if (!isUpstashConfigured()) {
+    // Dev sans Redis : pas de limitation.
+    if (process.env.NODE_ENV !== 'production') {
+      return { allowed: true, remaining: max - 1, resetAt: Date.now() + windowMs };
+    }
+
+    // En production : fail-closed, même politique que la panne Redis en cours
+    // de route (voir le catch plus bas). Laisser passer serait pire que refuser,
+    // car une limite silencieusement désactivée est indétectable de l'extérieur
+    // — c'est exactement ce qui a laissé les routes publiques sans protection.
+    if (!hasLoggedMissingConfig) {
+      hasLoggedMissingConfig = true;
+      console.error(
+        '[Ratelimit] UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN absents en ' +
+        'production : toutes les requêtes soumises à une limite de débit sont ' +
+        'refusées. Renseignez ces variables dans l\'environnement Vercel.',
+      );
+    }
+    return { allowed: false, remaining: 0, resetAt: Date.now() + windowMs };
   }
 
   try {
