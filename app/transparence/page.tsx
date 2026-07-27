@@ -237,7 +237,7 @@ export default function TransparencePage(): React.JSX.Element {
                 </div>
                 <div className="h-3 overflow-hidden rounded-full bg-slate-100">
                   <div
-                    className="h-full rounded-full bg-brand-500 transition-all"
+                    className="h-full rounded-full bg-brand-500"
                     style={{ width: f.amount }}
                     aria-hidden="true"
                   />

@@ -29,27 +29,39 @@ function writeConsentCookie(payload: { status: ConsentStatus; preferences: Cooki
   document.cookie = `${STORAGE_KEY}=${encodeURIComponent(JSON.stringify(payload))}; max-age=${COOKIE_MAX_AGE}; path=/; SameSite=Lax`;
 }
 
-function useCookieConsent() {
-  const [status, setStatus]             = React.useState<ConsentStatus>('idle');
-  const [preferences, setPreferences]   = React.useState<CookiePreferences>({ analytics: false, marketing: false });
-  const [visible, setVisible]           = React.useState(false);
+function getInitialConsent() {
+  if (typeof document === 'undefined') {
+    return {
+      status: 'idle' as ConsentStatus,
+      preferences: { analytics: false, marketing: false } as CookiePreferences,
+      visible: false,
+    };
+  }
+  const stored = readConsentCookie();
+  return {
+    status: stored?.status ?? ('idle' as ConsentStatus),
+    preferences: stored?.preferences ?? ({ analytics: false, marketing: false } as CookiePreferences),
+    visible: stored == null,
+  };
+}
 
-  React.useEffect(() => {
-    const stored = readConsentCookie();
-    if (stored == null) {
-      setVisible(true);
-    } else {
-      setStatus(stored.status);
-      setPreferences(stored.preferences ?? { analytics: false, marketing: false });
-    }
-  }, []);
+function useCookieConsent() {
+  const [state, setState] = React.useState(getInitialConsent);
+  const { status, preferences, visible } = state;
+
+  function setPreferences(
+    prefs: CookiePreferences | ((prev: CookiePreferences) => CookiePreferences),
+  ) {
+    setState((prev) => ({
+      ...prev,
+      preferences: typeof prefs === 'function' ? prefs(prev.preferences) : prefs,
+    }));
+  }
 
   function save(s: ConsentStatus, prefs?: CookiePreferences) {
     const payload = { status: s, preferences: prefs ?? preferences };
     writeConsentCookie(payload);
-    setStatus(s);
-    setVisible(false);
-
+    setState({ status: s, preferences: payload.preferences, visible: false });
   }
 
   return { visible, status, preferences, setPreferences, save };

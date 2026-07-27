@@ -20,7 +20,7 @@ export function PostCard({
   const category = fm.categories[0];
 
   return (
-    <article className="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md">
+    <article className="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-transform transition-colors transition-shadow hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md">
       <Link
         href={`/blog/${post.slug}`}
         className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 rounded"

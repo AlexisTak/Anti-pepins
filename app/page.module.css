@@ -253,7 +253,7 @@
   background: rgba(255, 255, 255, 0.9);
   border: 4px solid var(--neo-border-color);
   box-shadow: 6px 6px 0 0 var(--neo-shadow-color);
-  animation: pulse 4s ease-in-out infinite;
+  animation: float 6s ease-in-out infinite;
 }
 
 .features {
@@ -634,18 +634,6 @@
   }
   50% {
     transform: translateY(-20px);
-  }
-}
-
-@keyframes pulse {
-  0% {
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  }
-  50% {
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  }
-  100% {
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
   }
 }
 
