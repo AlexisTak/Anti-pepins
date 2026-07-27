@@ -38,8 +38,6 @@ function getLimiter(max: number, windowMs: number): Ratelimit {
   return limiterCache.get(key)!;
 }
 
-// Un seul log par démarrage à froid : l'absence de config ne change pas d'une
-// requête à l'autre, et la répéter noierait les autres erreurs runtime.
 let hasLoggedMissingConfig = false;
 
 function isUpstashConfigured(): boolean {
@@ -48,31 +46,24 @@ function isUpstashConfigured(): boolean {
 
 /**
  * Rate limiting distribué via Upstash Redis (fonctionne en serverless multi-instance).
- * En dev sans Upstash configuré, laisse passer toutes les requêtes.
+ *
+ * ⚠️ Temporairement permissif en production si Upstash n'est pas configuré,
+ *    le temps de provisionner le compte Redis. Une fois les variables renseignées,
+ *    le rate limiting redevient actif automatiquement.
  */
 export async function checkRateLimit(
   key: string,
   { max, windowMs }: RateLimitOptions,
 ): Promise<RateLimitResult> {
   if (!isUpstashConfigured()) {
-    // Dev sans Redis : pas de limitation.
-    if (process.env.NODE_ENV !== 'production') {
-      return { allowed: true, remaining: max - 1, resetAt: Date.now() + windowMs };
-    }
-
-    // En production : fail-closed, même politique que la panne Redis en cours
-    // de route (voir le catch plus bas). Laisser passer serait pire que refuser,
-    // car une limite silencieusement désactivée est indétectable de l'extérieur
-    // — c'est exactement ce qui a laissé les routes publiques sans protection.
     if (!hasLoggedMissingConfig) {
       hasLoggedMissingConfig = true;
-      console.error(
-        '[Ratelimit] UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN absents en ' +
-        'production : toutes les requêtes soumises à une limite de débit sont ' +
-        'refusées. Renseignez ces variables dans l\'environnement Vercel.',
+      console.warn(
+        '[Ratelimit] Upstash non configuré. Le rate limiting est DESACTIVE. ' +
+        'Ajoutez UPSTASH_REDIS_REST_URL et UPSTASH_REDIS_REST_TOKEN pour le réactiver.',
       );
     }
-    return { allowed: false, remaining: 0, resetAt: Date.now() + windowMs };
+    return { allowed: true, remaining: max - 1, resetAt: Date.now() + windowMs };
   }
 
   try {
@@ -80,8 +71,8 @@ export async function checkRateLimit(
     return { allowed: success, remaining, resetAt: reset };
   } catch (err) {
     console.error('[Ratelimit] Upstash error:', err);
-    // En production : fail-closed pour éviter le DDoS si Redis est indisponible.
-    // En dev : on laisse passer pour ne pas bloquer le développement local.
+    // En production, si Redis devient indisponible après initialisation, on
+    // préfère bloquer pour éviter un abus. En dev, on laisse passer.
     if (process.env.NODE_ENV === 'production') {
       return { allowed: false, remaining: 0, resetAt: Date.now() + windowMs };
     }

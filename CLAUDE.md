@@ -50,8 +50,8 @@ Tests live in `lib/analyzer/__tests__/` and `app/api/mobile/v1/**/__tests__/`. `
 NEXT_PUBLIC_SUPABASE_URL
 NEXT_PUBLIC_SUPABASE_ANON_KEY
 SUPABASE_SERVICE_ROLE_KEY
-UPSTASH_REDIS_REST_URL
-UPSTASH_REDIS_REST_TOKEN
+UPSTASH_REDIS_REST_URL     # optional — rate limiting est désactivé si absent
+UPSTASH_REDIS_REST_TOKEN    # optional — rate limiting est désactivé si absent
 MISTRAL_API_KEY          # optional — enables AI analysis in lib/analyzer/ai.ts
 MOBILE_APP_KEY           # optional — shared key required from the mobile app (x-app-key header); check skipped if unset
 ```
@@ -135,9 +135,7 @@ Exposed via `POST /api/analyze` (public) with admin-gated actions (`manage-list`
 
 `lib/ratelimit/index.ts` — async `checkRateLimit(key, { max, windowMs })` backed by Upstash sliding window. All API routes use this. The old `lib/ratelimit/ratelimit.ts` (exports `contactRatelimit`) is a legacy file kept for reference.
 
-⚠️ **`UPSTASH_REDIS_REST_URL` / `_TOKEN` are mandatory in production.** Without them `checkRateLimit` **denies every request** (fail-closed) and logs an error once per cold start — every rate-limited route returns 429. In dev the same case passes through unlimited.
-
-Fail-closed on purpose: it matches the behaviour already applied when Redis fails mid-request, and the previous fail-open behaviour left every public route unprotected without any outward sign.
+⚠️ **Temporairement permissif** : si `UPSTASH_REDIS_REST_URL` et `UPSTASH_REDIS_REST_TOKEN` ne sont pas renseignés, le rate limiting est désactivé avec un avertissement dans les logs. Cela permet au site de fonctionner le temps de provisionner Upstash. Une fois les variables ajoutées, la protection se réactive automatiquement. En production, si Redis devient indisponible après initialisation, le comportement reste fail-closed.
 
 ### Supabase clients
 
