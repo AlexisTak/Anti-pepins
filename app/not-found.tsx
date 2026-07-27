@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Home, Mail, Megaphone, ShieldX } from 'lucide-react';
 import { MainLayout } from '@/components/layout';
-import { LinkButton } from '@/components/ui';
+import { LinkButton } from '@/components/ds/primitives';
 
 const SITE_URL = 'https://anti-pepins.biscuits-ia.com';
 

@@ -41,6 +41,11 @@ const contentSecurityPolicy = buildContentSecurityPolicy();
 
 const nextConfig: NextConfig = {
   //output: 'export',
+  // `experimental.inlineCss` a été essayé pour supprimer les deux requêtes CSS
+  // bloquantes (~570 ms au rapport PageSpeed) : mesuré, c'est une régression.
+  // Next duplique le CSS inliné dans le payload RSC en plus du <style>, et le
+  // document passe de 25,9 Ko à 87,3 Ko compressés — plus cher sur mobile que
+  // l'aller-retour économisé. Ne pas réactiver sans re-mesurer.
   turbopack: {
     resolveAlias: {
       "@anti-pepins/shared": "./packages/shared/src/index.ts",

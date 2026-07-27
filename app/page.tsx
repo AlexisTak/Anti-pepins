@@ -17,7 +17,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { MainLayout, SectionHeader, StatsSection } from '@/components/layout';
-import { LinkButton } from '@/components/ui';
+import { LinkButton } from '@/components/ds/primitives';
 
 export const metadata: Metadata = {
   // `absolute` : sans ça, le template racine `%s | Anti-Pépins` doublerait la

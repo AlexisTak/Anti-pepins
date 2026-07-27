@@ -16,7 +16,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { MainLayout, SectionHeader, StatsSection } from '@/components/layout';
-import { LinkButton } from '@/components/ui';
+import { LinkButton } from '@/components/ds/primitives';
 import { Timeline, HelpBox } from '@/components/FormComponents';
 
 interface Value {

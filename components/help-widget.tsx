@@ -216,7 +216,10 @@ export function HelpWidget(): React.JSX.Element {
         onClick={() => setIsOpen((open) => !open)}
         aria-expanded={isOpen}
         aria-haspopup="dialog"
-        className="flex items-center gap-2 rounded-full bg-slate-900 px-5 py-3.5 text-sm font-semibold text-white shadow-xl transition-transform transition-colors hover:scale-105 hover:bg-slate-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-400"
+        // Une seule utilitaire `transition-*` : deux classes posent toutes deux
+        // `transition-property` et la seconde annule la première (ici les
+        // couleurs annulaient le transform, le survol sautait d'un coup).
+        className="flex items-center gap-2 rounded-full bg-slate-900 px-5 py-3.5 text-sm font-semibold text-white shadow-xl transition-[transform,background-color] duration-150 hover:scale-105 hover:bg-slate-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-400"
       >
         <LifeBuoy className="h-[18px] w-[18px]" aria-hidden="true" />
         Besoin d&apos;aide ?

@@ -16,7 +16,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { MainLayout, SectionHeader } from '@/components/layout';
-import { LinkButton } from '@/components/ui';
+import { LinkButton } from '@/components/ds/primitives';
 import { ActionPlan, PHONE_17 } from '@/components/ds';
 import type { ActionStep } from '@/components/ds';
 import { buildHowToSchema } from './howto-schema';

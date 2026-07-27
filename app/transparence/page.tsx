@@ -16,7 +16,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { MainLayout, SectionHeader } from '@/components/layout';
-import { LinkButton } from '@/components/ui';
+import { LinkButton } from '@/components/ds/primitives';
 
 export const metadata: Metadata = {
   title: 'Transparence : notre méthode, nos comptes',

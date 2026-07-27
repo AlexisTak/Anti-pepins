@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AlertTriangle, ArrowRight, ChevronLeft, ScanSearch, ShieldCheck } from 'lucide-react';
 import { MainLayout } from '@/components/layout';
-import { LinkButton } from '@/components/ui';
+import { LinkButton } from '@/components/ds/primitives';
 import { GUIDES, getGuide } from '../guides';
 
 const SITE_URL = 'https://anti-pepins.biscuits-ia.com';

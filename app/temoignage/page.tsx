@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { MainLayout } from '@/components/layout';
-import { LinkButton } from '@/components/ui';
+import { LinkButton } from '@/components/ds/primitives';
 import { TemoignageForm } from '@/components/TemoignageForm';
 import { TestimonialsList } from './TestimonialsList';
 

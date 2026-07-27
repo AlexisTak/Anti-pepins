@@ -2,9 +2,8 @@ import type { Metadata } from "next/types";
 import { Lexend, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { Toaster, type ToasterProps } from "react-hot-toast";
 import { Analytics } from "@vercel/analytics/next";
-import CookieBanner from "@/components/CookieBanner";
+import { SiteChrome } from "@/components/SiteChrome";
 import { blogListingOgImageUrl } from "@/lib/blog/og";
 
 // Lexend : conçu pour réduire la charge de lecture (séniors, dyslexie).
@@ -181,19 +180,6 @@ const WEBSITE_SCHEMA = {
   publisher: { "@id": `${BASE_URL}#organization` },
 };
 
-const TOASTER_OPTIONS: ToasterProps["toastOptions"] = {
-  className: "bg-white border border-slate-200 shadow-lg",
-  duration: 5000,
-  success: {
-    icon: "✓",
-    style: { background: "#10B981", color: "white" },
-  },
-  error: {
-    icon: "✗",
-    style: { background: "#EF4444", color: "white" },
-  },
-};
-
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>): React.JSX.Element {
@@ -220,15 +206,13 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
-        <CookieBanner />
+        {children}
+        {/* Après {children} : ces éléments sont hors flux (bannière fixe,
+            conteneur de toasts) et n'ont aucune raison de précéder le contenu
+            dans le DOM — les y placer retardait la peinture du contenu utile. */}
+        <SiteChrome />
         <SpeedInsights />
         <Analytics />
-        <Toaster
-          position="top-right"
-          reverseOrder={false}
-          toastOptions={TOASTER_OPTIONS}
-        />
-        {children}
       </body>
     </html>
   );

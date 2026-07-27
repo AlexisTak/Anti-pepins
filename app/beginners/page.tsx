@@ -24,7 +24,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { MainLayout, SectionHeader } from '@/components/layout';
-import { LinkButton } from '@/components/ui';
+import { LinkButton } from '@/components/ds/primitives';
 import { InfoBox, ExampleCard } from '@/components/AccessibilityInfo';
 
 const SITE_URL = 'https://anti-pepins.biscuits-ia.com';
