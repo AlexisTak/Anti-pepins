@@ -1,45 +1,14 @@
 export const runtime = 'edge';
 
 import { NextResponse } from 'next/server';
-import { z } from 'zod';
 import { checkRateLimit, getClientIp } from '@/lib/ratelimit';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { verifyTurnstileToken, isTurnstileToken } from '@/lib/turnstile';
-import { sanitizeInput as sanitizeString } from '@/lib/api-helpers';
-
-const SCAM_TYPES = [
-  'phishing', 'romance', 'fake-shop', 'investment',
-  'tech-support', 'sms-livraison', 'lottery', 'fake-job',
-  'identity', 'harassment', 'autre',
-] as const;
-
-const TemoignageSchema = z.object({
-  email: z
-    .string()
-    .optional()
-    .refine((v) => v === undefined || v === '' || /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/.test(v ?? ''), 'Le format de l\'email est invalide'),
-
-  scamType: z.enum(SCAM_TYPES),
-
-  incidentDate: z
-    .string()
-    .refine((v) => !Number.isNaN(Date.parse(v)), 'Date invalide')
-    .refine((v) => {
-      const date = new Date(v);
-      const now = new Date();
-      const minDate = new Date('2000-01-01');
-      return date >= minDate && date <= now;
-    }, 'La date doit être entre 2000 et aujourd\'hui'),
-
-  content: z
-    .string()
-    .min(20, 'Le témoignage doit contenir au moins 20 caractères')
-    .max(5000, 'Le témoignage ne peut pas dépasser 5000 caractères')
-    .transform(sanitizeString)
-    .refine((v) => v.length >= 20, 'Le témoignage est trop court après nettoyage'),
-});
-
-type TemoignageInput = z.infer<typeof TemoignageSchema>;
+import {
+  isRawTemoignageInput,
+  validateTemoignageInput,
+  type TemoignageFieldErrors,
+} from '@/lib/validation/temoignage';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -51,7 +20,7 @@ function errorResponse(message: string, status: number, extra?: Record<string, u
 
 function sanitizeUserAgent(raw: string | null): string | null {
   if (raw === null) return null;
-  return raw.replaceAll(/[^\x20-\x7E]/g, '').slice(0, 512) || null;
+  return raw.replaceAll(/[\x00-\x1F\x7F]/g, '').slice(0, 512) || null;
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
@@ -94,25 +63,35 @@ export async function POST(request: Request): Promise<NextResponse> {
       return errorResponse('Captcha invalide ou expiré.', 403, { details: turnstileVerification.errorCodes });
     }
 
-    const parsed = TemoignageSchema.safeParse(rawBody);
-    if (!parsed.success) {
-      const fieldErrors = z.flattenError(parsed.error).fieldErrors;
-      console.warn('[temoignage] validation échouée:', fieldErrors);
+    if (!isRawTemoignageInput(rawBody)) {
+      const fieldErrors: TemoignageFieldErrors = {
+        prenom: ['Le prénom est requis.'],
+        age: ["L'âge est requis."],
+        scamType: ["Le type d'arnaque est requis."],
+        incidentDate: ["La date de l'incident est requise."],
+        content: ['Le témoignage est requis.'],
+      };
       return errorResponse('Données invalides.', 400, { fieldErrors });
     }
 
-    const data: TemoignageInput = parsed.data;
+    const validation = validateTemoignageInput(rawBody);
+    if (!validation.ok) {
+      console.warn('[temoignage] validation échouée:', validation.fieldErrors);
+      return errorResponse('Données invalides.', 400, { fieldErrors: validation.fieldErrors });
+    }
 
+    const data = validation.data;
     const supabase = createServerSupabaseClient();
 
     const { error: dbError } = await supabase.from('temoignages').insert({
-      email:         data.email || null,
+      prenom:        data.prenom,
+      age:           data.age,
       scam_type:     data.scamType,
       incident_date: data.incidentDate,
       content:       data.content,
       ip_address:    ip,
       user_agent:    sanitizeUserAgent(request.headers.get('user-agent')),
-    } as any);
+    });
 
     if (dbError) {
       console.error('[temoignage] erreur Supabase:', {
