@@ -4,14 +4,12 @@ import { useState } from 'react';
 import {
   AlertTriangle,
   Check,
-  CheckCircle2,
   FileText,
   Lock,
   Paperclip,
   PartyPopper,
   Search,
   Send,
-  ShieldAlert,
   ShieldCheck,
   Siren,
   type LucideIcon,
@@ -28,8 +26,6 @@ interface FormData {
   description:  string;
   amount:       string;
   contactEmail: string;
-  receiveCopy:  boolean;
-  needHelp:     boolean;
 }
 
 interface ReportStep {
@@ -52,8 +48,6 @@ const INITIAL_FORM: FormData = {
   description:  '',
   amount:       '',
   contactEmail: '',
-  receiveCopy:  false,
-  needHelp:     false,
 };
 
 const TRUST_BULLETS: ReadonlyArray<{ label: string; emphasis: string; tail: string }> = [
@@ -331,41 +325,6 @@ export default function ReportClient(): React.JSX.Element {
                   className="w-full rounded-lg border border-slate-300 px-4 py-3 text-slate-900 transition-colors hover:border-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500"
                 />
                 <p className="mt-1 text-xs text-slate-500">Pour recevoir un suivi de votre signalement.</p>
-              </div>
-
-              <div className="space-y-4 rounded-lg border border-slate-100 bg-slate-50 p-4">
-                <label htmlFor="receiveCopy" className="flex cursor-pointer items-center gap-3">
-                  <input
-                    id="receiveCopy"
-                    name="receiveCopy"
-                    type="checkbox"
-                    checked={formData.receiveCopy}
-                    onChange={handleChange}
-                    className="h-5 w-5 cursor-pointer rounded border-slate-300 text-brand-600 focus:ring-brand-500"
-                  />
-                  <span className="text-sm font-medium text-slate-700">
-                    Recevoir une copie de confirmation par email
-                  </span>
-                </label>
-
-                <div>
-                  <label htmlFor="needHelp" className="flex cursor-pointer items-center gap-3">
-                    <input
-                      id="needHelp"
-                      name="needHelp"
-                      type="checkbox"
-                      checked={formData.needHelp}
-                      onChange={handleChange}
-                      className="h-5 w-5 cursor-pointer rounded border-slate-300 text-brand-600 focus:ring-brand-500"
-                    />
-                    <span className="text-sm font-medium text-slate-700">
-                      Je souhaite recevoir de l&apos;aide et un accompagnement
-                    </span>
-                  </label>
-                  <p className="ml-8 mt-1 text-xs text-slate-500">
-                    Notre équipe vous contactera pour vous guider.
-                  </p>
-                </div>
               </div>
 
               <div className="space-y-4">

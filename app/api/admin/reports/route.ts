@@ -20,7 +20,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     const supabase = createServerSupabaseClient();
     const { data, error } = await supabase
       .from('reports')
-      .select('id, scam_type, description, status, incident_date, amount, contact_email, need_help, receive_copy, created_at')
+      .select('id, scam_type, description, status, incident_date, amount, contact_email, created_at')
       .order('created_at', { ascending: false });
 
     if (error) throw error;

@@ -25,8 +25,6 @@ export interface RawReportInput {
   description:  unknown;
   amount?:      unknown;
   contactEmail?: unknown;
-  receiveCopy?: unknown;
-  needHelp?:    unknown;
 }
 
 export interface ValidatedReportInput {
@@ -35,8 +33,6 @@ export interface ValidatedReportInput {
   description:  string;
   amount:       number | null;
   contactEmail: string | null;
-  receiveCopy:  boolean;
-  needHelp:     boolean;
 }
 
 export type ReportValidationResult =
@@ -105,8 +101,6 @@ export function validateReportInput(raw: RawReportInput): ReportValidationResult
       description:  sanitizeString(raw.description as string),
       amount:       parseAmount(raw.amount),
       contactEmail: extractEmail(raw.contactEmail),
-      receiveCopy:  Boolean(raw.receiveCopy),
-      needHelp:     Boolean(raw.needHelp),
     },
   };
 }

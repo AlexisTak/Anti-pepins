@@ -660,8 +660,6 @@ export type Database = {
           id: number
           incident_date: string
           ip_address: string | null
-          need_help: boolean
-          receive_copy: boolean
           scam_type: string
           status: string
           user_agent: string | null
@@ -676,8 +674,6 @@ export type Database = {
           id?: never
           incident_date: string
           ip_address?: string | null
-          need_help?: boolean
-          receive_copy?: boolean
           scam_type: string
           status?: string
           user_agent?: string | null
@@ -692,8 +688,6 @@ export type Database = {
           id?: never
           incident_date?: string
           ip_address?: string | null
-          need_help?: boolean
-          receive_copy?: boolean
           scam_type?: string
           status?: string
           user_agent?: string | null
