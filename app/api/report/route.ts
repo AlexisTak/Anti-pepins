@@ -69,8 +69,6 @@ export async function POST(request: Request): Promise<NextResponse> {
         description: validation.data.description,
         amount: validation.data.amount,
         contact_email: validation.data.contactEmail,
-        receive_copy: validation.data.receiveCopy,
-        need_help: validation.data.needHelp,
         ip_address: ip,
         user_agent: sanitizeUserAgent(request.headers.get('user-agent')),
       })

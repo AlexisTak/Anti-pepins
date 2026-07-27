@@ -986,8 +986,6 @@ export default function AdminPage() {
                           <th className="px-4 py-3">Date incident</th>
                           <th className="px-4 py-3">Montant</th>
                           <th className="px-4 py-3">Email</th>
-                          <th className="px-4 py-3">Aide</th>
-                          <th className="px-4 py-3">Copie</th>
                           <th className="px-4 py-3">Statut</th>
                           <th className="px-4 py-3">Créé le</th>
                           <th className="px-4 py-3">Description</th>
@@ -1002,8 +1000,6 @@ export default function AdminPage() {
                             <td className="px-4 py-3">{item.incident_date}</td>
                             <td className="px-4 py-3">{item.amount ?? '—'}</td>
                             <td className="px-4 py-3 break-all">{item.contact_email ?? '—'}</td>
-                            <td className="px-4 py-3">{item.need_help ? 'Oui' : 'Non'}</td>
-                            <td className="px-4 py-3">{item.receive_copy ? 'Oui' : 'Non'}</td>
                             <td className="px-4 py-3">{item.status}</td>
                             <td className="px-4 py-3">{formatAdminDate(item.created_at)}</td>
                             <td className="px-4 py-3 text-slate-600">{truncateText(item.description, 120)}</td>
