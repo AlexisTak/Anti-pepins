@@ -135,6 +135,10 @@ Exposed via `POST /api/analyze` (public) with admin-gated actions (`manage-list`
 
 `lib/ratelimit/index.ts` — async `checkRateLimit(key, { max, windowMs })` backed by Upstash sliding window. All API routes use this. The old `lib/ratelimit/ratelimit.ts` (exports `contactRatelimit`) is a legacy file kept for reference.
 
+⚠️ **`UPSTASH_REDIS_REST_URL` / `_TOKEN` are mandatory in production.** Without them `checkRateLimit` **denies every request** (fail-closed) and logs an error once per cold start — every rate-limited route returns 429. In dev the same case passes through unlimited.
+
+Fail-closed on purpose: it matches the behaviour already applied when Redis fails mid-request, and the previous fail-open behaviour left every public route unprotected without any outward sign.
+
 ### Supabase clients
 
 | File                     | Key used       | Purpose                                  |
