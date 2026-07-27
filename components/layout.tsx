@@ -68,6 +68,22 @@ const LEARN_LINKS: readonly NavLink[] = [
 ] as const;
 
 const FOOTER_NAV = {
+  // Pages piliers du cocon sémantique (lib/seo/cocon). Présentes dans le
+  // footer de chaque page : c'est ce qui les place à un clic de l'accueil pour
+  // un crawler, sans alourdir la navigation principale.
+  verifier: [
+    { name: "Détecteur d'arnaque", href: "/detecteur-arnaque" },
+    { name: "Vérifier un SMS", href: "/verifier-sms-arnaque" },
+    { name: "Vérifier un e-mail", href: "/verifier-email-arnaque" },
+    { name: "Analyser un lien", href: "/analyse-lien-suspect" },
+    { name: "Phishing", href: "/phishing" },
+    { name: "Arnaque au colis", href: "/arnaque-colis" },
+    { name: "Faux conseiller bancaire", href: "/arnaque-banque" },
+    { name: "Fraude au faux RIB", href: "/arnaque-rib" },
+    { name: "Faux support technique", href: "/faux-support-technique" },
+    { name: "Deepfake et IA", href: "/deepfake-arnaque" },
+    { name: "Reconnaître un faux site", href: "/faux-site" },
+  ],
   main: [
     { name: "Accueil", href: "/" },
     { name: "Analyser un message", href: "/analyze" },
@@ -88,7 +104,6 @@ const FOOTER_NAV = {
     { name: "Partenaires", href: "/partenaires" },
     { name: "Devenir partenaire", href: "/devenir-partenaire" },
     { name: "Badge pour votre site", href: "/widget" },
-    { name: "Poitiers & Nouvelle-Aquitaine", href: "/poitiers" },
     { name: "Témoignages", href: "/temoignage" },
     { name: "Contact", href: "/contact" },
     { name: "Biscuits IA (association)", href: "https://biscuits-ia.com/" },
@@ -206,8 +221,23 @@ export function Header({
             })}
           </nav>
 
-          {/* Desktop CTA — "Analyser" est l'action principale */}
+          {/* Desktop CTA — "Analyser" est l'action principale. "Contact" reste
+              en bouton secondaire (contour) : un second bouton plein ferait
+              deux actions primaires concurrentes dans le même slot. */}
           <div className="hidden items-center gap-2 md:flex">
+            <Link
+              href="/contact"
+              aria-current={isActive("/contact") ? "page" : undefined}
+              className={[
+                "inline-flex h-11 items-center justify-center gap-2 rounded-md border px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2",
+                isActive("/contact")
+                  ? "border-brand-200 bg-brand-50 text-brand-700"
+                  : "border-slate-300 text-slate-700 hover:bg-slate-100",
+              ].join(" ")}
+            >
+              <Mail className="h-4 w-4" aria-hidden="true" />
+              Contact
+            </Link>
             <Link
               href="/analyze"
               className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-brand-600 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
@@ -305,6 +335,14 @@ export function Header({
                 <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                 Analyser un message
               </Link>
+              <Link
+                href="/contact"
+                aria-current={isActive("/contact") ? "page" : undefined}
+                className="mt-2 flex items-center justify-center gap-2 rounded-md border border-slate-300 px-4 py-3 text-base font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                <Mail className="h-5 w-5" aria-hidden="true" />
+                Nous contacter
+              </Link>
             </div>
           </nav>
         ) : null}
@@ -321,7 +359,7 @@ export function Footer({
   return (
     <footer className="mt-24 border-t border-slate-200 bg-slate-50">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-5">
           {/* Brand */}
           <div className="space-y-4 lg:col-span-1">
             <div className="flex items-center gap-2">
@@ -372,6 +410,7 @@ export function Footer({
 
           {(
             [
+              { title: "Vérifier une arnaque", links: FOOTER_NAV.verifier },
               { title: "Navigation", links: FOOTER_NAV.main },
               { title: "Légal", links: FOOTER_NAV.legal },
               { title: "Communauté", links: FOOTER_NAV.community },
