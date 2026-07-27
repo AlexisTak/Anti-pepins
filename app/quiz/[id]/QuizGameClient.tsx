@@ -338,8 +338,8 @@ export default function QuizGameClient({ quizId }: QuizGameClientProps): React.J
             aria-label={`Question ${currentQuestionIndex + 1} sur ${totalQuestions}`}
           >
             <div
-              className="h-full bg-brand-600 transition-all duration-300"
-              style={{ width: `${((currentQuestionIndex + 1) / Math.max(totalQuestions, 1)) * 100}%` }}
+              className="h-full w-full origin-left bg-brand-600 transition-transform duration-300"
+              style={{ transform: `scaleX(${(currentQuestionIndex + 1) / Math.max(totalQuestions, 1)})` }}
             />
           </div>
           <p className="mt-3 text-sm font-semibold text-slate-600">

@@ -585,8 +585,8 @@ export function AnalysisResultCard({
                   className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200"
                 >
                   <div
-                    className="h-full rounded-full bg-signal-500 transition-[width] duration-700 ease-out"
-                    style={{ width: `${Math.max(0, Math.min(100, ai.confidence))}%` }}
+                    className="h-full w-full origin-left rounded-full bg-signal-500 transition-transform duration-700 ease-out"
+                    style={{ transform: `scaleX(${Math.max(0, Math.min(100, ai.confidence)) / 100})` }}
                   />
                 </div>
                 <span className="font-bold tabular-nums text-slate-900">

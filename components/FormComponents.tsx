@@ -54,8 +54,8 @@ export function FormWizard({
         </div>
         <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
           <div
-            className="h-full bg-emerald-500 transition-all duration-300"
-            style={{ width: `${progress}%` }}
+            className="h-full w-full origin-left bg-emerald-500 transition-transform duration-300"
+            style={{ transform: `scaleX(${progress / 100})` }}
             role="progressbar"
             aria-valuenow={currentStep}
             aria-valuemin={1}
@@ -160,8 +160,8 @@ export function StepIndicator({ steps, currentStep }: StepIndicatorProps): React
         {/* Ligne de progression */}
         <div className="absolute top-8 right-0 left-0 -z-10 h-1 bg-slate-200" />
         <div
-          className="absolute top-8 left-0 -z-10 h-1 bg-emerald-500 transition-all duration-300"
-          style={{ width: `${((currentStep - 1) / (steps.length - 1)) * 100}%` }}
+          className="absolute top-8 left-0 -z-10 h-1 w-full origin-left bg-emerald-500 transition-transform duration-300"
+          style={{ transform: `scaleX(${(currentStep - 1) / (steps.length - 1)})` }}
         />
 
         {/* Étapes */}
@@ -174,7 +174,7 @@ export function StepIndicator({ steps, currentStep }: StepIndicatorProps): React
           return (
             <div key={index} className="flex flex-col items-center">
               <div
-                className={`flex h-16 w-16 items-center justify-center rounded-full border-4 text-2xl font-bold transition-all ${
+                className={`flex h-16 w-16 items-center justify-center rounded-full border-4 text-2xl font-bold transition-transform transition-colors transition-shadow ${
                   isCompleted
                     ? 'border-emerald-500 bg-emerald-100 text-emerald-700'
                     : isActive

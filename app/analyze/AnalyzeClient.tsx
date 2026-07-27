@@ -538,22 +538,22 @@ const InternalLinksSection = memo(function InternalLinksSection() {
         <h2 className="text-3xl font-bold text-center text-slate-900 mb-4">Nos Autres Outils Gratuits</h2>
         <p className="text-lg text-slate-600 text-center mb-12 max-w-2xl mx-auto">Complétez votre protection.</p>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <a href="/report" className="group p-6 bg-slate-50 rounded-2xl border-2 border-slate-200 hover:border-brand-300 hover:bg-brand-50 transition-all">
+          <a href="/report" className="group p-6 bg-slate-50 rounded-2xl border-2 border-slate-200 hover:border-brand-300 hover:bg-brand-50 transition-colors">
             <FileText className="h-8 w-8 text-brand-600 mb-4 group-hover:scale-110 transition-transform" />
             <h3 className="text-lg font-bold text-slate-900 mb-2">Signaler une Arnaque</h3>
             <p className="text-sm text-slate-600">Contribuez à protéger la communauté.</p>
           </a>
-          <a href="/deja-clique" className="group p-6 bg-slate-50 rounded-2xl border-2 border-slate-200 hover:border-brand-300 hover:bg-brand-50 transition-all">
+          <a href="/deja-clique" className="group p-6 bg-slate-50 rounded-2xl border-2 border-slate-200 hover:border-brand-300 hover:bg-brand-50 transition-colors">
             <AlertTriangle className="h-8 w-8 text-orange-600 mb-4 group-hover:scale-110 transition-transform" />
             <h3 className="text-lg font-bold text-slate-900 mb-2">Déjà Cliqué ?</h3>
             <p className="text-sm text-slate-600">Guide d'urgence étape par étape.</p>
           </a>
-          <a href="/quiz" className="group p-6 bg-slate-50 rounded-2xl border-2 border-slate-200 hover:border-brand-300 hover:bg-brand-50 transition-all">
+          <a href="/quiz" className="group p-6 bg-slate-50 rounded-2xl border-2 border-slate-200 hover:border-brand-300 hover:bg-brand-50 transition-colors">
             <HelpCircle className="h-8 w-8 text-brand-600 mb-4 group-hover:scale-110 transition-transform" />
             <h3 className="text-lg font-bold text-slate-900 mb-2">Quiz Anti-Arnaque</h3>
             <p className="text-sm text-slate-600">Testez vos connaissances.</p>
           </a>
-          <a href="/beginners" className="group p-6 bg-slate-50 rounded-2xl border-2 border-slate-200 hover:border-brand-300 hover:bg-brand-50 transition-all">
+          <a href="/beginners" className="group p-6 bg-slate-50 rounded-2xl border-2 border-slate-200 hover:border-brand-300 hover:bg-brand-50 transition-colors">
             <BookOpen className="h-8 w-8 text-brand-600 mb-4 group-hover:scale-110 transition-transform" />
             <h3 className="text-lg font-bold text-slate-900 mb-2">Guides Débutants</h3>
             <p className="text-sm text-slate-600">Comprendre et se protéger.</p>
@@ -810,7 +810,7 @@ export default function AnalyzeClient(): React.JSX.Element {
                   const Icon = t.icon;
                   return (
                     <button key={t.value} type="button" onClick={() => handleTypeChange(t.value)}
-                      className={`flex flex-col items-center justify-center gap-1 p-2 rounded-xl border-2 transition-all ${isSelected ? "border-brand-500 bg-brand-50" : "border-slate-200 bg-white hover:border-brand-300"}`}
+                      className={`flex flex-col items-center justify-center gap-1 p-2 rounded-xl border-2 transition-colors ${isSelected ? "border-brand-500 bg-brand-50" : "border-slate-200 bg-white hover:border-brand-300"}`}
                       aria-pressed={isSelected}>
                       <Icon className={`h-5 w-5 ${isSelected ? "text-brand-600" : "text-slate-400"}`} />
                       <span className={`text-xs font-medium ${isSelected ? "text-brand-700" : "text-slate-600"}`}>{t.label}</span>

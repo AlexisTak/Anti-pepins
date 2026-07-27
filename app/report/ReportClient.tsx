@@ -343,7 +343,7 @@ export default function ReportClient(): React.JSX.Element {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-700 px-6 py-3 font-bold text-white shadow-lg transition-all hover:bg-brand-800 hover:shadow-xl focus:ring-4 focus:ring-brand-300 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-700 px-6 py-3 font-bold text-white shadow-lg transition-colors transition-shadow hover:bg-brand-800 hover:shadow-xl focus:ring-4 focus:ring-brand-300 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <>
@@ -374,7 +374,7 @@ export default function ReportClient(): React.JSX.Element {
               return (
                 <div
                   key={step.step}
-                  className="rounded-xl border border-slate-200 bg-slate-50 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-brand-300 hover:shadow-lg"
+                  className="rounded-xl border border-slate-200 bg-slate-50 p-6 transition-transform transition-shadow transition-colors duration-300 hover:-translate-y-1 hover:border-brand-300 hover:shadow-lg"
                 >
                   <div className="mb-4 flex items-center justify-between">
                     <span

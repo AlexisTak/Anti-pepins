@@ -35,8 +35,8 @@ export function ReadingProgress(): React.ReactElement {
       className="fixed left-0 top-0 z-50 h-1 w-full bg-slate-200"
     >
       <div
-        className="h-full bg-brand-600 transition-all duration-150"
-        style={{ width: `${progress}%` }}
+        className="h-full w-full origin-left bg-brand-600 transition-transform duration-150"
+        style={{ transform: `scaleX(${progress / 100})` }}
       />
     </div>
   );
