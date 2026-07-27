@@ -13,15 +13,32 @@ interface TemoignageFormProps {
 }
 
 type FieldErrors = Partial<Record<
-  'email' | 'scamType' | 'incidentDate' | 'content',
+  | 'prenom'
+  | 'age'
+  | 'scamType'
+  | 'incidentDate'
+  | 'content',
   string[]
 >>;
 
-// ─── Schéma client (miroir du schéma serveur, sans transform) ─────────────────
+// ─── Schéma client (miroir de la base, sans transform) ──────────────────────
 
 const ClientSchema = z.object({
-  email:        z.union([z.string().email(), z.literal('')]).optional(),
-  scamType:     z.string().min(1, 'Veuillez sélectionner un type d\'arnaque'),
+  prenom: z
+    .string()
+    .min(1, 'Veuillez indiquer votre prénom')
+    .max(50, 'Le prénom ne peut pas dépasser 50 caractères'),
+
+  age: z
+    .string()
+    .refine((v) => /^\d+$/.test(v), { message: 'Veuillez entrer un âge valide' })
+    .refine((v) => {
+      const n = Number.parseInt(v, 10);
+      return n >= 10 && n <= 120;
+    }, { message: 'L\'âge doit être compris entre 10 et 120 ans' }),
+
+  scamType: z.string().min(1, 'Veuillez sélectionner un type d\'arnaque'),
+
   incidentDate: z.string().min(1, 'La date est requise').refine(
     (v) => {
       const d = new Date(v);
@@ -29,6 +46,7 @@ const ClientSchema = z.object({
     },
     'Date invalide ou dans le futur'
   ),
+
   content: z.string().min(20, 'Minimum 20 caractères').max(5000, 'Maximum 5000 caractères'),
 });
 
@@ -52,7 +70,8 @@ const SCAM_TYPE_OPTIONS = [
 // ─── Composant ────────────────────────────────────────────────────────────────
 
 export function TemoignageForm({ onSuccess }: TemoignageFormProps): React.JSX.Element {
-  const [email,        setEmail]        = useState('');
+  const [prenom,       setPrenom]       = useState('');
+  const [age,          setAge]          = useState('');
   const [scamType,     setScamType]     = useState('');
   const [incidentDate, setIncidentDate] = useState('');
   const [content,      setContent]      = useState('');
@@ -77,7 +96,8 @@ export function TemoignageForm({ onSuccess }: TemoignageFormProps): React.JSX.El
 
     // Validation client via Zod
     const result = ClientSchema.safeParse({
-      email,
+      prenom,
+      age,
       scamType,
       incidentDate,
       content,
@@ -101,7 +121,8 @@ export function TemoignageForm({ onSuccess }: TemoignageFormProps): React.JSX.El
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email:         result.data.email || null,
+          prenom:        result.data.prenom,
+          age:           result.data.age,
           scamType:      result.data.scamType,
           incidentDate:  result.data.incidentDate,
           content:       result.data.content,
@@ -125,7 +146,7 @@ export function TemoignageForm({ onSuccess }: TemoignageFormProps): React.JSX.El
       }
 
       setSuccess(true);
-      setEmail(''); setScamType(''); setIncidentDate(''); setContent('');
+      setPrenom(''); setAge(''); setScamType(''); setIncidentDate(''); setContent('');
       onSuccess?.();
 
     } catch {
@@ -168,23 +189,45 @@ export function TemoignageForm({ onSuccess }: TemoignageFormProps): React.JSX.El
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-        {/* Email */}
+        {/* Prénom */}
         <div>
-          <label htmlFor="temoignage-email" className="block text-sm font-semibold text-slate-700 mb-2">
-            Email (optionnel)
+          <label htmlFor="temoignage-prenom" className="block text-sm font-semibold text-slate-700 mb-2">
+            Prénom *
           </label>
           <Input
-            id="temoignage-email"
-            type="email"
-            value={email}
-            onChange={setEmail}
-            placeholder="votre@email.com (optionnel - pour être contacté)"
-            aria-describedby={fieldError('email') ? 'error-email' : undefined}
+            id="temoignage-prenom"
+            type="text"
+            value={prenom}
+            onChange={setPrenom}
+            placeholder="Votre prénom"
+            aria-describedby={fieldError('prenom') ? 'error-prenom' : undefined}
+            required
           />
-          {fieldError('email') && (
-            <p id="error-email" className="mt-1 text-xs text-red-600">{fieldError('email')}</p>
+          {fieldError('prenom') && (
+            <p id="error-prenom" className="mt-1 text-xs text-red-600">{fieldError('prenom')}</p>
           )}
-          <p className="text-xs text-slate-500 mt-1">Votre email ne sera pas publié avec votre témoignage</p>
+        </div>
+
+        {/* Âge */}
+        <div>
+          <label htmlFor="temoignage-age" className="block text-sm font-semibold text-slate-700 mb-2">
+            Âge *
+          </label>
+          <Input
+            id="temoignage-age"
+            type="number"
+            inputMode="numeric"
+            min={10}
+            max={120}
+            value={age}
+            onChange={setAge}
+            placeholder="Votre âge"
+            aria-describedby={fieldError('age') ? 'error-age' : undefined}
+            required
+          />
+          {fieldError('age') && (
+            <p id="error-age" className="mt-1 text-xs text-red-600">{fieldError('age')}</p>
+          )}
         </div>
 
         {/* Type d'arnaque */}
