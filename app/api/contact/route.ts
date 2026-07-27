@@ -68,12 +68,13 @@ export async function POST(request: Request): Promise<NextResponse> {
     const { error: dbError } = await supabase
       .from('contacts')
       .insert({
+        fullname: data.fullname,
         email: data.email,
         subject: data.subject,
         message: data.message,
         ip_address: ip,
         user_agent: sanitizeUserAgent(request.headers.get('user-agent')),
-      } as any);
+      });
 
     if (dbError) {
       console.error('[ContactAPI] Supabase error:', JSON.stringify(dbError));

@@ -146,6 +146,7 @@ export const metadata: Metadata = {
 const ORGANIZATION_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "Organization",
+  "@id": `${BASE_URL}#organization`,
   name: SITE_NAME,
   url: BASE_URL,
   logo: {
@@ -167,12 +168,17 @@ const ORGANIZATION_SCHEMA = {
   ],
 };
 
+// `@id` stable : les pages du cocon (lib/seo/cocon) et /securite déclarent
+// `isPartOf: { "@id": BASE_URL + "#website" }`. Sans cet identifiant ici, la
+// référence pointerait dans le vide et le graphe resterait fragmenté.
 const WEBSITE_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "WebSite",
+  "@id": `${BASE_URL}#website`,
   name: SITE_NAME,
   url: BASE_URL,
   inLanguage: "fr-FR",
+  publisher: { "@id": `${BASE_URL}#organization` },
 };
 
 const TOASTER_OPTIONS: ToasterProps["toastOptions"] = {

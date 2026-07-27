@@ -54,6 +54,27 @@ const nextConfig: NextConfig = {
     );
     return config;
   },
+  // Slugs alternatifs demandés / diffusés hors du site. Ils redirigent au lieu
+  // de dupliquer : deux URLs servant le même contenu se cannibalisent et
+  // diluent le maillage. Redirections permanentes (308), qui transmettent le
+  // signal de lien à la cible.
+  async redirects() {
+    return [
+      { source: '/a-propos', destination: '/about', permanent: true },
+      { source: '/association', destination: '/about', permanent: true },
+      { source: '/methodologie', destination: '/transparence', permanent: true },
+      { source: '/confidentialite', destination: '/rgpd', permanent: true },
+      { source: '/verifier-sms', destination: '/verifier-sms-arnaque', permanent: true },
+      { source: '/verifier-email', destination: '/verifier-email-arnaque', permanent: true },
+      { source: '/lien-suspect', destination: '/analyse-lien-suspect', permanent: true },
+      { source: '/faux-support', destination: '/faux-support-technique', permanent: true },
+      { source: '/deepfake', destination: '/deepfake-arnaque', permanent: true },
+      // Page SEO local retirée : l'outil est national, la page ne servait que
+      // l'ancrage associatif. Redirigée vers /about plutôt que supprimée en
+      // 404, pour conserver le signal des liens déjà émis vers cette URL.
+      { source: '/poitiers', destination: '/about', permanent: true },
+    ];
+  },
   async headers() {
     const securityHeaders = [
       { key: "Content-Security-Policy", value: contentSecurityPolicy },
