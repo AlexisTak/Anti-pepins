@@ -38,16 +38,31 @@ function getLimiter(max: number, windowMs: number): Ratelimit {
   return limiterCache.get(key)!;
 }
 
+let hasLoggedMissingConfig = false;
+
+function isUpstashConfigured(): boolean {
+  return Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
+}
+
 /**
  * Rate limiting distribué via Upstash Redis (fonctionne en serverless multi-instance).
- * En dev sans Upstash configuré, laisse passer toutes les requêtes.
+ *
+ * ⚠️ Temporairement permissif en production si Upstash n'est pas configuré,
+ *    le temps de provisionner le compte Redis. Une fois les variables renseignées,
+ *    le rate limiting redevient actif automatiquement.
  */
 export async function checkRateLimit(
   key: string,
   { max, windowMs }: RateLimitOptions,
 ): Promise<RateLimitResult> {
-  if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
-    // Dev sans Redis : pas de limitation
+  if (!isUpstashConfigured()) {
+    if (!hasLoggedMissingConfig) {
+      hasLoggedMissingConfig = true;
+      console.warn(
+        '[Ratelimit] Upstash non configuré. Le rate limiting est DESACTIVE. ' +
+        'Ajoutez UPSTASH_REDIS_REST_URL et UPSTASH_REDIS_REST_TOKEN pour le réactiver.',
+      );
+    }
     return { allowed: true, remaining: max - 1, resetAt: Date.now() + windowMs };
   }
 
@@ -56,8 +71,8 @@ export async function checkRateLimit(
     return { allowed: success, remaining, resetAt: reset };
   } catch (err) {
     console.error('[Ratelimit] Upstash error:', err);
-    // En production : fail-closed pour éviter le DDoS si Redis est indisponible.
-    // En dev : on laisse passer pour ne pas bloquer le développement local.
+    // En production, si Redis devient indisponible après initialisation, on
+    // préfère bloquer pour éviter un abus. En dev, on laisse passer.
     if (process.env.NODE_ENV === 'production') {
       return { allowed: false, remaining: 0, resetAt: Date.now() + windowMs };
     }
