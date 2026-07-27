@@ -268,7 +268,9 @@ export function HelpBox({
     <div className={`border-l-4 border-l-offset-2 p-4 rounded-lg space-y-2 ${variantStyles[variant]}`}>
       <div className="flex items-center gap-2">
         {Icon ? <Icon className="h-5 w-5 shrink-0" aria-hidden="true" /> : null}
-        <h4 className="font-bold">{title}</h4>
+        {/* h3 et non h4 : ces encarts suivent toujours un titre de section h2,
+            un h4 créerait un saut de niveau dans le plan du document. */}
+        <h3 className="font-bold">{title}</h3>
       </div>
       <div className="text-sm leading-relaxed">{children}</div>
     </div>
@@ -339,7 +341,7 @@ export function Timeline({ items }: TimelineProps): React.JSX.Element {
               ) : null}
             </div>
             <div className="pt-2 pb-6">
-              <h4 className="text-lg font-bold text-slate-900">{item.title}</h4>
+              <h3 className="text-lg font-bold text-slate-900">{item.title}</h3>
               <p className="mt-1 text-sm text-slate-600">{item.description}</p>
             </div>
           </div>

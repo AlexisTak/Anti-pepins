@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Award, CheckCircle2, ClipboardList, Loader2, TrendingUp, XCircle } from 'lucide-react';
-import { SectionHeader } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
 import type { QuizResult } from '@/types';
 
@@ -119,17 +118,6 @@ export default function QuizResultsClient(): React.JSX.Element {
 
   return (
     <div>
-      {/* Hero Section */}
-      <section className="border-b border-slate-200 bg-slate-50 py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeader
-            title="Mes résultats"
-            subtitle="Suivez votre progression et vos performances aux quiz."
-            align="center"
-          />
-        </div>
-      </section>
-
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         {/* Statistics */}
         <div className="mb-12 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">

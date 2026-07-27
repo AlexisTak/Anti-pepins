@@ -4,8 +4,8 @@ import path from 'node:path';
 import DocsSdkClient from './DocsSdkClient';
 
 export const metadata: Metadata = {
-  title: 'Documentation SDK - Anti-Pépins',
-  description: 'Documentation complète du SDK JavaScript Anti-Pépins : installation, API, widget, exemples par framework.',
+  title: 'Documentation du SDK JavaScript',
+  description: "Documentation du SDK JavaScript Anti-Pépins : installation, référence de l'API, intégration du widget et exemples prêts à copier pour React, Vue et Next.js.",
 };
 
 interface SdkManifest {

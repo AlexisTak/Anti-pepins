@@ -33,7 +33,7 @@ export const GUIDES: readonly Guide[] = [
     title: "5 signes qu'un e-mail est frauduleux",
     metaTitle: "Reconnaître un e-mail frauduleux : les 5 signes",
     metaDescription:
-      "Adresse d'expéditeur maquillée, urgence artificielle, lien piégé : les 5 signes qui trahissent un e-mail de phishing, avec des exemples concrets et les bons réflexes.",
+      "Adresse d'expéditeur maquillée, urgence artificielle, lien piégé : les 5 signes qui trahissent un e-mail de phishing, avec exemples et bons réflexes.",
     intro:
       "Chaque jour, des millions d'e-mails de phishing (hameçonnage) imitent des banques, des services publics ou des transporteurs. Leur objectif : vous faire cliquer sur un lien piégé pour voler vos mots de passe ou vos coordonnées bancaires. La bonne nouvelle : presque tous se trahissent par les mêmes signes.",
     mechanismTitle: "Comment fonctionne un e-mail de phishing",
@@ -92,7 +92,7 @@ export const GUIDES: readonly Guide[] = [
     title: "Faux e-mails de banque : ce que votre banque ne fait jamais",
     metaTitle: "Faux e-mail de banque : comment le reconnaître",
     metaDescription:
-      "Votre banque ne vous demande jamais votre code secret, un code SMS ou un virement « de sécurité ». La liste de ce qu'une vraie banque ne fait jamais, pour démasquer les faux e-mails.",
+      "Votre banque ne demande jamais votre code secret, un code SMS ou un virement « de sécurité ». Ce qu'une vraie banque ne fait jamais, pour démasquer les faux.",
     intro:
       "Les faux e-mails de banque sont la forme de phishing la plus dangereuse : ils mènent directement à votre argent. Ils imitent le Crédit Agricole, BNP Paribas, la Banque Postale, Boursorama et toutes les autres. Le moyen le plus sûr de les démasquer n'est pas de reconnaître le faux, mais de connaître ce qu'une vraie banque ne fait jamais.",
     mechanismTitle: "Comment fonctionne l'arnaque au faux e-mail bancaire",
@@ -149,9 +149,9 @@ export const GUIDES: readonly Guide[] = [
     slug: 'arnaque-sentimentale-faux-profil',
     category: 'Arnaques sentimentales',
     title: "Sites de rencontres : reconnaître un faux profil et le script type",
-    metaTitle: "Arnaque sentimentale : reconnaître un faux profil",
+    metaTitle: "Arnaque sentimentale : repérer un faux profil",
     metaDescription:
-      "Photos trop parfaites, déclaration rapide, impossibilité de se voir, puis demande d'argent : le script type de l'arnaque sentimentale (romance scam) et comment s'en protéger.",
+      "Photos trop parfaites, déclaration rapide, rendez-vous toujours annulé, puis demande d'argent : le script type du romance scam et comment s'en protéger.",
     intro:
       "L'arnaque sentimentale — ou « romance scam » — suit presque toujours le même scénario, rodé et industrialisé. Les victimes ne sont ni naïves ni isolées : les escrocs sont des professionnels de la manipulation qui travaillent parfois plusieurs mois une même personne. Connaître leur script, c'est le meilleur vaccin.",
     mechanismTitle: "Le script type, étape par étape",
@@ -208,9 +208,9 @@ export const GUIDES: readonly Guide[] = [
     slug: 'arnaque-bloque-etranger',
     category: 'Arnaques sentimentales',
     title: "« Je suis bloqué à l'étranger » : l'arnaque au billet d'avion",
-    metaTitle: "Arnaque « bloqué à l'étranger » : billet d'avion et douane",
+    metaTitle: "Arnaque « je suis bloqué à l'étranger »",
     metaDescription:
-      "Billet d'avion pour vous rejoindre, colis bloqué en douane, frais d'hôpital à l'étranger : comment fonctionne l'arnaque « je suis bloqué », et pourquoi il ne faut jamais payer.",
+      "Billet d'avion pour vous rejoindre, colis bloqué en douane, frais d'hôpital : comment fonctionne l'arnaque « je suis bloqué », et pourquoi ne jamais payer.",
     intro:
       "C'est le grand classique de la fin d'une arnaque sentimentale — et parfois d'un piratage de compte : la personne avec qui vous discutez (ou un « proche » dont le compte a été piraté) est soudain bloquée à l'étranger et a besoin d'argent en urgence. Billet d'avion, taxe de douane, caution, frais d'hôpital : le décor change, le mécanisme jamais.",
     mechanismTitle: "Comment fonctionne l'arnaque",
@@ -267,7 +267,7 @@ export const GUIDES: readonly Guide[] = [
     slug: 'verifier-site-fiable',
     category: 'Faux sites e-commerce',
     title: "Vérifier un site e-commerce en 2 minutes",
-    metaTitle: "Vérifier si un site est fiable : la méthode en 2 minutes",
+    metaTitle: "Vérifier si un site est fiable en 2 minutes",
     metaDescription:
       "Mentions légales, SIRET, avis, prix trop beaux, âge du domaine : la check-list en 6 points pour vérifier qu'une boutique en ligne est fiable avant de payer.",
     intro:
@@ -329,7 +329,7 @@ export const GUIDES: readonly Guide[] = [
     title: "Colis jamais reçu : démarches et recours",
     metaTitle: "Colis jamais reçu : que faire et quels recours",
     metaDescription:
-      "Commande payée mais jamais livrée : mise en demeure, contestation bancaire (chargeback), SignalConso, plainte. Les démarches dans l'ordre pour récupérer votre argent.",
+      "Commande payée mais jamais livrée : mise en demeure, contestation bancaire (chargeback), SignalConso, plainte. Les démarches dans l'ordre pour être remboursé.",
     intro:
       "Commande payée, suivi muet, vendeur injoignable : le colis fantôme est le scénario le plus fréquent après un achat sur un site douteux — mais il arrive aussi avec des vendeurs simplement défaillants. Dans les deux cas, il existe des recours réels, à condition de les faire dans le bon ordre et de garder des traces écrites.",
     mechanismTitle: "Distinguer retard, litige et arnaque",
@@ -386,9 +386,9 @@ export const GUIDES: readonly Guide[] = [
     slug: 'faux-remboursement-impots-caf',
     category: 'Arnaques administratives',
     title: "Faux remboursements impôts / CAF : le piège du RIB",
-    metaTitle: "Faux remboursement impôts ou CAF : reconnaître l'arnaque",
+    metaTitle: "Faux remboursement impôts ou CAF : l'arnaque",
     metaDescription:
-      "« Vous avez droit à un remboursement » : le SMS ou e-mail aux couleurs des impôts, de la CAF ou d'Ameli est une arnaque au RIB et à la carte bancaire. Les signes et les bons réflexes.",
+      "« Vous avez droit à un remboursement » : le SMS aux couleurs des impôts, de la CAF ou d'Ameli vise votre RIB et votre carte. Les signes et les bons réflexes.",
     intro:
       "« La Direction Générale des Finances Publiques vous informe : vous avez droit à un remboursement de 178,40 € ». Le message imite parfaitement les impôts, la CAF, Ameli ou France Travail. Le lien mène vers un faux formulaire qui réclame… votre carte bancaire pour « recevoir le virement ». Retenez une règle simple : l'État a déjà votre RIB, et un remboursement n'a jamais besoin de votre numéro de carte.",
     mechanismTitle: "Comment fonctionne l'arnaque au faux remboursement",
@@ -445,9 +445,9 @@ export const GUIDES: readonly Guide[] = [
     slug: 'faux-avis-contravention-antai',
     category: 'Arnaques administratives',
     title: "Faux avis de contravention : reconnaître l'arnaque ANTAI",
-    metaTitle: "Faux avis de contravention ANTAI : reconnaître l'arnaque",
+    metaTitle: "Faux avis de contravention ANTAI",
     metaDescription:
-      "SMS ou e-mail « amende impayée » aux couleurs de l'ANTAI : comment reconnaître la fausse contravention, vérifier une vraie amende sur antai.gouv.fr et réagir si vous avez payé.",
+      "SMS ou e-mail « amende impayée » aux couleurs de l'ANTAI : reconnaître la fausse contravention, vérifier une vraie amende sur antai.gouv.fr et réagir.",
     intro:
       "« Dernier avis avant majoration : réglez votre amende de 35 € ». Le SMS ou l'e-mail reprend les codes de l'ANTAI (Agence nationale de traitement automatisé des infractions) : logo Marianne, ton administratif, menace de majoration. Le montant est volontairement faible pour qu'on paie sans réfléchir — et c'est précisément le piège.",
     mechanismTitle: "Comment fonctionne la fausse contravention",

@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { MainLayout, SectionHeader } from '@/components/layout';
 
 export const metadata: Metadata = {
-  title:       'Politique de Confidentialité - Anti Pepins',
-  description: 'Découvrez comment Anti Pepins protège vos données conformément au RGPD.',
+  title:       'Politique de confidentialité (RGPD)',
+  description: "Quelles données Anti-Pépins collecte, pourquoi, combien de temps elles sont conservées et comment exercer vos droits RGPD. Aucune revente, aucun profilage.",
   alternates: { canonical: '/rgpd' },
 };
 
@@ -62,8 +62,9 @@ export default function RGPDPage(): React.JSX.Element {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             id="rgpd-heading"
+            as="h1"
             title="Politique de Confidentialité"
-            subtitle="Comment Anti Pepins protège vos données conformément au RGPD et à la loi Informatique et Libertés" />
+            subtitle="Comment Anti-Pépins protège vos données conformément au RGPD et à la loi Informatique et Libertés" />
         </div>
       </section>
 

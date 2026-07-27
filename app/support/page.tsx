@@ -21,9 +21,9 @@ import { MainLayout, SectionHeader } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
 
 export const metadata: Metadata = {
-  title: "Soutien aux victimes — Anti-Pépins",
+  title: "Victime d'une arnaque : qui contacter ?",
   description:
-    "Vous êtes en train de vous faire arnaquer, ou vous l'avez été ? Voici qui contacter en urgence, comment limiter les dégâts, et où trouver de l'aide.",
+    "Arnaque en cours ou déjà subie ? Les numéros d'urgence, les gestes pour limiter les dégâts et les associations qui accompagnent gratuitement les victimes.",
   alternates: { canonical: '/support' },
 };
 

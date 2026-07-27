@@ -19,13 +19,12 @@ import { MainLayout, SectionHeader } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
 import { ActionPlan, PHONE_17 } from '@/components/ds';
 import type { ActionStep } from '@/components/ds';
-import Script from 'next/script';
 import { buildHowToSchema } from './howto-schema';
 
 export const metadata: Metadata = {
-  title: 'J\'ai déjà cliqué — que faire ? Les 6 étapes immédiates',
+  title: 'J\'ai cliqué sur un lien : que faire ?',
   description:
-    "Vous avez cliqué sur un lien de phishing ou d'arnaque ? Voici les 6 gestes à faire dans l'ordre pour limiter les dégâts, prévenir votre banque et porter plainte.",
+    "Vous avez cliqué sur un lien frauduleux ou donné vos codes ? Les 6 gestes à faire dans l'ordre pour bloquer votre carte, sécuriser vos comptes et porter plainte.",
   openGraph: {
     title: "J'ai déjà cliqué — que faire ? — Anti-Pépins",
     description:
@@ -204,7 +203,7 @@ export default function DejaCliquePage(): React.JSX.Element {
 
   return (
     <MainLayout>
-      <Script
+      <script
         id="howto-jsonld"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }}

@@ -31,9 +31,9 @@ const SITE_URL = 'https://anti-pepins.biscuits-ia.com';
 const PAGE_URL = `${SITE_URL}/beginners`;
 
 export const metadata: Metadata = {
-  title: 'Guide débutant : reconnaître et signaler une arnaque',
+  title: 'Signaler une arnaque : guide pour débutants',
   description:
-    "Vous n'êtes pas à l'aise avec l'informatique ? Ce guide simple explique, étape par étape et sans jargon, comment reconnaître une arnaque ou une fraude en ligne et la signaler.",
+    "Vous n'êtes pas à l'aise avec l'informatique ? Ce guide vous montre, étape par étape et sans jargon, comment reconnaître une arnaque en ligne et la signaler.",
   openGraph: {
     title: 'Guide débutant : reconnaître et signaler une arnaque — Anti-Pépins',
     description:
@@ -167,6 +167,7 @@ export default function HowToReportPage(): React.JSX.Element {
       <div className="bg-slate-50 py-12">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <SectionHeader
+            as="h1"
             title="Je ne maîtrise pas l'informatique — comment ça marche ?"
             subtitle="Un guide simple, étape par étape, pour signaler une arnaque."
           />

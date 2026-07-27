@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import FAQClient from "./FAQClient";
-import Script from "next/script";
 
 export const metadata: Metadata = {
-  title: 'FAQ Anti-arnaques | Questions Fréquentes sur les arnaques - Anti-Pépins',
-  description: 'Trouvez des réponses à vos questions sur les arnaques, les escroqueries en ligne et notre collectif. Apprenez à vous protéger et à reconnaître les signes d\'arnaque.',
+  title: 'FAQ : vos questions sur les arnaques',
+  description: "Comment reconnaître un phishing ? Que faire après un paiement ? Vos données sont-elles conservées ? Toutes les réponses sur les arnaques et sur Anti-Pépins.",
   keywords: ['faq arnaque', 'questions arnaque', 'réponses escroquerie', 'conseils anti-arnaque', 'protection arnaque', 'arnaque en ligne', 'arnaque internet'],
   openGraph: {
-    title: 'FAQ Anti-arnaques — Anti-Pépins',
+    title: 'FAQ : vos questions sur les arnaques — Anti-Pépins',
     description: 'Trouvez des réponses à vos questions sur les arnaques et les escroqueries en ligne.',
     type: 'website',
     url: 'https://anti-pepins.biscuits-ia.com/faq',
@@ -20,7 +19,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'FAQ Anti-arnaques — Anti-Pépins',
+    title: 'FAQ : vos questions sur les arnaques — Anti-Pépins',
     description: 'Trouvez des réponses à vos questions sur les arnaques et les escroqueries en ligne.',
     images: ['https://anti-pepins.biscuits-ia.com/logo.webp'],
   },
@@ -101,7 +100,7 @@ export default function FAQPage() {
   return (
     <>
       {/* FAQ Schema.org structured data */}
-      <Script
+      <script
         id="faq-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{

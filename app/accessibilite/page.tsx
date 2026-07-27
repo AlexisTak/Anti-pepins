@@ -3,7 +3,7 @@ import { MainLayout } from "@/components/layout";
 
 export const metadata: Metadata = {
   title: "Déclaration d'accessibilité",
-  description: "Déclaration d'accessibilité RGAA 4.1 d'Anti-Pépins. État de conformité partielle et voies de recours.",
+  description: "Déclaration d'accessibilité RGAA 4.1 du site Anti-Pépins : état de conformité, points conformes, non-conformités connues et voies de recours possibles.",
   alternates: { canonical: "/accessibilite" },
 };
 

@@ -6,7 +6,6 @@
 
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Script from 'next/script';
 import {
   ArrowRight,
   BookOpen,
@@ -24,9 +23,9 @@ const SITE_URL = 'https://anti-pepins.biscuits-ia.com';
 const PAGE_URL = `${SITE_URL}/apprendre`;
 
 export const metadata: Metadata = {
-  title: 'Apprendre à reconnaître les arnaques en ligne',
+  title: 'Apprendre à repérer les arnaques en ligne',
   description:
-    "Quiz, guide débutants, FAQ et articles : formez-vous gratuitement à repérer les SMS frauduleux, les emails de phishing et les faux sites. En quelques minutes, apprenez les réflexes qui vous protègent.",
+    "Quiz, guide débutant, FAQ et articles : formez-vous gratuitement à repérer les SMS frauduleux, les mails de phishing et les faux sites, en quelques minutes.",
   openGraph: {
     title: 'Apprendre à reconnaître les arnaques en ligne — Anti-Pépins',
     description:
@@ -129,7 +128,7 @@ export default function ApprendrePage(): React.JSX.Element {
 
   return (
     <MainLayout>
-      <Script
+      <script
         id="apprendre-itemlist-jsonld"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
@@ -190,7 +189,7 @@ export default function ApprendrePage(): React.JSX.Element {
                       {r.duration}
                     </span>
                   </div>
-                  <h2 className="text-lg font-bold text-slate-900">{r.title}</h2>
+                  <h3 className="text-lg font-bold text-slate-900">{r.title}</h3>
                   <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
                     {r.description}
                   </p>

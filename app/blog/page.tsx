@@ -12,10 +12,15 @@ import { PostGrid } from '@/components/blog/PostGrid';
 const TITLE = 'Blog Anti-Pépins';
 const DESCRIPTION =
   'Conseils, guides et actualités pour repérer, éviter et signaler les arnaques en ligne.';
+// Titre distinct pour la balise <title> : `TITLE` sert aux cartes OG et à
+// l'image générée, mais la marque y est déjà — le template racine la doublerait.
+const SEO_TITLE = 'Blog : guides et actualités anti-arnaque';
+const SEO_DESCRIPTION =
+  "Phishing, faux SMS, arnaques bancaires ou sentimentales : nos articles décryptent les techniques des escrocs et vous donnent les réflexes pour les déjouer.";
 
 export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
+  title: SEO_TITLE,
+  description: SEO_DESCRIPTION,
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,

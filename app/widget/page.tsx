@@ -13,9 +13,9 @@ const SITE_URL = 'https://anti-pepins.biscuits-ia.com';
 const PAGE_URL = `${SITE_URL}/widget`;
 
 export const metadata: Metadata = {
-  title: 'Badge Anti-Pépins à intégrer sur votre site',
+  title: 'Intégrer le widget sur votre site',
   description:
-    "Vous êtes une mairie, une association ou une France Services ? Intégrez gratuitement le badge Anti-Pépins sur votre site pour aider vos usagers à vérifier les messages suspects. Copier-coller, sans script ni inscription.",
+    "Mairie, association ou France Services ? Ajoutez gratuitement le badge Anti-Pépins à votre site : un simple copier-coller, sans script ni inscription.",
   openGraph: {
     title: 'Badge Anti-Pépins à intégrer sur votre site',
     description:
@@ -102,7 +102,7 @@ export default function WidgetPage(): React.JSX.Element {
                   >
                     <Icon className="h-5 w-5" />
                   </span>
-                  <h2 className="text-lg font-semibold text-slate-900">{s.title}</h2>
+                  <h3 className="text-lg font-semibold text-slate-900">{s.title}</h3>
                   <p className="text-sm leading-relaxed text-slate-600">{s.desc}</p>
                 </li>
               );

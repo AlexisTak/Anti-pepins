@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Script from 'next/script';
 import {
   Bird,
   Eye,
@@ -34,9 +33,9 @@ const VALUES: readonly Value[] = [
 ] as const;
 
 export const metadata: Metadata = {
-  title: 'À propos — Anti-Pépins',
+  title: 'Qui sommes-nous ?',
   description:
-    "Qui sommes-nous, comment fonctionne Anti-Pépins, et pourquoi ce projet reste indépendant. Association loi 1901.",
+    "Anti-Pépins est une association loi 1901 sans investisseur ni publicité. Découvrez notre mission, notre équipe et pourquoi nous restons 100 % indépendants.",
   openGraph: {
     title: 'À propos — Anti-Pépins',
     description: "Anti-Pépins, association loi 1901, protège les internautes des arnaques en ligne.",
@@ -74,7 +73,7 @@ export default function AboutPage(): React.JSX.Element {
 
   return (
     <MainLayout>
-      <Script
+      <script
         id="organization-jsonld"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}

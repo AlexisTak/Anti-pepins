@@ -22,12 +22,14 @@ export async function generateMetadata({
   const authorEntity = getAuthor(author);
   const name = authorEntity?.frontmatter.name ?? author;
   const title = `Articles de ${name} — Blog Anti-Pépins`;
-  const description = `Retrouvez tous les articles écrits par ${name} sur le blog Anti-Pépins.`;
+  const description = `Retrouvez tous les articles écrits par ${name} sur le blog Anti-Pépins : décryptages d'arnaques, guides de prévention et conseils de sécurité en ligne.`;
   const url = `/blog/auteur/${author}`;
   const ogImage = blogListingOgImageUrl({ title: `Articles de ${name}`, subtitle: 'Blog Anti-Pépins' });
 
   return {
-    title,
+    // `absolute` : la marque est déjà dans `title`, le template racine la
+    // doublerait sinon.
+    title: { absolute: title },
     description,
     alternates: { canonical: url },
     openGraph: {

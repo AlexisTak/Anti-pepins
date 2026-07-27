@@ -19,12 +19,16 @@ export async function generateMetadata({
 }: TagPageProps): Promise<Metadata> {
   const { tag } = await params;
   const title = `Tag ${tag} — Blog Anti-Pépins`;
-  const description = `Articles tagués ${tag} pour repérer et signaler les arnaques en ligne.`;
+  // Formulation courte à dessein : le tag s'insère dans la phrase et certains
+  // slugs font 30+ caractères — au-delà de ~160 Google tronque la description.
+  const description = `Tous nos articles tagués « ${tag} » : signaux d'alerte, exemples concrets et bons réflexes pour ne pas tomber dans le piège.`;
   const url = `/blog/tag/${tag}`;
   const ogImage = blogListingOgImageUrl({ title: `Tag ${tag}`, subtitle: 'Blog Anti-Pépins' });
 
   return {
-    title,
+    // `absolute` : la marque est déjà dans `title`, le template racine la
+    // doublerait sinon.
+    title: { absolute: title },
     description,
     alternates: { canonical: url },
     openGraph: {

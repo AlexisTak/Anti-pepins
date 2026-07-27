@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import { MainLayout, SectionHeader } from '@/components/layout';
 
 export const metadata: Metadata = {
-  title: 'Conditions Générales d&apos;Utilisation - Anti Pepins',
-  description: 'Conditions générales d&apos;utilisation du site Anti Pepins.',
+  // Pas d'entités HTML ici : `metadata` n'est pas du JSX, `&apos;` s'afficherait
+  // littéralement dans la balise <title>.
+  title: "Conditions générales d'utilisation",
+  description: "Les conditions d'utilisation du site Anti-Pépins : service proposé, règles de signalement et de modération, responsabilités, propriété intellectuelle.",
   alternates: { canonical: '/cgu' },
 };
 
@@ -13,8 +15,9 @@ export default function CGUPage() {
       <section className="bg-slate-50 py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
+            as="h1"
             title="Conditions Générales d&apos;Utilisation"
-            subtitle="Les présentes conditions régissent l&apos;utilisation du site Anti Pepins"
+            subtitle="Les présentes conditions régissent l&apos;utilisation du site Anti-Pépins"
           />
         </div>
       </section>

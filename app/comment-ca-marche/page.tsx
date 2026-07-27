@@ -5,7 +5,6 @@
 
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Script from 'next/script';
 import {
   ArrowRight,
   ClipboardPaste,
@@ -23,9 +22,9 @@ const SITE_URL = 'https://anti-pepins.biscuits-ia.com';
 const PAGE_URL = `${SITE_URL}/comment-ca-marche`;
 
 export const metadata: Metadata = {
-  title: 'Comment ça marche : analyser un message suspect en 3 étapes',
+  title: 'Comment ça marche : l\'analyse en 3 étapes',
   description:
-    "Comment Anti-Pépins détecte les arnaques ? Collez un SMS, un email ou un lien : notre moteur de 200 règles et notre IA analysent le risque en quelques secondes et vous donnent un plan d'action clair.",
+    "Collez un SMS, un mail ou un lien : notre moteur de règles et notre IA évaluent le risque en quelques secondes et vous rendent un plan d'action clair. Gratuit.",
   openGraph: {
     title: 'Comment ça marche — Anti-Pépins',
     description:
@@ -105,7 +104,7 @@ export default function CommentCaMarchePage(): React.JSX.Element {
 
   return (
     <MainLayout>
-      <Script
+      <script
         id="howto-jsonld"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd) }}
@@ -164,9 +163,9 @@ export default function CommentCaMarchePage(): React.JSX.Element {
                     </span>
                   </div>
                   <div className="flex-1">
-                    <h2 className="text-xl font-bold text-slate-900">
+                    <h3 className="text-xl font-bold text-slate-900">
                       {step.title}
-                    </h2>
+                    </h3>
                     <p className="mt-2 text-slate-700">{step.body}</p>
                     <p className="mt-2 text-sm leading-relaxed text-slate-500">
                       {step.detail}

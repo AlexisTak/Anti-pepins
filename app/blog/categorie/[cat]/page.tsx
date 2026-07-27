@@ -19,12 +19,14 @@ export async function generateMetadata({
 }: CategoryPageProps): Promise<Metadata> {
   const { cat } = await params;
   const title = `Catégorie ${cat} — Blog Anti-Pépins`;
-  const description = `Articles dans la catégorie ${cat} pour apprendre à repérer et signaler les arnaques en ligne.`;
+  const description = `Tous nos articles de la catégorie « ${cat} » : décryptages, exemples réels et conseils concrets pour repérer et signaler les arnaques en ligne.`;
   const url = `/blog/categorie/${cat}`;
   const ogImage = blogListingOgImageUrl({ title: `Catégorie ${cat}`, subtitle: 'Blog Anti-Pépins' });
 
   return {
-    title,
+    // `absolute` : la marque est déjà dans `title`, le template racine la
+    // doublerait sinon.
+    title: { absolute: title },
     description,
     alternates: { canonical: url },
     openGraph: {

@@ -21,9 +21,9 @@ const SITE_URL = 'https://anti-pepins.biscuits-ia.com';
 const PAGE_URL = `${SITE_URL}/partenaires`;
 
 export const metadata: Metadata = {
-  title: 'Partenaires : agir ensemble contre les arnaques numériques',
+  title: 'Nos partenaires contre les arnaques',
   description:
-    "Mairies, CCAS, France Services, associations, établissements scolaires : découvrez comment devenir partenaire d'Anti-Pépins pour protéger vos citoyens, adhérents et usagers contre les arnaques en ligne.",
+    "Mairies, CCAS, France Services, associations, écoles : comment nos partenaires protègent leurs publics des arnaques numériques — et comment les rejoindre.",
   openGraph: {
     title: 'Partenaires — Anti-Pépins',
     description:
@@ -154,9 +154,9 @@ export default function PartenairesPage(): React.JSX.Element {
                   >
                     <Icon className="h-5 w-5" />
                   </span>
-                  <h2 className="text-base font-bold text-slate-900">
+                  <h3 className="text-base font-bold text-slate-900">
                     {t.title}
-                  </h2>
+                  </h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate-600">
                     {t.desc}
                   </p>
