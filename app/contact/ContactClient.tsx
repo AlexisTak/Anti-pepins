@@ -12,6 +12,7 @@ import {
   PenLine,
   Send,
   ShieldCheck,
+  User,
   type LucideIcon,
 } from 'lucide-react';
 import { MainLayout, SectionHeader } from '@/components/layout';
@@ -20,6 +21,7 @@ import { CloudflareTurnstile } from '@/components/CloudflareTurnstile';
 import { FormWizard, FieldGroup, SuccessMessage, HelpBox, Counter } from '@/components/FormComponents';
 
 interface FormData {
+  fullname:    string;
   email:       string;
   subject:     string;
   message:     string;
@@ -58,6 +60,7 @@ const FAQS = [
 ] as const;
 
 const INITIAL_FORM: FormData = {
+  fullname:    '',
   email:       '',
   subject:     '',
   message:     '',
@@ -108,6 +111,7 @@ export default function ContactClient(): React.JSX.Element {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify({
+          fullname:      formData.fullname,
           email:         formData.email,
           subject:       formData.subject,
           message:       formData.message,
@@ -260,6 +264,19 @@ export default function ContactClient(): React.JSX.Element {
                 onPrevious={() => setStep('details')}
                 onNext={() => handleSubmit({ preventDefault: () => {} } as React.SyntheticEvent<HTMLFormElement>)}
               >
+                <FieldGroup label="Nom" icon={User} hint="Pour personnaliser notre réponse" required>
+                  <input
+                    name="fullname"
+                    type="text"
+                    autoComplete="name"
+                    value={formData.fullname}
+                    onChange={handleChange}
+                    placeholder="Prénom Nom"
+                    maxLength={100}
+                    className="w-full rounded-lg border-2 border-slate-300 p-3 focus:border-brand-500 focus:outline-none"
+                  />
+                </FieldGroup>
+
                 <FieldGroup label="Email" icon={Mail} hint="Nous ne partagerons votre email avec personne" required>
                   <input
                     name="email"
