@@ -104,7 +104,6 @@ async function getPreviousVerificationCount(
     return 0;
   }
 }
-import { checkRateLimit } from '@/lib/ratelimit';
 import { verifyTurnstileToken, isTurnstileToken } from '@/lib/turnstile';
 import { guardAdminRoute } from '@/lib/admin-route-guard';
 import { logAdminAction } from '@/lib/admin-audit';
@@ -182,34 +181,11 @@ const RISK_SCORE_MAP = [
   risk: AnalysisResult['risk'];
 }>;
 
-/**
- * Actions POST qui nécessitent un rôle admin, avec le quota propre à chacune.
- *
- * Elles partageaient auparavant un seul seau de 5/min : nettoyer une liste
- * noire devenait impossible au sixième clic. Or `manage-list` écrit une entrée
- * (une ligne Supabase, une ligne d'audit) là où `import` remplace la base
- * entière — deux coûts sans rapport, donc deux seaux.
- */
-const ADMIN_POST_LIMITS = {
-  'manage-list': { scope: 'admin-analyze:manage-list', max: 60 },
-  import:        { scope: 'admin-analyze:import',      max: 5  },
-} as const satisfies Partial<Record<PostAction, { scope: string; max: number }>>;
-
-type AdminPostAction = keyof typeof ADMIN_POST_LIMITS;
-
-function isAdminPostAction(action: PostAction): action is AdminPostAction {
-  return action in ADMIN_POST_LIMITS;
-}
+/** Actions POST qui nécessitent un rôle admin */
+const ADMIN_POST_ACTIONS = new Set<PostAction>(['manage-list', 'import']);
 
 /** Actions GET qui nécessitent un rôle admin */
 const ADMIN_GET_ACTIONS = new Set<GetAction>(['history', 'reported', 'blacklist', 'whitelist', 'export', 'siret-alerts']);
-
-/**
- * Garde-fou grossier posé avant toute lecture du corps : à ce stade on ignore
- * encore l'action demandée, on veut seulement empêcher le martèlement. Le vrai
- * quota — public ou admin — est appliqué une fois l'action connue.
- */
-const BURST_MAX = 120;
 
 // ─── Types discriminés des corps de requête ───────────────────────────────────
 
@@ -344,27 +320,6 @@ function err(message: string, status = 400): NextResponse {
   return NextResponse.json({ error: message }, { status });
 }
 
-// ─── Rate limiting — helpers communs ─────────────────────────────────────────
-
-interface RateLimitConfig {
-  readonly key:      string;
-  readonly max:      number;
-  readonly windowMs: number;
-}
-
-async function applyRateLimit(config: RateLimitConfig): Promise<NextResponse | null> {
-  const rl = await checkRateLimit(config.key, {
-    max:      config.max,
-    windowMs: config.windowMs,
-  });
-  if (!rl.allowed) {
-    return NextResponse.json(
-      { error: 'Trop de requêtes. Veuillez réessayer dans une minute.' },
-      { status: 429 },
-    );
-  }
-  return null;
-}
 
 // ─── Sanitisation des contextFields ──────────────────────────────────────────
 
@@ -1226,13 +1181,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     const ip = getClientIp(request);
 
-    const burstResponse = await applyRateLimit({
-      key:      `analyze:burst:${ip}`,
-      max:      BURST_MAX,
-      windowMs: 60_000,
-    });
-    if (burstResponse) return burstResponse;
-
     // Parsing du corps — une seule fois
     let body: unknown;
     try {
@@ -1247,24 +1195,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const rawAction = body['action'] ?? 'analyze';
     const action = isPostAction(rawAction) ? rawAction : 'analyze';
 
-    // Le quota est choisi selon l'action, et jamais partagé entre les deux
-    // publics : un admin qui gère ses listes ne doit pas consommer le seau
-    // ouvert au tout-venant, sinon quelques ajouts suffisent à l'épuiser.
-    if (isAdminPostAction(action)) {
-      const { scope, max } = ADMIN_POST_LIMITS[action];
-      const guard = await guardAdminRoute({ scope, max, unauthorizedMessage: 'Accès refusé.' });
+    if (ADMIN_POST_ACTIONS.has(action)) {
+      const guard = await guardAdminRoute({ unauthorizedMessage: 'Accès refusé.' });
       if (!guard.ok) return guard.response;
-    } else {
-      const rateLimitResponse = await applyRateLimit({
-        key:      `analyze:${ip}`,
-        max:      20,
-        windowMs: 60_000,
-      });
-      if (rateLimitResponse) return rateLimitResponse;
     }
 
-    // Après le quota : vérifier le captcha appelle Cloudflare, on ne veut pas
-    // que cet appel réseau soit déclenchable sans limite.
+    // Turnstile est désormais la seule barrière contre l'abus sur les actions
+    // publiques : le rate limiting a été retiré du projet.
     const token = body['turnstileToken'];
     const requiresCaptcha = isAnalyzeBody(body) || isReportBody(body);
     if (requiresCaptcha) {
@@ -1291,15 +1228,6 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
     await loadListsFromSupabase();
 
-    const ip = getClientIp(request);
-
-    const burstResponse = await applyRateLimit({
-      key:      `analyze:burst:${ip}`,
-      max:      BURST_MAX,
-      windowMs: 60_000,
-    });
-    if (burstResponse) return burstResponse;
-
     const params    = new URL(request.url).searchParams;
     const rawAction = params.get('action') ?? 'stats';
 
@@ -1307,23 +1235,9 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       return err(`Action non supportée : ${rawAction}`);
     }
 
-    // Une portée par action : le panel charge liste noire et liste blanche en
-    // parallèle à chaque affichage de la section, elles ne doivent pas se
-    // décompter l'une l'autre.
     if (ADMIN_GET_ACTIONS.has(rawAction)) {
-      const guard = await guardAdminRoute({
-        scope: `admin-analyze:${rawAction}`,
-        max: 100,
-        unauthorizedMessage: 'Accès refusé.',
-      });
+      const guard = await guardAdminRoute({ unauthorizedMessage: 'Accès refusé.' });
       if (!guard.ok) return guard.response;
-    } else {
-      const rateLimitResponse = await applyRateLimit({
-        key:      `analyze:${ip}`,
-        max:      20,
-        windowMs: 60_000,
-      });
-      if (rateLimitResponse) return rateLimitResponse;
     }
 
     const handler = GET_HANDLERS[rawAction];

@@ -85,9 +85,19 @@ Exposed via `POST /api/analyze` (public) with admin-gated actions (`manage-list`
 
 ### Rate limiting
 
-`lib/ratelimit/index.ts` — async `checkRateLimit(key, { max, windowMs })` backed by Upstash sliding window. All API routes use this. The old `lib/ratelimit/ratelimit.ts` (exports `contactRatelimit`) is a legacy file kept for reference.
+**Il n'y en a plus.** `lib/ratelimit/` et `@upstash/ratelimit` ont été retirés du projet : un token Upstash invalide faisait échouer `checkRateLimit`, qui était fail-closed en production, ce qui renvoyait 429 sur toutes les routes — panel admin et formulaires publics compris.
 
-⚠️ **Temporairement permissif** : si `UPSTASH_REDIS_REST_URL` et `UPSTASH_REDIS_REST_TOKEN` ne sont pas renseignés, le rate limiting est désactivé avec un avertissement dans les logs. Cela permet au site de fonctionner le temps de provisionner Upstash. Une fois les variables ajoutées, la protection se réactive automatiquement. En production, si Redis devient indisponible après initialisation, le comportement reste fail-closed.
+Ce qui borne encore l'usage :
+
+- **Turnstile** sur `/api/analyze` (actions `analyze` et `report`), `/api/contact`, `/api/newsletter`, `/api/temoignage`
+- **Quota cumulé par clé API** sur `/api/sdk/v1/analyze` (`incrementUsageAndCheckQuota`, en base Supabase). Le plafond par minute (`api_keys.rate_limit`) n'est plus appliqué.
+- **Rôle admin** via `guardAdminRoute` (`lib/admin-route-guard.ts`) sur les routes `/api/admin` et les actions admin de `/api/analyze`
+
+`getClientIp` vit désormais dans `lib/client-ip.ts` — utilisé par le journal d'audit admin et la vérification Turnstile.
+
+⚠️ Aucune route n'est plafonnée en nombre d'appels. Les formulaires sans Turnstile et les routes admin reposent uniquement sur le captcha ou l'authentification.
+
+`UPSTASH_REDIS_REST_URL` / `_TOKEN` restent utilisés par `lib/admin-session.ts` (vivacité de session admin), qui échoue en mode ouvert si Redis est indisponible.
 
 ### Supabase clients
 

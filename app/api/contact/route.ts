@@ -3,7 +3,7 @@ export const runtime = 'edge';
 import { NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { isRawContactInput, validateContactInput } from '@/lib/validation/contact';
-import { checkRateLimit, getClientIp } from '@/lib/ratelimit';
+import { getClientIp } from '@/lib/client-ip';
 import { verifyTurnstileToken, isTurnstileToken } from '@/lib/turnstile';
 import { jsonResponse as json } from '@/lib/api-helpers';
 
@@ -21,14 +21,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export async function POST(request: Request): Promise<NextResponse> {
   const ip = getClientIp(request);
-  const rl = await checkRateLimit(`contact:${ip}`, { max: 5, windowMs: 60_000 });
-  if (!rl.allowed) {
-    return json(
-      { error: 'Trop de requêtes. Veuillez patienter avant de réessayer.' },
-      429,
-      { 'Retry-After': String(Math.ceil((rl.resetAt - Date.now()) / 1000)) },
-    );
-  }
 
   if (!request.headers.get('content-type')?.includes('application/json')) {
     return json({ error: 'Content-Type invalide. Attendu : application/json' }, 415);

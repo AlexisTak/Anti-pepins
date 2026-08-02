@@ -22,7 +22,6 @@ const config: Config = {
   coverageReporters: ["text", "lcov"],
   collectCoverageFrom: [
     "lib/analyzer/**/*.ts",
-    "lib/ratelimit/**/*.ts",
     "!**/*.d.ts",
   ],
   coverageThreshold: {

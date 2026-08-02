@@ -4,7 +4,7 @@ import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 export async function GET(): Promise<NextResponse> {
   try {
-    const guard = await guardAdminRoute({ scope: 'admin-analysis-stats:read', max: 100 });
+    const guard = await guardAdminRoute();
     if (!guard.ok) return guard.response;
 
     const supabase = createServerSupabaseClient();

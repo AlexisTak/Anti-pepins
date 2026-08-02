@@ -2,7 +2,7 @@ export const runtime = 'edge';
 
 import { NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { checkRateLimit, getClientIp } from '@/lib/ratelimit';
+import { getClientIp } from '@/lib/client-ip';
 import { verifyTurnstileToken, isTurnstileToken } from '@/lib/turnstile';
 
 const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/;
@@ -25,17 +25,6 @@ function validateNewsletterEmail(value: unknown): { ok: true; email: string } | 
 export async function POST(request: Request): Promise<NextResponse> {
   try {
     const clientIp = getClientIp(request);
-    const ipRateLimitResult = await checkRateLimit(`newsletter:ip:${clientIp}`, {
-      max: 10,
-      windowMs: 60 * 60 * 1000,
-    });
-
-    if (!ipRateLimitResult.allowed) {
-      return NextResponse.json(
-        { error: 'Trop de requêtes. Veuillez réessayer plus tard.' },
-        { status: 429 }
-      );
-    }
 
     if (!request.headers.get('content-type')?.includes('application/json')) {
       return NextResponse.json({ error: 'Content-Type invalide. Attendu : application/json' }, { status: 415 });
@@ -65,18 +54,6 @@ export async function POST(request: Request): Promise<NextResponse> {
     }
 
     const normalizedEmail = validation.email;
-
-    const emailRateLimitResult = await checkRateLimit(`newsletter:email:${normalizedEmail}`, {
-      max: 3,
-      windowMs: 60 * 60 * 1000,
-    });
-
-    if (!emailRateLimitResult.allowed) {
-      return NextResponse.json(
-        { error: 'Trop de requêtes. Veuillez réessayer plus tard.' },
-        { status: 429 }
-      );
-    }
 
     const supabaseClient = createServerSupabaseClient();
     const { data: existingSubscription, error: fetchError } = await supabaseClient

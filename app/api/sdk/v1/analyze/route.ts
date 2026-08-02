@@ -43,7 +43,6 @@ import {
   SanitizationError,
 } from '@/lib/analyzer';
 import type { AnalyzableType, AnalysisResult } from '@/lib/analyzer';
-import { checkRateLimit } from '@/lib/ratelimit';
 import {
   validateApiKey,
   incrementUsageAndCheckQuota,
@@ -157,18 +156,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return err(quotaResult.error ?? 'Quota dépassé', 429);
     }
 
-    // 4. Rate limiting par API key (glissant, 1 heure)
-    const rateLimitKey = `sdk:analyze:apikey:${apikey.id}`;
-    const rl = await checkRateLimit(rateLimitKey, {
-      max: apikey.rate_limit ?? 1000,
-      windowMs: 60_000,
-    });
-
-    if (!rl.allowed) {
-      return err('Trop de requêtes. Veuillez réessayer dans une minute.', 429);
-    }
-
-    // 5. Parser le corps de la requête
+    // 4. Parser le corps de la requête
+    //
+    // Le plafond par minute (`apikey.rate_limit`) n'est plus appliqué depuis le
+    // retrait du rate limiting : seul le quota cumulé ci-dessus borne l'usage
+    // d'une clé.
     let body: unknown;
     try {
       body = await request.json();

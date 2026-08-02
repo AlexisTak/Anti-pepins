@@ -53,6 +53,6 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Run tests
-        # Le seuil de couverture global n'est pas atteint à cause de
-        # lib/ratelimit (désactivé en test). On désactive la couverture en CI.
+        # Le seuil de couverture global n'est pas atteint (dette préexistante
+        # sur lib/analyzer). On désactive la couverture en CI.
         run: npm run test -- --coverage=false

@@ -4,7 +4,7 @@ import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 export async function GET(req: NextRequest): Promise<NextResponse> {
   try {
-    const guard = await guardAdminRoute({ scope: 'admin-analysis-history:list', max: 100 });
+    const guard = await guardAdminRoute();
     if (!guard.ok) return guard.response;
 
     const { searchParams } = new URL(req.url);

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { guardAdminRoute } from '@/lib/admin-route-guard';
-import { getClientIp } from '@/lib/ratelimit';
+import { getClientIp } from '@/lib/client-ip';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { logAdminAction } from '@/lib/admin-audit';
 import { sendAdminReply } from '@/lib/admin-reply-email';
@@ -53,7 +53,7 @@ export async function PATCH(req: NextRequest, { params }: RouteParams): Promise<
   try {
     // Confirmer un signalement peut envoyer un email et promouvoir des entités
     // en liste noire : plus lourd qu'un simple changement de statut.
-    const guard = await guardAdminRoute({ scope: 'admin-reports:review', max: 30 });
+    const guard = await guardAdminRoute();
     if (!guard.ok) return guard.response;
 
     const { id } = await params;
@@ -138,7 +138,7 @@ export async function PATCH(req: NextRequest, { params }: RouteParams): Promise<
 
 export async function DELETE(req: NextRequest, { params }: RouteParams): Promise<NextResponse> {
   try {
-    const guard = await guardAdminRoute({ scope: 'admin-reports:delete', max: 50 });
+    const guard = await guardAdminRoute();
     if (!guard.ok) return guard.response;
 
     const { id } = await params;
