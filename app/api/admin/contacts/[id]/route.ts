@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/supabase/auth';
-import { checkRateLimit, getClientIp } from '@/lib/ratelimit';
+import { guardAdminRoute } from '@/lib/admin-route-guard';
+import { getClientIp } from '@/lib/ratelimit';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { logAdminAction } from '@/lib/admin-audit';
 import { sendAdminReply } from '@/lib/admin-reply-email';
@@ -12,16 +12,10 @@ interface RouteParams {
 
 export async function PATCH(req: NextRequest, { params }: RouteParams): Promise<NextResponse> {
   try {
-    const isAdmin = await isAdminRequest();
-    if (!isAdmin) return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
-
-    const rlPatch = await checkRateLimit(getClientIp(req), { max: 50, windowMs: 60_000 });
-    if (!rlPatch.allowed) {
-      return NextResponse.json(
-        { error: 'Trop de requêtes.' },
-        { status: 429, headers: { 'Retry-After': String(Math.ceil((rlPatch.resetAt - Date.now()) / 1000)) } },
-      );
-    }
+    // Plus stricte que les autres écritures : cette route peut envoyer un email
+    // au contact, ce qu'aucun changement de statut ne fait.
+    const guard = await guardAdminRoute({ scope: 'admin-contacts:reply', max: 30 });
+    if (!guard.ok) return guard.response;
 
     const { id } = await params;
     const numId = Number(id);
@@ -84,16 +78,8 @@ export async function PATCH(req: NextRequest, { params }: RouteParams): Promise<
 
 export async function DELETE(req: NextRequest, { params }: RouteParams): Promise<NextResponse> {
   try {
-    const isAdmin = await isAdminRequest();
-    if (!isAdmin) return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
-
-    const rlDelete = await checkRateLimit(getClientIp(req), { max: 50, windowMs: 60_000 });
-    if (!rlDelete.allowed) {
-      return NextResponse.json(
-        { error: 'Trop de requêtes.' },
-        { status: 429, headers: { 'Retry-After': String(Math.ceil((rlDelete.resetAt - Date.now()) / 1000)) } },
-      );
-    }
+    const guard = await guardAdminRoute({ scope: 'admin-contacts:delete', max: 50 });
+    if (!guard.ok) return guard.response;
 
     const { id } = await params;
     const numId = Number(id);

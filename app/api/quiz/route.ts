@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { checkRateLimit, getClientIp } from "@/lib/ratelimit";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { isAdminRequest } from "@/lib/supabase/auth";
+import { guardAdminRoute } from "@/lib/admin-route-guard";
 import type { Quiz } from "@/types";
 
 const createQuizSchema = z.object({
@@ -14,7 +14,7 @@ const createQuizSchema = z.object({
 
 export async function GET(req: NextRequest) {
   try {
-    const rl = await checkRateLimit(getClientIp(req), {
+    const rl = await checkRateLimit(`quiz:list:${getClientIp(req)}`, {
       max: 100,
       windowMs: 60 * 1000,
     });
@@ -51,26 +51,8 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    // Check admin access
-    const isAdmin = await isAdminRequest();
-    if (!isAdmin) {
-      return NextResponse.json(
-        { error: "Unauthorized - admin access required" },
-        { status: 403 }
-      );
-    }
-
-    // Rate limit
-    const rl2 = await checkRateLimit(getClientIp(req), {
-      max: 10,
-      windowMs: 60 * 1000,
-    });
-    if (!rl2.allowed) {
-      return NextResponse.json(
-        { error: 'Trop de requêtes.' },
-        { status: 429, headers: { 'Retry-After': String(Math.ceil((rl2.resetAt - Date.now()) / 1000)) } },
-      );
-    }
+    const guard = await guardAdminRoute({ scope: 'admin-quiz:create', max: 10 });
+    if (!guard.ok) return guard.response;
 
     const contentType = req.headers.get("content-type");
     if (!contentType?.includes("application/json")) {

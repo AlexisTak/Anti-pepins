@@ -1,21 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/supabase/auth';
-import { checkRateLimit, getClientIp } from '@/lib/ratelimit';
+import { guardAdminRoute } from '@/lib/admin-route-guard';
+import { getClientIp } from '@/lib/ratelimit';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { logAdminAction } from '@/lib/admin-audit';
 
-export async function GET(req: NextRequest): Promise<NextResponse> {
+export async function GET(): Promise<NextResponse> {
   try {
-    const isAdmin = await isAdminRequest();
-    if (!isAdmin) return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
-
-    const rl = await checkRateLimit(getClientIp(req), { max: 100, windowMs: 60_000 });
-    if (!rl.allowed) {
-      return NextResponse.json(
-        { error: 'Trop de requêtes.' },
-        { status: 429, headers: { 'Retry-After': String(Math.ceil((rl.resetAt - Date.now()) / 1000)) } },
-      );
-    }
+    const guard = await guardAdminRoute({ scope: 'admin-reports:list', max: 100 });
+    if (!guard.ok) return guard.response;
 
     const supabase = createServerSupabaseClient();
     const { data, error } = await supabase
@@ -33,16 +25,8 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
-    const isAdmin = await isAdminRequest();
-    if (!isAdmin) return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
-
-    const rl2 = await checkRateLimit(getClientIp(req), { max: 50, windowMs: 60_000 });
-    if (!rl2.allowed) {
-      return NextResponse.json(
-        { error: 'Trop de requêtes.' },
-        { status: 429, headers: { 'Retry-After': String(Math.ceil((rl2.resetAt - Date.now()) / 1000)) } },
-      );
-    }
+    const guard = await guardAdminRoute({ scope: 'admin-reports:status', max: 50 });
+    if (!guard.ok) return guard.response;
 
     const body = await req.json();
     const { status, id } = body;

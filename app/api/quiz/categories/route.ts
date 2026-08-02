@@ -4,7 +4,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export async function GET(req: NextRequest) {
   try {
-    const rl = await checkRateLimit(getClientIp(req), {
+    const rl = await checkRateLimit(`quiz-categories:list:${getClientIp(req)}`, {
       max: 100,
       windowMs: 60 * 1000,
     });
