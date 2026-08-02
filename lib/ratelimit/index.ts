@@ -27,12 +27,17 @@ function getRedis(): Redis {
 // Cache des instances Ratelimit (évite de recréer à chaque requête)
 const limiterCache = new Map<string, Ratelimit>();
 function getLimiter(max: number, windowMs: number): Ratelimit {
+  const windowSeconds = Math.round(windowMs / 1000);
   const key = `${max}:${windowMs}`;
   if (!limiterCache.has(key)) {
     limiterCache.set(key, new Ratelimit({
       redis:   getRedis(),
-      limiter: Ratelimit.slidingWindow(max, `${Math.round(windowMs / 1000)} s`),
-      prefix:  'rl',
+      limiter: Ratelimit.slidingWindow(max, `${windowSeconds} s`),
+      // La limite fait partie du préfixe : deux appelants qui passent le même
+      // identifiant mais des limites différentes ne doivent pas s'incrémenter
+      // l'un l'autre. Ce n'est qu'un filet — c'est à l'appelant de fournir un
+      // identifiant déjà cloisonné (voir `guardAdminRoute`).
+      prefix:  `rl:${max}:${windowSeconds}`,
     }));
   }
   return limiterCache.get(key)!;

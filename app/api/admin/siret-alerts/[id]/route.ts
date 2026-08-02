@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAdminRequest } from '@/lib/supabase/auth';
-import { checkRateLimit, getClientIp } from '@/lib/ratelimit';
+import { guardAdminRoute } from '@/lib/admin-route-guard';
+import { getClientIp } from '@/lib/ratelimit';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { logAdminAction } from '@/lib/admin-audit';
 import {
@@ -68,21 +68,13 @@ async function handleUpdateStatus(
 
 export async function PATCH(req: NextRequest, { params }: RouteParams): Promise<NextResponse> {
   try {
-    const isAdmin = await isAdminRequest();
-    if (!isAdmin) return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
-
-    const ip = getClientIp(req);
     // La recherche de contact appelle un modèle IA avec recherche web — plus
     // coûteuse et plus lente qu'une simple mise à jour de statut, d'où une
     // limite dédiée et plus stricte.
-    const rl = await checkRateLimit(`admin-siret-alert:${ip}`, { max: 20, windowMs: 60_000 });
-    if (!rl.allowed) {
-      return NextResponse.json(
-        { error: 'Trop de requêtes.' },
-        { status: 429, headers: { 'Retry-After': String(Math.ceil((rl.resetAt - Date.now()) / 1000)) } },
-      );
-    }
+    const guard = await guardAdminRoute({ scope: 'admin-siret-alerts:action', max: 20 });
+    if (!guard.ok) return guard.response;
 
+    const ip = getClientIp(req);
     const { id } = await params;
     if (!id) return NextResponse.json({ error: 'ID invalide' }, { status: 400 });
 
