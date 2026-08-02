@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { checkRateLimit, getClientIp } from "@/lib/ratelimit";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { guardAdminRoute } from "@/lib/admin-route-guard";
 import type { Quiz } from "@/types";
@@ -12,19 +11,8 @@ const createQuizSchema = z.object({
   difficulty: z.enum(["beginner", "intermediate", "advanced"]).optional(),
 });
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   try {
-    const rl = await checkRateLimit(`quiz:list:${getClientIp(req)}`, {
-      max: 100,
-      windowMs: 60 * 1000,
-    });
-    if (!rl.allowed) {
-      return NextResponse.json(
-        { error: 'Trop de requêtes.' },
-        { status: 429, headers: { 'Retry-After': String(Math.ceil((rl.resetAt - Date.now()) / 1000)) } },
-      );
-    }
-
     const supabase = createServerSupabaseClient();
     const { data, error } = await supabase
       .from("quizzes")
@@ -51,7 +39,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const guard = await guardAdminRoute({ scope: 'admin-quiz:create', max: 10 });
+    const guard = await guardAdminRoute();
     if (!guard.ok) return guard.response;
 
     const contentType = req.headers.get("content-type");

@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { guardAdminRoute } from '@/lib/admin-route-guard';
-import { getClientIp } from '@/lib/ratelimit';
+import { getClientIp } from '@/lib/client-ip';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { logAdminAction } from '@/lib/admin-audit';
 
 export async function GET(): Promise<NextResponse> {
   try {
-    const guard = await guardAdminRoute({ scope: 'admin-newsletter:list', max: 100 });
+    const guard = await guardAdminRoute();
     if (!guard.ok) return guard.response;
 
     const supabase = createServerSupabaseClient();
@@ -25,7 +25,7 @@ export async function GET(): Promise<NextResponse> {
 
 export async function PATCH(req: NextRequest): Promise<NextResponse> {
   try {
-    const guard = await guardAdminRoute({ scope: 'admin-newsletter:toggle', max: 50 });
+    const guard = await guardAdminRoute();
     if (!guard.ok) return guard.response;
 
     const body = await req.json();
@@ -53,7 +53,7 @@ export async function PATCH(req: NextRequest): Promise<NextResponse> {
 
 export async function DELETE(req: NextRequest): Promise<NextResponse> {
   try {
-    const guard = await guardAdminRoute({ scope: 'admin-newsletter:delete', max: 50 });
+    const guard = await guardAdminRoute();
     if (!guard.ok) return guard.response;
 
     const { searchParams } = new URL(req.url);

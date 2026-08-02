@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { guardAdminRoute } from '@/lib/admin-route-guard';
-import { getClientIp } from '@/lib/ratelimit';
+import { getClientIp } from '@/lib/client-ip';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { logAdminAction } from '@/lib/admin-audit';
 import { sendAdminReply } from '@/lib/admin-reply-email';
@@ -14,7 +14,7 @@ export async function PATCH(req: NextRequest, { params }: RouteParams): Promise<
   try {
     // Plus stricte que les autres écritures : cette route peut envoyer un email
     // au contact, ce qu'aucun changement de statut ne fait.
-    const guard = await guardAdminRoute({ scope: 'admin-contacts:reply', max: 30 });
+    const guard = await guardAdminRoute();
     if (!guard.ok) return guard.response;
 
     const { id } = await params;
@@ -78,7 +78,7 @@ export async function PATCH(req: NextRequest, { params }: RouteParams): Promise<
 
 export async function DELETE(req: NextRequest, { params }: RouteParams): Promise<NextResponse> {
   try {
-    const guard = await guardAdminRoute({ scope: 'admin-contacts:delete', max: 50 });
+    const guard = await guardAdminRoute();
     if (!guard.ok) return guard.response;
 
     const { id } = await params;

@@ -1,7 +1,7 @@
 export const runtime = 'edge';
 
 import { NextResponse } from 'next/server';
-import { checkRateLimit, getClientIp } from '@/lib/ratelimit';
+import { getClientIp } from '@/lib/client-ip';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { verifyTurnstileToken, isTurnstileToken } from '@/lib/turnstile';
 import { jsonResponse as json } from '@/lib/api-helpers';
@@ -19,14 +19,6 @@ function sanitizeUserAgent(raw: string | null): string | null {
 
 export async function POST(request: Request): Promise<NextResponse> {
   const ip = getClientIp(request);
-  const rl = await checkRateLimit(`report:${ip}`, { max: 5, windowMs: 60 * 60 * 1000 });
-  if (!rl.allowed) {
-    return json(
-      { error: 'Trop de requêtes. Veuillez patienter avant de réessayer.' },
-      429,
-      { 'Retry-After': String(Math.ceil((rl.resetAt - Date.now()) / 1000)) }
-    );
-  }
 
   if (!request.headers.get('content-type')?.includes('application/json')) {
     return json({ error: 'Content-Type invalide. Attendu : application/json' }, 415);

@@ -34,7 +34,6 @@
 | **Web** | Next.js 16 App Router, React 19, TypeScript 5 |
 | **Style** | Tailwind CSS 4 |
 | **Base de données** | Supabase (PostgreSQL + Realtime) |
-| **Rate limiting** | Upstash Redis (sliding window) |
 | **Analyse IA** | Mistral AI (optionnel, fallback heuristique) |
 | **Tests** | Jest |
 | **Qualité code** | ESLint, Prettier, Husky |
@@ -71,8 +70,8 @@ npm run dev                   # http://localhost:3000
 | `NEXT_PUBLIC_SUPABASE_URL` | Oui | URL du projet Supabase |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Oui | Clé anonyme (côté client) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Oui | Clé service role — **jamais exposée côté client** |
-| `UPSTASH_REDIS_REST_URL` | Non | Rate limiting distribué (désactivé si absent) |
-| `UPSTASH_REDIS_REST_TOKEN` | Non | Rate limiting distribué |
+| `UPSTASH_REDIS_REST_URL` | Non | Vivacité de la session admin (désactivée si absent) |
+| `UPSTASH_REDIS_REST_TOKEN` | Non | Vivacité de la session admin |
 | `MISTRAL_API_KEY` | Non | Analyse IA (fallback heuristique si absent) |
 
 ---
@@ -106,7 +105,6 @@ npm run dev                   # http://localhost:3000
 │   │   ├── ai.ts         — Intégration Mistral
 │   │   ├── feedback.ts   — Feedback loop (3 signalements → blacklist auto URLs)
 │   │   └── database.ts   — Blacklist/whitelist en mémoire (reset au cold start)
-│   ├── ratelimit/        — Rate limiting Upstash (sliding window)
 │   └── supabase/         — Clients Supabase (server, auth)
 │
 └── docs/

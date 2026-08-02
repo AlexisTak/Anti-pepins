@@ -12,9 +12,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { getAdminRequestContext } from '@/lib/supabase/auth';
-// Limité par identifiant d'administrateur, et non par IP : plusieurs onglets d'un
-// même admin partagent la même IP, et c'est bien lui qu'on veut borner.
-import { checkRateLimit } from '@/lib/ratelimit';
 import {
   touchAdminSession,
   markAdminSessionClosing,
@@ -37,22 +34,6 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const admin = await getAdminRequestContext();
   if (!admin) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
-
-  // Généreux : un onglet bat toutes les 20 s, et plusieurs onglets peuvent être
-  // ouverts. Assez serré, cependant, pour qu'on ne puisse pas marteler Redis.
-  const rl = await checkRateLimit(`admin-session:${admin.userId}`, {
-    max: 60,
-    windowMs: 60_000,
-  });
-  if (!rl.allowed) {
-    return NextResponse.json(
-      { error: 'Trop de requêtes.' },
-      {
-        status: 429,
-        headers: { 'Retry-After': String(Math.ceil((rl.resetAt - Date.now()) / 1000)) },
-      },
-    );
   }
 
   // `sendBeacon` impose son propre Content-Type et n'autorise pas les en-têtes

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { guardAdminRoute } from '@/lib/admin-route-guard';
-import { getClientIp } from '@/lib/ratelimit';
+import { getClientIp } from '@/lib/client-ip';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { logAdminAction } from '@/lib/admin-audit';
 import {
@@ -71,7 +71,7 @@ export async function PATCH(req: NextRequest, { params }: RouteParams): Promise<
     // La recherche de contact appelle un modèle IA avec recherche web — plus
     // coûteuse et plus lente qu'une simple mise à jour de statut, d'où une
     // limite dédiée et plus stricte.
-    const guard = await guardAdminRoute({ scope: 'admin-siret-alerts:action', max: 20 });
+    const guard = await guardAdminRoute();
     if (!guard.ok) return guard.response;
 
     const ip = getClientIp(req);

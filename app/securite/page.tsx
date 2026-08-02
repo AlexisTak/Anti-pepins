@@ -30,7 +30,7 @@ const UPDATED = '2026-07-27';
 export const metadata: Metadata = {
   title: { absolute: 'Sécurité de la plateforme et de vos données | Anti-Pépins' },
   description:
-    "Chiffrement, en-têtes de sécurité, limitation de débit, validation des entrées, séparation des clés : comment Anti-Pépins protège la plateforme, l'API et vos données.",
+    "Chiffrement, en-têtes de sécurité, filtrage des automates, validation des entrées, séparation des clés : comment Anti-Pépins protège la plateforme, l'API et vos données.",
   keywords: [
     'sécurité anti-pépins',
     'protection des données',
@@ -87,12 +87,7 @@ const APPLICATION: readonly Measure[] = [
   {
     icon: FileCheck2,
     title: 'Validation systématique des entrées',
-    body: "Chaque route API suit le même ordre : limitation de débit, contrôle du type de contenu, analyse du corps, validation par schéma, puis écriture. Les balises HTML et les caractères de contrôle sont retirés avant tout stockage.",
-  },
-  {
-    icon: Gauge,
-    title: 'Limitation de débit',
-    body: "Un compteur à fenêtre glissante, hébergé hors du serveur applicatif, plafonne les appels par clé (adresse IP, ou identifiant d'administrateur sur les routes du panel). Il protège autant contre l'abus que contre le coût d'usage de l'IA.",
+    body: "Chaque route API suit le même ordre : contrôle du type de contenu, analyse du corps, validation par schéma, puis écriture. Les balises HTML et les caractères de contrôle sont retirés avant tout stockage.",
   },
   {
     icon: Bot,
@@ -113,11 +108,6 @@ const API: readonly Measure[] = [
     body: "Les routes destinées à l'application mobile sont figées sous une version. Une publication sur les magasins d'applications ne peut pas être corrigée à chaud : rompre un contrat existant casserait les installations en place.",
   },
   {
-    icon: KeyRound,
-    title: 'Clé applicative et identifiant d\'appareil',
-    body: "L'application s'authentifie avec une clé partagée et transmet un identifiant d'appareil aléatoire, utilisé comme clé de limitation. Les adresses IP mobiles étant mutualisées par les opérateurs, limiter uniquement par IP pénaliserait des milliers d'utilisateurs légitimes.",
-  },
-  {
     icon: Gauge,
     title: 'Quotas sur les clés partenaires',
     body: "Les clés délivrées aux partenaires intégrant notre SDK sont nominatives, révocables et soumises à quota. Une clé compromise est révoquée sans impact sur les autres.",
@@ -132,7 +122,7 @@ export default function SecuritePage(): React.JSX.Element {
     url: PAGE_URL,
     name: 'Sécurité de la plateforme et de vos données',
     description:
-      "Posture de sécurité technique d'Anti-Pépins : chiffrement, en-têtes, limitation de débit, validation, sécurité de l'API et divulgation responsable.",
+      "Posture de sécurité technique d'Anti-Pépins : chiffrement, en-têtes, filtrage des automates, validation, sécurité de l'API et divulgation responsable.",
     inLanguage: 'fr-FR',
     dateModified: UPDATED,
     isPartOf: { '@id': `${SITE_URL}#website` },

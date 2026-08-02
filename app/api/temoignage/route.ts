@@ -1,7 +1,7 @@
 export const runtime = 'edge';
 
 import { NextResponse } from 'next/server';
-import { checkRateLimit, getClientIp } from '@/lib/ratelimit';
+import { getClientIp } from '@/lib/client-ip';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { verifyTurnstileToken, isTurnstileToken } from '@/lib/turnstile';
 import {
@@ -35,16 +35,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       return errorResponse('Payload trop volumineux.', 413);
     }
 
-    // Rate limiting distribué via Upstash (3 soumissions par heure par IP)
     const ip = getClientIp(request);
-    const rl = await checkRateLimit(`temoignage:${ip}`, { max: 3, windowMs: 60 * 60 * 1000 });
-    if (!rl.allowed) {
-      return errorResponse(
-        'Trop de soumissions. Veuillez réessayer plus tard.',
-        429,
-        { retryAfter: Math.ceil((rl.resetAt - Date.now()) / 1000) }
-      );
-    }
 
     let rawBody: unknown;
     try {

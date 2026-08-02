@@ -4,7 +4,7 @@ import { getSiretMisuseAlerts, isContactSearchConfigured } from '@/lib/analyzer'
 
 export async function GET(req: NextRequest): Promise<NextResponse> {
   try {
-    const guard = await guardAdminRoute({ scope: 'admin-siret-alerts:list', max: 100 });
+    const guard = await guardAdminRoute();
     if (!guard.ok) return guard.response;
 
     const limitParam = req.nextUrl.searchParams.get('limit');

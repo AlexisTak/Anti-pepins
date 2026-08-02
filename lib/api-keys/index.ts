@@ -329,7 +329,7 @@ export async function getQuotaStatus(apiKeyId: string): Promise<ApiKeyQuotaStatu
 
   // Pour le rate limiting horaire, on utilise un compteur en mémoire via Upstash
   // Ici on retourne juste la limite
-  const hourlyUsed = 0; // Sera géré par checkRateLimit
+  const hourlyUsed = 0; // Non suivi : le rate limiting a été retiré du projet
 
   return {
     daily: {
