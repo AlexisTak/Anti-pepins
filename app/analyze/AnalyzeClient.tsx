@@ -506,7 +506,7 @@ const FAQSection = memo(function FAQSection() {
     { q: "Qu'est-ce que le phishing ?", a: "Technique frauduleuse où escrocs se font passer pour organisme de confiance pour voler infos personnelles et bancaires." },
     { q: "Reconnaître un email frauduleux ?", a: "Urgence exagérée, fautes, expéditeur suspect, liens inconnus, demande infos sensibles, ton menaçant." },
     { q: "Analyser un numéro de téléphone ?", a: "Oui, identification type (fixe, mobile, surtaxé), pays, et vérification listes noires." },
-    { q: "Protéger ses proches ?", a: "Partagez l'outil, apprenez signes d'alerte, installez l'app mobile, vérifiez ensemble les messages suspects." },
+    { q: "Protéger ses proches ?", a: "Partagez l'outil, apprenez signes d'alerte, vérifiez ensemble les messages suspects." },
     { q: "Qu'est-ce que le typosquatting ?", a: "Domaines proches de marques connues (ex: 'goog1e.com') pour piéger fautes de frappe." },
     { q: "Fiable à 100% ?", a: "Aucun outil n'est infaillible. Nous combinons IA et règles pour maximiser détection. Gardez esprit critique." },
     { q: "Après avoir cliqué ?", a: "Changez mots de passe, contactez banque si infos saisies, scannez avec antivirus, surveillez comptes, signalez." },

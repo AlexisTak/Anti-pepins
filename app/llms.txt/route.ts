@@ -27,7 +27,7 @@ export async function GET(): Promise<NextResponse> {
   lines.push(`- [Témoigner](${base}/temoignage)`);
   lines.push(`- [Contact](${base}/contact)`);
   lines.push(`- [FAQ](${base}/faq)`);
-  lines.push(`- [Documentation API mobile](${base}/docs/sdk)`);
+  lines.push(`- [Documentation du SDK](${base}/docs/sdk)`);
   lines.push(`- [Méthode d'analyse et limites](${base}/transparence)`);
   lines.push(`- [Sécurité et protection des données](${base}/securite)`);
   lines.push('');

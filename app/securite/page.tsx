@@ -92,7 +92,7 @@ const APPLICATION: readonly Measure[] = [
   {
     icon: Gauge,
     title: 'Limitation de débit',
-    body: "Un compteur à fenêtre glissante, hébergé hors du serveur applicatif, plafonne les appels par clé (adresse IP côté web, identifiant d'appareil côté mobile). Il protège autant contre l'abus que contre le coût d'usage de l'IA.",
+    body: "Un compteur à fenêtre glissante, hébergé hors du serveur applicatif, plafonne les appels par clé (adresse IP, ou identifiant d'administrateur sur les routes du panel). Il protège autant contre l'abus que contre le coût d'usage de l'IA.",
   },
   {
     icon: Bot,
