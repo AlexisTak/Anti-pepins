@@ -14,7 +14,7 @@ jobs:
   lint:
     name: Lint
     runs-on: ubuntu-latest
-    # Le repo contient des erreurs ESLint préexistantes non liées au mobile.
+    # Le repo contient des erreurs ESLint préexistantes.
     # Ce job est informatif jusqu'à ce que ces erreurs soient corrigées.
     continue-on-error: true
     steps:
@@ -56,25 +56,3 @@ jobs:
         # Le seuil de couverture global n'est pas atteint à cause de
         # lib/ratelimit (désactivé en test). On désactive la couverture en CI.
         run: npm run test -- --coverage=false
-
-  mobile-typecheck:
-    name: Mobile type-check
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: mobile/package-lock.json
-
-      - name: Install mobile dependencies
-        working-directory: mobile
-        run: npm ci
-
-      - name: Type-check mobile app
-        working-directory: mobile
-        run: npx tsc --noEmit

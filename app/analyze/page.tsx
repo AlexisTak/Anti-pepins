@@ -133,26 +133,11 @@ const WEB_APPLICATION_SCHEMA = {
     width: 1200,
     height: 630,
   },
-  downloadUrl: `${SITE_URL}/api/mobile/v1/analyze`,
   softwareVersion: "2.0.0",
   author: {
     "@type": "Organization",
     name: "Anti-Pépins",
     url: SITE_URL,
-  },
-};
-
-const SOFTWARE_APPLICATION_SCHEMA = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: "Anti-Pépins Mobile",
-  applicationCategory: "SecurityApplication",
-  operatingSystem: "iOS, Android",
-  description: "Application mobile de protection contre les arnaques, SMS frauduleux et appels suspects.",
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "EUR",
   },
 };
 
@@ -245,7 +230,7 @@ const FAQ_SCHEMA = {
       name: "Comment protéger mes proches des arnaques ?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Partagez notre outil avec vos proches, apprenez-leur les signes d'alerte, installez notre application mobile, et encouragez-les à vérifier systématiquement les messages suspects avant de cliquer ou répondre.",
+        text: "Partagez notre outil avec vos proches, apprenez-leur les signes d'alerte, et encouragez-les à vérifier systématiquement les messages suspects avant de cliquer ou répondre.",
       },
     },
     {
@@ -445,7 +430,6 @@ const REVIEW_SCHEMA = {
 export default function AnalyzePage() {
   const allSchemas = [
     WEB_APPLICATION_SCHEMA,
-    SOFTWARE_APPLICATION_SCHEMA,
     FAQ_SCHEMA,
     HOWTO_SCHEMA,
     BREADCRUMB_SCHEMA,

@@ -45,7 +45,7 @@ const SDK_CONFIG = {
     analyze: true,
     report: true,
     history: false, // Bientôt
-    blacklistSync: false, // Réservé à l'app mobile
+    blacklistSync: false, // Non exposé aux intégrateurs du SDK
     customBranding: true,
   },
 
