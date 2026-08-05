@@ -23,6 +23,9 @@ export function CloudflareTurnstile({
   const [isClient, setIsClient] = React.useState(false);
 
   React.useEffect(() => {
+    // Force un second rendu client-only ; c'est le seul moment o? on
+    // peut lire `window` sans briser l'hydratation.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsClient(true);
   }, []);
 
@@ -46,8 +49,8 @@ export function CloudflareTurnstile({
     return (
       <div className={className} style={style}>
         <p className="text-sm text-red-600">
-          La clé Cloudflare Turnstile n'est pas configurée. Vérifiez la variable
-          d'environnement `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
+          La clé Cloudflare Turnstile n&apos;est pas configurée. Vérifiez la variable
+          d&apos;environnement `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
         </p>
       </div>
     );

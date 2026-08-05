@@ -140,7 +140,7 @@ export default function ApiKeyRequestForm() {
           Demande envoyée avec succès !
         </h2>
         <p className="text-gray-600 mb-6">
-          Nous avons bien reçu votre demande de clé API. Notre équipe va l'examiner et vous contactera
+          Nous avons bien reçu votre demande de clé API. Notre équipe va l&apos;examiner et vous contactera
           par email sous 48 heures maximum.
         </p>
         <button
@@ -165,7 +165,7 @@ export default function ApiKeyRequestForm() {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <div>
-            <p className="font-medium text-red-900">Erreur lors de l'envoi</p>
+            <p className="font-medium text-red-900">Erreur lors de l&apos;envoi</p>
             <p className="text-sm text-red-700 mt-1">{errorMessage}</p>
           </div>
         </div>
@@ -175,7 +175,7 @@ export default function ApiKeyRequestForm() {
         {/* Organisation */}
         <div>
           <label htmlFor="organizationName" className="block text-sm font-medium text-gray-700 mb-1">
-            Nom de l'organisation *
+            Nom de l&apos;organisation *
           </label>
           <input
             type="text"
@@ -284,7 +284,7 @@ export default function ApiKeyRequestForm() {
         {/* Use Case */}
         <div>
           <label htmlFor="useCase" className="block text-sm font-medium text-gray-700 mb-1">
-            Description de l'usage *
+            Description de l&apos;usage *
           </label>
           <textarea
             id="useCase"

@@ -19,7 +19,7 @@ export default function ApiKeyRequestPage() {
             Demander une clé API
           </h1>
           <p className="text-lg text-brand-100 max-w-2xl mx-auto">
-            Intégrez notre détecteur d'arnaques dans votre site web ou application mobile.
+            Intégrez notre détecteur d&apos;arnaques dans votre site web ou application mobile.
             Protection contre les URL frauduleuses, emails de phishing, SMS suspects et plus encore.
           </p>
         </div>

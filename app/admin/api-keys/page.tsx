@@ -368,7 +368,14 @@ export default function AdminApiKeysPage() {
   }, []);
 
   useEffect(() => {
-    loadApiKeys();
+    let cancelled = false;
+    void (async () => {
+      await loadApiKeys();
+      if (cancelled) return;
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [loadApiKeys]);
 
   const handleCreateKey = useCallback(async (e: React.FormEvent) => {

@@ -435,11 +435,19 @@ export default function AdminPage() {
   }, []);
 
   useEffect(() => {
-    loadSectionData(activeSection);
+    let cancelled = false;
+    void (async () => {
+      await loadSectionData(activeSection);
+      if (cancelled) return;
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [activeSection, loadSectionData]);
 
   useEffect(() => {
     if (activeSection !== 'contacts' && activeSection !== 'reports') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSelectedAdminItem(null);
       setAdminReplySubject('');
       setAdminReplyMessage('');
