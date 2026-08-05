@@ -21,7 +21,7 @@
  * blanchir un contenu dangereux par défaut.
  */
 
-import { extractDomain } from "./url";
+import { extractDomain, isKnownShortenerHost } from "./url";
 
 /** Budget réseau par vérification. Un utilisateur attend devant sa page. */
 const LOOKUP_TIMEOUT_MS = 3_000;
@@ -179,6 +179,62 @@ export async function getDomainAgeDays(domain: string): Promise<number | null> {
 
 const MAX_REDIRECTS = 3;
 
+const BLOCKED_HOSTNAMES = new Set([
+  "localhost",
+  "localhost.localdomain",
+  "metadata.google.internal",
+]);
+
+function parseExternalHttpUrl(value: string): URL | null {
+  try {
+    const parsed = new URL(value);
+    const hostname = parsed.hostname.toLowerCase().replace(/\.$/, "");
+
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+    if (parsed.username || parsed.password || parsed.port) return null;
+    if (!hostname.includes(".") || BLOCKED_HOSTNAMES.has(hostname)) return null;
+    if (hostname.endsWith(".localhost") || hostname.endsWith(".local")) return null;
+    if (isBlockedIpLiteral(hostname)) return null;
+
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function isBlockedIpLiteral(hostname: string): boolean {
+  const unwrapped = hostname.replace(/^\[|\]$/g, "").toLowerCase();
+
+  if (unwrapped.includes(":")) {
+    return unwrapped === "::" ||
+      unwrapped === "::1" ||
+      unwrapped.startsWith("fe8") ||
+      unwrapped.startsWith("fe9") ||
+      unwrapped.startsWith("fea") ||
+      unwrapped.startsWith("feb") ||
+      unwrapped.startsWith("fc") ||
+      unwrapped.startsWith("fd") ||
+      unwrapped.startsWith("::ffff:");
+  }
+
+  if (!/^\d{1,3}(?:\.\d{1,3}){3}$/.test(unwrapped)) return false;
+
+  const octets = unwrapped.split(".").map(Number);
+  if (octets.some((octet) => octet > 255)) return true;
+
+  const [a, b] = octets;
+  return a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    (a === 100 && b >= 64 && b <= 127) ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 0) ||
+    (a === 192 && b === 168) ||
+    (a === 198 && (b === 18 || b === 19)) ||
+    a >= 224;
+}
+
 /**
  * Suit les redirections d'une URL raccourcie pour révéler sa destination réelle.
  *
@@ -188,7 +244,10 @@ const MAX_REDIRECTS = 3;
  */
 export async function resolveRedirects(url: string): Promise<string | null> {
   return cached(`redir:${url}`, async () => {
-    let current = url;
+    const initial = parseExternalHttpUrl(url);
+    if (!initial || !isKnownShortenerHost(initial.hostname)) return null;
+
+    let current = initial.toString();
 
     try {
       for (let hop = 0; hop < MAX_REDIRECTS; hop++) {
@@ -200,10 +259,17 @@ export async function resolveRedirects(url: string): Promise<string | null> {
         const location = response.headers.get("location");
         if (!location) break;
 
-        current = new URL(location, current).toString();
+        const next = parseExternalHttpUrl(new URL(location, current).toString());
+        if (!next) return null;
+
+        current = next.toString();
+
+        // La destination finale est révélée, mais jamais contactée par notre
+        // serveur. Seuls les raccourcisseurs connus peuvent recevoir un HEAD.
+        if (!isKnownShortenerHost(next.hostname)) return current;
       }
 
-      return current === url ? null : current;
+      return current === initial.toString() ? null : current;
     } catch (err) {
       console.error(`[threat-intel] Résolution impossible pour ${url} :`, err);
       return null;
