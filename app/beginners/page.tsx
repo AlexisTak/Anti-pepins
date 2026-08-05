@@ -211,7 +211,7 @@ export default function HowToReportPage(): React.JSX.Element {
               Comment reconnaître une arnaque&nbsp;?
             </h2>
             <p className="mb-6 text-slate-600">
-              Si vous reconnaissez <strong>un seul</strong> de ces signes, c'est
+              Si vous reconnaissez <strong>un seul</strong> de ces signes, c&apos;est
               probablement une arnaque.
             </p>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

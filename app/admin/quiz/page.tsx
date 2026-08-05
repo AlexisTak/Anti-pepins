@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -69,11 +69,7 @@ export default function AdminQuizPage(): React.JSX.Element {
     answers: EMPTY_ANSWERS,
   });
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const fetchData = async () => {
+  const fetchData = React.useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -94,7 +90,18 @@ export default function AdminQuizPage(): React.JSX.Element {
     } finally {
       setLoading(false);
     }
-  };
+  }, [newQuiz.category_id]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      await fetchData();
+      if (cancelled) return;
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchData]);
 
   const showMessage = (msg: string, isError = false) => {
     if (isError) {

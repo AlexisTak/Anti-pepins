@@ -80,9 +80,16 @@ export function useQuiz(quizId: string) {
   };
 
   useEffect(() => {
+    let cancelled = false;
     if (quizId) {
-      fetchQuiz();
+      void (async () => {
+        await fetchQuiz();
+        if (cancelled) return;
+      })();
     }
+    return () => {
+      cancelled = true;
+    };
   }, [quizId]);
 
   return { quiz, loading, error, refetch: fetchQuiz };

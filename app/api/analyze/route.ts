@@ -1177,8 +1177,6 @@ const POST_HANDLERS: Readonly<Record<PostAction, PostHandler>> = {
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
-    await loadListsFromSupabase();
-
     const ip = getClientIp(request);
 
     // Parsing du corps — une seule fois
@@ -1215,6 +1213,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       }
     }
 
+    // Chargement des listes uniquement apr?s authentification/captcha
+    // pour ?viter de solliciter Supabase sur du trafic non autoris?.
+    await loadListsFromSupabase();
+
     const handler = POST_HANDLERS[action];
     return await handler(body, ip);
 
@@ -1226,8 +1228,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
-    await loadListsFromSupabase();
-
     const params    = new URL(request.url).searchParams;
     const rawAction = params.get('action') ?? 'stats';
 
@@ -1239,6 +1239,9 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       const guard = await guardAdminRoute({ unauthorizedMessage: 'Accès refusé.' });
       if (!guard.ok) return guard.response;
     }
+
+    // Chargement des listes uniquement apr?s authentification.
+    await loadListsFromSupabase();
 
     const handler = GET_HANDLERS[rawAction];
     return await handler(params);

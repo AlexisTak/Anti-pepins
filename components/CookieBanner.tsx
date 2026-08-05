@@ -29,25 +29,30 @@ function writeConsentCookie(payload: { status: ConsentStatus; preferences: Cooki
   document.cookie = `${STORAGE_KEY}=${encodeURIComponent(JSON.stringify(payload))}; max-age=${COOKIE_MAX_AGE}; path=/; SameSite=Lax`;
 }
 
-function getInitialConsent() {
-  if (typeof document === 'undefined') {
-    return {
-      status: 'idle' as ConsentStatus,
-      preferences: { analytics: false, marketing: false } as CookiePreferences,
-      visible: false,
-    };
-  }
-  const stored = readConsentCookie();
-  return {
-    status: stored?.status ?? ('idle' as ConsentStatus),
-    preferences: stored?.preferences ?? ({ analytics: false, marketing: false } as CookiePreferences),
-    visible: stored == null,
-  };
-}
+const INITIAL_CONSENT = {
+  status: 'idle' as ConsentStatus,
+  preferences: { analytics: false, marketing: false } as CookiePreferences,
+  visible: false,
+};
 
 function useCookieConsent() {
-  const [state, setState] = React.useState(getInitialConsent);
+  const [state, setState] = React.useState(INITIAL_CONSENT);
   const { status, preferences, visible } = state;
+
+  React.useEffect(() => {
+    // Le premier rendu client doit être identique au HTML serveur. La lecture
+    // du cookie est donc différée après l'hydratation.
+    const timer = window.setTimeout(() => {
+      const stored = readConsentCookie();
+      setState({
+        status: stored?.status ?? 'idle',
+        preferences: stored?.preferences ?? { analytics: false, marketing: false },
+        visible: stored == null,
+      });
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, []);
 
   function setPreferences(
     prefs: CookiePreferences | ((prev: CookiePreferences) => CookiePreferences),

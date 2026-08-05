@@ -14,9 +14,6 @@ jobs:
   lint:
     name: Lint
     runs-on: ubuntu-latest
-    # Le repo contient des erreurs ESLint préexistantes.
-    # Ce job est informatif jusqu'à ce que ces erreurs soient corrigées.
-    continue-on-error: true
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -53,6 +50,4 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Run tests
-        # Le seuil de couverture global n'est pas atteint (dette préexistante
-        # sur lib/analyzer). On désactive la couverture en CI.
-        run: npm run test -- --coverage=false
+        run: npm run test

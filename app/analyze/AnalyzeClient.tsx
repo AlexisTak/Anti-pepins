@@ -12,6 +12,7 @@
  */
 
 import React, { useReducer, useCallback, useRef, useEffect, useMemo, useState, memo } from "react";
+import Link from "next/link";
 import {
   AlertTriangle, Ban, Bot, Building2, Camera, CheckCircle2, ClipboardCopy,
   FileText, HelpCircle, Info, Lightbulb, Link2, Mail, MessageSquare,
@@ -372,7 +373,7 @@ const HowItWorksSection = memo(function HowItWorksSection() {
   return (
     <section id="comment-ca-marche" className="py-16 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl font-bold text-center text-slate-900 mb-4">Comment Fonctionne l'Analyse</h2>
+        <h2 className="text-3xl font-bold text-center text-slate-900 mb-4">Comment Fonctionne l&apos;Analyse</h2>
         <p className="text-lg text-slate-600 text-center mb-12 max-w-2xl mx-auto">Quatre étapes simples pour vérifier si un contenu est frauduleux.</p>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {steps.map((step, index) => (
@@ -467,7 +468,7 @@ const ScamExamplesSection = memo(function ScamExamplesSection() {
   return (
     <section id="exemples-arnaques" className="py-16 bg-slate-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl font-bold text-center text-slate-900 mb-4">Exemples d'Arnaques Courantes</h2>
+        <h2 className="text-3xl font-bold text-center text-slate-900 mb-4">Exemples d&apos;Arnaques Courantes</h2>
         <p className="text-lg text-slate-600 text-center mb-12 max-w-2xl mx-auto">Reconnaissez les signes avant-coureurs.</p>
         <div className="grid md:grid-cols-2 gap-6">
           {examples.map((example, index) => (
@@ -477,7 +478,7 @@ const ScamExamplesSection = memo(function ScamExamplesSection() {
                 <h3 className="text-xl font-bold text-slate-900">{example.type}</h3>
               </div>
               <p className="text-slate-700 mb-4">{example.description}</p>
-              <h4 className="font-bold text-slate-900 mb-2 text-sm uppercase">Signes d'alerte :</h4>
+              <h4 className="font-bold text-slate-900 mb-2 text-sm uppercase">Signes d&apos;alerte :</h4>
               <ul className="space-y-1">
                 {example.signs.map((sign, i) => (
                   <li key={i} className="flex items-start gap-2 text-sm text-slate-600">
@@ -546,13 +547,13 @@ const InternalLinksSection = memo(function InternalLinksSection() {
           <a href="/deja-clique" className="group p-6 bg-slate-50 rounded-2xl border-2 border-slate-200 hover:border-brand-300 hover:bg-brand-50 transition-colors">
             <AlertTriangle className="h-8 w-8 text-orange-600 mb-4 group-hover:scale-110 transition-transform" />
             <h3 className="text-lg font-bold text-slate-900 mb-2">Déjà Cliqué ?</h3>
-            <p className="text-sm text-slate-600">Guide d'urgence étape par étape.</p>
+            <p className="text-sm text-slate-600">Guide d&apos;urgence étape par étape.</p>
           </a>
-          <a href="/quiz" className="group p-6 bg-slate-50 rounded-2xl border-2 border-slate-200 hover:border-brand-300 hover:bg-brand-50 transition-colors">
+          <Link href="/quiz" className="group p-6 bg-slate-50 rounded-2xl border-2 border-slate-200 hover:border-brand-300 hover:bg-brand-50 transition-colors">
             <HelpCircle className="h-8 w-8 text-brand-600 mb-4 group-hover:scale-110 transition-transform" />
             <h3 className="text-lg font-bold text-slate-900 mb-2">Quiz Anti-Arnaque</h3>
             <p className="text-sm text-slate-600">Testez vos connaissances.</p>
-          </a>
+          </Link>
           <a href="/beginners" className="group p-6 bg-slate-50 rounded-2xl border-2 border-slate-200 hover:border-brand-300 hover:bg-brand-50 transition-colors">
             <BookOpen className="h-8 w-8 text-brand-600 mb-4 group-hover:scale-110 transition-transform" />
             <h3 className="text-lg font-bold text-slate-900 mb-2">Guides Débutants</h3>
@@ -659,7 +660,7 @@ const CTASection = memo(function CTASection() {
     <section className="py-16 bg-gradient-to-r from-brand-600 to-brand-700">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <h2 className="text-3xl font-bold text-white mb-4">Prêt à Vérifier un Contenu Suspect ?</h2>
-        <p className="text-xl text-brand-100 mb-8">Rejoignez des milliers d'utilisateurs protégés quotidiennement.</p>
+        <p className="text-xl text-brand-100 mb-8">Rejoignez des milliers d&apos;utilisateurs protégés quotidiennement.</p>
         <div className="flex flex-wrap justify-center gap-4">
           <a href="#analyze-form" className="inline-flex items-center gap-2 px-8 py-4 bg-white text-brand-700 font-bold rounded-xl hover:bg-brand-50 transition-colors shadow-lg">
             <Search className="h-5 w-5" />
@@ -786,7 +787,7 @@ export default function AnalyzeClient(): React.JSX.Element {
     <MainLayout>
       {/* Skip link pour accessibilité */}
       <a href="#analyze-form" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-brand-700 text-white px-6 py-3 rounded-xl z-50 font-bold shadow-lg focus:ring-4 focus:ring-brand-300">
-        Aller au formulaire d'analyse
+        Aller au formulaire d&apos;analyse
       </a>
 
       <TableOfContents />
@@ -878,7 +879,7 @@ export default function AnalyzeClient(): React.JSX.Element {
 
               {(form.analysisType === "siret" || form.analysisType === "rna") && (
                 <div>
-                  <label htmlFor="company-name" className="block text-sm font-medium text-slate-700">Nom de l'entreprise/association</label>
+                  <label htmlFor="company-name" className="block text-sm font-medium text-slate-700">Nom de l&apos;entreprise/association</label>
                   <Input id="company-name" value={form.siretCompanyName} onChange={handleSiretCompanyChange} placeholder="Nom indiqué par votre interlocuteur" />
                 </div>
               )}
@@ -894,7 +895,7 @@ export default function AnalyzeClient(): React.JSX.Element {
                 </summary>
                 <div className="p-5 bg-white space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-slate-700">L'expéditeur prétend être</label>
+                    <label className="block text-sm font-medium text-slate-700">L&apos;expéditeur prétend être</label>
                     <Select value={form.enrichedFields.claimedIdentity || ""} onChange={(v) => setEnrichedField("claimedIdentity", v)} options={CLAIMED_IDENTITY_OPTIONS} />
                   </div>
                   <div>

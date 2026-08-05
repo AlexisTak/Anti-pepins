@@ -21,6 +21,10 @@ const SHORTENER_HOSTS = new Set([
   "ouo.io", "za.gl", "mcaf.ee", "cli.gs",
 ]);
 
+export function isKnownShortenerHost(hostname: string): boolean {
+  return SHORTENER_HOSTS.has(hostname.toLowerCase().replace(/\.$/, ""));
+}
+
 // ─── Sous-domaines qui usurpent des marques connues ───────────────────────────
 
 const BRAND_SUBDOMAIN_KEYWORDS = [

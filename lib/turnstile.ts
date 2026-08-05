@@ -13,17 +13,25 @@ export function isTurnstileToken(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
+function isLoopbackHostname(hostname: string): boolean {
+  const normalized = hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  return normalized === 'localhost' || normalized === '127.0.0.1' || normalized === '::1';
+}
+
 export function isLocalhostRequest(request: NextRequest | Request | null | undefined): boolean {
   if (!request) return false;
 
-  const host = request.headers.get('host');
-  const referer = request.headers.get('referer');
-  const origin = request.headers.get('origin');
+  try {
+    const requestHostname = new URL(request.url).hostname;
+    if (!isLoopbackHostname(requestHostname)) return false;
 
-  return host === 'localhost' ||
-         Boolean(host && host.startsWith('localhost:')) ||
-         Boolean(referer && referer.includes('localhost')) ||
-         Boolean(origin && origin.includes('localhost'));
+    const host = request.headers.get('host');
+    if (!host) return true;
+
+    return isLoopbackHostname(new URL(`http://${host}`).hostname);
+  } catch {
+    return false;
+  }
 }
 
 export async function verifyTurnstileToken(
@@ -39,8 +47,10 @@ export async function verifyTurnstileToken(
   }
 
   if (token === 'localhost-development-token') {
+    const allowed = process.env.NODE_ENV !== 'production' && isLocalhostRequest(request);
     return {
-      success: isLocalhostRequest(request),
+      success: allowed,
+      errorCodes: allowed ? [] : ['invalid-input-response'],
     };
   }
 

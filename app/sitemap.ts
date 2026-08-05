@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { GUIDES } from './resources/guides'
-import { getAllPosts, getAllCategories, getAllTags } from '@/lib/blog/loader'
+import { getAllPosts, getAllCategories, getAllTags, POSTS_PER_PAGE } from '@/lib/blog/loader'
 import { COCON_PAGES } from '@/lib/seo/cocon'
 
 // ─── Constantes ───────────────────────────────────────────────────────────────
@@ -195,6 +195,20 @@ function buildBlogSitemap(): MetadataRoute.Sitemap {
   const categories = getAllCategories()
   const tags = getAllTags()
 
+  const totalPages = Math.max(1, Math.ceil(posts.length / POSTS_PER_PAGE))
+  const paginationPages: MetadataRoute.Sitemap = Array.from(
+    { length: totalPages - 1 },
+    (_, i) => {
+      const page = i + 2
+      return {
+        url: `${SITE_URL}/blog/page/${page}`,
+        lastModified: new Date(),
+        changeFrequency: 'weekly',
+        priority: 0.5,
+      }
+    },
+  )
+
   const blogIndex: MetadataRoute.Sitemap = [
     {
       url: `${SITE_URL}/blog`,
@@ -202,6 +216,7 @@ function buildBlogSitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'daily',
       priority: 0.9,
     },
+    ...paginationPages,
     {
       url: `${SITE_URL}/blog/rss.xml`,
       lastModified: new Date(),

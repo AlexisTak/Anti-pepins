@@ -136,7 +136,14 @@ export default function ApiKeyRequestsPage() {
   }, []);
 
   useEffect(() => {
-    fetchRequests();
+    let cancelled = false;
+    void (async () => {
+      await fetchRequests();
+      if (cancelled) return;
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [fetchRequests]);
 
   // ─── Actions ────────────────────────────────────────────────────────────────

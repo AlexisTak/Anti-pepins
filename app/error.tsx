@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import Link from 'next/link';
 
 export default function ErrorPage({
   error,
@@ -28,12 +29,12 @@ export default function ErrorPage({
         >
           Réessayer
         </button>
-        <a
+        <Link
           href="/"
           className="px-6 py-3 rounded-lg border border-slate-300 text-slate-700 font-medium hover:bg-slate-50 transition-colors"
         >
           Retour à l&apos;accueil
-        </a>
+        </Link>
       </div>
     </main>
   );
