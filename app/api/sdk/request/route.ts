@@ -1,6 +1,6 @@
 ﻿import { NextRequest, NextResponse } from 'next/server';
-import { createSupabaseServerClient } from '@/app/admin/server';
-import { cookies } from 'next/headers';
+import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { getClientIp } from '@/lib/client-ip';
 import { verifyTurnstileToken, isTurnstileToken } from '@/lib/turnstile';
 import { checkRateLimit } from '@/lib/rate-limit';
 
@@ -14,12 +14,6 @@ function ok(): NextResponse {
 
 function err(message: string, status = 400): NextResponse {
   return NextResponse.json({ error: message }, { status });
-}
-
-function getClientIp(request: NextRequest): string {
-  return request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-    || request.headers.get('x-real-ip')
-    || 'unknown';
 }
 
 /**
@@ -129,8 +123,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     // 6. Sauvegarder la demande
-    const cookieStore = await cookies();
-    const supabase = createSupabaseServerClient(cookieStore);
+    const supabase = createServerSupabaseClient();
 
     const { error: insertError } = await supabase
       .from('api_key_requests')
