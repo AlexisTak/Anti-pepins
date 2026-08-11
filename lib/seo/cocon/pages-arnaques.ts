@@ -145,7 +145,7 @@ export const ARNAQUE_COLIS: CoconPage = {
   slug: 'arnaque-colis',
   eyebrow: 'Faux transporteurs',
   h1: "Arnaque au colis : le SMS de livraison qui n'en est pas un",
-  metaTitle: "Arnaque au colis : reconnaître un faux SMS de livraison",
+  metaTitle: "Arnaque au colis : reconnaître un faux SMS",
   metaDescription:
     "Frais de douane, adresse à corriger, colis en attente : comment reconnaître un faux SMS Chronopost, Colissimo ou DHL, et que faire si vous avez payé.",
   keywords: [
@@ -414,7 +414,7 @@ export const ARNAQUE_RIB: CoconPage = {
   slug: 'arnaque-rib',
   eyebrow: 'Faux RIB & virements',
   h1: "Arnaque au faux RIB : quand un virement part chez l'escroc",
-  metaTitle: "Arnaque au faux RIB : repérer un changement de compte",
+  metaTitle: "Arnaque au faux RIB : repérer le changement",
   metaDescription:
     "Un fournisseur annonce un nouveau RIB par e-mail ? C'est la fraude au faux RIB. Comment la détecter, la procédure de contrôle et les recours en cas de virement.",
   keywords: [

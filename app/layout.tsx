@@ -6,7 +6,7 @@ import ConsentAwareVercelScripts from "@/components/ConsentAwareVercelScripts";
 import CookieBanner from "@/components/CookieBanner";
 import { blogListingOgImageUrl } from "@/lib/blog/og";
 
-// Lexend : conÃ§u pour rÃ©duire la charge de lecture (sÃ©niors, dyslexie).
+// Lexend : conçu pour réduire la charge de lecture (séniors, dyslexie).
 const lexend = Lexend({
   variable: "--font-lexend",
   subsets: ["latin"],
@@ -15,7 +15,7 @@ const lexend = Lexend({
   weight: ["400", "500", "600", "700"],
 });
 
-// Inter : hauteur d'x Ã©levÃ©e, chiffres tabulaires, rendu en petites tailles.
+// Inter : hauteur d'x élevée, chiffres tabulaires, rendu en petites tailles.
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
@@ -24,7 +24,7 @@ const inter = Inter({
   weight: ["400", "500", "600", "700"],
 });
 
-// JetBrains Mono : scores, IDs, hashs dans les rÃ©sultats techniques.
+// JetBrains Mono : scores, IDs, hashs dans les résultats techniques.
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
   subsets: ["latin"],
@@ -33,25 +33,25 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["400", "500"],
 });
 
-// â”€â”€â”€ Constantes rÃ©utilisables â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Constantes réutilisables ────────────────────────────────────────────────
 const BASE_URL = "https://anti-pepins.biscuits-ia.com";
-const SITE_NAME = "Anti-PÃ©pins";
+const SITE_NAME = "Anti-Pépins";
 const DESCRIPTION =
-  "Signalez et analysez les escroqueries en ligne gratuitement. Anti-PÃ©pins protÃ¨ge les citoyens franÃ§ais contre les escroqueries, phishing et fraudes.";
+  "Signalez et analysez les escroqueries en ligne gratuitement. Anti-Pépins protège les citoyens français contre les escroqueries, phishing et fraudes.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
 
-  // â”€â”€ Titres â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Titres ──────────────────────────────────────────────────────────────────
   title: {
-    default: `${SITE_NAME} â€” Signalement d'escroquerie en ligne`,
+    default: `${SITE_NAME} — Signalement d'escroquerie en ligne`,
     template: `%s | ${SITE_NAME}`,
   },
 
-  // â”€â”€ Description (155 chars max, avec mots-clÃ©s cibles) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Description (155 chars max, avec mots-clés cibles) ──────────────────────
   description: DESCRIPTION,
 
-  // â”€â”€ Mots-clÃ©s (signal faible mais utile pour Bing/DuckDuckGo) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Mots-clés (signal faible mais utile pour Bing/DuckDuckGo) ───────────────
   keywords: [
     "Escroquerie en ligne",
     "signalement arnaque",
@@ -63,24 +63,24 @@ export const metadata: Metadata = {
     "signaler une arnaque",
   ],
 
-  // â”€â”€ Auteur / Ã©diteur â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Auteur / éditeur ─────────────────────────────────────────────────────────
   authors: [{ name: SITE_NAME, url: BASE_URL }],
   creator: SITE_NAME,
   publisher: SITE_NAME,
 
-  // â”€â”€ Canonique par dÃ©faut â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Canonique par défaut ─────────────────────────────────────────────────────
   alternates: {
     canonical: "/",
     languages: { "fr-FR": "/" },
   },
 
-  // â”€â”€ Open Graph â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Open Graph ───────────────────────────────────────────────────────────────
   openGraph: {
     siteName: SITE_NAME,
     locale: "fr_FR",
     type: "website",
     url: BASE_URL,
-    title: `${SITE_NAME} â€” Signalement d'escroquerie en ligne`,
+    title: `${SITE_NAME} — Signalement d'escroquerie en ligne`,
     description: DESCRIPTION,
     images: [
       {
@@ -90,17 +90,17 @@ export const metadata: Metadata = {
         }),
         width: 1200,
         height: 630,
-        alt: `${SITE_NAME} â€” Plateforme de signalement d'escroquerie`,
+        alt: `${SITE_NAME} — Plateforme de signalement d'escroquerie`,
       },
     ],
   },
 
-  // â”€â”€ Twitter / X â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Twitter / X ──────────────────────────────────────────────────────────────
   twitter: {
     card: "summary_large_image",
     site: "@AntiPepins",
     creator: "@AntiPepins",
-    title: `${SITE_NAME} â€” Signalement d'escroquerie en ligne`,
+    title: `${SITE_NAME} — Signalement d'escroquerie en ligne`,
     description: DESCRIPTION,
     images: [
       blogListingOgImageUrl({
@@ -110,15 +110,15 @@ export const metadata: Metadata = {
     ],
   },
 
-  // â”€â”€ IcÃ´nes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Icônes ───────────────────────────────────────────────────────────────────
   icons: {
     icon: [{ url: "/favicon.ico", sizes: "any" }],
   },
 
-  // â”€â”€ Manifest PWA â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Manifest PWA ─────────────────────────────────────────────────────────────
   manifest: "/site.webmanifest",
 
-  // â”€â”€ Robots â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Robots ───────────────────────────────────────────────────────────────────
   robots: {
     index: true,
     follow: true,
@@ -132,19 +132,23 @@ export const metadata: Metadata = {
     },
   },
 
-  // â”€â”€ VÃ©rification Search Console â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Vérification Search Console ──────────────────────────────────────────────
   verification: {
     google: "RgBuILYHQpTI3BBydduFxtS11wi6UOeC7VTzwr33w6k",
   },
 
-  // â”€â”€ CatÃ©gorie du site â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Catégorie du site ─────────────────────────────────────────────────────────
   category: "security",
 };
 
-// â”€â”€â”€ Schema.org â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Schema.org ──────────────────────────────────────────────────────────────
+// `@type: "NGO"` (sous-type d'Organization) : la homepage déclarait autrefois
+// une seconde entité NGO séparée, sans `@id`, dupliquant ce nœud dans le
+// graphe. Tout est fusionné ici sous un `@id` stable unique — voir
+// app/page.tsx qui ne déclare plus que le FAQPage.
 const ORGANIZATION_SCHEMA = {
   "@context": "https://schema.org",
-  "@type": "Organization",
+  "@type": "NGO",
   "@id": `${BASE_URL}#organization`,
   name: SITE_NAME,
   url: BASE_URL,
@@ -155,11 +159,16 @@ const ORGANIZATION_SCHEMA = {
     height: 512,
   },
   description:
-    "Collectif contre les escroqueries en ligne. Signalement et analyse des escroqueries pour protÃ©ger les citoyens franÃ§ais.",
+    "Collectif contre les escroqueries en ligne. Association loi 1901, gratuit, sans inscription. Signalement et analyse des escroqueries pour protéger les citoyens français.",
   foundingDate: "2023",
   address: {
     "@type": "PostalAddress",
     addressCountry: "FR",
+  },
+  parentOrganization: {
+    "@type": "NGO",
+    name: "Biscuits IA",
+    url: "https://biscuits-ia.com/",
   },
   sameAs: [
     "https://twitter.com/antipepins",
@@ -167,9 +176,9 @@ const ORGANIZATION_SCHEMA = {
   ],
 };
 
-// `@id` stable : les pages du cocon (lib/seo/cocon) et /securite dÃ©clarent
+// `@id` stable : les pages du cocon (lib/seo/cocon) et /securite déclarent
 // `isPartOf: { "@id": BASE_URL + "#website" }`. Sans cet identifiant ici, la
-// rÃ©fÃ©rence pointerait dans le vide et le graphe resterait fragmentÃ©.
+// référence pointerait dans le vide et le graphe resterait fragmenté.
 const WEBSITE_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -184,11 +193,11 @@ const TOASTER_OPTIONS: ToasterProps["toastOptions"] = {
   className: "bg-white border border-slate-200 shadow-lg",
   duration: 5000,
   success: {
-    icon: "âœ“",
+    icon: "✓",
     style: { background: "#10B981", color: "white" },
   },
   error: {
-    icon: "âœ—",
+    icon: "✗",
     style: { background: "#EF4444", color: "white" },
   },
 };
@@ -204,14 +213,14 @@ export default function RootLayout({
       data-theme="light"
     >
       <head>
-        {/* Schema.org â€” Organization */}
+        {/* Schema.org — Organization */}
         <script
           id="schema-organization"
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_SCHEMA) }}
         />
 
-        {/* Schema.org â€” WebSite + SearchAction */}
+        {/* Schema.org — WebSite + SearchAction */}
         <script
           id="schema-website"
           type="application/ld+json"
