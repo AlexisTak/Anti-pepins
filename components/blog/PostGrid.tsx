@@ -11,13 +11,38 @@ interface PostGridProps {
     currentPage: number;
     totalPages: number;
   };
+  /** Met le premier article (le plus récent, `posts` est trié desc) en avant
+   * sur toute la largeur avant la grille standard. Réservé à la page 1 de
+   * l'index — les pages de catégorie/tag n'ont pas de notion de "dernier". */
+  featureFirst?: boolean;
 }
 
-export function PostGrid({ posts, pagination }: PostGridProps): React.ReactElement {
+export function PostGrid({
+  posts,
+  pagination,
+  featureFirst = false,
+}: PostGridProps): React.ReactElement {
+  const [first, ...rest] = posts;
+  const showFeatured = featureFirst && first != null;
+  const gridPosts = showFeatured ? rest : posts;
+
   return (
     <>
-      <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-        {posts.map((post) => {
+      {showFeatured && first != null && (() => {
+        const author = getAuthor(first.frontmatter.author);
+        return author ? (
+          <div className="mt-12">
+            <PostCard post={first} author={author} featured />
+          </div>
+        ) : null;
+      })()}
+      <div
+        className={[
+          'grid gap-8 sm:grid-cols-2 lg:grid-cols-3',
+          showFeatured ? 'mt-8' : 'mt-12',
+        ].join(' ')}
+      >
+        {gridPosts.map((post) => {
           const author = getAuthor(post.frontmatter.author);
           if (!author) return null;
           return <PostCard key={post.slug} post={post} author={author} />;

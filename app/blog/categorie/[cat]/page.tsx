@@ -4,6 +4,7 @@ import { getAllCategories, getPostsByCategory, getAuthor } from '@/lib/blog/load
 import { PostCard } from '@/components/blog/PostCard';
 import { MainLayout } from '@/components/layout';
 import { blogListingOgImageUrl } from '@/lib/blog/og';
+import { getCategoryMeta } from '@/lib/blog/category-icons';
 
 interface CategoryPageProps {
   params: Promise<{ cat: string }>;
@@ -18,10 +19,11 @@ export async function generateMetadata({
   params,
 }: CategoryPageProps): Promise<Metadata> {
   const { cat } = await params;
-  const title = `Catégorie ${cat} — Blog Anti-Pépins`;
-  const description = `Tous nos articles de la catégorie « ${cat} » : décryptages, exemples réels et conseils concrets pour repérer et signaler les arnaques en ligne.`;
+  const { label } = getCategoryMeta(cat);
+  const title = `Catégorie ${label} — Blog Anti-Pépins`;
+  const description = `Tous nos articles de la catégorie « ${label} » : décryptages, exemples réels et conseils concrets pour repérer et signaler les arnaques en ligne.`;
   const url = `/blog/categorie/${cat}`;
-  const ogImage = blogListingOgImageUrl({ title: `Catégorie ${cat}`, subtitle: 'Blog Anti-Pépins' });
+  const ogImage = blogListingOgImageUrl({ title: `Catégorie ${label}`, subtitle: 'Blog Anti-Pépins' });
 
   return {
     // `absolute` : la marque est déjà dans `title`, le template racine la
@@ -58,14 +60,18 @@ export default async function CategoryPage({
   }
 
   const posts = getPostsByCategory(cat);
+  const { label, icon: Icon } = getCategoryMeta(cat);
 
   return (
     <MainLayout>
       <main className="mx-auto max-w-7xl px-4 py-12">
-        <h1 className="text-3xl font-bold text-slate-900">
-          Catégorie : {cat}
-        </h1>
-        <p className="mt-2 text-slate-600">
+        <div className="flex items-center gap-3">
+          <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+            <Icon className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <h1 className="text-3xl font-bold text-slate-900">{label}</h1>
+        </div>
+        <p className="mt-3 text-slate-600">
           {posts.length} article{posts.length > 1 && 's'}
         </p>
 

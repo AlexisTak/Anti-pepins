@@ -3,9 +3,14 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import DocsSdkClient from './DocsSdkClient';
 
+const PAGE_URL = 'https://anti-pepins.biscuits-ia.com/docs/sdk';
+
 export const metadata: Metadata = {
   title: 'Documentation du SDK JavaScript',
   description: "Documentation du SDK JavaScript Anti-Pépins : installation, référence de l'API, intégration du widget et exemples prêts à copier pour React, Vue et Next.js.",
+  alternates: {
+    canonical: PAGE_URL,
+  },
 };
 
 interface SdkManifest {

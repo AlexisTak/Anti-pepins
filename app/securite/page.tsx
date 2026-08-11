@@ -30,7 +30,7 @@ const UPDATED = '2026-07-27';
 export const metadata: Metadata = {
   title: { absolute: 'Sécurité de la plateforme et de vos données | Anti-Pépins' },
   description:
-    "Chiffrement, en-têtes de sécurité, filtrage des automates, validation des entrées, séparation des clés : comment Anti-Pépins protège la plateforme, l'API et vos données.",
+    "Chiffrement, filtrage des automates, validation des entrées : comment Anti-Pépins protège la plateforme, l'API et vos données.",
   keywords: [
     'sécurité anti-pépins',
     'protection des données',

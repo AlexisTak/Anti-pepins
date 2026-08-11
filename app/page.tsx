@@ -216,22 +216,10 @@ const SCAM_DEMOS: readonly ScamDemo[] = [
 ];
 
 export default function HomePage(): React.JSX.Element {
-  const orgJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'NGO',
-    name: 'Anti-Pépins',
-    url: 'https://anti-pepins.biscuits-ia.com',
-    logo: 'https://anti-pepins.biscuits-ia.com/logo.webp',
-    description:
-      'Collectif contre les arnaques en ligne. Association loi 1901, gratuit, sans inscription.',
-    parentOrganization: {
-      '@type': 'NGO',
-      name: 'Biscuits IA',
-      url: 'https://biscuits-ia.com/',
-    },
-    sameAs: ['https://github.com/AlexisTak/Anti-pepins'],
-  };
-
+  // L'entité Organization/NGO (avec parentOrganization Biscuits IA) est
+  // déclarée une seule fois, dans app/layout.tsx, sous l'@id stable
+  // `${BASE_URL}#organization` — la homepage ne déclare plus que le FAQPage
+  // pour éviter deux nœuds NGO concurrents dans le graphe schema.org.
   const faqJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -244,11 +232,6 @@ export default function HomePage(): React.JSX.Element {
 
   return (
     <MainLayout>
-      <script
-        id="organization-jsonld"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
-      />
       <script
         id="faq-jsonld"
         type="application/ld+json"

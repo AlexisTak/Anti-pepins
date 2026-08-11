@@ -141,10 +141,14 @@ export const metadata: Metadata = {
   category: "security",
 };
 
-// â”€â”€â”€ Schema.org â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Schema.org ──────────────────────────────────────────────────────────────
+// `@type: "NGO"` (sous-type d'Organization) : la homepage déclarait autrefois
+// une seconde entité NGO séparée, sans `@id`, dupliquant ce nœud dans le
+// graphe. Tout est fusionné ici sous un `@id` stable unique — voir
+// app/page.tsx qui ne déclare plus que le FAQPage.
 const ORGANIZATION_SCHEMA = {
   "@context": "https://schema.org",
-  "@type": "Organization",
+  "@type": "NGO",
   "@id": `${BASE_URL}#organization`,
   name: SITE_NAME,
   url: BASE_URL,
@@ -155,11 +159,16 @@ const ORGANIZATION_SCHEMA = {
     height: 512,
   },
   description:
-    "Collectif contre les escroqueries en ligne. Signalement et analyse des escroqueries pour protÃ©ger les citoyens franÃ§ais.",
+    "Collectif contre les escroqueries en ligne. Association loi 1901, gratuit, sans inscription. Signalement et analyse des escroqueries pour protéger les citoyens français.",
   foundingDate: "2023",
   address: {
     "@type": "PostalAddress",
     addressCountry: "FR",
+  },
+  parentOrganization: {
+    "@type": "NGO",
+    name: "Biscuits IA",
+    url: "https://biscuits-ia.com/",
   },
   sameAs: [
     "https://twitter.com/antipepins",

@@ -6,7 +6,11 @@ const config: Config = {
   // Par défaut, Jest traite tout fichier sous __tests__/ comme une suite, y
   // compris les fixtures partagées. On n'exécute que les *.test.ts.
   testMatch: ['**/*.test.ts'],
+  // packages/sdk a son propre runner (Vitest, packages/sdk/package.json) —
+  // Jest ne doit pas ramasser ses fichiers de test.
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/packages/sdk/'],
   moduleNameMapper: {
+    '^server-only$': '<rootDir>/lib/__mocks__/server-only.ts',
     '^@/(.*)$': '<rootDir>/$1',
   },
   transform: {

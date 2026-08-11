@@ -23,6 +23,10 @@ export async function generateMetadata({
   // slugs font 30+ caractères — au-delà de ~160 Google tronque la description.
   const description = `Tous nos articles tagués « ${tag} » : signaux d'alerte, exemples concrets et bons réflexes pour ne pas tomber dans le piège.`;
   const url = `/blog/tag/${tag}`;
+  // Un tag utilisé par un seul article n'apporte rien de plus que l'article
+  // lui-même — page fine, exclue de l'index (mais toujours suivie).
+  const tagInfo = getAllTags().find((t) => t.name === tag);
+  const isThin = (tagInfo?.count ?? 0) <= 1;
   const ogImage = blogListingOgImageUrl({ title: `Tag ${tag}`, subtitle: 'Blog Anti-Pépins' });
 
   return {
@@ -46,7 +50,7 @@ export async function generateMetadata({
       description,
       images: [ogImage],
     },
-    robots: { index: true, follow: true },
+    robots: { index: !isThin, follow: true },
   };
 }
 

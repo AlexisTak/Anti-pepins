@@ -92,10 +92,11 @@ Ce qui borne encore l'usage :
 - **Turnstile** sur `/api/analyze` (actions `analyze` et `report`), `/api/contact`, `/api/newsletter`, `/api/temoignage`
 - **Quota cumulé par clé API** sur `/api/sdk/v1/analyze` (`incrementUsageAndCheckQuota`, en base Supabase). Le plafond par minute (`api_keys.rate_limit`) n'est plus appliqué.
 - **Rôle admin** via `guardAdminRoute` (`lib/admin-route-guard.ts`) sur les routes `/api/admin` et les actions admin de `/api/analyze`
+- **Limiteur en mémoire** (`lib/rate-limit.ts`, `checkRateLimit`) sur `/api/sdk/request` uniquement (10 req/min/IP) — indépendant d'Upstash, ne fail-close pas. Ne protège qu'une seule instance serverless à la fois, donc pas de garantie globale.
 
 `getClientIp` vit désormais dans `lib/client-ip.ts` — utilisé par le journal d'audit admin et la vérification Turnstile.
 
-⚠️ Aucune route n'est plafonnée en nombre d'appels. Les formulaires sans Turnstile et les routes admin reposent uniquement sur le captcha ou l'authentification.
+⚠️ Hors `/api/sdk/request`, aucune route n'est plafonnée en nombre d'appels. Les formulaires sans Turnstile et les routes admin reposent uniquement sur le captcha ou l'authentification.
 
 `UPSTASH_REDIS_REST_URL` / `_TOKEN` restent utilisés par `lib/admin-session.ts` (vivacité de session admin), qui échoue en mode ouvert si Redis est indisponible.
 
@@ -110,3 +111,13 @@ Ce qui borne encore l'usage :
 ### Validation pattern
 
 API routes follow this order: rate limit → Content-Type check → parse body → validate (Zod or custom) → DB insert. Input sanitization strips HTML tags and control characters before storage.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

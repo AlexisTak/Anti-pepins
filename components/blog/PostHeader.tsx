@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Calendar, Clock, User } from 'lucide-react';
 import type { Post, Author } from '@/lib/blog/types';
+import { getCategoryMeta } from '@/lib/blog/category-icons';
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('fr-FR', {
@@ -22,15 +23,19 @@ export function PostHeader({
   return (
     <header className="mb-12 pb-8 border-b border-slate-200">
       <div className="flex flex-wrap gap-2">
-        {fm.categories.map((cat) => (
-          <Link
-            key={cat}
-            href={`/blog/categorie/${cat}`}
-            className="inline-flex items-center rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-200/60 transition-colors hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
-          >
-            {cat}
-          </Link>
-        ))}
+        {fm.categories.map((cat) => {
+          const { label, icon: Icon } = getCategoryMeta(cat);
+          return (
+            <Link
+              key={cat}
+              href={`/blog/categorie/${cat}`}
+              className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-200/60 transition-colors hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+            >
+              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              {label}
+            </Link>
+          );
+        })}
       </div>
 
       <h1 className="mt-6 text-4xl font-bold leading-tight tracking-tight text-slate-900 sm:text-5xl text-balance">

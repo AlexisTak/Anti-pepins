@@ -10,7 +10,7 @@ export const DETECTEUR_ARNAQUE: CoconPage = {
   slug: 'detecteur-arnaque',
   eyebrow: 'Outil gratuit',
   h1: "Détecteur d'arnaque en ligne : vérifiez un message en 5 secondes",
-  metaTitle: "Détecteur d'arnaque gratuit — SMS, e-mail, lien | IA",
+  metaTitle: "Détecteur d'arnaque gratuit — SMS, e-mail, lien",
   metaDescription:
     "Collez un SMS, un e-mail, un lien ou un numéro : notre détecteur d'arnaque analyse le message et vous explique le risque. Gratuit, sans inscription, sans compte.",
   keywords: [
@@ -426,7 +426,7 @@ export const ANALYSE_LIEN: CoconPage = {
   slug: 'analyse-lien-suspect',
   eyebrow: 'Liens & faux sites',
   h1: "Analyser un lien suspect avant de cliquer",
-  metaTitle: "Analyser un lien suspect : le site est-il dangereux ?",
+  metaTitle: "Analyser un lien suspect : est-ce dangereux ?",
   metaDescription:
     "Collez l'adresse : nous suivons les redirections, vérifions l'âge du domaine et la réputation du site pour vous dire si le lien est dangereux. Gratuit.",
   keywords: [

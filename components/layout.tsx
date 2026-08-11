@@ -118,9 +118,36 @@ export function Header({
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
   const [isLearnOpen, setIsLearnOpen] = React.useState(false);
+  const learnMenuRef = React.useRef<HTMLDivElement>(null);
 
   // Ferme le menu mobile quand on navigue (via useState initializer ou props)
   // Pas besoin d'effet - la navigation ré-endosse le composant
+
+  // Dropdown "Apprendre" (desktop) : accessible au clavier. `onMouseEnter`
+  // seul ignore les utilisateurs clavier — le bouton n'avait ni onClick ni
+  // fermeture Escape/clic extérieur malgré un score Lighthouse automatisé de
+  // 100 (l'audit ne teste pas la navigation clavier réelle).
+  React.useEffect(() => {
+    if (!isLearnOpen) return;
+
+    function handlePointerDown(event: MouseEvent): void {
+      if (!learnMenuRef.current?.contains(event.target as Node)) {
+        setIsLearnOpen(false);
+      }
+    }
+    function handleKeyDown(event: KeyboardEvent): void {
+      if (event.key === "Escape") {
+        setIsLearnOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isLearnOpen]);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -154,12 +181,24 @@ export function Header({
                 return (
                   <div
                     key={link.href}
+                    ref={learnMenuRef}
                     className="relative"
                     onMouseEnter={() => setIsLearnOpen(true)}
                     onMouseLeave={() => setIsLearnOpen(false)}
+                    onBlur={(event) => {
+                      if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+                        setIsLearnOpen(false);
+                      }
+                    }}
                   >
                     <button
                       type="button"
+                      // `onMouseEnter` ouvre déjà au survol : un vrai clic
+                      // souris déclenche mouseenter PUIS click. Un toggle ici
+                      // refermerait donc le menu que le survol vient d'ouvrir.
+                      // On ouvre simplement (idempotent) — Escape / clic
+                      // extérieur / perte de focus s'occupent de fermer.
+                      onClick={() => setIsLearnOpen(true)}
                       aria-expanded={isLearnOpen}
                       aria-haspopup="true"
                       className={[
