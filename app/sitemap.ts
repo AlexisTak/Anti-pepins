@@ -144,20 +144,6 @@ function buildBlogSitemap(): MetadataRoute.Sitemap {
     },
   )
 
-  const totalPages = Math.max(1, Math.ceil(posts.length / POSTS_PER_PAGE))
-  const paginationPages: MetadataRoute.Sitemap = Array.from(
-    { length: totalPages - 1 },
-    (_, i) => {
-      const page = i + 2
-      return {
-        url: `${SITE_URL}/blog/page/${page}`,
-        lastModified: new Date(),
-        changeFrequency: 'weekly',
-        priority: 0.5,
-      }
-    },
-  )
-
   const blogIndex: MetadataRoute.Sitemap = [
     {
       url: `${SITE_URL}/blog`,
