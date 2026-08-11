@@ -350,36 +350,6 @@ export type Database = {
         }
         Relationships: []
       }
-      newsletter_subscriptions: {
-        Row: {
-          created_at: string
-          email: string
-          id: string
-          is_active: boolean
-          subscribed_at: string
-          unsubscribe_token: string
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          email: string
-          id?: string
-          is_active?: boolean
-          subscribed_at?: string
-          unsubscribe_token?: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          email?: string
-          id?: string
-          is_active?: boolean
-          subscribed_at?: string
-          unsubscribe_token?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       profiles: {
         Row: {
           created_at: string
@@ -805,48 +775,6 @@ export type Database = {
           key?: string
           updated_at?: string
           value?: string
-        }
-        Relationships: []
-      }
-      temoignages: {
-        Row: {
-          age: number
-          content: string
-          created_at: string
-          expires_at: string
-          id: number
-          incident_date: string
-          ip_address: string | null
-          prenom: string
-          scam_type: string
-          status: string
-          user_agent: string | null
-        }
-        Insert: {
-          age: number
-          content: string
-          created_at?: string
-          expires_at?: string
-          id?: never
-          incident_date: string
-          ip_address?: string | null
-          prenom: string
-          scam_type: string
-          status?: string
-          user_agent?: string | null
-        }
-        Update: {
-          age?: number
-          content?: string
-          created_at?: string
-          expires_at?: string
-          id?: never
-          incident_date?: string
-          ip_address?: string | null
-          prenom?: string
-          scam_type?: string
-          status?: string
-          user_agent?: string | null
         }
         Relationships: []
       }

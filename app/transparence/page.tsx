@@ -146,7 +146,7 @@ const LIMITATIONS: readonly LimitationItem[] = [
   },
   {
     q: 'Quelles données conservez-vous exactement ?',
-    a: 'Pour l\'analyse anonyme : uniquement des métadonnées (type de contenu, score de risque, horodatage, valeur masquée). Le contenu brut et les images ne sont pas conservés. Pour les signalements, contact, témoignages et newsletter : nous conservons les données que vous choisissez de nous transmettre, dans les limites de notre politique RGPD.',
+    a: 'Pour l\'analyse anonyme : uniquement des métadonnées (type de contenu, score de risque, horodatage, valeur masquée). Le contenu brut et les images ne sont pas conservés. Pour les signalements et le contact : nous conservons les données que vous choisissez de nous transmettre, dans les limites de notre politique RGPD.',
   },
   {
     q: 'Vous financez-vous par la publicité ?',

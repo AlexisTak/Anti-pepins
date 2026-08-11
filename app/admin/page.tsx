@@ -8,7 +8,7 @@ import { BarChart3, Building2, Key, ListTodo, LogOut, Target } from 'lucide-reac
 import { endAdminSessionFromClient } from '@/hooks/useAdminSessionHeartbeat';
 import type { Database } from '@/types/supabase';
 
-type AdminSection = 'contacts' | 'reports' | 'newsletter' | 'temoignages' | 'analyse' | 'listes';
+type AdminSection = 'contacts' | 'reports' | 'analyse' | 'listes';
 type ManagedAdminSection = 'contacts' | 'reports';
 
 /** Entrée de liste noire / blanche, telle que renvoyée par `/api/analyze`. */
@@ -26,15 +26,11 @@ type ActionState = 'idle' | 'loading' | 'success' | 'error';
 
 type ContactRow = Database['public']['Tables']['contacts']['Row'];
 type ReportRow = Database['public']['Tables']['reports']['Row'];
-type NewsletterRow = Database['public']['Tables']['newsletter_subscriptions']['Row'];
-type TemoignageRow = Database['public']['Tables']['temoignages']['Row'];
 type AnalysisRow = Database['public']['Tables']['analysis_history']['Row'];
 
 const ADMIN_SECTION_ENDPOINTS: Record<Exclude<AdminSection, 'listes'>, string> = {
   contacts: '/api/admin/contacts',
   reports: '/api/admin/reports',
-  newsletter: '/api/admin/newsletter',
-  temoignages: '/api/admin/temoignages',
   analyse: '/api/admin/analysis-history',
 };
 
@@ -42,8 +38,6 @@ const ADMIN_SECTIONS: ReadonlyArray<{ id: AdminSection; label: string }> = [
   { id: 'contacts', label: 'Contacts' },
   { id: 'reports', label: 'Reports' },
   { id: 'listes', label: 'Listes' },
-  { id: 'newsletter', label: 'Newsletter' },
-  { id: 'temoignages', label: 'Témoignages' },
   { id: 'analyse', label: 'Historique' },
 ];
 
@@ -322,8 +316,6 @@ export default function AdminPage() {
   const [activeSection, setActiveSection] = useState<AdminSection>('reports');
   const [contacts, setContacts] = useState<ContactRow[]>([]);
   const [reports, setReports] = useState<ReportRow[]>([]);
-  const [newsletterSubscriptions, setNewsletterSubscriptions] = useState<NewsletterRow[]>([]);
-  const [temoignages, setTemoignages] = useState<TemoignageRow[]>([]);
   const [analysisHistory, setAnalysisHistory] = useState<AnalysisRow[]>([]);
   const [blacklist, setBlacklist] = useState<ListEntryRow[]>([]);
   const [whitelist, setWhitelist] = useState<ListEntryRow[]>([]);
@@ -334,9 +326,6 @@ export default function AdminPage() {
   const [listFormMessage, setListFormMessage] = useState('');
   const [sectionLoading, setSectionLoading] = useState(false);
   const [sectionError, setSectionError] = useState<string | null>(null);
-  const [newsletterFormEmail, setNewsletterFormEmail] = useState('');
-  const [newsletterFormStatus, setNewsletterFormStatus] = useState<ActionState>('idle');
-  const [newsletterFormMessage, setNewsletterFormMessage] = useState('');
   const [selectedAdminItem, setSelectedAdminItem] = useState<AdminSelection | null>(null);
   const [adminReplySubject, setAdminReplySubject] = useState('');
   const [adminReplyMessage, setAdminReplyMessage] = useState('');
@@ -416,12 +405,6 @@ export default function AdminPage() {
         case 'reports':
           setReports(payload.data ?? []);
           break;
-        case 'newsletter':
-          setNewsletterSubscriptions(payload.data ?? []);
-          break;
-        case 'temoignages':
-          setTemoignages(payload.data ?? []);
-          break;
         case 'analyse':
           setAnalysisHistory(payload.data ?? []);
           break;
@@ -455,39 +438,6 @@ export default function AdminPage() {
       setAdminActionMessage('');
     }
   }, [activeSection]);
-
-  const handleNewsletterSubmit = useCallback(
-    async (e: React.SyntheticEvent<HTMLFormElement>): Promise<void> => {
-      e.preventDefault();
-      if (!newsletterFormEmail.trim()) return;
-
-      setNewsletterFormStatus('loading');
-      setNewsletterFormMessage('');
-
-      try {
-        const response = await fetch('/api/admin/newsletter', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: newsletterFormEmail.trim() }),
-        });
-        const payload = await response.json();
-
-        if (!response.ok) {
-          throw new Error(payload?.error ?? 'Impossible de créer l’abonnement.');
-        }
-
-        setNewsletterFormStatus('success');
-        setNewsletterFormMessage(payload.message ?? 'Abonnement créé avec succès.');
-        setNewsletterFormEmail('');
-        await loadSectionData('newsletter');
-      } catch (error) {
-        console.error('[AdminPage] handleNewsletterSubmit error:', error);
-        setNewsletterFormStatus('error');
-        setNewsletterFormMessage(error instanceof Error ? error.message : 'Erreur lors de la création.');
-      }
-    },
-    [newsletterFormEmail, loadSectionData]
-  );
 
   const openContactPanel = useCallback((contact: ContactRow, mode: 'view' | 'reply' = 'view'): void => {
     setSelectedAdminItem({ section: 'contacts', id: contact.id, mode });
@@ -1136,93 +1086,6 @@ export default function AdminPage() {
                   onRemove={(value) => handleListRemove('whitelist', value)}
                   listName="whitelist"
                 />
-              </section>
-            )}
-
-            {!sectionLoading && !sectionError && activeSection === 'newsletter' && (
-              <section className="space-y-6">
-                <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <h2 className="text-lg font-semibold text-slate-900 mb-4">Créer un abonnement newsletter</h2>
-                  <form onSubmit={handleNewsletterSubmit} className="grid gap-3 sm:grid-cols-[1fr_auto]">
-                    <input
-                      type="email"
-                      value={newsletterFormEmail}
-                      onChange={(e) => setNewsletterFormEmail(e.target.value)}
-                      placeholder="Adresse e-mail"
-                      required
-                      className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
-                    />
-                    <button
-                      type="submit"
-                      disabled={newsletterFormStatus === 'loading'}
-                      className="rounded-2xl bg-brand-600 px-4 py-3 text-white font-semibold hover:bg-brand-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      {newsletterFormStatus === 'loading' ? 'En cours…' : 'Créer'}
-                    </button>
-                  </form>
-                  {newsletterFormMessage && (
-                    <p className={`text-sm ${newsletterFormStatus === 'error' ? 'text-red-600' : 'text-emerald-600'}`}>
-                      {newsletterFormMessage}
-                    </p>
-                  )}
-                </div>
-
-                <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <h2 className="text-lg font-semibold text-slate-900 mb-4">Abonnements newsletter</h2>
-                  {newsletterSubscriptions.length === 0 ? (
-                    <EmptyState label="Aucun abonnement trouvé." />
-                  ) : (
-                    <div className="overflow-x-auto">
-                      <table className="min-w-full text-left text-sm text-slate-700">
-                        <thead>
-                          <tr className="border-b border-slate-200 text-slate-500">
-                            <th className="px-4 py-3">Email</th>
-                            <th className="px-4 py-3">Actif</th>
-                            <th className="px-4 py-3">Abonné le</th>
-                            <th className="px-4 py-3">Mis à jour</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {newsletterSubscriptions.map((item) => (
-                            <tr key={item.id} className="border-b border-slate-100 hover:bg-slate-50">
-                              <td className="px-4 py-3 break-all">{item.email}</td>
-                              <td className="px-4 py-3">{item.is_active ? 'Oui' : 'Non'}</td>
-                              <td className="px-4 py-3">{formatAdminDate(item.subscribed_at)}</td>
-                              <td className="px-4 py-3">{formatAdminDate(item.updated_at)}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </div>
-              </section>
-            )}
-
-            {!sectionLoading && !sectionError && activeSection === 'temoignages' && (
-              <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-                <h2 className="text-lg font-semibold text-slate-900 mb-4">Témoignages</h2>
-                {temoignages.length === 0 ? (
-                  <EmptyState label="Aucun témoignage trouvé." />
-                ) : (
-                  <div className="space-y-4">
-                    {temoignages.map((item) => (
-                      <article key={item.id} className="rounded-3xl border border-slate-100 bg-slate-50 p-4">
-                        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
-                          <span>{item.prenom}</span>
-                          <span>{item.scam_type}</span>
-                          <span>{formatAdminDate(item.created_at)}</span>
-                        </div>
-                        <p className="mt-3 text-slate-700 font-semibold">{truncateText(item.content, 120)}</p>
-                        <div className="mt-3 flex flex-wrap gap-2 text-xs text-slate-500">
-                          <span>Âge : {item.age}</span>
-                          <span>Date incident : {item.incident_date}</span>
-                          <span>Statut : {item.status}</span>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                )}
               </section>
             )}
 

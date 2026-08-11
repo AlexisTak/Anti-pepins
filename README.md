@@ -7,7 +7,7 @@
 [![Supabase](https://img.shields.io/badge/Supabase-Backend-3ECF8E)](https://supabase.com/)
 [![License](https://img.shields.io/badge/License-AGPL%20v3-blue)](LICENSE)
 
-**Anti-Pépins** est un collectif citoyen dédié à la lutte contre les escroqueries en ligne. La plateforme permet d'analyser des URLs, e-mails, numéros de téléphone et messages suspects, de signaler des escroqueries, et de partager des témoignages pour protéger la communauté.
+**Anti-Pépins** est un collectif citoyen dédié à la lutte contre les escroqueries en ligne. La plateforme permet d'analyser des URLs, e-mails, numéros de téléphone et messages suspects et de signaler des escroqueries pour protéger la communauté.
 
 ---
 
@@ -19,7 +19,6 @@
 |---|---|
 | `/analyze` | Analyse d'URL, e-mail, téléphone ou message via regex + IA |
 | `/report` | Signalement d'une escroquerie (sauvegardé en base) |
-| `/temoignage` | Dépôt d'un témoignage (modéré avant publication) |
 | `/contact` | Formulaire de contact |
 | `/quiz` | Quiz éducatif sur les arnaques |
 | `/beginners` | Guide pour les débutants |
@@ -94,7 +93,7 @@ npm run dev                   # http://localhost:3000
 ```
 .
 ├── app/
-│   ├── api/              — Routes API (analyze, report, contact, temoignage, admin)
+│   ├── api/              — Routes API (analyze, report, contact, admin)
 │   ├── admin/            — Panel admin (SSR, accès restreint rôle admin)
 │   └── [pages]/          — Pages publiques (analyze, report, quiz, blog, etc.)
 │

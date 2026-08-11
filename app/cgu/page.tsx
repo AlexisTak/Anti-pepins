@@ -49,8 +49,6 @@ export default function CGUPage() {
               <li>Consulter une base de données d&apos;arnaques répertoriées</li>
               <li>Accéder à des ressources éducatives sur la sécurité en ligne</li>
               <li>Être orienté vers les associations et services spécialisés d&apos;aide aux victimes</li>
-              <li>Partager des témoignages d&apos;expérience (après modération)</li>
-              <li>S&apos;inscrire à la newsletter pour recevoir des mises à jour</li>
             </ul>
           </div>
 
@@ -82,22 +80,6 @@ export default function CGUPage() {
           </div>
 
           <div>
-            <h2 className="text-2xl font-bold text-slate-900 mb-4">5b. Témoignages</h2>
-            <p className="text-slate-700">
-              Les utilisateurs peuvent soumettre des témoignages d&apos;expérience. Ces témoignages sont :
-            </p>
-            <ul className="list-disc pl-6 text-slate-700 space-y-2 mt-2">
-              <li>Soumis à une modération pour vérifier le respect des présentes CGU</li>
-              <li>Possiblement édités ou pseudonymisés avant publication</li>
-              <li>Publiés à titre informatif et ne constituent pas un avis professionnel</li>
-            </ul>
-            <p className="text-slate-700 mt-2">
-              L&apos;équipe de modération se réserve le droit de rejeter ou de supprimer un témoignage
-              sans notification préalable s&apos;il viole les présentes CGU.
-            </p>
-          </div>
-
-          <div>
             <h2 className="text-2xl font-bold text-slate-900 mb-4">5c. Orientation vers les services d&apos;aide aux victimes</h2>
             <p className="text-slate-700">
               La plateforme <strong>ne traite pas les dossiers individuels</strong> et ne fournit aucun accompagnement
@@ -125,19 +107,6 @@ export default function CGUPage() {
               <li>L&apos;analyse ne remplace pas un jugement professionnel</li>
               <li>Les textessoumis peuvent être traités par Mistral AI pour l&apos;analyse (voir Politique de Confidentialité)</li>
               <li>Nous recommandons de ne pas soumettre d&apos;informations extrêmement sensibles</li>
-            </ul>
-          </div>
-
-          <div>
-            <h2 className="text-2xl font-bold text-slate-900 mb-4">5e. Newsletter</h2>
-            <p className="text-slate-700">
-              L&apos;inscription à la newsletter d&apos;Anti Pepins est optionnelle et basée sur le consentement :
-            </p>
-            <ul className="list-disc pl-6 text-slate-700 space-y-2 mt-2">
-              <li>Vous recevrez un email de confirmation avant d&apos;être inscrit (double opt-in)</li>
-              <li>Vous pouvez vous désinscrire à tout moment via le lien de désinscription dans les emails</li>
-              <li>Nous ne partageons votre email avec aucun tiers</li>
-              <li>La fréquence des envois sera communiquée avant l&apos;inscription</li>
             </ul>
           </div>
 

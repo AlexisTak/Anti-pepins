@@ -54,13 +54,12 @@ The site is an anti-scam platform. Key user flows:
 
 - `/analyze` — paste a URL, email, phone, or message to check for scams
 - `/report` — submit a scam report (saved to Supabase `reports` table)
-- `/temoignage` — submit a testimonial (saved to `temoignages`, requires moderation)
 - `/contact` — contact form (saved to `contacts`)
 - Help widget (`components/help-widget.tsx`) — floating button on all pages that directs victims to specialist associations. The platform does **not** handle individual cases.
 
 ### Admin panel (`/admin`)
 
-Protected server-side by `proxy.ts` — requires a Supabase user with `profiles.role === 'admin'`. Sections: reports (with a **Confirm** action that blacklists the entities cited in a report), lists (blacklist/whitelist management), contacts, newsletter, testimonials, analysis history. Separate pages: `/admin/stats`, `/admin/quiz`.
+Protected server-side by `proxy.ts` — requires a Supabase user with `profiles.role === 'admin'`. Sections: reports (with a **Confirm** action that blacklists the entities cited in a report), lists (blacklist/whitelist management), contacts, analysis history. Separate pages: `/admin/stats`, `/admin/quiz`.
 
 **Session liveness** (`lib/admin-session.ts`): the admin session dies when the last admin tab closes. An open tab heartbeats every 20s (`hooks/useAdminSessionHeartbeat.ts`, mounted by `app/admin/layout.tsx`); `proxy.ts` revokes any session whose heartbeat has stopped.
 
@@ -89,7 +88,7 @@ Exposed via `POST /api/analyze` (public) with admin-gated actions (`manage-list`
 
 Ce qui borne encore l'usage :
 
-- **Turnstile** sur `/api/analyze` (actions `analyze` et `report`), `/api/contact`, `/api/newsletter`, `/api/temoignage`
+- **Turnstile** sur `/api/analyze` (actions `analyze` et `report`), `/api/contact`
 - **Quota cumulé par clé API** sur `/api/sdk/v1/analyze` (`incrementUsageAndCheckQuota`, en base Supabase). Le plafond par minute (`api_keys.rate_limit`) n'est plus appliqué.
 - **Rôle admin** via `guardAdminRoute` (`lib/admin-route-guard.ts`) sur les routes `/api/admin` et les actions admin de `/api/analyze`
 - **Limiteur en mémoire** (`lib/rate-limit.ts`, `checkRateLimit`) sur `/api/sdk/request` uniquement (10 req/min/IP) — indépendant d'Upstash, ne fail-close pas. Ne protège qu'une seule instance serverless à la fois, donc pas de garantie globale.

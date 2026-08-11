@@ -85,7 +85,7 @@ const FEATURES: readonly FeatureItem[] = [
     icon: HeartHandshake,
     title: "Une communauté solidaire",
     description:
-      "Témoignages, entraide, association loi 1901. Pas de publicité, pas de revente de données. Juste de l'entraide.",
+      "Entraide, association loi 1901. Pas de publicité, pas de revente de données. Juste de l'entraide.",
     href: '/about',
     cta: 'Qui sommes-nous ?',
   },

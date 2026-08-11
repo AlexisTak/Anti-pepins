@@ -308,30 +308,6 @@ export function ContactForm({ onSubmit, isLoading = false }: ContactFormProps): 
   );
 }
 
-// ─── NewsletterForm ───────────────────────────────────────────────────────────
-
-export function NewsletterForm(): React.JSX.Element {
-  const [email, setEmail] = React.useState('');
-
-  function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
-    e.preventDefault();
-  }
-
-  return (
-    <form className="space-y-4" onSubmit={handleSubmit} noValidate>
-      <div className="flex flex-col sm:flex-row gap-3">
-        <Input type="email" placeholder="Votre adresse email" value={email} onChange={setEmail} className="flex-1" required />
-        <Button type="submit" variant="primary" size="md">
-          S&apos;abonner
-        </Button>
-      </div>
-      <p className="text-xs text-slate-500">
-        Pas de spam, seulement des conseils utiles. Désabonnement à tout moment.
-      </p>
-    </form>
-  );
-}
-
 // ─── ScamStatusForm ───────────────────────────────────────────────────────────
 
 interface ScamStatusFormProps {

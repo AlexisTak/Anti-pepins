@@ -10,7 +10,6 @@ import {
   HandHeart,
   Heart,
   Megaphone,
-  MessageCircle,
   ScanSearch,
   ShieldCheck,
   Siren,
@@ -109,7 +108,6 @@ interface ResourceItem {
 const RESOURCES: readonly ResourceItem[] = [
   { title: "Guide d'auto-défense numérique",  description: '10 leçons pour reconnaître et éviter les arnaques.', link: '/resources',  icon: ShieldCheck },
   { title: 'Vérificateur de message',           description: "Vérifiez la fiabilité d'un message ou d'une offre suspecte.", link: '/analyze',  icon: ScanSearch },
-  { title: 'Témoignages de victimes',           description: 'Des histoires vraies pour mieux comprendre les arnaques.',         link: '/temoignage', icon: MessageCircle },
   { title: "Parcours d'urgence",                description: "Vous avez déjà cliqué ? Les 6 étapes détaillées.",               link: '/deja-clique', icon: AlertTriangle },
 ];
 

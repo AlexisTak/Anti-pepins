@@ -24,7 +24,6 @@ export async function GET(): Promise<NextResponse> {
   lines.push(`- [Accueil](${base})`);
   lines.push(`- [Analyser un message suspect](${base}/analyze)`);
   lines.push(`- [Signaler une arnaque](${base}/report)`);
-  lines.push(`- [Témoigner](${base}/temoignage)`);
   lines.push(`- [Contact](${base}/contact)`);
   lines.push(`- [FAQ](${base}/faq)`);
   lines.push(`- [Documentation du SDK](${base}/docs/sdk)`);
