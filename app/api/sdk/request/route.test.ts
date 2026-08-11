@@ -5,12 +5,9 @@
  * et Turnstile.
  */
 
-process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://test.supabase.co';
-process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'test-anon-key';
-
 import { POST } from './route';
 import { verifyTurnstileToken, isTurnstileToken } from '@/lib/turnstile';
-import { createSupabaseServerClient } from '@/app/admin/server';
+import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 jest.mock('@/lib/turnstile', () => ({
   isTurnstileToken: jest.fn(),
@@ -18,18 +15,11 @@ jest.mock('@/lib/turnstile', () => ({
   isLocalhostRequest: jest.fn().mockReturnValue(true),
 }));
 
-jest.mock('@/app/admin/server');
-jest.mock('next/headers', () => ({
-  cookies: jest.fn().mockResolvedValue({
-    get: jest.fn().mockReturnValue(null),
-    set: jest.fn(),
-    delete: jest.fn(),
-  }),
-}));
+jest.mock('@/lib/supabase/server');
 
 const mockedIsTurnstileToken = isTurnstileToken as jest.MockedFunction<typeof isTurnstileToken>;
 const mockedVerifyTurnstileToken = verifyTurnstileToken as jest.MockedFunction<typeof verifyTurnstileToken>;
-const mockedCreateSupabaseServerClient = createSupabaseServerClient as jest.MockedFunction<typeof createSupabaseServerClient>;
+const mockedCreateSupabaseServerClient = createServerSupabaseClient as jest.MockedFunction<typeof createServerSupabaseClient>;
 
 function buildBody(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
@@ -63,7 +53,7 @@ beforeEach(() => {
     from: jest.fn().mockReturnValue({
       insert: jest.fn().mockResolvedValue({ error: null }),
     }),
-  } as unknown as ReturnType<typeof createSupabaseServerClient>);
+  } as unknown as ReturnType<typeof createServerSupabaseClient>);
 });
 
 describe('POST /api/sdk/request', () => {
