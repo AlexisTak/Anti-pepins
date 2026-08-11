@@ -64,20 +64,7 @@ export default function PolitiqueCookiesClient(): React.JSX.Element {
         </section>
 
         <section className="mb-10">
-          <h2 className="text-xl font-semibold text-slate-800 mb-4">5. Newsletter</h2>
-          <p className="text-slate-600 leading-relaxed">
-            L&apos;inscription à la newsletter utilise un système de <strong>double opt-in</strong> conforme aux normes CNIL :
-          </p>
-          <ul className="list-disc pl-6 text-slate-600 space-y-2 mt-2">
-            <li>Vous recevrez un email de confirmation à votre adresse.</li>
-            <li>Vous devez cliquer sur le lien de confirmation pour être inscrit.</li>
-            <li>Votre email est utilisé uniquement pour l&apos;envoi de la newsletter.</li>
-            <li>Vous pouvez vous désinscrire à tout moment en cliquant sur le lien dans chaque email.</li>
-          </ul>
-        </section>
-
-        <section className="mb-10">
-          <h2 className="text-xl font-semibold text-slate-800 mb-4">6. Gérer vos préférences</h2>
+          <h2 className="text-xl font-semibold text-slate-800 mb-4">5. Gérer vos préférences</h2>
           <p className="text-slate-600 leading-relaxed mb-4">
             Réinitialisez vos préférences cookies pour que la bannière réapparaisse lors de votre prochaine visite.
           </p>
@@ -91,7 +78,7 @@ export default function PolitiqueCookiesClient(): React.JSX.Element {
         </section>
 
         <section>
-          <h2 className="text-xl font-semibold text-slate-800 mb-4">7. Contact</h2>
+          <h2 className="text-xl font-semibold text-slate-800 mb-4">6. Contact</h2>
           <p className="text-slate-600 leading-relaxed">
             Pour toute question :{" "}
             <a href="mailto:contact@biscuits-ia.com" className="text-emerald-600 hover:underline">

@@ -48,7 +48,7 @@ export interface SectionHeaderProps {
 
 // ─────────────────────────────────────────────────────────────────────────
 // Navigation principale — 4 entrées (Analyser / Signaler / Apprendre / À propos)
-// + dropdown Apprendre (md+) qui regroupe Quiz, FAQ, Guide, Blog, Témoignages.
+// + dropdown Apprendre (md+) qui regroupe Quiz, FAQ, Guide, Ressources.
 // ─────────────────────────────────────────────────────────────────────────
 
 const PRIMARY_NAV: readonly NavLink[] = [
@@ -63,7 +63,6 @@ const LEARN_LINKS: readonly NavLink[] = [
   { href: "/quiz", label: "Quiz" },
   { href: "/faq", label: "Questions fréquentes" },
   { href: "/beginners", label: "Guide débutants" },
-  { href: "/temoignage", label: "Témoignages" },
   { href: "/resources", label: "Ressources" },
 ] as const;
 
@@ -104,7 +103,6 @@ const FOOTER_NAV = {
     { name: "Partenaires", href: "/partenaires" },
     { name: "Devenir partenaire", href: "/devenir-partenaire" },
     { name: "Badge pour votre site", href: "/widget" },
-    { name: "Témoignages", href: "/temoignage" },
     { name: "Contact", href: "/contact" },
     { name: "Biscuits IA (association)", href: "https://biscuits-ia.com/" },
   ],

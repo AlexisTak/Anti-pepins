@@ -1,6 +1,6 @@
 // app/apprendre/page.tsx
 // Hub « Apprendre » — landing SEO qui regroupe toutes les ressources
-// pédagogiques (quiz, guide débutants, FAQ, ressources, témoignages, blog).
+// pédagogiques (quiz, guide débutants, FAQ, ressources, blog).
 // Cible la requête « apprendre à reconnaître les arnaques » et donne une
 // page-cible réelle au label « Apprendre » de la navbar (corrige l'ancien 404).
 
@@ -12,7 +12,6 @@ import {
   CircleHelp,
   GraduationCap,
   Library,
-  MessageSquareQuote,
   ScanSearch,
   Newspaper,
   type LucideIcon,
@@ -98,15 +97,6 @@ const RESOURCES: readonly Resource[] = [
       "Fiches, contacts utiles et démarches : tout ce qu'il faut garder sous la main quand un doute surgit.",
     href: '/resources',
     cta: 'Voir les ressources',
-    duration: 'à la carte',
-  },
-  {
-    icon: MessageSquareQuote,
-    title: 'Témoignages',
-    description:
-      "Des histoires vraies de personnes piégées — ou qui ont su éviter le piège. Apprendre des expériences des autres.",
-    href: '/temoignage',
-    cta: 'Lire les témoignages',
     duration: 'à la carte',
   },
 ];

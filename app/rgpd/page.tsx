@@ -116,11 +116,9 @@ export default function RGPDPage(): React.JSX.Element {
             <Ul>
               <li><strong>Signalements</strong> : titre, description, type d&apos;arnaque, date de l&apos;incident, montant perdu (optionnel), preuves fournies. Si publiés, les signalements sont anonymisés.</li>
               <li><strong>Données de contact</strong> (optionnel) : adresse email, si vous souhaitez un suivi de votre signalement.</li>
-              <li><strong>Témoignages</strong> : récit d&apos;expérience, prénom, email (optionnel), statut de modération. Avant publication, tous les témoignages sont approuvés par l&apos;équipe de modération.</li>
               <li><strong>Formulaire de contact</strong> : nom, email, sujet et message.</li>
-              <li><strong>Newsletter</strong> : adresse email, liste de consentement (opt-in), date d&apos;inscription.</li>
               <li><strong>Données techniques</strong> : adresse IP (pour la prévention des abus), user-agent du navigateur.</li>
-              <li><strong>Logs de modération</strong> : actions effectuées par les modérateurs/administrateurs sur les signalements, témoignages et messages.</li>
+              <li><strong>Logs de modération</strong> : actions effectuées par les modérateurs/administrateurs sur les signalements et messages.</li>
             </Ul>
           </RgpdSection>
 
@@ -153,14 +151,6 @@ export default function RGPDPage(): React.JSX.Element {
                   <tr className="border-b border-slate-100">
                     <td className="px-4 py-3">Prévention des abus (rate limiting, IP)</td>
                     <td className="px-4 py-3">Intérêt légitime (sécurité de la plateforme)</td>
-                  </tr>
-                  <tr className="border-b border-slate-100">
-                    <td className="px-4 py-3">Soumission et modération des témoignages</td>
-                    <td className="px-4 py-3">Consentement (fourniture volontaire du témoignage)</td>
-                  </tr>
-                  <tr className="border-b border-slate-100">
-                    <td className="px-4 py-3">Inscription à la newsletter</td>
-                    <td className="px-4 py-3">Consentement explicite (double opt-in)</td>
                   </tr>
                   <tr>
                     <td className="px-4 py-3">Mesure d&apos;audience anonymisée</td>
@@ -269,21 +259,6 @@ export default function RGPDPage(): React.JSX.Element {
                     <td className="px-4 py-3">Messages du formulaire de contact</td>
                     <td className="px-4 py-3">12 mois après la réponse</td>
                     <td className="px-4 py-3">Gestion de la relation</td>
-                  </tr>
-                  <tr className="border-b border-slate-100">
-                    <td className="px-4 py-3">Témoignages publiés (anonymisés)</td>
-                    <td className="px-4 py-3">5 ans, renouvelable</td>
-                    <td className="px-4 py-3">Intérêt public (témoignages d&apos;utilisateurs)</td>
-                  </tr>
-                  <tr className="border-b border-slate-100">
-                    <td className="px-4 py-3">Témoignages rejetés</td>
-                    <td className="px-4 py-3">6 mois</td>
-                    <td className="px-4 py-3">Gestion des recours</td>
-                  </tr>
-                  <tr className="border-b border-slate-100">
-                    <td className="px-4 py-3">Inscriptions newsletter</td>
-                    <td className="px-4 py-3">Tant que vous ne vous désinscrivez pas</td>
-                    <td className="px-4 py-3">Communication marketing (avecconsentement)</td>
                   </tr>
                   <tr className="border-b border-slate-100">
                     <td className="px-4 py-3">Adresses IP</td>
@@ -422,8 +397,8 @@ export default function RGPDPage(): React.JSX.Element {
             </P>
           </RgpdSection>
 
-          {/* 10. Cookies et newsletter */}
-          <RgpdSection title="10. Cookies, newsletter et communications">
+          {/* 10. Cookies */}
+          <RgpdSection title="10. Cookies">
             <P>
               Conformément à l&apos;article 82 de la loi Informatique et Libertés et aux
               recommandations de la CNIL, nous vous informons de l&apos;utilisation des cookies suivants :
@@ -460,19 +435,6 @@ export default function RGPDPage(): React.JSX.Element {
               Vous pouvez modifier vos préférences à tout moment via le bandeau cookies accessible
               en bas de page. Le refus des cookies optionnels n&apos;empêche pas l&apos;utilisation du site.
             </P>
-
-            <h3 className="font-semibold text-slate-900 mt-4 mb-2">Newsletter</h3>
-            <P>
-              L&apos;inscription à notre newsletter est toujours sur la base du{' '}
-              <strong>consentement exprès</strong>
-              {' '}(double opt-in conformément aux directives de la CNIL). Vous recevrez un email de confirmation
-              à votre adresse email avant d&apos;être ajouté à la liste :
-            </P>
-            <Ul>
-              <li>Votre email est utilisé uniquement pour l&apos;envoi de la newsletter.</li>
-              <li>Vous pouvez vous désinscrire à tout moment en cliquant sur le lien de désinscription présent dans chaque email.</li>
-              <li>Les inscriptions à la newsletter sont conservées jusqu&apos;à votre désinscription.</li>
-            </Ul>
           </RgpdSection>
 
           {/* 10b. Rôle des administrateurs et bénévoles modérateurs */}
@@ -482,7 +444,6 @@ export default function RGPDPage(): React.JSX.Element {
             </P>
             <Ul>
               <li>Examinent et valident les signalements d&apos;arnaques avant publication.</li>
-              <li>Modèrent les témoignages avant publication.</li>
               <li>Répondent aux demandes reçues via le formulaire de contact.</li>
               <li>Gèrent les listes de prévention (listes blanches et noires).</li>
             </Ul>

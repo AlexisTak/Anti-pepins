@@ -60,7 +60,6 @@ const STATIC_PAGES: readonly {
   { path: 'widget', file: 'app/widget/page.tsx', changeFrequency: 'monthly', priority: 0.5 },
   { path: 'beginners', file: 'app/beginners/page.tsx', changeFrequency: 'monthly', priority: 0.6 },
   { path: 'resources', file: 'app/resources/page.tsx', changeFrequency: 'monthly', priority: 0.6 },
-  { path: 'temoignage', file: 'app/temoignage/page.tsx', changeFrequency: 'weekly', priority: 0.6 },
   { path: 'deja-clique', file: 'app/deja-clique/page.tsx', changeFrequency: 'monthly', priority: 0.8 },
   { path: 'transparence', file: 'app/transparence/page.tsx', changeFrequency: 'monthly', priority: 0.5 },
   { path: 'securite', file: 'app/securite/page.tsx', changeFrequency: 'monthly', priority: 0.5 },
