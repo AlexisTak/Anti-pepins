@@ -80,7 +80,7 @@ export function HomeScreen() {
           accessibilityLabel="Analyser"
           style={({ pressed }) => [
             styles.button,
-            { backgroundColor: canAnalyze ? '#1B8A5A' : theme.backgroundSelected, opacity: pressed ? 0.85 : 1 },
+            { backgroundColor: canAnalyze ? theme.accent : theme.backgroundSelected, opacity: pressed ? 0.85 : 1 },
           ]}
         >
           <ThemedText style={[styles.buttonLabel, { color: canAnalyze ? '#FFFFFF' : theme.textSecondary }]}>

@@ -3,10 +3,10 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { ShareIntentProvider } from 'expo-share-intent';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
-import { useColorScheme } from 'react-native';
 
 import { useShareIntentRedirect } from '@/features/analyze/use-share-intent-redirect';
 import { DATABASE_NAME, migrateDatabase } from '@/db/schema';
+import { useResolvedColorScheme } from '@/ui/use-color-scheme-preference';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -20,10 +20,10 @@ const queryClient = new QueryClient({
 
 function Navigation() {
   useShareIntentRedirect();
-  const colorScheme = useColorScheme();
+  const colorScheme = useResolvedColorScheme();
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <StatusBar style="auto" />
+      <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false }} />
     </ThemeProvider>
   );

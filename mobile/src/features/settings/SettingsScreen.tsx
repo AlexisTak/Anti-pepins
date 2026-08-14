@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
@@ -9,9 +10,11 @@ import { HELP_URL, LEGAL_URL } from '@/domain/learn-links';
 import { MaxContentWidth, Spacing } from '@/ui/theme';
 import { ThemedText } from '@/ui/themed-text';
 import { ThemedView } from '@/ui/themed-view';
+import { useTheme } from '@/ui/use-theme';
 
 export function SettingsScreen() {
   const router = useRouter();
+  const theme = useTheme();
   const historyQuery = useHistoryQuery();
   const clearMutation = useClearHistoryMutation();
   const [purged, setPurged] = useState(false);
@@ -40,6 +43,18 @@ export function SettingsScreen() {
         <ThemedText type="title" style={styles.title}>
           Réglages
         </ThemedText>
+
+        <Section title="Personnalisation">
+          <Pressable
+            onPress={() => router.push('/appearance')}
+            accessibilityRole="button"
+            accessibilityLabel="Apparence"
+            style={[styles.row, styles.navRow]}
+          >
+            <ThemedText>Apparence</ThemedText>
+            <Ionicons name="chevron-forward" size={18} color={theme.textSecondary} />
+          </Pressable>
+        </Section>
 
         <Section title="Confidentialité">
           <ThemedText type="small" themeColor="textSecondary" style={styles.paragraph}>
@@ -132,5 +147,10 @@ const styles = StyleSheet.create({
   row: {
     minHeight: 44,
     justifyContent: 'center',
+  },
+  navRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
 });
