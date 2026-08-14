@@ -5,6 +5,7 @@ const SITE_BASE_URL = 'https://anti-pepins.biscuits-ia.com';
 export const LEARN_HUB_URL = `${SITE_BASE_URL}/apprendre`;
 export const QUIZ_URL = `${SITE_BASE_URL}/quiz`;
 export const HELP_URL = `${SITE_BASE_URL}/support`;
+export const LEGAL_URL = `${SITE_BASE_URL}/mentions-legales`;
 
 // Fiches du "cocon" SEO du site (app/<slug>/page.tsx) — seuls certains types
 // d'arnaque ont une fiche dédiée aujourd'hui. Le reste retombe sur le hub

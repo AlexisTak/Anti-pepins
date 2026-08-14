@@ -1,0 +1,11 @@
+# Parcours "coller dans l'app" (plan_mobile.md section 4.1, chemin 2) — à lancer
+# sur un APK réel, pas dans le CI (voir mobile/README.md "Tests E2E (Maestro)").
+appId: app.antipepins.mobile
+---
+- launchApp
+- assertVisible: "Anti-Pépins"
+- tapOn: "Contenu à analyser"
+- inputText: "Votre colis est bloqué, cliquez ici pour le débloquer avant 24h"
+- tapOn: "Analyser"
+- assertVisible: "Score"
+- assertVisible: "Transférer au 33700"

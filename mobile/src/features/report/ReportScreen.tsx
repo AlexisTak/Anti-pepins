@@ -61,12 +61,16 @@ export function ReportScreen() {
     return (
       <ThemedView style={styles.container}>
         <SafeAreaView style={[styles.safeArea, styles.centered]}>
-          <Ionicons name="checkmark-circle" size={48} color="#1B8A5A" />
+          <Ionicons name="checkmark-circle" size={48} color={theme.accent} />
           <ThemedText style={styles.confirmationTitle}>Signalement envoyé</ThemedText>
           <ThemedText themeColor="textSecondary" style={styles.confirmationText}>
             Merci, votre signalement aide à protéger d’autres personnes.
           </ThemedText>
-          <Pressable onPress={() => router.back()} accessibilityRole="button" style={styles.submitButton}>
+          <Pressable
+            onPress={() => router.back()}
+            accessibilityRole="button"
+            style={[styles.submitButton, { backgroundColor: theme.accent }]}
+          >
             <ThemedText style={styles.submitLabel}>Retour</ThemedText>
           </Pressable>
         </SafeAreaView>
@@ -96,7 +100,7 @@ export function ReportScreen() {
                   accessibilityLabel={ReportScamTypeLabels[type]}
                   style={[
                     styles.chip,
-                    { backgroundColor: selected ? '#1B4B8A' : theme.backgroundElement },
+                    { backgroundColor: selected ? theme.accent : theme.backgroundElement },
                   ]}
                 >
                   <ThemedText type="small" style={selected ? styles.chipLabelSelected : undefined}>
@@ -171,7 +175,7 @@ export function ReportScreen() {
             <Ionicons
               name={consent ? 'checkbox' : 'square-outline'}
               size={22}
-              color={consent ? '#1B4B8A' : theme.textSecondary}
+              color={consent ? theme.accent : theme.textSecondary}
             />
             <ThemedText type="small" style={styles.consentText}>
               J’accepte que ces informations soient transmises pour aider à identifier et bloquer
@@ -188,7 +192,10 @@ export function ReportScreen() {
             disabled={!canSubmit || mutation.isPending}
             accessibilityRole="button"
             accessibilityLabel="Envoyer le signalement"
-            style={[styles.submitButton, { opacity: canSubmit && !mutation.isPending ? 1 : 0.5 }]}
+            style={[
+              styles.submitButton,
+              { backgroundColor: theme.accent, opacity: canSubmit && !mutation.isPending ? 1 : 0.5 },
+            ]}
           >
             <ThemedText style={styles.submitLabel}>
               {mutation.isPending ? 'Envoi…' : 'Envoyer le signalement'}
@@ -268,7 +275,6 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.two,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#1B4B8A',
     marginTop: Spacing.two,
   },
   submitLabel: {

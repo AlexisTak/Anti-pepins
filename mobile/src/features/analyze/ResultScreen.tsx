@@ -11,12 +11,14 @@ import { mapToReportScamType } from '@/domain/map-scam-type';
 import { MaxContentWidth, Spacing } from '@/ui/theme';
 import { ThemedText } from '@/ui/themed-text';
 import { ThemedView } from '@/ui/themed-view';
+import { useTheme } from '@/ui/use-theme';
 import { openSms33700 } from './sms-transfer';
 import { VerdictSummary } from './VerdictSummary';
 
 export function ResultScreen() {
   const { value } = useLocalSearchParams<{ value: string }>();
   const router = useRouter();
+  const theme = useTheme();
   const mutation = useAnalyzeMutation();
   const db = useSQLiteContext();
   const hasStarted = useRef(false);
@@ -106,7 +108,7 @@ export function ResultScreen() {
                 }
                 accessibilityRole="button"
                 accessibilityLabel="Signaler"
-                style={[styles.transferButton, styles.reportButton]}
+                style={[styles.transferButton, styles.reportButton, { backgroundColor: theme.accent }]}
               >
                 <ThemedText style={styles.transferLabel}>Signaler</ThemedText>
               </Pressable>
@@ -115,7 +117,7 @@ export function ResultScreen() {
                 onPress={() => openSms33700(value ?? '')}
                 accessibilityRole="button"
                 accessibilityLabel="Transférer au 33700"
-                style={[styles.transferButton, styles.reportButton]}
+                style={[styles.transferButton, styles.reportButton, { backgroundColor: theme.accent }]}
               >
                 <ThemedText style={styles.transferLabel}>Transférer au 33700</ThemedText>
               </Pressable>
@@ -181,7 +183,6 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.two,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#1B4B8A',
   },
   transferLabel: {
     color: '#FFFFFF',

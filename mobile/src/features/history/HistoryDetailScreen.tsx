@@ -9,6 +9,7 @@ import type { HistoryEntry } from '@/db/types';
 import { MaxContentWidth, Spacing } from '@/ui/theme';
 import { ThemedText } from '@/ui/themed-text';
 import { ThemedView } from '@/ui/themed-view';
+import { useTheme } from '@/ui/use-theme';
 import { useDeleteHistoryEntryMutation, useHistoryEntryQuery } from './use-history';
 
 export function HistoryDetailScreen() {
@@ -46,6 +47,7 @@ export function HistoryDetailScreen() {
 
 function EntryDetails({ entry, onDelete }: { entry: HistoryEntry; onDelete: () => void }) {
   const router = useRouter();
+  const theme = useTheme();
 
   return (
     <>
@@ -68,7 +70,7 @@ function EntryDetails({ entry, onDelete }: { entry: HistoryEntry; onDelete: () =
           }
           accessibilityRole="button"
           accessibilityLabel="Signaler"
-          style={styles.transferButton}
+          style={[styles.transferButton, { backgroundColor: theme.accent }]}
         >
           <ThemedText style={styles.transferLabel}>Signaler</ThemedText>
         </Pressable>
@@ -77,7 +79,7 @@ function EntryDetails({ entry, onDelete }: { entry: HistoryEntry; onDelete: () =
           onPress={() => openSms33700(entry.inputValue)}
           accessibilityRole="button"
           accessibilityLabel="Transférer au 33700"
-          style={styles.transferButton}
+          style={[styles.transferButton, { backgroundColor: theme.accent }]}
         >
           <ThemedText style={styles.transferLabel}>Transférer au 33700</ThemedText>
         </Pressable>
@@ -125,7 +127,6 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.two,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#1B4B8A',
   },
   transferLabel: {
     color: '#FFFFFF',

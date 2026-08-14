@@ -1,14 +1,13 @@
-/**
- * Learn more about light and dark modes:
- * https://docs.expo.dev/guides/color-schemes/
- */
-
+import { ACCENT_COLORS, usePreferencesStore } from '@/device/preferences-store';
 import { Colors } from '@/ui/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useResolvedColorScheme } from '@/ui/use-color-scheme-preference';
 
 export function useTheme() {
-  const scheme = useColorScheme();
-  const theme = scheme === 'unspecified' ? 'light' : scheme;
+  const resolvedScheme = useResolvedColorScheme();
+  const accent = usePreferencesStore((state) => state.accent);
 
-  return Colors[theme];
+  return {
+    ...Colors[resolvedScheme],
+    accent: ACCENT_COLORS[accent],
+  };
 }

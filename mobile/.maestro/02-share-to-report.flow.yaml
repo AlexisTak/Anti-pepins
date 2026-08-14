@@ -1,0 +1,16 @@
+# Parcours complet du plan (section 9, E2E) : partage -> verdict -> signalement.
+# "shell" simule ce que fait réellement Android quand une autre app (ex. Messages)
+# partage du texte vers Anti-Pépins — Maestro ne peut pas piloter une vraie app SMS
+# tierce, donc on déclenche l'intent SEND directement comme le ferait le système.
+appId: app.antipepins.mobile
+---
+- shell: |
+    adb shell am start -a android.intent.action.SEND -t text/plain \
+      --es android.intent.extra.TEXT "Votre colis est bloqué, cliquez ici pour le débloquer avant 24h" \
+      app.antipepins.mobile
+- assertVisible: "Score"
+- tapOn: "Signaler"
+- assertVisible: "Signaler"
+- tapOn: "J’accepte que ces informations soient transmises pour analyse"
+- tapOn: "Envoyer le signalement"
+- assertVisible: "Signalement envoyé"
