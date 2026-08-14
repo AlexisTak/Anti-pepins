@@ -37,14 +37,22 @@ export function HomeScreen() {
           <ThemedText type="title" style={styles.title}>
             Anti-Pépins
           </ThemedText>
-          <Pressable
-            onPress={() => router.push('/history')}
-            accessibilityRole="button"
-            accessibilityLabel="Historique"
-            style={styles.headerSpacer}
-          >
-            <Ionicons name="time-outline" size={26} color={theme.text} />
-          </Pressable>
+          <View style={styles.headerRight}>
+            <Pressable
+              onPress={() => router.push('/history')}
+              accessibilityRole="button"
+              accessibilityLabel="Historique"
+            >
+              <Ionicons name="time-outline" size={26} color={theme.text} />
+            </Pressable>
+            <Pressable
+              onPress={() => router.push('/settings')}
+              accessibilityRole="button"
+              accessibilityLabel="Réglages"
+            >
+              <Ionicons name="settings-outline" size={24} color={theme.text} />
+            </Pressable>
+          </View>
         </View>
         <ThemedText themeColor="textSecondary" style={styles.subtitle}>
           Collez un SMS, un e-mail ou un numéro suspect pour vérifier s’il s’agit d’une arnaque.
@@ -104,6 +112,13 @@ const styles = StyleSheet.create({
   },
   headerSpacer: {
     width: 26,
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+    width: 66,
+    justifyContent: 'flex-end',
   },
   title: {
     flex: 1,
