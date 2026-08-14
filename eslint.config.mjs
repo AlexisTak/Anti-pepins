@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     "public/sdk/**",
     "packages/sdk/dist/**",
     "packages/sdk/dist-cdn/**",
+    // App mobile React Native (Expo) — projet séparé avec son propre lint/tsconfig.
+    "mobile/**",
   ]),
   {
     rules: {
