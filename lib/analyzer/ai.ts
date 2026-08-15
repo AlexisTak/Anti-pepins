@@ -493,9 +493,10 @@ export function isAIConfigured(): boolean {
   return !!getConfig().apiKey && !credentialsRejected;
 }
 
-/** Réinitialise le verrou d'authentification (tests, rotation de clé). */
+/** Réinitialise les verrous d'authentification et d'agent (tests, rotation de clé). */
 export function resetAICredentialState(): void {
   credentialsRejected = false;
+  agentUnavailable = false;
 }
 
 export function clearAICache(): void {
@@ -511,10 +512,47 @@ export function getAICacheStats(): {
   return getMemoryCacheStats();
 }
 
+/**
+ * Vrai dès que l'agent configuré s'est révélé inutilisable.
+ *
+ * Un `MISTRAL_AGENT_ID` pointant vers un agent inexistant (agent créé sous un
+ * autre espace de travail, supprimé, ou version erronée) fait échouer l'API
+ * `conversations.start` — sans que la clé, elle, soit en cause. Sans ce verrou,
+ * chaque analyse paierait cet aller-retour voué à l'échec avant de basculer.
+ *
+ * Comme `credentialsRejected`, l'état est en mémoire et se relâche au prochain
+ * démarrage du processus.
+ */
+let agentUnavailable = false;
+
+/** Vrai si l'erreur est un dépassement de quota (à traiter par la boucle de retry). */
+function isRateLimitError(err: unknown): boolean {
+  return err !== null && typeof err === "object" && "isRateLimit" in err;
+}
+
 async function callMistralWithTimeout(text: string, cfg: MistralRuntimeConfig): Promise<AIResult> {
-  // Si un agent est configuré, utiliser l'API conversations.start
-  if (hasAgentConfig(cfg)) {
-    return callMistralAgent(text, cfg);
+  // Si un agent est configuré, utiliser l'API conversations.start.
+  if (hasAgentConfig(cfg) && !agentUnavailable) {
+    try {
+      return await callMistralAgent(text, cfg);
+    } catch (err) {
+      // Une clé rejetée ou un quota dépassé concernent tout autant l'endpoint
+      // de complétion : les propager, la boucle de retry sait les traiter.
+      if (isAuthFailure(err) || isRateLimitError(err)) throw err;
+
+      // Tout autre échec est imputable à l'agent lui-même. L'endpoint de
+      // complétion utilise la même clé et le même prompt système : basculer
+      // dessus préserve une vraie analyse IA, là où l'abandon pur et simple
+      // faisait silencieusement retomber tout le service sur l'heuristique
+      // locale — bien plus faible, et annoncée à tort comme une analyse IA.
+      agentUnavailable = true;
+      console.error(
+        `[ai] Agent Mistral « ${cfg.agentId} » inutilisable (${
+          err instanceof Error ? err.message.substring(0, 120) : String(err)
+        }). Bascule sur l'API de complétion jusqu'au prochain démarrage — ` +
+          "vérifiez MISTRAL_AGENT_ID / MISTRAL_AGENT_VERSION.",
+      );
+    }
   }
 
   const controller = new AbortController();
