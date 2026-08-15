@@ -331,6 +331,24 @@ const SCAM_URLS: readonly CorpusEntry[] = [
     expectedTypes: ["phishing", "fake-website"],
   },
   {
+    id: "scam-url-brand-in-domain-01",
+    type: "url",
+    value: "https://credit-agricole-securite.com/connexion-client",
+    isScam: true,
+    expectedTypes: ["phishing"],
+    note:
+      "Marque ajoutee de mots dans le domaine, TLD neutre. Scorait 0/100 : la distance " +
+      "d'edition ne voit pas un domaine qui AJOUTE des mots autour de la marque.",
+  },
+  {
+    id: "scam-url-brand-in-domain-02",
+    type: "url",
+    value: "https://dhl-suivi-colis.com/confirmer",
+    isScam: true,
+    expectedTypes: ["phishing"],
+    note: "Scorait 10/100 avant le controle de marque dans l'hote.",
+  },
+  {
     id: "scam-url-punycode-01",
     type: "url",
     value: "https://xn--paypl-vsa.com/signin",
@@ -519,6 +537,20 @@ const LEGIT: readonly CorpusEntry[] = [
   // ── Marque citée AVEC son domaine légitime ────────────────────────────────
   // Ces entrées sont le contrepoids direct de la détection d'usurpation de
   // marque : si elle se déclenche ici, elle est inutilisable en production.
+  {
+    id: "legit-url-brand-token-01",
+    type: "url",
+    value: "https://www.cafe-de-paris.fr/carte",
+    isScam: false,
+    note: "« caf » n'est pas « cafe » : le controle de marque decoupe en jetons, pas en sous-chaines.",
+  },
+  {
+    id: "legit-url-brand-token-02",
+    type: "url",
+    value: "https://blog.exemple.fr/article/dhl-explique-le-phishing",
+    isScam: false,
+    note: "La marque est dans le CHEMIN, pas dans l'hote : un article qui parle de DHL n'usurpe rien.",
+  },
   {
     id: "legit-msg-brand-01",
     type: "message",

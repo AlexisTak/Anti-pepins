@@ -22,7 +22,7 @@ import { isInBlacklist, isInWhitelist } from "./database";
 import { analyzeSiret } from "./siret";
 import { analyzeRna } from "./rna";
 import { extractEntities } from "./extract";
-import { analyzeBrandUsage, standaloneWeightFor } from "./brand";
+import { analyzeBrandUsage, detectBrandInHost, standaloneWeightFor } from "./brand";
 import {
   enrichURL,
   isThreatIntelEnabled,
@@ -123,6 +123,15 @@ function analyzeMessageWithEntities(value: string, context?: string): Specialize
     }
     if (isInWhitelist(url)) continue;
 
+    // Même contrôle que pour une URL soumise seule : le domaine s'approprie-t-il
+    // une marque qui ne lui appartient pas ?
+    const hostBrand = detectBrandInHost(url);
+    if (hostBrand !== null) {
+      entityScore = Math.max(entityScore, standaloneWeightFor(hostBrand.type));
+      scamTypes.add("phishing");
+      triggers.push(hostBrand);
+    }
+
     const r = analyzeURL(url);
     if (r.score > entityScore) entityScore = r.score;
     for (const t of r.scamTypes) scamTypes.add(t);
@@ -161,8 +170,30 @@ function analyzeMessageWithEntities(value: string, context?: string): Specialize
   };
 }
 
+/**
+ * Analyse d'URL enrichie du contrôle d'usurpation de marque dans le domaine.
+ *
+ * `analyzeURL` ne repère que la ressemblance globale (distance d'édition), donc
+ * rate tout domaine qui ajoute des mots autour de la marque —
+ * « credit-agricole-securite.com » scorait 0.
+ */
+function analyzeUrlWithBrand(value: string): SpecializedResult {
+  const base = mergeRich(analyzeURL(value));
+  const brandTrigger = detectBrandInHost(value);
+  if (brandTrigger === null) return base;
+
+  return {
+    regexResult: {
+      ...base.regexResult,
+      score: Math.max(base.regexResult.score, standaloneWeightFor(brandTrigger.type)),
+      triggers: [...base.regexResult.triggers, brandTrigger],
+    },
+    specializedScamTypes: [...new Set([...base.specializedScamTypes, "phishing" as ScamType])],
+  };
+}
+
 const SPECIALIZED_ANALYZERS: Partial<Record<AnalyzableType, SpecializedAnalyzer>> = {
-  url:     (value)          => mergeRich(analyzeURL(value)),
+  url:     analyzeUrlWithBrand,
   email:   (value)          => mergeRich(analyzeEmail(value)),
   message: analyzeMessageWithEntities,
   text:    analyzeMessageWithEntities,

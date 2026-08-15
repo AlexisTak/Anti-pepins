@@ -58,6 +58,18 @@ export interface Brand {
   readonly patterns: readonly RegExp[];
   /** Domaines apex légitimes. Un sous-domaine de ceux-ci est accepté. */
   readonly domains: readonly string[];
+  /**
+   * Jetons qui, trouvés dans un NOM DE DOMAINE, désignent la marque sans
+   * ambiguïté possible — « dhl-suivi-colis.com » ne peut pas être une
+   * coïncidence.
+   *
+   * Absent volontairement pour les marques dont le nom est aussi un mot
+   * courant : « caf » rattraperait « cafe-de-paris.fr », « free »
+   * « freelance-design.fr », « orange » « orange-mecanique.fr ». Sur ces
+   * marques-là, la détection par domaine coûterait plus de faux positifs
+   * qu'elle ne rapporterait.
+   */
+  readonly domainTokens?: readonly string[];
 }
 
 const BRANDS: readonly Brand[] = [
@@ -68,6 +80,7 @@ const BRANDS: readonly Brand[] = [
     category: "carrier",
     patterns: [/\bla\s+poste\b/iu, /\bcolissimo\b/iu],
     domains: ["laposte.fr", "laposte.net", "colissimo.fr"],
+    domainTokens: ["laposte","colissimo","la-poste"],
   },
   {
     id: "chronopost",
@@ -75,6 +88,7 @@ const BRANDS: readonly Brand[] = [
     category: "carrier",
     patterns: [/\bchronopost\b/iu],
     domains: ["chronopost.fr", "chronopost.com"],
+    domainTokens: ["chronopost"],
   },
   {
     id: "dhl",
@@ -82,6 +96,7 @@ const BRANDS: readonly Brand[] = [
     category: "carrier",
     patterns: [/\bdhl\b/iu],
     domains: ["dhl.com", "dhl.fr", "dhl.de"],
+    domainTokens: ["dhl"],
   },
   {
     id: "ups",
@@ -98,6 +113,7 @@ const BRANDS: readonly Brand[] = [
     category: "carrier",
     patterns: [/\bfedex\b/iu],
     domains: ["fedex.com", "fedex.fr"],
+    domainTokens: ["fedex"],
   },
   {
     id: "mondialrelay",
@@ -105,6 +121,7 @@ const BRANDS: readonly Brand[] = [
     category: "carrier",
     patterns: [/\bmondial\s*relay\b/iu],
     domains: ["mondialrelay.fr", "mondialrelay.com"],
+    domainTokens: ["mondialrelay","mondial-relay"],
   },
   {
     id: "dpd",
@@ -135,6 +152,7 @@ const BRANDS: readonly Brand[] = [
     category: "bank",
     patterns: [/\bcr[ée]dit\s+agricole\b/iu],
     domains: ["credit-agricole.fr", "ca-paris.fr"],
+    domainTokens: ["credit-agricole","creditagricole"],
   },
   {
     id: "bnp",
@@ -142,6 +160,7 @@ const BRANDS: readonly Brand[] = [
     category: "bank",
     patterns: [/\bbnp\b/iu, /\bparibas\b/iu],
     domains: ["bnpparibas.fr", "bnpparibas.net", "mabanque.bnpparibas"],
+    domainTokens: ["bnpparibas","bnp-paribas","paribas"],
   },
   {
     id: "societe-generale",
@@ -149,6 +168,7 @@ const BRANDS: readonly Brand[] = [
     category: "bank",
     patterns: [/\bsoci[ée]t[ée]\s+g[ée]n[ée]rale\b/iu],
     domains: ["societegenerale.fr", "particuliers.sg.fr", "sg.fr"],
+    domainTokens: ["societegenerale","societe-generale"],
   },
   {
     id: "lcl",
@@ -163,6 +183,7 @@ const BRANDS: readonly Brand[] = [
     category: "bank",
     patterns: [/\bbanque\s+postale\b/iu],
     domains: ["labanquepostale.fr"],
+    domainTokens: ["labanquepostale","banque-postale"],
   },
   {
     id: "credit-mutuel",
@@ -170,6 +191,7 @@ const BRANDS: readonly Brand[] = [
     category: "bank",
     patterns: [/\bcr[ée]dit\s+mutuel\b/iu],
     domains: ["creditmutuel.fr"],
+    domainTokens: ["creditmutuel","credit-mutuel"],
   },
   {
     id: "caisse-epargne",
@@ -177,6 +199,7 @@ const BRANDS: readonly Brand[] = [
     category: "bank",
     patterns: [/\bcaisse\s+d['’]?\s*[ée]pargne\b/iu],
     domains: ["caisse-epargne.fr"],
+    domainTokens: ["caisse-epargne","caissedepargne"],
   },
   {
     id: "banque-populaire",
@@ -184,6 +207,7 @@ const BRANDS: readonly Brand[] = [
     category: "bank",
     patterns: [/\bbanque\s+populaire\b/iu],
     domains: ["banquepopulaire.fr"],
+    domainTokens: ["banquepopulaire","banque-populaire"],
   },
   {
     id: "boursorama",
@@ -191,6 +215,7 @@ const BRANDS: readonly Brand[] = [
     category: "bank",
     patterns: [/\bboursorama\b/iu, /\bboursobank\b/iu],
     domains: ["boursorama.com", "boursobank.com"],
+    domainTokens: ["boursorama","boursobank"],
   },
 
   // ── Administrations ────────────────────────────────────────────────────────
@@ -200,6 +225,7 @@ const BRANDS: readonly Brand[] = [
     category: "admin",
     patterns: [/\bameli\b/iu, /\bcpam\b/iu, /\bassurance\s+maladie\b/iu, /\bcarte\s+vitale\b/iu],
     domains: ["ameli.fr", "assurance-maladie.fr"],
+    domainTokens: ["ameli","cpam"],
   },
   {
     id: "impots",
@@ -207,6 +233,7 @@ const BRANDS: readonly Brand[] = [
     category: "admin",
     patterns: [/\bimp[oô]ts\.gouv\b/iu, /\bdgfip\b/iu, /\bfinances\s+publiques\b/iu],
     domains: ["impots.gouv.fr", "dgfip.finances.gouv.fr"],
+    domainTokens: ["impots","dgfip"],
   },
   {
     id: "caf",
@@ -221,6 +248,7 @@ const BRANDS: readonly Brand[] = [
     category: "admin",
     patterns: [/\bfrance\s+travail\b/iu, /\bp[oô]le\s+emploi\b/iu],
     domains: ["francetravail.fr", "pole-emploi.fr"],
+    domainTokens: ["francetravail","france-travail","pole-emploi","poleemploi"],
   },
   {
     id: "antai",
@@ -228,6 +256,7 @@ const BRANDS: readonly Brand[] = [
     category: "admin",
     patterns: [/\bANTAI\b/u, /\bamendes\.gouv\b/iu],
     domains: ["antai.gouv.fr", "amendes.gouv.fr"],
+    domainTokens: ["antai"],
   },
   {
     id: "urssaf",
@@ -235,6 +264,7 @@ const BRANDS: readonly Brand[] = [
     category: "admin",
     patterns: [/\burssaf\b/iu],
     domains: ["urssaf.fr"],
+    domainTokens: ["urssaf"],
   },
 
   // ── Tech / marchands ───────────────────────────────────────────────────────
@@ -244,6 +274,7 @@ const BRANDS: readonly Brand[] = [
     category: "tech",
     patterns: [/\bamazon\b/iu],
     domains: ["amazon.fr", "amazon.com", "amazon.co.uk", "amazon.de"],
+    domainTokens: ["amazon"],
   },
   {
     id: "paypal",
@@ -251,6 +282,7 @@ const BRANDS: readonly Brand[] = [
     category: "tech",
     patterns: [/\bpaypal\b/iu],
     domains: ["paypal.com", "paypal.fr"],
+    domainTokens: ["paypal"],
   },
   {
     id: "microsoft",
@@ -258,6 +290,7 @@ const BRANDS: readonly Brand[] = [
     category: "tech",
     patterns: [/\bmicrosoft\b/iu, /\boutlook\b/iu],
     domains: ["microsoft.com", "outlook.com", "live.com", "office.com"],
+    domainTokens: ["microsoft"],
   },
   {
     id: "apple",
@@ -265,6 +298,7 @@ const BRANDS: readonly Brand[] = [
     category: "tech",
     patterns: [/\bapple\b/iu, /\bicloud\b/iu],
     domains: ["apple.com", "icloud.com"],
+    domainTokens: ["icloud"],
   },
   {
     id: "google",
@@ -279,6 +313,7 @@ const BRANDS: readonly Brand[] = [
     category: "tech",
     patterns: [/\bnetflix\b/iu],
     domains: ["netflix.com"],
+    domainTokens: ["netflix"],
   },
 
   // ── Télécoms — noms ambigus, motifs volontairement qualifiés ───────────────
@@ -315,6 +350,7 @@ const BRANDS: readonly Brand[] = [
     category: "telecom",
     patterns: [/\bbouygues\b/iu],
     domains: ["bouyguestelecom.fr"],
+    domainTokens: ["bouyguestelecom","bouygues-telecom"],
   },
 ];
 
@@ -364,6 +400,9 @@ const STANDALONE_WEIGHTS: Readonly<Record<string, number>> = {
   // Un lien qui prétend être votre banque sans lui appartenir : « dangereux ».
   "brand-domain-mismatch": 60,
   "brand-shortened-link": 55,
+  // Un domaine qui s'approprie le nom d'une marque : le constat le plus net
+  // qu'on puisse faire sur une URL seule.
+  "brand-in-domain": 70,
   // Plus faible : trahit un gabarit recyclé, mais sans destination à opposer.
   "conflicting-brands": 40,
 };
@@ -371,6 +410,96 @@ const STANDALONE_WEIGHTS: Readonly<Record<string, number>> = {
 /** Poids autonome d'un déclencheur de marque (0 s'il n'en a pas). */
 export function standaloneWeightFor(triggerType: string): number {
   return STANDALONE_WEIGHTS[triggerType] ?? 0;
+}
+
+// ─── Marque usurpée dans le nom de domaine ────────────────────────────────────
+
+/**
+ * Partie enregistrable d'un hôte : « suivi.dhl-colis.co.uk » → « dhl-colis ».
+ *
+ * Approximation assumée : on prend l'avant-dernier label, sauf pour les
+ * suffixes composés courants (`.co.uk`, `.com.br`…) où l'on remonte d'un cran.
+ * Une vraie résolution demanderait la Public Suffix List ; l'écart ne concerne
+ * que des TLD marginaux pour un service francophone.
+ */
+const COMPOUND_SUFFIXES = new Set(["co", "com", "gouv", "org", "net", "ac"]);
+
+function registrableLabel(host: string): string {
+  const parts = host.split(".");
+  if (parts.length < 2) return host;
+  const candidate = parts[parts.length - 2];
+  if (parts.length >= 3 && COMPOUND_SUFFIXES.has(candidate)) {
+    return parts[parts.length - 3];
+  }
+  return candidate;
+}
+
+/** Retire les diacritiques pour comparer « société » et « societe ». */
+function deaccent(value: string): string {
+  return value.normalize("NFD").replaceAll(/[̀-ͯ]/g, "");
+}
+
+/**
+ * Vrai si le jeton de marque apparaît comme COMPOSANT du label, et non comme
+ * simple fragment de lettres.
+ *
+ * C'est toute la différence entre « dhl-suivi-colis » (composant « dhl », donc
+ * usurpation) et « methodhlab » (fragment « dhl » au milieu d'un mot, donc
+ * coïncidence). Le découpage se fait sur les séparateurs usuels d'un nom de
+ * domaine — tiret, souligné, chiffres.
+ */
+function labelContainsToken(label: string, token: string): boolean {
+  const normalized = deaccent(label.toLowerCase());
+  const target = deaccent(token.toLowerCase());
+
+  // Jeton composé (« credit-agricole ») : on le cherche tel quel, entouré de
+  // séparateurs ou de bornes.
+  if (target.includes("-")) {
+    return new RegExp(`(^|[^a-z0-9])${target}([^a-z0-9]|$)`).test(normalized);
+  }
+
+  return normalized.split(/[^a-z0-9]+|\d+/).filter(Boolean).includes(target);
+}
+
+/**
+ * Repère un nom de domaine qui s'approprie une marque sans lui appartenir.
+ *
+ * C'était le plus gros angle mort du moteur. `regex.ts` ne détecte que la
+ * ressemblance globale (distance d'édition ≤ 2), ce qui rate tout domaine qui
+ * AJOUTE des mots autour de la marque — la forme la plus répandue :
+ *
+ *   credit-agricole-securite.com  ->   0/100  « aucun signe d'arnaque »
+ *   dhl-suivi-colis.com           ->  10/100
+ *
+ * Les scores non nuls observés sur ces domaines ne venaient que de leur TLD
+ * (`.xyz`, `.top`) : sur un `.com` neutre, l'usurpation passait inaperçue.
+ */
+export function detectBrandInHost(url: string): RegexTrigger | null {
+  const host = hostOf(url);
+  if (host === null) return null;
+
+  const label = registrableLabel(host);
+
+  for (const brand of BRANDS) {
+    if (!brand.domainTokens) continue;
+    if (isLegitimateHostFor(brand, host)) return null;
+
+    for (const token of brand.domainTokens) {
+      if (!labelContainsToken(label, token)) continue;
+
+      return {
+        type: "brand-in-domain",
+        pattern: "brand-token-in-registrable-label",
+        match: host.substring(0, 100),
+        severity: "critical",
+        description:
+          `Le domaine « ${host} » s'approprie le nom « ${brand.label} » sans ` +
+          `lui appartenir — les domaines authentiques sont ${brand.domains.join(", ")}`,
+      };
+    }
+  }
+
+  return null;
 }
 
 export interface BrandAnalysis {

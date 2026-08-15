@@ -121,6 +121,8 @@ const FACTUAL_TRIGGERS = new Set([
   // La marque invoquée et l'hôte du lien sont comparables mécaniquement.
   "brand-domain-mismatch",
   "brand-shortened-link",
+  // Le nom de la marque est présent, ou absent, du nom de domaine.
+  "brand-in-domain",
   // Caractères non latins dans un domaine : présents ou absents.
   "homoglyph",
   // `user:pass@hôte` est littéralement dans l'URL.
@@ -189,6 +191,7 @@ const TRIGGER_TO_SCAM: Readonly<Record<string, ScamType>> = {
   "tax-refund-scam":           "impersonation",
   "brand-domain-mismatch":    "phishing",
   "brand-shortened-link":     "phishing",
+  "brand-in-domain":          "phishing",
   "conflicting-brands":       "impersonation",
   "blacklisted-entity":       "phishing",
   "suspicious-embedded-url":  "phishing",

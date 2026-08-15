@@ -6,7 +6,7 @@
  * inutilisable.
  */
 
-import { analyzeBrandUsage, detectBrands, standaloneWeightFor } from "../brand";
+import { analyzeBrandUsage, detectBrandInHost, detectBrands, standaloneWeightFor } from "../brand";
 
 function triggerTypes(text: string, urls: readonly string[] = []): string[] {
   return analyzeBrandUsage(text, urls).triggers.map((t) => t.type);
@@ -80,6 +80,60 @@ describe("marques concurrentes", () => {
   it("tolère deux marques tech, qui coexistent légitimement", () => {
     // « Payez votre commande Amazon avec PayPal » est parfaitement plausible.
     expect(triggerTypes("Payez votre commande Amazon avec PayPal")).toEqual([]);
+  });
+});
+
+/**
+ * Le plus gros angle mort du moteur avant ce contrôle : `regex.ts` ne repère
+ * que la ressemblance globale (distance d'édition ≤ 2), donc rate tout domaine
+ * qui AJOUTE des mots autour de la marque — la forme la plus répandue.
+ * `credit-agricole-securite.com` scorait 0/100.
+ */
+describe("detectBrandInHost", () => {
+  const usurpations = [
+    "https://dhl-suivi-colis.com/confirmer",
+    "https://credit-agricole-securite.com/connexion",
+    "https://ameli-remboursement.com/dossier",
+    "https://laposte-colis.net/track",
+    "https://mon-espace-ameli.fr/connexion",
+    "https://secure-paypal-verification.com/login",
+  ];
+
+  it.each(usurpations)("signale %s", (url) => {
+    expect(detectBrandInHost(url)?.type).toBe("brand-in-domain");
+  });
+
+  const legitimes = [
+    // Domaines authentiques des marques concernées.
+    "https://www.ameli.fr/assure/remboursements",
+    "https://www.laposte.fr/outils/suivre-vos-envois",
+    "https://www.credit-agricole.fr/particulier.html",
+    "https://mail.google.com/mail/u/0/",
+  ];
+
+  it.each(legitimes)("ne signale pas %s", (url) => {
+    expect(detectBrandInHost(url)).toBeNull();
+  });
+
+  it("ne confond pas un jeton de marque avec un fragment de mot", () => {
+    // « dhl » au milieu de « methodhlab » est une coïncidence de lettres.
+    expect(detectBrandInHost("https://methodhlab.com/recherche")).toBeNull();
+    // « caf » n'est pas « cafe », « free » n'est pas « freelance ».
+    expect(detectBrandInHost("https://www.cafe-de-paris.fr/carte")).toBeNull();
+    expect(detectBrandInHost("https://freelance-design.fr/portfolio")).toBeNull();
+  });
+
+  it("ne regarde que l'hôte, jamais le chemin", () => {
+    // Un article de blog qui PARLE de DHL n'usurpe rien.
+    expect(
+      detectBrandInHost("https://blog.exemple.fr/article/dhl-explique-le-phishing"),
+    ).toBeNull();
+  });
+
+  it("ignore les marques dont le nom est un mot courant", () => {
+    // Orange, Free, CAF, UPS n'ont volontairement pas de jeton de domaine :
+    // le coût en faux positifs dépasserait le gain.
+    expect(detectBrandInHost("https://orange-mecanique.fr/le-film")).toBeNull();
   });
 });
 
