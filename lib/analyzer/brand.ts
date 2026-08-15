@@ -1,0 +1,460 @@
+/**
+ * @file brand.ts
+ * Détection d'usurpation de marque dans le CORPS d'un message.
+ *
+ * CE QUE CE MODULE AJOUTE
+ * ───────────────────────
+ * `regex.ts` sait déjà repérer un domaine qui *ressemble* à une marque
+ * (typosquatting via distance d'édition). Mais il travaille sur un hôte : il
+ * n'a rien à dire d'un message dont le texte invoque une marque.
+ *
+ * Or c'est exactement la forme dominante de l'hameçonnage : le texte dit
+ * « DHL », le lien pointe ailleurs. Avant ce module, ce message ne déclenchait
+ * quasiment rien —
+ *
+ *   « Votre colis DHL est bloqué : https://dhl-suivi-colis.xyz/payer »
+ *
+ * — parce que « dhl-suivi-colis » est trop loin de tout domaine connu pour la
+ * distance d'édition, et que DHL ne figurait dans aucune liste. Seul le TLD
+ * `.xyz` était relevé, en sévérité « faible ».
+ *
+ * TROIS SIGNAUX
+ * ─────────────
+ *  1. **Discordance marque/lien** — le texte invoque une marque, mais aucun
+ *     lien ne pointe vers un domaine légitime de cette marque. C'est le signal
+ *     le plus probant : une vraie notification DHL renvoie chez DHL.
+ *  2. **Marque + raccourcisseur** — invoquer une marque tout en masquant la
+ *     destination est structurellement incompatible avec une communication
+ *     officielle.
+ *  3. **Marques concurrentes** — deux transporteurs, ou deux banques, cités
+ *     dans le même message. La Poste ne parle jamais de Chronopost dans un avis
+ *     de livraison ; ce mélange trahit un gabarit d'escroquerie recyclé.
+ *
+ * PRÉCISION AVANT EXHAUSTIVITÉ
+ * ────────────────────────────
+ * Les noms ambigus sont volontairement exigeants : « Free » ne compte que dans
+ * « Free Mobile » ou « freebox », « Orange » que qualifié d'un mot du domaine
+ * télécom. Un nom de marque qui est aussi un mot courant (« la poste » vs « le
+ * poste », « orange » le fruit) coûte plus cher en faux positifs qu'il ne
+ * rapporte en détection.
+ */
+
+import type { RegexTrigger } from "./types";
+
+// ─── Lexique ──────────────────────────────────────────────────────────────────
+
+/**
+ * Une catégorie sert au signal « marques concurrentes » : deux marques de la
+ * même catégorie dans un seul message est anormal, deux catégories différentes
+ * ne l'est pas (« payez votre colis avec PayPal » est plausible).
+ */
+export type BrandCategory = "carrier" | "bank" | "admin" | "tech" | "telecom";
+
+export interface Brand {
+  readonly id: string;
+  readonly label: string;
+  readonly category: BrandCategory;
+  /** Motifs de détection dans le texte. Bornés aux frontières de mots. */
+  readonly patterns: readonly RegExp[];
+  /** Domaines apex légitimes. Un sous-domaine de ceux-ci est accepté. */
+  readonly domains: readonly string[];
+}
+
+const BRANDS: readonly Brand[] = [
+  // ── Transporteurs — la cible n°1 de l'hameçonnage grand public ──────────────
+  {
+    id: "laposte",
+    label: "La Poste",
+    category: "carrier",
+    patterns: [/\bla\s+poste\b/iu, /\bcolissimo\b/iu],
+    domains: ["laposte.fr", "laposte.net", "colissimo.fr"],
+  },
+  {
+    id: "chronopost",
+    label: "Chronopost",
+    category: "carrier",
+    patterns: [/\bchronopost\b/iu],
+    domains: ["chronopost.fr", "chronopost.com"],
+  },
+  {
+    id: "dhl",
+    label: "DHL",
+    category: "carrier",
+    patterns: [/\bdhl\b/iu],
+    domains: ["dhl.com", "dhl.fr", "dhl.de"],
+  },
+  {
+    id: "ups",
+    label: "UPS",
+    category: "carrier",
+    // « ups » majuscule uniquement : en minuscules le mot est trop ambigu
+    // (interjection « oups », abréviations diverses).
+    patterns: [/\bUPS\b/u],
+    domains: ["ups.com", "ups.fr"],
+  },
+  {
+    id: "fedex",
+    label: "FedEx",
+    category: "carrier",
+    patterns: [/\bfedex\b/iu],
+    domains: ["fedex.com", "fedex.fr"],
+  },
+  {
+    id: "mondialrelay",
+    label: "Mondial Relay",
+    category: "carrier",
+    patterns: [/\bmondial\s*relay\b/iu],
+    domains: ["mondialrelay.fr", "mondialrelay.com"],
+  },
+  {
+    id: "dpd",
+    label: "DPD",
+    category: "carrier",
+    patterns: [/\bDPD\b/u],
+    domains: ["dpd.fr", "dpd.com"],
+  },
+  {
+    id: "gls",
+    label: "GLS",
+    category: "carrier",
+    patterns: [/\bGLS\b/u],
+    domains: ["gls-group.eu", "gls-group.com"],
+  },
+  {
+    id: "tnt",
+    label: "TNT",
+    category: "carrier",
+    patterns: [/\bTNT\s+(?:express|colis|livraison)\b/iu],
+    domains: ["tnt.com", "tnt.fr"],
+  },
+
+  // ── Banques ────────────────────────────────────────────────────────────────
+  {
+    id: "credit-agricole",
+    label: "Crédit Agricole",
+    category: "bank",
+    patterns: [/\bcr[ée]dit\s+agricole\b/iu],
+    domains: ["credit-agricole.fr", "ca-paris.fr"],
+  },
+  {
+    id: "bnp",
+    label: "BNP Paribas",
+    category: "bank",
+    patterns: [/\bbnp\b/iu, /\bparibas\b/iu],
+    domains: ["bnpparibas.fr", "bnpparibas.net", "mabanque.bnpparibas"],
+  },
+  {
+    id: "societe-generale",
+    label: "Société Générale",
+    category: "bank",
+    patterns: [/\bsoci[ée]t[ée]\s+g[ée]n[ée]rale\b/iu],
+    domains: ["societegenerale.fr", "particuliers.sg.fr", "sg.fr"],
+  },
+  {
+    id: "lcl",
+    label: "LCL",
+    category: "bank",
+    patterns: [/\bLCL\b/u],
+    domains: ["lcl.fr"],
+  },
+  {
+    id: "banque-postale",
+    label: "La Banque Postale",
+    category: "bank",
+    patterns: [/\bbanque\s+postale\b/iu],
+    domains: ["labanquepostale.fr"],
+  },
+  {
+    id: "credit-mutuel",
+    label: "Crédit Mutuel",
+    category: "bank",
+    patterns: [/\bcr[ée]dit\s+mutuel\b/iu],
+    domains: ["creditmutuel.fr"],
+  },
+  {
+    id: "caisse-epargne",
+    label: "Caisse d'Épargne",
+    category: "bank",
+    patterns: [/\bcaisse\s+d['’]?\s*[ée]pargne\b/iu],
+    domains: ["caisse-epargne.fr"],
+  },
+  {
+    id: "banque-populaire",
+    label: "Banque Populaire",
+    category: "bank",
+    patterns: [/\bbanque\s+populaire\b/iu],
+    domains: ["banquepopulaire.fr"],
+  },
+  {
+    id: "boursorama",
+    label: "BoursoBank",
+    category: "bank",
+    patterns: [/\bboursorama\b/iu, /\bboursobank\b/iu],
+    domains: ["boursorama.com", "boursobank.com"],
+  },
+
+  // ── Administrations ────────────────────────────────────────────────────────
+  {
+    id: "ameli",
+    label: "Assurance Maladie",
+    category: "admin",
+    patterns: [/\bameli\b/iu, /\bcpam\b/iu, /\bassurance\s+maladie\b/iu, /\bcarte\s+vitale\b/iu],
+    domains: ["ameli.fr", "assurance-maladie.fr"],
+  },
+  {
+    id: "impots",
+    label: "Impôts / DGFiP",
+    category: "admin",
+    patterns: [/\bimp[oô]ts\.gouv\b/iu, /\bdgfip\b/iu, /\bfinances\s+publiques\b/iu],
+    domains: ["impots.gouv.fr", "dgfip.finances.gouv.fr"],
+  },
+  {
+    id: "caf",
+    label: "CAF",
+    category: "admin",
+    patterns: [/\bCAF\b/u, /\ballocations\s+familiales\b/iu],
+    domains: ["caf.fr"],
+  },
+  {
+    id: "france-travail",
+    label: "France Travail",
+    category: "admin",
+    patterns: [/\bfrance\s+travail\b/iu, /\bp[oô]le\s+emploi\b/iu],
+    domains: ["francetravail.fr", "pole-emploi.fr"],
+  },
+  {
+    id: "antai",
+    label: "ANTAI",
+    category: "admin",
+    patterns: [/\bANTAI\b/u, /\bamendes\.gouv\b/iu],
+    domains: ["antai.gouv.fr", "amendes.gouv.fr"],
+  },
+  {
+    id: "urssaf",
+    label: "URSSAF",
+    category: "admin",
+    patterns: [/\burssaf\b/iu],
+    domains: ["urssaf.fr"],
+  },
+
+  // ── Tech / marchands ───────────────────────────────────────────────────────
+  {
+    id: "amazon",
+    label: "Amazon",
+    category: "tech",
+    patterns: [/\bamazon\b/iu],
+    domains: ["amazon.fr", "amazon.com", "amazon.co.uk", "amazon.de"],
+  },
+  {
+    id: "paypal",
+    label: "PayPal",
+    category: "tech",
+    patterns: [/\bpaypal\b/iu],
+    domains: ["paypal.com", "paypal.fr"],
+  },
+  {
+    id: "microsoft",
+    label: "Microsoft",
+    category: "tech",
+    patterns: [/\bmicrosoft\b/iu, /\boutlook\b/iu],
+    domains: ["microsoft.com", "outlook.com", "live.com", "office.com"],
+  },
+  {
+    id: "apple",
+    label: "Apple",
+    category: "tech",
+    patterns: [/\bapple\b/iu, /\bicloud\b/iu],
+    domains: ["apple.com", "icloud.com"],
+  },
+  {
+    id: "google",
+    label: "Google",
+    category: "tech",
+    patterns: [/\bgoogle\b/iu, /\bgmail\b/iu],
+    domains: ["google.com", "gmail.com", "google.fr"],
+  },
+  {
+    id: "netflix",
+    label: "Netflix",
+    category: "tech",
+    patterns: [/\bnetflix\b/iu],
+    domains: ["netflix.com"],
+  },
+
+  // ── Télécoms — noms ambigus, motifs volontairement qualifiés ───────────────
+  {
+    id: "orange",
+    label: "Orange",
+    category: "telecom",
+    // « orange » seul est un fruit et une couleur : on exige un qualificatif
+    // télécom, sinon chaque recette de cuisine deviendrait une usurpation.
+    patterns: [
+      /\borange\s+(?:mobile|internet|fibre|t[ée]l[ée]com|pro|business)\b/iu,
+      /\bsosh\b/iu,
+    ],
+    domains: ["orange.fr", "sosh.fr"],
+  },
+  {
+    id: "free",
+    label: "Free",
+    category: "telecom",
+    // Même précaution : « free » est un mot anglais courant.
+    patterns: [/\bfree\s+mobile\b/iu, /\bfreebox\b/iu],
+    domains: ["free.fr", "mobile.free.fr"],
+  },
+  {
+    id: "sfr",
+    label: "SFR",
+    category: "telecom",
+    patterns: [/\bSFR\b/u],
+    domains: ["sfr.fr"],
+  },
+  {
+    id: "bouygues",
+    label: "Bouygues Telecom",
+    category: "telecom",
+    patterns: [/\bbouygues\b/iu],
+    domains: ["bouyguestelecom.fr"],
+  },
+];
+
+// ─── Détection ────────────────────────────────────────────────────────────────
+
+/** Marques invoquées dans le texte. */
+export function detectBrands(text: string): Brand[] {
+  return BRANDS.filter((brand) => brand.patterns.some((re) => re.test(text)));
+}
+
+/** Hôte d'une URL, sans `www.`, ou null si l'URL est illisible. */
+function hostOf(url: string): string | null {
+  const candidate = /^[a-z]+:\/\//i.test(url) ? url : `https://${url}`;
+  try {
+    return new URL(candidate).hostname.toLowerCase().replace(/^www\./, "");
+  } catch {
+    return null;
+  }
+}
+
+/** Vrai si `host` est un domaine légitime de `brand` (ou l'un de ses sous-domaines). */
+export function isLegitimateHostFor(brand: Brand, host: string): boolean {
+  return brand.domains.some((d) => host === d || host.endsWith(`.${d}`));
+}
+
+const SHORTENER_HOSTS = [
+  "bit.ly", "tinyurl.com", "goo.gl", "t.co", "ow.ly",
+  "is.gd", "cutt.ly", "rebrand.ly", "buff.ly", "shorturl.at",
+];
+
+function isShortener(host: string): boolean {
+  return SHORTENER_HOSTS.some((s) => host === s || host.endsWith(`.${s}`));
+}
+
+/**
+ * Poids AUTONOME de chaque signal, sur l'échelle 0–100 des scores de risque.
+ *
+ * Ces signaux ne sont pas des indices lexicaux à cumuler : ce sont des constats
+ * vérifiables qui tiennent seuls. Ils sont donc évalués indépendamment du score
+ * du message plutôt qu'ajoutés à lui — sans quoi l'atténuation « contexte
+ * bénin » de `message.ts` (× 0,4 quand le texte n'offre ni lien, ni ordre, ni
+ * menace) les écraserait : un avis de livraison mêlant DHL et Chronopost n'a
+ * effectivement aucune « prise », et retombait pourtant sous le seuil d'alerte
+ * alors que le mélange de marques suffit à le condamner.
+ */
+const STANDALONE_WEIGHTS: Readonly<Record<string, number>> = {
+  // Un lien qui prétend être votre banque sans lui appartenir : « dangereux ».
+  "brand-domain-mismatch": 60,
+  "brand-shortened-link": 55,
+  // Plus faible : trahit un gabarit recyclé, mais sans destination à opposer.
+  "conflicting-brands": 40,
+};
+
+/** Poids autonome d'un déclencheur de marque (0 s'il n'en a pas). */
+export function standaloneWeightFor(triggerType: string): number {
+  return STANDALONE_WEIGHTS[triggerType] ?? 0;
+}
+
+export interface BrandAnalysis {
+  readonly brands: readonly Brand[];
+  readonly triggers: readonly RegexTrigger[];
+}
+
+/**
+ * Confronte les marques citées dans le texte aux liens qu'il transporte.
+ *
+ * @param text Corps du message.
+ * @param urls URLs extraites du message (voir `extract.ts`).
+ */
+export function analyzeBrandUsage(
+  text: string,
+  urls: readonly string[],
+): BrandAnalysis {
+  const brands = detectBrands(text);
+  if (brands.length === 0) return { brands: [], triggers: [] };
+
+  const triggers: RegexTrigger[] = [];
+  const hosts = urls.map(hostOf).filter((h): h is string => h !== null);
+
+  // ── 1. Discordance marque / lien ───────────────────────────────────────────
+  if (hosts.length > 0) {
+    const consistent = hosts.some((host) =>
+      brands.some((brand) => isLegitimateHostFor(brand, host)),
+    );
+
+    if (!consistent) {
+      const shortened = hosts.filter(isShortener);
+      const names = brands.map((b) => b.label).join(", ");
+
+      if (shortened.length > 0) {
+        triggers.push({
+          type: "brand-shortened-link",
+          pattern: "brand-vs-shortener",
+          match: shortened[0].substring(0, 100),
+          severity: "critical",
+          description:
+            `Le message se réclame de « ${names} » mais masque sa destination ` +
+            `derrière un raccourcisseur (${shortened[0]}) — une communication ` +
+            `officielle ne cache jamais son adresse`,
+        });
+      } else {
+        triggers.push({
+          type: "brand-domain-mismatch",
+          pattern: "brand-vs-link-host",
+          match: hosts[0].substring(0, 100),
+          severity: "critical",
+          description:
+            `Le message se réclame de « ${names} » mais le lien mène à ` +
+            `« ${hosts[0]} », qui ne lui appartient pas`,
+        });
+      }
+    }
+  }
+
+  // ── 2. Marques concurrentes de même catégorie ──────────────────────────────
+  const byCategory = new Map<BrandCategory, Brand[]>();
+  for (const brand of brands) {
+    const list = byCategory.get(brand.category) ?? [];
+    list.push(brand);
+    byCategory.set(brand.category, list);
+  }
+
+  for (const [category, list] of byCategory) {
+    if (list.length < 2) continue;
+    // Les catégories « tech » regroupent des acteurs qui coexistent
+    // légitimement (« payez votre commande Amazon avec PayPal ») : seules les
+    // catégories où deux marques s'excluent réellement sont retenues.
+    if (category !== "carrier" && category !== "bank") continue;
+
+    triggers.push({
+      type: "conflicting-brands",
+      pattern: "same-category-brands",
+      match: list.map((b) => b.label).join(" + ").substring(0, 100),
+      severity: "high",
+      description:
+        `Le message mêle ${list.length} ${category === "carrier" ? "transporteurs" : "banques"} ` +
+        `concurrents (${list.map((b) => b.label).join(", ")}) — incohérent pour ` +
+        `une communication authentique`,
+    });
+  }
+
+  return { brands, triggers };
+}

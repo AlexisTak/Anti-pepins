@@ -82,6 +82,22 @@ const WEIGHTS_AI_MID = {
  */
 const NO_AI_STRUCTURAL_WEIGHT = 0.5;
 
+/**
+ * En mode IA (mid ou high), le score regex+structural pur ("comme si l'IA
+ * n'existait pas") est utilisé comme PLANCHER, amorti par ce facteur.
+ *
+ * Sans lui, une IA confiante mais erronée (score bas, confiance haute) peut
+ * écraser un signal structural réel : en mode IA confiante, regex et
+ * structural ne pèsent plus que 0,15 + 0,10 = 0,25 au total, donc un message
+ * de phishing avec un déclencheur clair ("colis en attente de livraison…")
+ * peut retomber sous le seuil "safe" simplement parce que l'IA, jugeant sur
+ * un texte sans menace ni demande de paiement explicite, s'est trompée avec
+ * assurance. Un faux négatif coûte plus cher ici qu'un faux positif — le
+ * plancher ne peut qu'empêcher l'IA d'effacer complètement un signal
+ * structural, jamais l'empêcher de le renforcer.
+ */
+const AI_OVERRIDE_FLOOR_DAMPING = 0.5;
+
 // ─── Correspondances trigger → type d'Escroquerie ─────────────────────────────────
 
 const TRIGGER_TO_SCAM: Readonly<Record<string, ScamType>> = {
@@ -129,6 +145,11 @@ const TRIGGER_TO_SCAM: Readonly<Record<string, ScamType>> = {
   "weightloss-scam":          "social-engineering",
   "government-grant-scam":    "impersonation",
   "tax-refund-scam":           "impersonation",
+  "brand-domain-mismatch":    "phishing",
+  "brand-shortened-link":     "phishing",
+  "conflicting-brands":       "impersonation",
+  "blacklisted-entity":       "phishing",
+  "suspicious-embedded-url":  "phishing",
 } as const;
 
 /**
@@ -141,6 +162,11 @@ const HIGH_CONFIDENCE_TRIGGERS = new Set([
   "invalid-siret-luhn",
   "email-spoofing",
   "url-credentials",
+  // Une marque invoquée dont le lien ne lui appartient pas est un constat
+  // vérifiable, pas une heuristique lexicale : une vraie notification DHL
+  // renvoie chez DHL.
+  "brand-domain-mismatch",
+  "brand-shortened-link",
 ]);
 
 /** Bonus de score par trigger "haute confiance" (plafonné à 1 occurrence) */
@@ -289,12 +315,14 @@ function computeRawScore(
     return computeScoreNoAi(regexScore, structuralScore);
   }
 
-  if (aiResult.confidence >= AI_HIGH_CONFIDENCE_THRESHOLD) {
-    return computeScoreAiHigh(regexScore, aiResult, structuralScore);
-  }
+  const blended =
+    aiResult.confidence >= AI_HIGH_CONFIDENCE_THRESHOLD
+      ? computeScoreAiHigh(regexScore, aiResult, structuralScore)
+      // Zone intermédiaire : 30–69 %
+      : computeScoreAiMid(regexScore, aiResult, structuralScore);
 
-  // Zone intermédiaire : 30–69 %
-  return computeScoreAiMid(regexScore, aiResult, structuralScore);
+  const floor = computeScoreNoAi(regexScore, structuralScore) * AI_OVERRIDE_FLOOR_DAMPING;
+  return Math.max(blended, floor);
 }
 
 // ─── Fusion des types d'Escroquerie ───────────────────────────────────────────────

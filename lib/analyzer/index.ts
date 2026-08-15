@@ -22,6 +22,7 @@ import { isInBlacklist, isInWhitelist } from "./database";
 import { analyzeSiret } from "./siret";
 import { analyzeRna } from "./rna";
 import { extractEntities } from "./extract";
+import { analyzeBrandUsage, standaloneWeightFor } from "./brand";
 import {
   enrichURL,
   isThreatIntelEnabled,
@@ -87,11 +88,24 @@ function analyzeMessageWithEntities(value: string, context?: string): Specialize
   const base = mergeRich(analyzeMessage(value, context));
   const { urls, emails } = extractEntities(value);
 
-  if (urls.length === 0 && emails.length === 0) return base;
+  // L'usurpation de marque se juge sur le texte ET ses liens : elle doit donc
+  // être évaluée ici, et non dans `analyzeMessage` qui ne voit pas les URLs.
+  // Elle s'applique même à un message sans lien — deux transporteurs
+  // concurrents cités ensemble suffisent à trahir un gabarit d'escroquerie.
+  const brand = analyzeBrandUsage(value, urls);
+
+  if (urls.length === 0 && emails.length === 0 && brand.triggers.length === 0) {
+    return base;
+  }
 
   const scamTypes = new Set<ScamType>(base.specializedScamTypes);
-  const triggers = [...base.regexResult.triggers];
+  const triggers = [...base.regexResult.triggers, ...brand.triggers];
   let entityScore = 0;
+
+  for (const t of brand.triggers) {
+    entityScore = Math.max(entityScore, standaloneWeightFor(t.type));
+    scamTypes.add(t.type === "conflicting-brands" ? "impersonation" : "phishing");
+  }
 
   for (const url of urls) {
     // Une entité en liste noire condamne le message entier, sans discussion.
