@@ -108,13 +108,6 @@ const WEB_APPLICATION_SCHEMA = {
     priceCurrency: "EUR",
     availability: "https://schema.org/InStock",
   },
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "4.8",
-    ratingCount: "15420",
-    bestRating: "5",
-    worstRating: "1",
-  },
   featureList: [
     "Analyse d'URL et détection de phishing",
     "Vérification d'emails suspects",
@@ -408,25 +401,6 @@ const ORGANIZATION_SCHEMA = {
   },
 };
 
-const REVIEW_SCHEMA = {
-  "@context": "https://schema.org",
-  "@type": "Review",
-  itemReviewed: {
-    "@type": "WebApplication",
-    name: "Analyseur Anti-Pépins",
-  },
-  reviewRating: {
-    "@type": "Rating",
-    ratingValue: "5",
-    bestRating: "5",
-  },
-  author: {
-    "@type": "Person",
-    name: "Utilisateur vérifié",
-  },
-  reviewBody: "Outil indispensable pour vérifier les messages suspects. Interface claire, analyse rapide et recommandations utiles. Je recommande à tous !",
-};
-
 export default function AnalyzePage() {
   const allSchemas = [
     WEB_APPLICATION_SCHEMA,
@@ -435,7 +409,6 @@ export default function AnalyzePage() {
     BREADCRUMB_SCHEMA,
     WEBSITE_SCHEMA,
     ORGANIZATION_SCHEMA,
-    REVIEW_SCHEMA,
   ];
 
   return (
