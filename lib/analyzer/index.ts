@@ -17,12 +17,12 @@ import { analyzeEmail } from "./email";
 import { analyzeMessage } from "./message";
 import { analyzePhone } from "./phone";
 import { analyzeWithAI, isAIConfigured } from "./ai";
-import { calculateFinalScore, calculateConfidence } from "./scoring";
+import { calculateFinalScore } from "./scoring";
 import { isInBlacklist, isInWhitelist } from "./database";
 import { analyzeSiret } from "./siret";
 import { analyzeRna } from "./rna";
 import { extractEntities } from "./extract";
-import { analyzeBrandUsage, standaloneWeightFor } from "./brand";
+import { analyzeBrandUsage, detectBrandInHost, standaloneWeightFor } from "./brand";
 import {
   enrichURL,
   isThreatIntelEnabled,
@@ -123,6 +123,15 @@ function analyzeMessageWithEntities(value: string, context?: string): Specialize
     }
     if (isInWhitelist(url)) continue;
 
+    // Même contrôle que pour une URL soumise seule : le domaine s'approprie-t-il
+    // une marque qui ne lui appartient pas ?
+    const hostBrand = detectBrandInHost(url);
+    if (hostBrand !== null) {
+      entityScore = Math.max(entityScore, standaloneWeightFor(hostBrand.type));
+      scamTypes.add("phishing");
+      triggers.push(hostBrand);
+    }
+
     const r = analyzeURL(url);
     if (r.score > entityScore) entityScore = r.score;
     for (const t of r.scamTypes) scamTypes.add(t);
@@ -161,8 +170,30 @@ function analyzeMessageWithEntities(value: string, context?: string): Specialize
   };
 }
 
+/**
+ * Analyse d'URL enrichie du contrôle d'usurpation de marque dans le domaine.
+ *
+ * `analyzeURL` ne repère que la ressemblance globale (distance d'édition), donc
+ * rate tout domaine qui ajoute des mots autour de la marque —
+ * « credit-agricole-securite.com » scorait 0.
+ */
+function analyzeUrlWithBrand(value: string): SpecializedResult {
+  const base = mergeRich(analyzeURL(value));
+  const brandTrigger = detectBrandInHost(value);
+  if (brandTrigger === null) return base;
+
+  return {
+    regexResult: {
+      ...base.regexResult,
+      score: Math.max(base.regexResult.score, standaloneWeightFor(brandTrigger.type)),
+      triggers: [...base.regexResult.triggers, brandTrigger],
+    },
+    specializedScamTypes: [...new Set([...base.specializedScamTypes, "phishing" as ScamType])],
+  };
+}
+
 const SPECIALIZED_ANALYZERS: Partial<Record<AnalyzableType, SpecializedAnalyzer>> = {
-  url:     (value)          => mergeRich(analyzeURL(value)),
+  url:     analyzeUrlWithBrand,
   email:   (value)          => mergeRich(analyzeEmail(value)),
   message: analyzeMessageWithEntities,
   text:    analyzeMessageWithEntities,
@@ -185,6 +216,41 @@ function runSpecializedAnalysis(
   const analyzer = SPECIALIZED_ANALYZERS[type];
   if (analyzer) return analyzer(value, context);
   return { regexResult: analyzeWithRegex(value, type), specializedScamTypes: [] };
+}
+
+// ─── Réconciliation du type « email » ─────────────────────────────────────────
+
+/**
+ * Vrai si la valeur est une adresse email nue, et non le corps d'un message.
+ * Une adresse ne contient aucune espace : c'est le critère de forme le plus
+ * sûr, et il ne dépend d'aucun lexique.
+ */
+function isBareEmailAddress(value: string): boolean {
+  const trimmed = value.trim();
+  return !/\s/.test(trimmed) && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(trimmed);
+}
+
+/**
+ * Réconcilie le type demandé avec ce que la valeur est réellement.
+ *
+ * Pour l'utilisateur, « Email » désigne *un email reçu* — donc un CONTENU. Pour
+ * le moteur, cela désignait une ADRESSE. Un email d'hameçonnage collé en entier
+ * subissait donc deux peines :
+ *
+ *  - il était tronqué à 320 caractères (la longueur maximale d'une adresse
+ *    RFC 5321) au lieu des 10 000 accordés à un message ;
+ *  - il n'était confronté qu'aux 16 motifs d'adresse et d'URL, jamais aux 47
+ *    motifs de contenu — ceux qui portent `gift-card-scam`, `lottery`,
+ *    `financial-promise`…
+ *
+ * Mesuré sur un faux bon d'achat Intermarché : 43/100 en tant qu'« email »
+ * contre 91/100 en tant que « message », pour un texte identique. Tant que la
+ * couche IA fonctionnait, elle masquait l'écart ; sa moindre indisponibilité le
+ * rendait visible sous forme de faux négatifs.
+ */
+function resolveType(value: string, type: AnalyzableType): AnalyzableType {
+  if (type === "email" && !isBareEmailAddress(value)) return "message";
+  return type;
 }
 
 // ─── Domaines officiels ───────────────────────────────────────────────────────
@@ -313,7 +379,12 @@ function buildInstantResult(
  * @throws {SanitizationError} si la valeur est invalide.
  */
 export async function analyze(request: AnalyzeRequest): Promise<AnalysisResult> {
-  const { type, context } = request;
+  const { context } = request;
+
+  // Résolu AVANT la sanitisation : c'est elle qui applique la limite de
+  // longueur, et celle du type « email » (320 caractères) amputerait le corps
+  // du message avant même qu'il soit analysé.
+  const type = resolveType(request.value, request.type);
 
   const value = sanitize(request.value, type);
   const safeContext = sanitizeContext(context);
@@ -342,12 +413,10 @@ export async function analyze(request: AnalyzeRequest): Promise<AnalysisResult> 
   const regexResult = applyThreatIntel(specialized.regexResult, intel);
 
   const result = calculateFinalScore(regexResult, aiResult, type, value, specializedScamTypes);
-  const confidence = calculateConfidence(regexResult, aiResult);
 
   return {
     ...result,
     contextFields: request.contextFields,
-    ai: aiResult ? { ...aiResult, confidence } : null,
   };
 }
 
@@ -504,7 +573,7 @@ export { analyzeMessage, analyzeConversation, detectLanguage } from "./message";
 export type { MessageAnalysisDetails } from "./message";
 export { analyzePhone, isEmergencyNumber, isPremiumRateNumber, identifyCountry } from "./phone";
 export type { PhoneAnalysisDetails } from "./phone";
-export { analyzeWithAI, isAIConfigured, clearAICache, getAICacheStats, analyzeImageWithAI } from "./ai";
+export { analyzeWithAI, isAIConfigured, clearAICache, getAICacheStats, analyzeImageWithAI, resetAICredentialState } from "./ai";
 export { calculateFinalScore, getScamTypeDescription, getRecommendations, calculateConfidence } from "./scoring";
 export {
   isInBlacklist,

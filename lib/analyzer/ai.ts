@@ -2,17 +2,10 @@
  * @file ai.ts
  * Intégration Mistral AI pour l'analyse intelligente d'Escroqueries.
  *
- * ⚠️ CHANGEMENT REQUIS AILLEURS DANS LE PROJET :
- *  - Ajoutez 'image' à l'union `AnalyzableType` (probablement dans
- *    src/lib/analyzer/types.ts).
- *  - Exportez `analyzeImageWithAI` depuis le barrel src/lib/analyzer/index.ts
- *    (à côté des autres exports comme `analyzeWithAI`, `isAIConfigured`, etc.)
- *    pour que route.ts puisse l'importer via '@/lib/analyzer'.
- *
- * Ajouts v3.1 — Analyse d'image (vision) :
- *  - `analyzeImageWithAI` envoie l'image (data URL base64) directement à
- *    mistral-small-latest, qui est multimodal (accepte des `image_url` en
- *    plus du texte) — pas besoin d'un modèle Pixtral séparé.
+ * Analyse d'image (vision) :
+ *  - `analyzeImageWithAI` envoie l'image (data URL base64) au modèle configuré
+ *    par `MISTRAL_VISION_MODEL` (par défaut celui de `MISTRAL_MODEL` — voir
+ *    `loadConfig`), qui doit accepter `image_url` en plus du texte.
  *  - Le modèle fait l'OCR ET le jugement de risque en un seul appel, et
  *    retourne le texte extrait (`extractedText`) pour être réinjecté dans le
  *    pipeline regex existant côté route.ts.
@@ -52,6 +45,7 @@ const ImageAIResponseSchema = AIResponseSchema.extend({
 interface MistralRuntimeConfig {
   readonly apiKey: string;
   readonly model: string;
+  readonly visionModel: string;
   readonly endpoint: string;
   readonly maxTokens: number;
   readonly temperature: number;
@@ -62,9 +56,17 @@ interface MistralRuntimeConfig {
 }
 
 function loadConfig(): MistralRuntimeConfig {
+  const model = process.env.MISTRAL_MODEL ?? "mistral-small-latest";
   return {
     apiKey:      process.env.MISTRAL_API_KEY  ?? "",
-    model:       process.env.MISTRAL_MODEL    ?? "mistral-small-latest",
+    model,
+    // Séparé de `model` : le modèle vision doit accepter `image_url`, ce que
+    // le modèle configuré pour le texte n'est pas garanti de faire — les alias
+    // "-latest" de Mistral changent de cible sans préavis, et rien ne garantit
+    // que la prochaine version reste multimodale. `MISTRAL_MODEL` reste la
+    // valeur par défaut pour ne rien changer sans configuration explicite,
+    // mais un déploiement peut l'overrider indépendamment.
+    visionModel: process.env.MISTRAL_VISION_MODEL ?? model,
     endpoint:    process.env.MISTRAL_ENDPOINT ?? "https://api.mistral.ai/v1/chat/completions",
     maxTokens:   500,
     temperature: 0.1,
@@ -239,6 +241,9 @@ export async function analyzeWithAI(text: string): Promise<AIResult> {
     } catch (err) {
       lastError = err;
 
+      // Clé rejetée : réessayer ne peut pas aboutir, on abandonne tout de suite.
+      if (noteAuthFailure(err)) break;
+
       // Si c'est une erreur rate limit, attendre le temps spécifié
       if (err && typeof err === 'object' && 'isRateLimit' in err) {
         const waitMs = (err as { waitMs?: number }).waitMs ?? 5000;
@@ -319,6 +324,8 @@ export async function analyzeImageWithAI(
     } catch (err) {
       lastError = err;
 
+      if (noteAuthFailure(err)) break;
+
       if (err && typeof err === 'object' && 'isRateLimit' in err) {
         const waitMs = (err as { waitMs?: number }).waitMs ?? 5000;
         console.warn(`[ai] Rate limit vision (HTTP 429), attente de ${waitMs}ms`);
@@ -355,7 +362,7 @@ async function callMistralVisionWithTimeout(
         Authorization: `Bearer ${cfg.apiKey}`,
       },
       body: JSON.stringify({
-        model:           cfg.model, // mistral-small-latest est multimodal (vision incluse)
+        model:           cfg.visionModel,
         max_tokens:      800,
         temperature:     0.1,
         response_format: { type: "json_object" },
@@ -435,8 +442,63 @@ function parseImageAIResponse(content: string): AIResult & { extractedText: stri
   };
 }
 
+/**
+ * Vrai dès que Mistral a rejeté nos identifiants (HTTP 401/403).
+ *
+ * Une clé invalide est une erreur de configuration, pas un incident passager :
+ * la réessayer à chaque analyse coûte deux allers-retours réseau et un backoff
+ * pour un échec certain. Ce verrou fait basculer définitivement sur l'analyse
+ * locale, et surtout empêche le service d'annoncer une IA qui ne répond pas.
+ *
+ * Il ne se relâche qu'au redémarrage du processus — donc, en serverless, au
+ * prochain démarrage à froid. Une clé corrigée sans redéploiement peut ainsi
+ * rester ignorée un moment : c'est le prix d'un état en mémoire, et il est
+ * préférable à un appel voué à l'échec sur chaque analyse.
+ */
+let credentialsRejected = false;
+
+/** Distingue un rejet d'identifiants d'une panne passagère. */
+function isAuthFailure(err: unknown): boolean {
+  if (err !== null && typeof err === "object") {
+    const e = err as { status?: number; response?: { status?: number } };
+    const status = e.status ?? e.response?.status;
+    if (status === 401 || status === 403) return true;
+  }
+  const message = err instanceof Error ? err.message : String(err);
+  return /HTTP (?:401|403)\b/.test(message) || /invalid api key/i.test(message);
+}
+
+/**
+ * Enregistre un éventuel rejet d'identifiants.
+ * @returns vrai si l'erreur est définitive et qu'il ne faut pas réessayer.
+ */
+function noteAuthFailure(err: unknown): boolean {
+  if (!isAuthFailure(err)) return false;
+  if (!credentialsRejected) {
+    console.error(
+      "[ai] Mistral a rejeté la clé API (HTTP 401/403). Analyse locale " +
+        "uniquement jusqu'au prochain démarrage — vérifiez MISTRAL_API_KEY.",
+    );
+  }
+  credentialsRejected = true;
+  return true;
+}
+
+/**
+ * Vrai si l'IA est configurée ET n'a pas été rejetée par le fournisseur.
+ *
+ * Se contenter de la présence de la variable d'environnement faisait annoncer
+ * `aiConfigured: true` à l'API publique alors que chaque appel retombait en
+ * silence sur l'heuristique : l'utilisateur croyait lire une analyse IA.
+ */
 export function isAIConfigured(): boolean {
-  return !!getConfig().apiKey;
+  return !!getConfig().apiKey && !credentialsRejected;
+}
+
+/** Réinitialise les verrous d'authentification et d'agent (tests, rotation de clé). */
+export function resetAICredentialState(): void {
+  credentialsRejected = false;
+  agentUnavailable = false;
 }
 
 export function clearAICache(): void {
@@ -452,10 +514,47 @@ export function getAICacheStats(): {
   return getMemoryCacheStats();
 }
 
+/**
+ * Vrai dès que l'agent configuré s'est révélé inutilisable.
+ *
+ * Un `MISTRAL_AGENT_ID` pointant vers un agent inexistant (agent créé sous un
+ * autre espace de travail, supprimé, ou version erronée) fait échouer l'API
+ * `conversations.start` — sans que la clé, elle, soit en cause. Sans ce verrou,
+ * chaque analyse paierait cet aller-retour voué à l'échec avant de basculer.
+ *
+ * Comme `credentialsRejected`, l'état est en mémoire et se relâche au prochain
+ * démarrage du processus.
+ */
+let agentUnavailable = false;
+
+/** Vrai si l'erreur est un dépassement de quota (à traiter par la boucle de retry). */
+function isRateLimitError(err: unknown): boolean {
+  return err !== null && typeof err === "object" && "isRateLimit" in err;
+}
+
 async function callMistralWithTimeout(text: string, cfg: MistralRuntimeConfig): Promise<AIResult> {
-  // Si un agent est configuré, utiliser l'API conversations.start
-  if (hasAgentConfig(cfg)) {
-    return callMistralAgent(text, cfg);
+  // Si un agent est configuré, utiliser l'API conversations.start.
+  if (hasAgentConfig(cfg) && !agentUnavailable) {
+    try {
+      return await callMistralAgent(text, cfg);
+    } catch (err) {
+      // Une clé rejetée ou un quota dépassé concernent tout autant l'endpoint
+      // de complétion : les propager, la boucle de retry sait les traiter.
+      if (isAuthFailure(err) || isRateLimitError(err)) throw err;
+
+      // Tout autre échec est imputable à l'agent lui-même. L'endpoint de
+      // complétion utilise la même clé et le même prompt système : basculer
+      // dessus préserve une vraie analyse IA, là où l'abandon pur et simple
+      // faisait silencieusement retomber tout le service sur l'heuristique
+      // locale — bien plus faible, et annoncée à tort comme une analyse IA.
+      agentUnavailable = true;
+      console.error(
+        `[ai] Agent Mistral « ${cfg.agentId} » inutilisable (${
+          err instanceof Error ? err.message.substring(0, 120) : String(err)
+        }). Bascule sur l'API de complétion jusqu'au prochain démarrage — ` +
+          "vérifiez MISTRAL_AGENT_ID / MISTRAL_AGENT_VERSION.",
+      );
+    }
   }
 
   const controller = new AbortController();

@@ -331,6 +331,24 @@ const SCAM_URLS: readonly CorpusEntry[] = [
     expectedTypes: ["phishing", "fake-website"],
   },
   {
+    id: "scam-url-brand-in-domain-01",
+    type: "url",
+    value: "https://credit-agricole-securite.com/connexion-client",
+    isScam: true,
+    expectedTypes: ["phishing"],
+    note:
+      "Marque ajoutee de mots dans le domaine, TLD neutre. Scorait 0/100 : la distance " +
+      "d'edition ne voit pas un domaine qui AJOUTE des mots autour de la marque.",
+  },
+  {
+    id: "scam-url-brand-in-domain-02",
+    type: "url",
+    value: "https://dhl-suivi-colis.com/confirmer",
+    isScam: true,
+    expectedTypes: ["phishing"],
+    note: "Scorait 10/100 avant le controle de marque dans l'hote.",
+  },
+  {
     id: "scam-url-punycode-01",
     type: "url",
     value: "https://xn--paypl-vsa.com/signin",
@@ -365,6 +383,21 @@ const SCAM_OTHERS: readonly CorpusEntry[] = [
     isScam: true,
     expectedTypes: ["scam-call"],
     note: "Numéro surtaxé 089x.",
+  },
+  {
+    id: "scam-email-corps-01",
+    type: "email",
+    value:
+      "Félicitations ! Vous avez été sélectionné par Intermarché. " +
+      "Votre carte cadeau de 500€ vous attend. Il ne reste que 2 lots disponibles ! " +
+      "Cliquez ici pour réclamer votre récompense avant ce soir : https://intermarche-recompense.top/gagnant " +
+      "Répondez à ce court questionnaire pour recevoir votre prix.",
+    isScam: true,
+    expectedTypes: ["phishing", "lottery"],
+    note:
+      "Cas réel (spam). Soumis en type « email » alors que c'est un CORPS de message : " +
+      "sans réconciliation de type, il n'était confronté qu'aux 16 motifs d'adresse " +
+      "et tronqué à 320 caractères — 43/100 au lieu de 91.",
   },
 ];
 
@@ -475,6 +508,18 @@ const LEGIT: readonly CorpusEntry[] = [
     isScam: false,
   },
   {
+    id: "legit-email-corps-01",
+    type: "email",
+    value:
+      "Bonjour, suite à votre commande n°4821, votre facture est disponible dans votre espace client. " +
+      "Le règlement se fait à 30 jours. Notre équipe reste à votre disposition pour toute question. " +
+      "Cordialement, le service comptabilité.",
+    isScam: false,
+    note:
+      "Contrepoids de scam-email-corps-01 : un corps d'email légitime, analysé comme " +
+      "message, ne doit pas basculer en alerte pour autant.",
+  },
+  {
     id: "legit-phone-01",
     type: "phone",
     value: "0612345678",
@@ -492,6 +537,20 @@ const LEGIT: readonly CorpusEntry[] = [
   // ── Marque citée AVEC son domaine légitime ────────────────────────────────
   // Ces entrées sont le contrepoids direct de la détection d'usurpation de
   // marque : si elle se déclenche ici, elle est inutilisable en production.
+  {
+    id: "legit-url-brand-token-01",
+    type: "url",
+    value: "https://www.cafe-de-paris.fr/carte",
+    isScam: false,
+    note: "« caf » n'est pas « cafe » : le controle de marque decoupe en jetons, pas en sous-chaines.",
+  },
+  {
+    id: "legit-url-brand-token-02",
+    type: "url",
+    value: "https://blog.exemple.fr/article/dhl-explique-le-phishing",
+    isScam: false,
+    note: "La marque est dans le CHEMIN, pas dans l'hote : un article qui parle de DHL n'usurpe rien.",
+  },
   {
     id: "legit-msg-brand-01",
     type: "message",
