@@ -424,9 +424,24 @@ const THREAT_WORDS     = ["poursuites", "procès", "amende", "police", "tribunal
 const FINANCIAL_WORDS  = ["envoyer", "virement", "argent", "payer", "paiement", "carte", "banque", "transférer", "western union", "moneygram", "carte cadeau", "bitcoin", "crypto", "mandat cash", "caution"];
 const INFO_WORDS       = ["mot de passe", "code", "numéro", "adresse", "naissance", "iban", "rib", "carte", "cvv", "sécurité sociale", "identifiant", "coordonnées bancaires", "code otp", "code pin"];
 const PHONE_RE         = /(?:\+?\d{1,3}[\s.-]?)?\d{2,4}[\s.-]?\d{2,4}[\s.-]?\d{2,4}/;
-const LINK_RE          = /https?:\/\/\S+/;
 
-/** URL complète, ou domaine nu suivi d'un chemin (« exemple.fr/page »). */
+/**
+ * URL complète, ou domaine nu suivi d'un chemin (« exemple.fr/page »).
+ *
+ * Un SMS d'arnaque omet très souvent le schéma (« laposte-suivi.tk/abc123 ») —
+ * les applications de messagerie le rendent cliquable quand même. Une regex
+ * exigeant `https?://` ratait ce cas et sous-comptait la « prise » offerte par
+ * le message (voir `computeBenignMitigation`).
+ *
+ * Deux constantes distinctes plutôt qu'une seule réutilisée : celle-ci sert à
+ * `.test()` (booléen, pas de fanion `g`) ; `URL_IN_TEXT_RE` ci-dessous, avec
+ * `g`, sert à `replaceAll`. Partager un même objet regex global entre `.test()`
+ * et `replaceAll` réintroduirait le piège classique du `lastIndex` qui persiste
+ * entre les appels et fausse un `.test()` sur deux.
+ */
+const LINK_RE = /\bhttps?:\/\/\S+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)+\/\S*/i;
+
+/** Équivalent de `LINK_RE`, avec le fanion `g` requis par `replaceAll`. */
 const URL_IN_TEXT_RE = /\bhttps?:\/\/\S+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)+\/\S*/gi;
 
 /**
