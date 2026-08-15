@@ -6,6 +6,7 @@
 import type { RegexResult, ScamType, RiskLevel, ConversationAnalysis } from "./types";
 import { analyzeWithRegex } from "./regex";
 import { scoreToRisk } from "./constants";
+import { containsAnyKeyword, matchedKeywords } from "./keywords";
 
 // ─── Groupes d'indicateurs d'Escroquerie ─────────────────────────────────────────
 
@@ -223,9 +224,16 @@ export function analyzeMessage(
 } {
   const regexResult = analyzeWithRegex(message, "message");
   const lower = message.toLowerCase();
+  // Le lexique d'arnaque s'applique à la PROSE, pas aux URLs : celles-ci ont
+  // leur propre analyseur (`analyzeURL`, appelé sur les entités extraites).
+  // Sans ce retrait, le paramètre de suivi d'un lien parfaitement légitime
+  // — « laposte.fr/outils/suivre-vos-envois?code=6A12345678901 » — était lu
+  // comme une demande de code secret et faisait basculer le message en alerte.
+  const prose = stripUrls(lower);
 
-  // Flags sémantiques
-  const flags = extractSemanticFlags(lower);
+  // Flags sémantiques : le lexique sur la prose seule, la présence d'un lien
+  // sur le message complet.
+  const flags = extractSemanticFlags(prose, lower);
 
   let indicatorScore = 0;
   const scamTypes = new Set<ScamType>();
@@ -233,7 +241,9 @@ export function analyzeMessage(
 
   // Analyse par groupe de mots-clés
   for (const group of SCAM_INDICATOR_GROUPS) {
-    const matched = group.keywords.filter((kw) => lower.includes(kw));
+    // Recherche bornée aux frontières de mots : `lower.includes(kw)` étiquetait
+    // « al*or*s … ter*mine*r » comme arnaque sentimentale (voir keywords.ts).
+    const matched = matchedKeywords(prose, group.keywords);
     if (matched.length === 0) continue;
 
     const contribution = group.weightPerMatch * Math.min(matched.length, 3) / 3;
@@ -255,7 +265,7 @@ export function analyzeMessage(
     indicators.push("message_court_suspect");
   }
 
-  const mitigation = computeBenignMitigation(lower, flags);
+  const mitigation = computeBenignMitigation(prose, flags);
   if (mitigation.factor < 1) {
     indicators.push(`atténuation_contexte_bénin: ${mitigation.reason}`);
   }
@@ -272,7 +282,7 @@ export function analyzeMessage(
     hasPersonalInfoRequest: flags.hasPersonalInfoRequest,
     hasExternalLink:      flags.hasExternalLink,
     hasPhoneNumber:       flags.hasPhoneNumber,
-    detectedPlatforms:    detectPlatforms(lower, context),
+    detectedPlatforms:    detectPlatforms(prose, context),
     language:             detectLanguage(message),
     scamTypes:            Array.from(scamTypes),
     indicators,
@@ -341,7 +351,7 @@ function computeBenignMitigation(
   lower: string,
   flags: SemanticFlags,
 ): BenignMitigation {
-  const hasActionDemand = ACTION_DEMAND_WORDS.some((w) => lower.includes(w));
+  const hasActionDemand = containsAnyKeyword(lower, ACTION_DEMAND_WORDS);
 
   // « Prise » = tout ce par quoi la victime peut être atteinte. Une arnaque doit
   // en offrir au moins une, sinon elle n'a aucun moyen d'aboutir : il lui faut
@@ -416,22 +426,39 @@ const INFO_WORDS       = ["mot de passe", "code", "numéro", "adresse", "naissan
 const PHONE_RE         = /(?:\+?\d{1,3}[\s.-]?)?\d{2,4}[\s.-]?\d{2,4}[\s.-]?\d{2,4}/;
 const LINK_RE          = /https?:\/\/\S+/;
 
-function extractSemanticFlags(lower: string): SemanticFlags {
+/** URL complète, ou domaine nu suivi d'un chemin (« exemple.fr/page »). */
+const URL_IN_TEXT_RE = /\bhttps?:\/\/\S+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)+\/\S*/gi;
+
+/**
+ * Retire les URLs du texte pour que le lexique d'arnaque ne s'applique qu'à la
+ * prose. Les URLs restent analysées par ailleurs (`extract.ts` + `analyzeURL`).
+ */
+function stripUrls(text: string): string {
+  return text.replaceAll(URL_IN_TEXT_RE, " ");
+}
+
+/**
+ * @param prose Texte débarrassé de ses URLs — sert au lexique.
+ * @param full  Message complet — sert aux signaux structurels (lien, numéro).
+ */
+function extractSemanticFlags(prose: string, full: string): SemanticFlags {
   return {
-    hasUrgency:             URGENCY_WORDS.some((w) => lower.includes(w)),
-    hasThreats:             THREAT_WORDS.some((w) => lower.includes(w)),
-    hasFinancialRequest:    FINANCIAL_WORDS.some((w) => lower.includes(w)),
-    hasPersonalInfoRequest: INFO_WORDS.some((w) => lower.includes(w)),
-    hasExternalLink:        LINK_RE.test(lower),
-    hasPhoneNumber:         PHONE_RE.test(lower),
+    hasUrgency:             containsAnyKeyword(prose, URGENCY_WORDS),
+    hasThreats:             containsAnyKeyword(prose, THREAT_WORDS),
+    hasFinancialRequest:    containsAnyKeyword(prose, FINANCIAL_WORDS),
+    hasPersonalInfoRequest: containsAnyKeyword(prose, INFO_WORDS),
+    hasExternalLink:        LINK_RE.test(full),
+    hasPhoneNumber:         PHONE_RE.test(prose),
   };
 }
 
 function detectPlatforms(lower: string, context?: string): string[] {
   const contextLower = context?.toLowerCase() ?? "";
+  // Frontières de mots indispensables ici : l'alias « ig » d'Instagram, testé en
+  // sous-chaîne, matchait « s*ig*nal », « l*ig*ne », « v*ig*nette »…
   return Object.entries(PLATFORM_KEYWORDS)
     .filter(([, keywords]) =>
-      keywords.some((k) => lower.includes(k) || contextLower.includes(k)),
+      containsAnyKeyword(lower, keywords) || containsAnyKeyword(contextLower, keywords),
     )
     .map(([platform]) => platform);
 }

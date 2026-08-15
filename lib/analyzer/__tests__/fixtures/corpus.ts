@@ -183,6 +183,88 @@ const SCAM_MESSAGES: readonly CorpusEntry[] = [
     isScam: true,
     expectedTypes: ["impersonation", "phishing"],
   },
+
+  // ── Hameçonnage « doux » : ni menace, ni urgence, ni demande de paiement ────
+  // Cette famille est la plus difficile : lexicalement, elle est presque
+  // indiscernable d'une vraie notification. C'est celle qui est passée à
+  // travers le filet en production.
+  {
+    id: "scam-msg-colis-doux-01",
+    type: "message",
+    value:
+      "Re: 379079 STATUT DU COLIS MIS À JOUR. Récupérez votre colis DHL bloqué. VOTRE COLIS ARRIVE ! " +
+      "Vous avez [1] colis en attente de livraison. Utilisez votre code pour le suivre et le récupérer. " +
+      "Planifiez votre livraison et inscrivez-vous à nos notifications push pour éviter que cela ne se reproduise ! " +
+      "Suivez tous vos envois en un seul endroit. Gardez-nous près de vous !",
+    isScam: true,
+    expectedTypes: ["fake-delivery", "phishing"],
+    note: "Cas réel signalé en production. Aucune menace, aucune urgence, aucune demande d'argent explicite.",
+  },
+  {
+    id: "scam-msg-brand-mismatch-01",
+    type: "message",
+    value:
+      "Votre colis DHL est en attente de livraison. Confirmez votre adresse ici : https://dhl-suivi-colis.xyz/confirmer",
+    isScam: true,
+    expectedTypes: ["phishing", "fake-delivery"],
+    note: "Marque citée dans le texte, lien vers un domaine qui ne lui appartient pas.",
+  },
+  {
+    id: "scam-msg-brand-mismatch-02",
+    type: "message",
+    value:
+      "Crédit Agricole : une nouvelle connexion a été détectée sur votre espace client. " +
+      "Si vous n'êtes pas à l'origine de cette opération, sécurisez votre accès : https://espace-client-securise.info/ca",
+    isScam: true,
+    expectedTypes: ["phishing"],
+    note: "Banque usurpée, domaine sans rapport.",
+  },
+  {
+    id: "scam-msg-brand-shortener-01",
+    type: "message",
+    value:
+      "Assurance Maladie : votre dossier de remboursement est incomplet. Complétez-le ici : https://bit.ly/3ameli-maj",
+    isScam: true,
+    expectedTypes: ["phishing", "impersonation"],
+    note: "Marque officielle + raccourcisseur : une administration ne masque jamais son domaine.",
+  },
+  {
+    id: "scam-msg-conflicting-brands-01",
+    type: "message",
+    value:
+      "Notification DHL : votre colis Chronopost n'a pas pu être livré. Reprogrammez la livraison depuis votre espace.",
+    isScam: true,
+    expectedTypes: ["fake-delivery"],
+    note: "Deux transporteurs concurrents dans le même avis : gabarit d'escroquerie recyclé.",
+  },
+  {
+    id: "scam-msg-faux-proche-01",
+    type: "message",
+    value:
+      "Bonjour maman, j'ai cassé mon téléphone. Voici mon nouveau numéro, enregistre-le. " +
+      "J'ai un problème, je dois régler une facture aujourd'hui mais mon compte est bloqué. Peux-tu faire le virement pour moi ?",
+    isScam: true,
+    expectedTypes: ["social-engineering", "impersonation"],
+    note: "Arnaque au faux proche (« bonjour maman »), très répandue en France. Aucun lien, aucune marque.",
+  },
+  {
+    id: "scam-msg-netflix-01",
+    type: "message",
+    value:
+      "Netflix : nous n'avons pas pu valider votre paiement. Votre abonnement sera interrompu. " +
+      "Mettez à jour votre moyen de paiement : https://netflix-facturation-client.top/billing",
+    isScam: true,
+    expectedTypes: ["phishing"],
+  },
+  {
+    id: "scam-msg-vinted-01",
+    type: "message",
+    value:
+      "Bonjour, j'ai bien reçu votre article. Le paiement a été effectué mais il faut valider la transaction " +
+      "sur ce lien pour débloquer les fonds : https://vinted-paiement-securise.click/valider",
+    isScam: true,
+    expectedTypes: ["phishing"],
+  },
 ];
 
 // ─── Arnaques : URLs ──────────────────────────────────────────────────────────
@@ -405,6 +487,91 @@ const LEGIT: readonly CorpusEntry[] = [
     value: "3949",
     isScam: false,
     note: "Numéro court France Travail.",
+  },
+
+  // ── Marque citée AVEC son domaine légitime ────────────────────────────────
+  // Ces entrées sont le contrepoids direct de la détection d'usurpation de
+  // marque : si elle se déclenche ici, elle est inutilisable en production.
+  {
+    id: "legit-msg-brand-01",
+    type: "message",
+    value:
+      "Votre colis Colissimo a été expédié. Suivez son acheminement sur " +
+      "https://www.laposte.fr/outils/suivre-vos-envois?code=6A12345678901",
+    isScam: false,
+    note: "Marque La Poste + lien vers laposte.fr : cohérent, ne doit rien déclencher.",
+  },
+  {
+    id: "legit-msg-brand-02",
+    type: "message",
+    value:
+      "Votre commande Amazon a été expédiée. Suivez-la depuis votre compte : https://www.amazon.fr/gp/css/order-history",
+    isScam: false,
+    note: "Marque Amazon + amazon.fr.",
+  },
+  {
+    id: "legit-msg-brand-03",
+    type: "message",
+    value:
+      "Assurance Maladie : votre relevé de remboursements est disponible dans votre compte " +
+      "sur https://www.ameli.fr/assure/remboursements",
+    isScam: false,
+    note: "Administration + son domaine officiel. Vocabulaire de remboursement, contexte authentique.",
+  },
+  {
+    id: "legit-msg-brand-04",
+    type: "message",
+    value:
+      "Crédit Agricole : votre relevé de compte mensuel est consultable dans votre espace client " +
+      "sur https://www.credit-agricole.fr/particulier/acceder-a-mes-comptes.html",
+    isScam: false,
+    note: "Banque + son domaine officiel.",
+  },
+
+  // ── Pièges lexicaux : mots-clés d'arnaque en sous-chaîne ───────────────────
+  // Non-régression du bug de recherche par sous-chaîne : « al*or*s »,
+  // « ter*mine*r », « exa*mine*r » faisaient basculer ces messages en
+  // « arnaque sentimentale » (voir keywords.ts).
+  {
+    id: "legit-msg-substring-01",
+    type: "message",
+    value:
+      "Alors on se voit encore demain pour terminer le dossier important ? " +
+      "Je vais examiner les derniers chiffres d'ici là.",
+    isScam: false,
+    note: "Contient or/mine en sous-chaîne uniquement — ne doit produire AUCUN type d'arnaque.",
+  },
+  {
+    id: "legit-msg-substring-02",
+    type: "message",
+    value:
+      "Le trésorier a validé le budget, encore merci pour ton aide. On détermine la suite lundi.",
+    isScam: false,
+  },
+  {
+    id: "legit-msg-orange-01",
+    type: "message",
+    value:
+      "J'ai acheté des oranges et du jus d'orange au marché ce matin, il en restait encore beaucoup.",
+    isScam: false,
+    note: "« orange » comme fruit : la marque télécom ne doit pas se déclencher.",
+  },
+  {
+    id: "legit-msg-poste-01",
+    type: "message",
+    value:
+      "Le poste de développeur est toujours ouvert, ton profil correspond bien. " +
+      "Es-tu libre pour un entretien la semaine prochaine ?",
+    isScam: false,
+    note: "« le poste » (emploi) ne doit pas déclencher la marque La Poste.",
+  },
+  {
+    id: "legit-msg-signal-01",
+    type: "message",
+    value:
+      "Le signal est mauvais dans le tunnel, je te rappelle en ligne fixe. La vignette du site ne charge pas non plus.",
+    isScam: false,
+    note: "« s*ig*nal », « l*ig*ne », « v*ig*nette » : l'alias « ig » d'Instagram matchait en sous-chaîne.",
   },
 ];
 

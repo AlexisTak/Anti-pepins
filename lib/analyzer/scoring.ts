@@ -145,6 +145,11 @@ const TRIGGER_TO_SCAM: Readonly<Record<string, ScamType>> = {
   "weightloss-scam":          "social-engineering",
   "government-grant-scam":    "impersonation",
   "tax-refund-scam":           "impersonation",
+  "brand-domain-mismatch":    "phishing",
+  "brand-shortened-link":     "phishing",
+  "conflicting-brands":       "impersonation",
+  "blacklisted-entity":       "phishing",
+  "suspicious-embedded-url":  "phishing",
 } as const;
 
 /**
@@ -157,6 +162,11 @@ const HIGH_CONFIDENCE_TRIGGERS = new Set([
   "invalid-siret-luhn",
   "email-spoofing",
   "url-credentials",
+  // Une marque invoquée dont le lien ne lui appartient pas est un constat
+  // vérifiable, pas une heuristique lexicale : une vraie notification DHL
+  // renvoie chez DHL.
+  "brand-domain-mismatch",
+  "brand-shortened-link",
 ]);
 
 /** Bonus de score par trigger "haute confiance" (plafonné à 1 occurrence) */
