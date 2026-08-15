@@ -36,6 +36,19 @@ const BRAND_SUBDOMAIN_KEYWORDS = [
   "banque-populaire", "caisse-epargne", "lcl", "hsbc",
 ] as const;
 
+/**
+ * Ancre chaque mot-clé en début de mot (`\b`) : un simple `includes()`
+ * confondait `ups` avec `backups`/`groups`/`pickups`, et `caf` avec `cafe` en
+ * fin de sous-domaine (`cafe.example.com`) — de faux positifs sur des
+ * sous-domaines parfaitement anodins. L'ancre de fin est volontairement omise :
+ * un escroc accole souvent la marque à un suffixe sans séparateur
+ * (`paypalverify`, `amazonsupport`), et ce sont ces cas qu'on veut continuer à
+ * détecter.
+ */
+const BRAND_SUBDOMAIN_RE = new RegExp(
+  `\\b(?:${BRAND_SUBDOMAIN_KEYWORDS.join("|")})`,
+);
+
 // ─── Paramètres de query suspects ─────────────────────────────────────────────
 
 const SUSPICIOUS_PARAMS = new Set([
@@ -261,7 +274,7 @@ function parseURL(rawUrl: string): URLAnalysisDetails {
   const hasCredentials = parsed.username.length > 0 || parsed.password.length > 0;
 
   const hasSuspiciousSubdomain = subdomain.length > 0 &&
-    BRAND_SUBDOMAIN_KEYWORDS.some((kw) => subdomain.includes(kw));
+    BRAND_SUBDOMAIN_RE.test(subdomain);
 
   const hasSuspiciousParams = Array.from(parsed.searchParams.keys()).some(
     (k) => SUSPICIOUS_PARAMS.has(k.toLowerCase()),
