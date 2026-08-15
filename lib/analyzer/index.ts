@@ -17,7 +17,7 @@ import { analyzeEmail } from "./email";
 import { analyzeMessage } from "./message";
 import { analyzePhone } from "./phone";
 import { analyzeWithAI, isAIConfigured } from "./ai";
-import { calculateFinalScore, calculateConfidence } from "./scoring";
+import { calculateFinalScore } from "./scoring";
 import { isInBlacklist, isInWhitelist } from "./database";
 import { analyzeSiret } from "./siret";
 import { analyzeRna } from "./rna";
@@ -413,12 +413,10 @@ export async function analyze(request: AnalyzeRequest): Promise<AnalysisResult> 
   const regexResult = applyThreatIntel(specialized.regexResult, intel);
 
   const result = calculateFinalScore(regexResult, aiResult, type, value, specializedScamTypes);
-  const confidence = calculateConfidence(regexResult, aiResult);
 
   return {
     ...result,
     contextFields: request.contextFields,
-    ai: aiResult ? { ...aiResult, confidence } : null,
   };
 }
 
