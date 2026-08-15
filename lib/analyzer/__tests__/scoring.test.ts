@@ -73,6 +73,23 @@ describe("calculateFinalScore — plancher anti-écrasement IA", () => {
     expect(result.risk).toBe("safe");
   });
 
+  it("laisse l'IA nuancer un simple indice lexical", () => {
+    // « urgent » est ambigu : un vrai rappel de rendez-vous l'emploie aussi.
+    // L'IA lit le contexte, elle a légitimité à relativiser.
+    const lexical: RegexResult = {
+      score: 45,
+      triggers: [
+        { type: "urgency", pattern: "", match: "urgent", severity: "medium", description: "" },
+      ],
+      details: {},
+    };
+
+    const withoutAi = calculateFinalScore(lexical, null, "message", "x");
+    const withAi = calculateFinalScore(lexical, confidentButWrongAi(5, 92), "message", "x");
+
+    expect(withAi.score).toBeLessThan(withoutAi.score);
+  });
+
   it("laisse l'IA confiante et correcte confirmer un score élevé", () => {
     const highConfidenceScamAi: AIResult = {
       score: 95,
@@ -91,5 +108,60 @@ describe("calculateFinalScore — plancher anti-écrasement IA", () => {
     );
 
     expect(result.risk).toBe("critical");
+  });
+});
+
+/**
+ * Un constat vérifiable — lien qui n'appartient pas à la marque invoquée, URL
+ * en liste noire, identifiants dans l'adresse — n'est pas une interprétation.
+ * L'IA n'y dispose d'aucune information que nous n'ayons déjà, et se tromper
+ * lui arrive : elle peut aggraver le verdict, jamais l'effacer.
+ */
+describe("constats opposables face à une IA qui se trompe", () => {
+  function factual(type: string, score: number): RegexResult {
+    return {
+      score,
+      triggers: [{ type, pattern: "", match: "", severity: "critical", description: "" }],
+      details: {},
+    };
+  }
+
+  const cases: readonly [string, string, number][] = [
+    ["entité en liste noire", "blacklisted-entity", 100],
+    ["marque vs domaine du lien", "brand-domain-mismatch", 60],
+    ["identifiants dans l'URL", "url-credentials", 55],
+    ["signalement Safe Browsing", "threat-intel", 70],
+    ["homoglyphes non latins", "homoglyph", 65],
+  ];
+
+  it.each(cases)("%s : l'IA ne peut pas faire baisser le score", (_label, trigger, score) => {
+    const regexResult = factual(trigger, score);
+
+    const withoutAi = calculateFinalScore(regexResult, null, "message", "x");
+    const withAi = calculateFinalScore(
+      regexResult,
+      confidentButWrongAi(5, 92),
+      "message",
+      "x",
+    );
+
+    expect(withAi.score).toBe(withoutAi.score);
+  });
+
+  it("mais peut toujours l'aggraver", () => {
+    const regexResult = factual("brand-domain-mismatch", 60);
+    const alarmingAi: AIResult = {
+      score: 99,
+      risk: "critical",
+      type: "phishing",
+      explanation: "Usurpation manifeste avec demande de paiement.",
+      confidence: 95,
+      source: "mistral",
+    };
+
+    const withoutAi = calculateFinalScore(regexResult, null, "message", "x");
+    const withAi = calculateFinalScore(regexResult, alarmingAi, "message", "x");
+
+    expect(withAi.score).toBeGreaterThan(withoutAi.score);
   });
 });

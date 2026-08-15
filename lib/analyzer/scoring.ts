@@ -98,6 +98,48 @@ const NO_AI_STRUCTURAL_WEIGHT = 0.5;
  */
 const AI_OVERRIDE_FLOOR_DAMPING = 0.5;
 
+/**
+ * Déclencheurs qui rapportent un CONSTAT vérifiable, et non une interprétation.
+ *
+ * La distinction est la clé de la fusion IA/regex. « urgent » dans un message
+ * est un indice ambigu : un vrai rappel de rendez-vous l'emploie aussi, et
+ * l'IA — qui lit le contexte — a toute légitimité à le relativiser. En
+ * revanche, « l'hôte du lien n'appartient pas à la marque invoquée » ou « cette
+ * URL figure dans notre liste noire » sont des faits opposables. L'IA n'a
+ * aucune information que nous n'ayons déjà, et se tromper lui arrive.
+ *
+ * Sans cette distinction, le plancher anti-écrasement s'appliquait
+ * uniformément : une entité que notre propre modération a confirmée passait de
+ * 100 à 50 — « suspect » — parce qu'un modèle avait jugé le texte anodin.
+ *
+ * Ne mettre ici que ce qui est constatable sans jugement. Un déclencheur
+ * lexical qui s'y glisserait rendrait le système sourd à toute nuance.
+ */
+const FACTUAL_TRIGGERS = new Set([
+  // Notre propre base, alimentée par des signalements vérifiés.
+  "blacklisted-entity",
+  // La marque invoquée et l'hôte du lien sont comparables mécaniquement.
+  "brand-domain-mismatch",
+  "brand-shortened-link",
+  // Caractères non latins dans un domaine : présents ou absents.
+  "homoglyph",
+  // `user:pass@hôte` est littéralement dans l'URL.
+  "url-credentials",
+  // L'hôte est une adresse IP, ou porte un paramètre d'exécution.
+  "ip-url",
+  "ip-port-url",
+  "execution-param",
+  // Sources externes factuelles : Safe Browsing, âge du domaine (RDAP).
+  "threat-intel",
+  // Arithmétique : la clé de Luhn tombe juste ou non.
+  "invalid-siret-luhn",
+]);
+
+/** Vrai si l'analyse repose sur au moins un constat opposable. */
+function hasFactualEvidence(regexResult: RegexResult): boolean {
+  return regexResult.triggers.some((t) => FACTUAL_TRIGGERS.has(t.type));
+}
+
 // ─── Correspondances trigger → type d'Escroquerie ─────────────────────────────────
 
 const TRIGGER_TO_SCAM: Readonly<Record<string, ScamType>> = {
@@ -305,6 +347,7 @@ function computeRawScore(
   regexScore: number,
   aiResult: AIResult | null,
   structuralScore: number,
+  factual: boolean,
 ): number {
   // Le repli heuristique (`source: "heuristic"`) cherche les mêmes mots-clés que
   // les regex, sur le même texte : ce n'est pas un signal indépendant. Le
@@ -321,7 +364,11 @@ function computeRawScore(
       // Zone intermédiaire : 30–69 %
       : computeScoreAiMid(regexScore, aiResult, structuralScore);
 
-  const floor = computeScoreNoAi(regexScore, structuralScore) * AI_OVERRIDE_FLOOR_DAMPING;
+  // Sur un constat opposable, le plancher n'est pas amorti : l'IA peut aggraver
+  // le verdict, jamais le descendre sous ce que l'observation établit. Sur un
+  // simple indice lexical, elle garde la main pour nuancer.
+  const damping = factual ? 1 : AI_OVERRIDE_FLOOR_DAMPING;
+  const floor = computeScoreNoAi(regexScore, structuralScore) * damping;
   return Math.max(blended, floor);
 }
 
@@ -541,7 +588,12 @@ export function calculateFinalScore(
     regexScoreAdjusted = Math.min(100, regexResult.score * 1.3);
   }
 
-  const rawScore = computeRawScore(regexScoreAdjusted, aiResult, structuralScore);
+  const rawScore = computeRawScore(
+    regexScoreAdjusted,
+    aiResult,
+    structuralScore,
+    hasFactualEvidence(regexResult),
+  );
   const finalScore = Math.round(Math.max(0, Math.min(100, rawScore)));
 
   const risk      = scoreToRisk(finalScore);
