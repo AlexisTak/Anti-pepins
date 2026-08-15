@@ -7,8 +7,8 @@
 
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import {
-  Building2, Camera, ChevronDown, Link2, Mail, MessageSquare, Phone,
-  RefreshCw, Search, Target, Users, XCircle,
+  Building2, Camera, ChevronDown, Link2, Mail, MessageSquare,
+  RefreshCw, Search, Target, XCircle,
 } from "lucide-react";
 import { Button, TextArea, Select, Input } from "@/components/ui";
 import { CloudflareTurnstile } from "@/components/CloudflareTurnstile";
@@ -104,14 +104,15 @@ function isAnalyzableType(value: unknown): value is AnalyzableType {
 
 // ─── Constantes ───────────────────────────────────────────────────────────────
 
+// Téléphone et Association (RNA) ont été retirés du sélecteur. Le moteur et
+// l'API continuent de les traiter : un numéro collé en mode « Auto » reste
+// donc analysé comme tel (`detectType`), seul le choix explicite disparaît.
 const ANALYSIS_TYPES = [
   { value: "auto" as const, icon: Search, label: "Auto", description: "Détection auto" },
   { value: "url" as const, icon: Link2, label: "URL", description: "Lien" },
   { value: "email" as const, icon: Mail, label: "Email", description: "Email" },
   { value: "message" as const, icon: MessageSquare, label: "Message", description: "SMS, WhatsApp…" },
-  { value: "phone" as const, icon: Phone, label: "Téléphone", description: "Numéro" },
   { value: "siret" as const, icon: Building2, label: "SIRET", description: "Entreprise" },
-  { value: "rna" as const, icon: Users, label: "Association", description: "RNA" },
   { value: "image" as const, icon: Camera, label: "Image", description: "Capture" },
 ] as const;
 
@@ -146,8 +147,7 @@ const MAX_IMAGE_SIZE_BYTES = 8 * 1024 * 1024;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function buildEnrichedContext(params: { analysisType: AnalyzableType | "auto"; enrichedFields: EnrichedFields; mainValue: string }): string {
-  const { analysisType, enrichedFields, mainValue } = params;
+function buildEnrichedContext(enrichedFields: EnrichedFields): string {
   const parts: string[] = [];
   if (enrichedFields.claimedIdentity) parts.push(`Identité : ${enrichedFields.claimedIdentity}`);
   if (enrichedFields.actionRequested) parts.push(`Action : ${enrichedFields.actionRequested}`);
@@ -155,7 +155,6 @@ function buildEnrichedContext(params: { analysisType: AnalyzableType | "auto"; e
   if (enrichedFields.howReceived) parts.push(`Réception : ${enrichedFields.howReceived}`);
   if (enrichedFields.mentionsMoney !== undefined) parts.push(`Argent : ${enrichedFields.mentionsMoney ? "OUI" : "NON"}`);
   if (enrichedFields.asksForSecrecy !== undefined) parts.push(`Secret : ${enrichedFields.asksForSecrecy ? "OUI" : "NON"}`);
-  if (analysisType === "phone" && mainValue.trim()) parts.push(`SMS : ${mainValue.trim()}`);
   if (enrichedFields.userComment?.trim()) parts.push(`Note : ${enrichedFields.userComment.trim()}`);
   return parts.join("\n\n");
 }
@@ -205,7 +204,6 @@ export function AnalyzeForm(): React.JSX.Element {
   const getPrimaryValue = useCallback((): string => {
     const { analysisType, contextFields, mainValue, imageFileName } = form;
     if (analysisType === "email") return contextFields.senderEmail?.trim() || contextFields.senderName?.trim() || contextFields.subject?.trim() || mainValue.trim().substring(0, 200);
-    if (analysisType === "phone") return (contextFields.senderPhone ?? "").trim();
     if (analysisType === "image") return imageFileName.trim() || "capture-ecran";
     return mainValue.trim();
   }, [form]);
@@ -220,9 +218,9 @@ export function AnalyzeForm(): React.JSX.Element {
       const validLinks = emailLinks.map(l => l.value.trim()).filter(Boolean).map(url => /^https?:\/\//i.test(url) ? url : `https://${url}`);
       if (validLinks.length > 0) body["emailLinks"] = validLinks;
     }
-    if ((analysisType === "siret" || analysisType === "rna") && siretCompanyName.trim()) body["claimedCompanyName"] = siretCompanyName.trim();
+    if (analysisType === "siret" && siretCompanyName.trim()) body["claimedCompanyName"] = siretCompanyName.trim();
     if (analysisType === "image" && imageBase64) body["imageBase64"] = imageBase64;
-    const enrichedContext = buildEnrichedContext({ analysisType, enrichedFields, mainValue });
+    const enrichedContext = buildEnrichedContext(enrichedFields);
     if (enrichedContext.trim()) body["context"] = enrichedContext;
     body["turnstileToken"] = turnstileToken;
     return body;
@@ -296,7 +294,7 @@ export function AnalyzeForm(): React.JSX.Element {
         <div className="space-y-2">
           <label htmlFor="main-input" className="block text-sm font-semibold text-slate-700">Contenu à analyser</label>
           <TextArea id="main-input" value={form.mainValue} onChange={handleMainValueChange}
-            placeholder={form.analysisType === "url" ? "https://..." : form.analysisType === "email" ? "Copiez l'email..." : form.analysisType === "message" ? "Copiez le message..." : form.analysisType === "phone" ? "+33 6 12 34 56 78" : form.analysisType === "siret" ? "12345678901234" : "Collez le contenu..."}
+            placeholder={form.analysisType === "url" ? "https://..." : form.analysisType === "email" ? "Copiez l'email..." : form.analysisType === "message" ? "Copiez le message..." : form.analysisType === "siret" ? "12345678901234" : "Collez le contenu..."}
             rows={5} hasError={isError} />
         </div>
       )}
@@ -341,16 +339,9 @@ export function AnalyzeForm(): React.JSX.Element {
         </>
       )}
 
-      {form.analysisType === "phone" && (
+      {form.analysisType === "siret" && (
         <div>
-          <label htmlFor="phone-number" className="block text-sm font-medium text-slate-700">Numéro de téléphone</label>
-          <Input id="phone-number" type="tel" value={form.contextFields.senderPhone || ""} onChange={(v) => setContextField("senderPhone", v)} placeholder="+33 6 12 34 56 78" />
-        </div>
-      )}
-
-      {(form.analysisType === "siret" || form.analysisType === "rna") && (
-        <div>
-          <label htmlFor="company-name" className="block text-sm font-medium text-slate-700">Nom de l&apos;entreprise/association</label>
+          <label htmlFor="company-name" className="block text-sm font-medium text-slate-700">Nom de l&apos;entreprise</label>
           <Input id="company-name" value={form.siretCompanyName} onChange={handleSiretCompanyChange} placeholder="Nom indiqué par votre interlocuteur" />
         </div>
       )}

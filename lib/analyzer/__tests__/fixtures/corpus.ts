@@ -366,6 +366,21 @@ const SCAM_OTHERS: readonly CorpusEntry[] = [
     expectedTypes: ["scam-call"],
     note: "Numéro surtaxé 089x.",
   },
+  {
+    id: "scam-email-corps-01",
+    type: "email",
+    value:
+      "Félicitations ! Vous avez été sélectionné par Intermarché. " +
+      "Votre carte cadeau de 500€ vous attend. Il ne reste que 2 lots disponibles ! " +
+      "Cliquez ici pour réclamer votre récompense avant ce soir : https://intermarche-recompense.top/gagnant " +
+      "Répondez à ce court questionnaire pour recevoir votre prix.",
+    isScam: true,
+    expectedTypes: ["phishing", "lottery"],
+    note:
+      "Cas réel (spam). Soumis en type « email » alors que c'est un CORPS de message : " +
+      "sans réconciliation de type, il n'était confronté qu'aux 16 motifs d'adresse " +
+      "et tronqué à 320 caractères — 43/100 au lieu de 91.",
+  },
 ];
 
 // ─── Contenus légitimes (les pièges à faux positifs) ──────────────────────────
@@ -473,6 +488,18 @@ const LEGIT: readonly CorpusEntry[] = [
     type: "email",
     value: "contact@service-public.fr",
     isScam: false,
+  },
+  {
+    id: "legit-email-corps-01",
+    type: "email",
+    value:
+      "Bonjour, suite à votre commande n°4821, votre facture est disponible dans votre espace client. " +
+      "Le règlement se fait à 30 jours. Notre équipe reste à votre disposition pour toute question. " +
+      "Cordialement, le service comptabilité.",
+    isScam: false,
+    note:
+      "Contrepoids de scam-email-corps-01 : un corps d'email légitime, analysé comme " +
+      "message, ne doit pas basculer en alerte pour autant.",
   },
   {
     id: "legit-phone-01",

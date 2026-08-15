@@ -187,6 +187,41 @@ function runSpecializedAnalysis(
   return { regexResult: analyzeWithRegex(value, type), specializedScamTypes: [] };
 }
 
+// ─── Réconciliation du type « email » ─────────────────────────────────────────
+
+/**
+ * Vrai si la valeur est une adresse email nue, et non le corps d'un message.
+ * Une adresse ne contient aucune espace : c'est le critère de forme le plus
+ * sûr, et il ne dépend d'aucun lexique.
+ */
+function isBareEmailAddress(value: string): boolean {
+  const trimmed = value.trim();
+  return !/\s/.test(trimmed) && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(trimmed);
+}
+
+/**
+ * Réconcilie le type demandé avec ce que la valeur est réellement.
+ *
+ * Pour l'utilisateur, « Email » désigne *un email reçu* — donc un CONTENU. Pour
+ * le moteur, cela désignait une ADRESSE. Un email d'hameçonnage collé en entier
+ * subissait donc deux peines :
+ *
+ *  - il était tronqué à 320 caractères (la longueur maximale d'une adresse
+ *    RFC 5321) au lieu des 10 000 accordés à un message ;
+ *  - il n'était confronté qu'aux 16 motifs d'adresse et d'URL, jamais aux 47
+ *    motifs de contenu — ceux qui portent `gift-card-scam`, `lottery`,
+ *    `financial-promise`…
+ *
+ * Mesuré sur un faux bon d'achat Intermarché : 43/100 en tant qu'« email »
+ * contre 91/100 en tant que « message », pour un texte identique. Tant que la
+ * couche IA fonctionnait, elle masquait l'écart ; sa moindre indisponibilité le
+ * rendait visible sous forme de faux négatifs.
+ */
+function resolveType(value: string, type: AnalyzableType): AnalyzableType {
+  if (type === "email" && !isBareEmailAddress(value)) return "message";
+  return type;
+}
+
 // ─── Domaines officiels ───────────────────────────────────────────────────────
 
 const OFFICIAL_DOMAINS = ["biscuits-ia.com", "anti-pepins.biscuits-ia.com"] as const;
@@ -313,7 +348,12 @@ function buildInstantResult(
  * @throws {SanitizationError} si la valeur est invalide.
  */
 export async function analyze(request: AnalyzeRequest): Promise<AnalysisResult> {
-  const { type, context } = request;
+  const { context } = request;
+
+  // Résolu AVANT la sanitisation : c'est elle qui applique la limite de
+  // longueur, et celle du type « email » (320 caractères) amputerait le corps
+  // du message avant même qu'il soit analysé.
+  const type = resolveType(request.value, request.type);
 
   const value = sanitize(request.value, type);
   const safeContext = sanitizeContext(context);

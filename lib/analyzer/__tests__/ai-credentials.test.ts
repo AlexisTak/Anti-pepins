@@ -180,3 +180,8 @@ describe("bascule agent → complétion", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
+
+// Ce fichier n'utilise que des imports dynamiques : sans cet export il serait
+// traité comme un script, et ses constantes de haut niveau entreraient en
+// collision avec celles des autres fichiers de test.
+export {};
