@@ -376,6 +376,15 @@ interface LinkSummary {
   readonly recommendation: string;
 }
 
+function toLinkSummaries(results: AnalysisResult[]): LinkSummary[] {
+  return results.map((r) => ({
+    url:            r.inputValue,
+    risk:           r.risk,
+    scamTypes:      r.scamTypes,
+    recommendation: r.recommendation,
+  }));
+}
+
 function mergeWithSuspiciousLinks(
   result: AnalysisResult,
   suspiciousLinks: AnalysisResult[],
@@ -398,12 +407,89 @@ function mergeWithSuspiciousLinks(
       ...result.triggers,
       ...suspiciousLinks.map((r) => `⚠️ Lien suspect détecté : ${r.inputValue}`),
     ],
-    linkAnalysis: allLinkResults.map((r) => ({
-      url:            r.inputValue,
-      risk:           r.risk,
-      scamTypes:      r.scamTypes,
-      recommendation: r.recommendation,
-    })),
+    linkAnalysis: toLinkSummaries(allLinkResults),
+  };
+}
+
+// ─── Enrichissement Image jointe (email/message + capture d'écran) ───────────
+
+interface ImageSummary {
+  readonly risk: string;
+  readonly scamTypes: readonly string[];
+  readonly extractedText: string;
+  readonly score: number;
+}
+
+interface AttachedImageOutcome {
+  readonly vision: Awaited<ReturnType<typeof analyzeImageWithAI>>;
+  readonly text: AnalysisResult | null;
+}
+
+/**
+ * Analyse une image JOINTE à un contenu principal (email, message…) — pas le
+ * type 'image' à part entière, où l'image EST toute la demande et géré par
+ * `handleImageAnalyze`. Ici l'image n'est qu'un enrichissement optionnel :
+ * beaucoup d'Escroqueries se logent entièrement dans une pièce jointe ou une
+ * capture (faux logo, faux formulaire) pour échapper à l'analyse du texte.
+ *
+ * Un échec de l'analyse vision ne doit pas faire échouer toute l'analyse du
+ * texte principal — contrairement à `handleImageAnalyze`, on avale l'erreur.
+ */
+async function analyzeAttachedImage(
+  imageBase64: string,
+): Promise<AttachedImageOutcome | null> {
+  let vision: Awaited<ReturnType<typeof analyzeImageWithAI>>;
+  try {
+    vision = await analyzeImageWithAI(imageBase64);
+  } catch (error: unknown) {
+    console.error('[analyze] Image jointe : échec de l\'analyse vision :', error);
+    return null;
+  }
+
+  const extractedText = vision.extractedText.trim();
+  if (extractedText.length === 0) return { vision, text: null };
+
+  try {
+    // Réutilise le pipeline texte existant (regex/triggers/scamTypes) sur le
+    // texte extrait par la vision, comme le fait `handleImageAnalyze`.
+    const text = await analyze({ type: 'text', value: extractedText });
+    return { vision, text };
+  } catch (error: unknown) {
+    // Le texte extrait a pu échouer la sanitisation (répétitions
+    // pathologiques…) — le verdict vision seul reste exploitable.
+    console.error('[analyze] Image jointe : échec de la ré-analyse du texte extrait :', error);
+    return { vision, text: null };
+  }
+}
+
+function mergeWithImage(
+  result: AnalysisResult,
+  outcome: AttachedImageOutcome,
+): AnalysisResult & { imageAnalysis: ImageSummary } {
+  const { vision, text } = outcome;
+  const imageScore = Math.max(vision.score, text?.score ?? 0);
+  const finalScore = Math.max(result.score, imageScore);
+
+  const scamTypes = new Set([
+    ...result.scamTypes,
+    vision.type,
+    ...(text?.scamTypes ?? []),
+  ]);
+
+  return {
+    ...result,
+    score:     finalScore,
+    risk:      scoreToRisk(finalScore),
+    scamTypes: [...scamTypes],
+    triggers: imageScore >= 30
+      ? [...result.triggers, `⚠️ Image jointe suspecte (score ${imageScore}/100)`]
+      : result.triggers,
+    imageAnalysis: {
+      risk:          scoreToRisk(imageScore),
+      scamTypes:     [...new Set([vision.type, ...(text?.scamTypes ?? [])])],
+      extractedText: vision.extractedText.slice(0, 500),
+      score:         imageScore,
+    },
   };
 }
 
@@ -932,46 +1018,34 @@ async function handleAnalyze(body: unknown): Promise<NextResponse> {
     ...contextLinks.filter((l) => !explicitSet.has(l)),
   ].slice(0, MAX_ANALYZED_LINKS);
 
-  if (allLinks.length === 0) {
-    await saveToHistory(result);
-    return ok(result, { 
-      quick: false, 
-      aiConfigured: isAIConfigured(),
-      verificationCount: previousCount,
-      verificationMessage: previousCount > 0 
-        ? `Ces données ont déjà été vérifiées ${previousCount} fois par les utilisateurs`
-        : undefined,
-    });
-  }
+  const attachedImage = typeof body.imageBase64 === 'string' ? body.imageBase64.trim() : '';
 
-  const linkResults     = await analyzeContextLinks(allLinks);
+  // Liens et image jointe s'analysent en parallèle : deux enrichissements
+  // indépendants du même contenu principal, aucune raison de les enchaîner.
+  const [linkResults, imageOutcome] = await Promise.all([
+    allLinks.length > 0 ? analyzeContextLinks(allLinks) : Promise.resolve<AnalysisResult[]>([]),
+    attachedImage.length > 0 ? analyzeAttachedImage(attachedImage) : Promise.resolve(null),
+  ]);
+
   const suspiciousLinks = linkResults.filter((r) => r.risk !== 'safe' && r.risk !== 'low');
 
-  if (suspiciousLinks.length === 0) {
-    const safeLinks: LinkSummary[] = linkResults.map((r) => ({
-      url:            r.inputValue,
-      risk:           r.risk,
-      scamTypes:      r.scamTypes,
-      recommendation: r.recommendation,
-    }));
-    await saveToHistory(result);
-    return ok({ ...result, linkAnalysis: safeLinks }, { 
-      quick: false, 
-      aiConfigured: isAIConfigured(),
-      verificationCount: previousCount,
-      verificationMessage: previousCount > 0 
-        ? `✓ Ces données ont déjà été vérifiées ${previousCount} fois par les utilisateurs`
-        : undefined,
-    });
+  let finalResult: AnalysisResult & { linkAnalysis?: LinkSummary[]; imageAnalysis?: ImageSummary } =
+    suspiciousLinks.length > 0
+      ? mergeWithSuspiciousLinks(result, suspiciousLinks, linkResults)
+      : linkResults.length > 0
+        ? { ...result, linkAnalysis: toLinkSummaries(linkResults) }
+        : result;
+
+  if (imageOutcome !== null) {
+    finalResult = mergeWithImage(finalResult, imageOutcome);
   }
 
-  const mergedResult = mergeWithSuspiciousLinks(result, suspiciousLinks, linkResults);
-  await saveToHistory(mergedResult);
-  return ok(mergedResult, { 
-    quick: false, 
+  await saveToHistory(finalResult);
+  return ok(finalResult, {
+    quick: false,
     aiConfigured: isAIConfigured(),
     verificationCount: previousCount,
-    verificationMessage: previousCount > 0 
+    verificationMessage: previousCount > 0
       ? `✓ Ces données ont déjà été vérifiées ${previousCount} fois par les utilisateurs`
       : undefined,
   });

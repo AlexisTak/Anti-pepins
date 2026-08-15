@@ -39,7 +39,17 @@ interface LinkAnalysisItem {
   readonly recommendation: string;
 }
 
-type ExtendedResult = AnalysisResult & { readonly linkAnalysis?: readonly LinkAnalysisItem[] };
+interface ImageAnalysisItem {
+  readonly risk: string;
+  readonly scamTypes: readonly string[];
+  readonly extractedText: string;
+  readonly score: number;
+}
+
+type ExtendedResult = AnalysisResult & {
+  readonly linkAnalysis?: readonly LinkAnalysisItem[];
+  readonly imageAnalysis?: ImageAnalysisItem;
+};
 
 interface ApiSuccessResponse { readonly success: true; readonly data: ExtendedResult; }
 interface ApiErrorResponse { readonly success: false; readonly error?: string; }
@@ -196,6 +206,18 @@ export function AnalyzeForm(): React.JSX.Element {
   const handleSiretCompanyChange = useCallback((v: string) => dispatch({ type: "SET_SIRET_COMPANY", payload: v }), []);
   const handleImageChange = useCallback((base64: string, fileName: string) => dispatch({ type: "SET_IMAGE", payload: { base64, fileName } }), []);
   const handleImageClear = useCallback(() => dispatch({ type: "CLEAR_IMAGE" }), []);
+
+  // Liens joints à un email : certaines Escroqueries se logent dans un lien
+  // (bouton, image cliquable) que le texte collé ne transporte pas toujours.
+  const handleAddEmailLink = useCallback(() => {
+    dispatch({ type: "SET_EMAIL_LINKS", payload: [...form.emailLinks, { id: crypto.randomUUID(), value: "" }] });
+  }, [form.emailLinks]);
+  const handleEmailLinkChange = useCallback((id: string, value: string) => {
+    dispatch({ type: "SET_EMAIL_LINKS", payload: form.emailLinks.map((l) => (l.id === id ? { ...l, value } : l)) });
+  }, [form.emailLinks]);
+  const handleRemoveEmailLink = useCallback((id: string) => {
+    dispatch({ type: "SET_EMAIL_LINKS", payload: form.emailLinks.filter((l) => l.id !== id) });
+  }, [form.emailLinks]);
   const setEnrichedField = useCallback((key: keyof EnrichedFields, value: string | boolean) => dispatch({ type: "SET_ENRICHED_FIELD", payload: { key, value } }), []);
   const setContextField = useCallback(<K extends keyof AnalysisContextFields>(key: K, value: string) => dispatch({ type: "SET_CONTEXT_FIELD", payload: { key, value } }), []);
 
@@ -219,7 +241,7 @@ export function AnalyzeForm(): React.JSX.Element {
       if (validLinks.length > 0) body["emailLinks"] = validLinks;
     }
     if (analysisType === "siret" && siretCompanyName.trim()) body["claimedCompanyName"] = siretCompanyName.trim();
-    if (analysisType === "image" && imageBase64) body["imageBase64"] = imageBase64;
+    if ((analysisType === "image" || analysisType === "email") && imageBase64) body["imageBase64"] = imageBase64;
     const enrichedContext = buildEnrichedContext(enrichedFields);
     if (enrichedContext.trim()) body["context"] = enrichedContext;
     body["turnstileToken"] = turnstileToken;
@@ -299,10 +321,12 @@ export function AnalyzeForm(): React.JSX.Element {
         </div>
       )}
 
-      {/* Image upload */}
-      {form.analysisType === "image" && (
+      {/* Image upload : requis pour le type "image", optionnel en pièce jointe d'un email */}
+      {(form.analysisType === "image" || form.analysisType === "email") && (
         <div className="space-y-2">
-          <label className="block text-sm font-semibold text-slate-700">Image à analyser</label>
+          <label className="block text-sm font-semibold text-slate-700">
+            {form.analysisType === "email" ? "Image jointe (optionnel)" : "Image à analyser"}
+          </label>
           {form.imageBase64 ? (
             <div className="relative rounded-xl border-2 border-slate-200 overflow-hidden">
               <img src={form.imageBase64} alt="Image à analyser" className="w-full max-h-96 object-contain bg-slate-50" />
@@ -311,7 +335,9 @@ export function AnalyzeForm(): React.JSX.Element {
           ) : (
             <label className="flex flex-col items-center justify-center gap-3 p-8 rounded-2xl border-2 border-dashed border-slate-200 hover:border-brand-300 hover:bg-brand-50 cursor-pointer min-h-40">
               <Camera className="h-9 w-9 text-slate-400" />
-              <span className="text-base font-semibold text-slate-600">Choisir une image</span>
+              <span className="text-base font-semibold text-slate-600">
+                {form.analysisType === "email" ? "Joindre une capture d'écran (logo, formulaire...)" : "Choisir une image"}
+              </span>
               <span className="text-sm text-slate-400">JPEG, PNG, WEBP — 8 Mo max</span>
               <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleFileSelect(e.target.files?.[0])} className="sr-only" />
             </label>
@@ -335,6 +361,37 @@ export function AnalyzeForm(): React.JSX.Element {
           <div>
             <label htmlFor="email-subject" className="block text-sm font-medium text-slate-700">Objet</label>
             <Input id="email-subject" value={form.contextFields.subject || ""} onChange={(v) => setContextField("subject", v)} placeholder="Objet de l'email" />
+          </div>
+
+          {/* Liens joints : un bouton "cliquez ici" ou une image cliquable ne
+              transporte pas toujours son URL dans le texte collé. */}
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-700">Liens joints (optionnel)</label>
+            {form.emailLinks.map((link) => (
+              <div key={link.id} className="flex items-center gap-2">
+                <Input
+                  value={link.value}
+                  onChange={(v) => handleEmailLinkChange(link.id, v)}
+                  placeholder="https://..."
+                  aria-label="Lien joint à l'email"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleRemoveEmailLink(link.id)}
+                  className="shrink-0 rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                  aria-label="Retirer ce lien"
+                >
+                  <XCircle className="h-5 w-5" />
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={handleAddEmailLink}
+              className="flex items-center gap-2 text-sm font-semibold text-brand-600 hover:text-brand-700"
+            >
+              <Link2 className="h-4 w-4" /> Ajouter un lien
+            </button>
           </div>
         </>
       )}
