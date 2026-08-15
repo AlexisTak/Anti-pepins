@@ -14,6 +14,7 @@ import {
   Clipboard,
   Flag,
   Globe,
+  Image as ImageIcon,
   Link2,
   Mail,
   type LucideIcon,
@@ -47,6 +48,20 @@ export interface AIInsight {
   indicators?: readonly string[];
 }
 
+export interface LinkAnalysisLike {
+  url: string;
+  risk: string;
+  scamTypes: readonly string[];
+  recommendation: string;
+}
+
+export interface ImageAnalysisLike {
+  risk: string;
+  scamTypes: readonly string[];
+  extractedText: string;
+  score: number;
+}
+
 export interface AnalysisResultLike {
   risk: 'safe' | 'low' | 'suspicious' | 'dangerous' | 'critical';
   score: number;
@@ -59,7 +74,19 @@ export interface AnalysisResultLike {
   inputType: 'url' | 'email' | 'phone' | 'message' | 'siret' | 'rna' | 'image' | 'text';
   analysisId: string;
   timestamp: string;
+  /** Liens joints ou extraits du contexte, analysés indépendamment (voir /api/analyze). */
+  linkAnalysis?: readonly LinkAnalysisLike[];
+  /** Image jointe (email/message + capture), OCR + jugée par le modèle de vision. */
+  imageAnalysis?: ImageAnalysisLike;
 }
+
+const RISK_BADGE_TONE: Record<AnalysisResultLike['risk'], 'success' | 'neutral' | 'warning' | 'danger'> = {
+  safe: 'success',
+  low: 'neutral',
+  suspicious: 'warning',
+  dangerous: 'danger',
+  critical: 'danger',
+};
 
 // Mappe un trigger de règle en Signal pour SignalTimeline.
 function ruleTriggerToSignal(trigger: RegexTrigger): Signal {
@@ -630,6 +657,9 @@ export function AnalysisResultCard({
           </section>
         ) : null}
 
+        {/* Pièces jointes analysées : liens et image */}
+        <AttachmentsPanel result={result} />
+
         {/* Explication IA */}
         {ai ? (
           <section
@@ -660,6 +690,73 @@ export function AnalysisResultCard({
 }
 
 // ─── Sous-composants ────────────────────────────────────────────────────────
+
+/**
+ * Liens et image joints à l'analyse (email/message), analysés indépendamment
+ * du texte principal côté API. Sans cette section, l'utilisateur qui joint un
+ * lien ou une capture d'écran n'a aucune preuve qu'ils ont bien été pris en
+ * compte dans le verdict.
+ */
+function AttachmentsPanel({
+  result,
+}: Readonly<{ result: AnalysisResultLike }>): React.JSX.Element | null {
+  const links = result.linkAnalysis ?? [];
+  const image = result.imageAnalysis;
+
+  if (links.length === 0 && !image) return null;
+
+  return (
+    <section
+      aria-labelledby="attachments-heading"
+      className="rounded-xl border border-slate-200 bg-white p-5"
+    >
+      <h4
+        id="attachments-heading"
+        className="mb-3 flex items-center gap-2 text-lg font-bold text-slate-900"
+      >
+        <Link2 className="h-5 w-5 text-brand-600" aria-hidden="true" />
+        Liens et image joints
+      </h4>
+
+      <div className="space-y-3">
+        {links.map((l) => (
+          <div
+            key={l.url}
+            className="flex items-start gap-3 rounded-lg border border-slate-100 bg-slate-50 p-3"
+          >
+            <Link2 className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-mono text-xs text-slate-700">{l.url}</p>
+              <p className="mt-1 text-xs text-slate-500">{l.recommendation}</p>
+            </div>
+            <Badge tone={RISK_BADGE_TONE[l.risk as AnalysisResultLike['risk']] ?? 'neutral'}>
+              {l.risk}
+            </Badge>
+          </div>
+        ))}
+
+        {image ? (
+          <div className="flex items-start gap-3 rounded-lg border border-slate-100 bg-slate-50 p-3">
+            <ImageIcon className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold text-slate-700">Image jointe</p>
+              {image.extractedText ? (
+                <p className="mt-1 line-clamp-3 text-xs text-slate-500">
+                  Texte détecté : « {image.extractedText} »
+                </p>
+              ) : (
+                <p className="mt-1 text-xs text-slate-500">Aucun texte détecté dans l&apos;image.</p>
+              )}
+            </div>
+            <Badge tone={RISK_BADGE_TONE[image.risk as AnalysisResultLike['risk']] ?? 'neutral'}>
+              {image.risk}
+            </Badge>
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}
 
 function MetadataPanel({
   result,
