@@ -239,6 +239,9 @@ export async function analyzeWithAI(text: string): Promise<AIResult> {
     } catch (err) {
       lastError = err;
 
+      // Clé rejetée : réessayer ne peut pas aboutir, on abandonne tout de suite.
+      if (noteAuthFailure(err)) break;
+
       // Si c'est une erreur rate limit, attendre le temps spécifié
       if (err && typeof err === 'object' && 'isRateLimit' in err) {
         const waitMs = (err as { waitMs?: number }).waitMs ?? 5000;
@@ -318,6 +321,8 @@ export async function analyzeImageWithAI(
       return result;
     } catch (err) {
       lastError = err;
+
+      if (noteAuthFailure(err)) break;
 
       if (err && typeof err === 'object' && 'isRateLimit' in err) {
         const waitMs = (err as { waitMs?: number }).waitMs ?? 5000;
@@ -435,8 +440,62 @@ function parseImageAIResponse(content: string): AIResult & { extractedText: stri
   };
 }
 
+/**
+ * Vrai dès que Mistral a rejeté nos identifiants (HTTP 401/403).
+ *
+ * Une clé invalide est une erreur de configuration, pas un incident passager :
+ * la réessayer à chaque analyse coûte deux allers-retours réseau et un backoff
+ * pour un échec certain. Ce verrou fait basculer définitivement sur l'analyse
+ * locale, et surtout empêche le service d'annoncer une IA qui ne répond pas.
+ *
+ * Il ne se relâche qu'au redémarrage du processus — donc, en serverless, au
+ * prochain démarrage à froid. Une clé corrigée sans redéploiement peut ainsi
+ * rester ignorée un moment : c'est le prix d'un état en mémoire, et il est
+ * préférable à un appel voué à l'échec sur chaque analyse.
+ */
+let credentialsRejected = false;
+
+/** Distingue un rejet d'identifiants d'une panne passagère. */
+function isAuthFailure(err: unknown): boolean {
+  if (err !== null && typeof err === "object") {
+    const e = err as { status?: number; response?: { status?: number } };
+    const status = e.status ?? e.response?.status;
+    if (status === 401 || status === 403) return true;
+  }
+  const message = err instanceof Error ? err.message : String(err);
+  return /HTTP (?:401|403)\b/.test(message) || /invalid api key/i.test(message);
+}
+
+/**
+ * Enregistre un éventuel rejet d'identifiants.
+ * @returns vrai si l'erreur est définitive et qu'il ne faut pas réessayer.
+ */
+function noteAuthFailure(err: unknown): boolean {
+  if (!isAuthFailure(err)) return false;
+  if (!credentialsRejected) {
+    console.error(
+      "[ai] Mistral a rejeté la clé API (HTTP 401/403). Analyse locale " +
+        "uniquement jusqu'au prochain démarrage — vérifiez MISTRAL_API_KEY.",
+    );
+  }
+  credentialsRejected = true;
+  return true;
+}
+
+/**
+ * Vrai si l'IA est configurée ET n'a pas été rejetée par le fournisseur.
+ *
+ * Se contenter de la présence de la variable d'environnement faisait annoncer
+ * `aiConfigured: true` à l'API publique alors que chaque appel retombait en
+ * silence sur l'heuristique : l'utilisateur croyait lire une analyse IA.
+ */
 export function isAIConfigured(): boolean {
-  return !!getConfig().apiKey;
+  return !!getConfig().apiKey && !credentialsRejected;
+}
+
+/** Réinitialise le verrou d'authentification (tests, rotation de clé). */
+export function resetAICredentialState(): void {
+  credentialsRejected = false;
 }
 
 export function clearAICache(): void {
