@@ -2,17 +2,10 @@
  * @file ai.ts
  * Intégration Mistral AI pour l'analyse intelligente d'Escroqueries.
  *
- * ⚠️ CHANGEMENT REQUIS AILLEURS DANS LE PROJET :
- *  - Ajoutez 'image' à l'union `AnalyzableType` (probablement dans
- *    src/lib/analyzer/types.ts).
- *  - Exportez `analyzeImageWithAI` depuis le barrel src/lib/analyzer/index.ts
- *    (à côté des autres exports comme `analyzeWithAI`, `isAIConfigured`, etc.)
- *    pour que route.ts puisse l'importer via '@/lib/analyzer'.
- *
- * Ajouts v3.1 — Analyse d'image (vision) :
- *  - `analyzeImageWithAI` envoie l'image (data URL base64) directement à
- *    mistral-small-latest, qui est multimodal (accepte des `image_url` en
- *    plus du texte) — pas besoin d'un modèle Pixtral séparé.
+ * Analyse d'image (vision) :
+ *  - `analyzeImageWithAI` envoie l'image (data URL base64) au modèle configuré
+ *    par `MISTRAL_VISION_MODEL` (par défaut celui de `MISTRAL_MODEL` — voir
+ *    `loadConfig`), qui doit accepter `image_url` en plus du texte.
  *  - Le modèle fait l'OCR ET le jugement de risque en un seul appel, et
  *    retourne le texte extrait (`extractedText`) pour être réinjecté dans le
  *    pipeline regex existant côté route.ts.
@@ -52,6 +45,7 @@ const ImageAIResponseSchema = AIResponseSchema.extend({
 interface MistralRuntimeConfig {
   readonly apiKey: string;
   readonly model: string;
+  readonly visionModel: string;
   readonly endpoint: string;
   readonly maxTokens: number;
   readonly temperature: number;
@@ -62,9 +56,17 @@ interface MistralRuntimeConfig {
 }
 
 function loadConfig(): MistralRuntimeConfig {
+  const model = process.env.MISTRAL_MODEL ?? "mistral-small-latest";
   return {
     apiKey:      process.env.MISTRAL_API_KEY  ?? "",
-    model:       process.env.MISTRAL_MODEL    ?? "mistral-small-latest",
+    model,
+    // Séparé de `model` : le modèle vision doit accepter `image_url`, ce que
+    // le modèle configuré pour le texte n'est pas garanti de faire — les alias
+    // "-latest" de Mistral changent de cible sans préavis, et rien ne garantit
+    // que la prochaine version reste multimodale. `MISTRAL_MODEL` reste la
+    // valeur par défaut pour ne rien changer sans configuration explicite,
+    // mais un déploiement peut l'overrider indépendamment.
+    visionModel: process.env.MISTRAL_VISION_MODEL ?? model,
     endpoint:    process.env.MISTRAL_ENDPOINT ?? "https://api.mistral.ai/v1/chat/completions",
     maxTokens:   500,
     temperature: 0.1,
@@ -360,7 +362,7 @@ async function callMistralVisionWithTimeout(
         Authorization: `Bearer ${cfg.apiKey}`,
       },
       body: JSON.stringify({
-        model:           cfg.model, // mistral-small-latest est multimodal (vision incluse)
+        model:           cfg.visionModel,
         max_tokens:      800,
         temperature:     0.1,
         response_format: { type: "json_object" },
