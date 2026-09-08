@@ -15,6 +15,7 @@ import { CloudflareTurnstile } from "@/components/CloudflareTurnstile";
 import { AnalysisResultCard } from "@/components/ds/AnalysisResultCard";
 import { AnalyzeShareActions } from "@/components/social-share";
 import type { AnalysisResult, AnalyzableType, AnalysisContextFields } from "@/lib/analyzer";
+import { getEmailInput } from "./email-input";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -224,14 +225,14 @@ export function AnalyzeForm(): React.JSX.Element {
   const resetTurnstile = useCallback(() => { setTurnstileToken(""); setTurnstileWidgetKey(k => k + 1); }, []);
 
   const getPrimaryValue = useCallback((): string => {
-    const { analysisType, contextFields, mainValue, imageFileName } = form;
-    if (analysisType === "email") return contextFields.senderEmail?.trim() || contextFields.senderName?.trim() || contextFields.subject?.trim() || mainValue.trim().substring(0, 200);
+    const { analysisType, mainValue, imageFileName } = form;
+    if (analysisType === "email") return getEmailInput(form).value;
     if (analysisType === "image") return imageFileName.trim() || "capture-ecran";
     return mainValue.trim();
   }, [form]);
 
   const buildRequestBody = useCallback((primaryValue: string): Record<string, unknown> => {
-    const { analysisType, contextFields, enrichedFields, mainValue, emailLinks, siretCompanyName, imageBase64 } = form;
+    const { analysisType, contextFields, enrichedFields, emailLinks, siretCompanyName, imageBase64 } = form;
     const body: Record<string, unknown> = { value: primaryValue };
     if (isAnalyzableType(analysisType)) body["type"] = analysisType;
     const hasContext = Object.values(contextFields).some(v => typeof v === "string" && v.trim());
@@ -249,18 +250,18 @@ export function AnalyzeForm(): React.JSX.Element {
   }, [form, turnstileToken]);
 
   const handleAnalyze = useCallback(async () => {
-    const { analysisType, mainValue, imageBase64 } = form;
+    const { analysisType, imageBase64 } = form;
     const primaryValue = getPrimaryValue();
-    const hasEmailBody = analysisType === "email" && mainValue.trim();
+    const hasEmailContent = analysisType === "email" && getEmailInput(form).hasContent;
 
     if (analysisType === "image" && !imageBase64) { setError("Veuillez ajouter une image"); return; }
-    if (!primaryValue && !hasEmailBody) { setError("Veuillez remplir le champ principal"); return; }
+    if (!primaryValue && !hasEmailContent) { setError(analysisType === "email" ? "Ajoutez du texte, une image ou un lien à analyser." : "Veuillez remplir le champ principal"); return; }
     if (!turnstileToken) { setError("Veuillez valider le captcha"); return; }
 
     setStatus("loading"); setError(null); setResult(null);
 
     try {
-      const requestBody = buildRequestBody(primaryValue || mainValue.trim().substring(0, 200));
+      const requestBody = buildRequestBody(primaryValue);
       const response = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(requestBody) });
       const rawData: unknown = await response.json().catch(() => null);
 
@@ -314,10 +315,15 @@ export function AnalyzeForm(): React.JSX.Element {
       {/* Champ principal */}
       {form.analysisType !== "image" && (
         <div className="space-y-2">
-          <label htmlFor="main-input" className="block text-sm font-semibold text-slate-700">Contenu à analyser</label>
+          <label htmlFor="main-input" className="block text-sm font-semibold text-slate-700">
+            {form.analysisType === "email" ? "Texte de l’email (facultatif si image ou lien joint)" : "Contenu à analyser"}
+          </label>
           <TextArea id="main-input" value={form.mainValue} onChange={handleMainValueChange}
             placeholder={form.analysisType === "url" ? "https://..." : form.analysisType === "email" ? "Copiez l'email..." : form.analysisType === "message" ? "Copiez le message..." : form.analysisType === "siret" ? "12345678901234" : "Collez le contenu..."}
             rows={5} hasError={isError} />
+          {form.analysisType === "email" && (
+            <p className="text-sm text-slate-500">Votre email contient uniquement une image cliquable ? Laissez ce champ vide, ajoutez l’image et collez son lien ci-dessous.</p>
+          )}
         </div>
       )}
 

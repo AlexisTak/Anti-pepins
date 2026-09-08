@@ -944,9 +944,19 @@ async function handleAnalyze(body: unknown): Promise<NextResponse> {
 
   const safeCompanyName = body.claimedCompanyName?.trim().slice(0, MAX_COMPANY_NAME_LEN);
 
+  const attachedImage = typeof body.imageBase64 === 'string' ? body.imageBase64.trim() : '';
+  const attachmentsOnly = type === 'email' && body.value.trim().length === 0;
+  if (attachmentsOnly && attachedImage.length === 0 && safeEmailLinks.length === 0) {
+    return err('Ajoutez du texte, une image ou un lien à analyser.');
+  }
+
   let result: AnalysisResult;
   try {
-    result = await analyze({
+    // Une base neutre interne, jamais un texte inventé soumis à l'IA.
+    // Le résultat n'est renvoyé qu'après l'analyse effective des pièces jointes.
+    result = attachmentsOnly ? calculateFinalScore(
+      { score: 0, triggers: [], details: {} }, null, 'email', '',
+    ) : await analyze({
       type,
       value:         body.value,
       context:       body.context,
@@ -958,7 +968,7 @@ async function handleAnalyze(body: unknown): Promise<NextResponse> {
   }
 
   // Récupérer le nombre de vérifications précédentes
-  const previousCount = await getPreviousVerificationCount(body.value, type);
+  const previousCount = attachmentsOnly ? 0 : await getPreviousVerificationCount(body.value, type);
 
   if (type === 'siret') {
     result = await enrichSiretResult(result, body.value, safeCompanyName);
@@ -993,8 +1003,6 @@ async function handleAnalyze(body: unknown): Promise<NextResponse> {
     ...contextLinks.filter((l) => !explicitSet.has(l)),
   ].slice(0, MAX_ANALYZED_LINKS);
 
-  const attachedImage = typeof body.imageBase64 === 'string' ? body.imageBase64.trim() : '';
-
   // Liens et image jointe s'analysent en parallèle : deux enrichissements
   // indépendants du même contenu principal, aucune raison de les enchaîner.
   const [linkResults, imageOutcome] = await Promise.all([
@@ -1025,8 +1033,16 @@ async function handleAnalyze(body: unknown): Promise<NextResponse> {
     finalResult = {
       ...finalResult,
       ...mergeAnalysisEvidence(finalResult, [analyzeEvidenceContext(
-        [body.value, body.context ?? '', imageOutcome?.vision.extractedText ?? ''], allLinks,
+        [body.value, body.context ?? '', safeContextFields?.subject ?? '', safeContextFields?.senderName ?? '', imageOutcome?.vision.extractedText ?? ''], allLinks,
       )]),
+    };
+  }
+
+  if (attachmentsOnly) {
+    finalResult = {
+      ...finalResult,
+      inputValue: [imageOutcome?.vision.extractedText, ...allLinks].filter(Boolean).join('\n').slice(0, MAX_VALUE_LENGTH),
+      contextFields: hasContextFields ? safeContextFields : undefined,
     };
   }
 

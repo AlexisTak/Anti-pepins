@@ -46,6 +46,49 @@ afterAll(() => {
 });
 
 describe('analyse des liens et captures', () => {
+  it('analyse un email composé uniquement d’une capture et d’un lien', async () => {
+    const response = await submit({ type: 'email', value: '', emailLinks: [link], imageBase64 });
+    expect(response.status).toBe(200);
+    const { data } = await response.json();
+    expect(data.score).toBeGreaterThanOrEqual(60);
+    expect(data.imageAnalysis).toBeDefined();
+    expect(data.linkAnalysis).toHaveLength(1);
+    expect(vision).toHaveBeenCalledWith(imageBase64);
+  });
+
+  it('analyse une capture frauduleuse seule en mode email', async () => {
+    vision.mockResolvedValueOnce({
+      score: 90, risk: 'critical', type: 'phishing', confidence: 95,
+      explanation: 'Faux formulaire.', extractedText: '', source: 'mistral',
+    });
+    const response = await submit({ type: 'email', value: '  ', imageBase64 });
+    expect(response.status).toBe(200);
+    const { data } = await response.json();
+    expect(data.score).toBe(90);
+    expect(data.risk).toBe('critical');
+  });
+
+  it('analyse un lien seul en mode email', async () => {
+    const response = await submit({ type: 'email', value: '', emailLinks: ['https://amaz0n.com'] });
+    expect(response.status).toBe(200);
+    const { data } = await response.json();
+    expect(data.score).toBe(100);
+  });
+
+  it('refuse un email sans aucune donnée', async () => {
+    expect((await submit({ type: 'email', value: '  ' })).status).toBe(400);
+  });
+
+  it('ne transforme pas un échec vision sans texte en verdict sûr', async () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      vision.mockRejectedValueOnce(new Error('Vision indisponible'));
+      expect((await submit({ type: 'email', value: '', imageBase64 })).status).toBe(422);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
   it('croise la marque de la capture avec le lien fourni', async () => {
     // Le texte OCR est simulé : la capture réelle de cet exemple reste à fournir.
     const response = await submit({ type: 'email', emailLinks: [link], imageBase64 });
