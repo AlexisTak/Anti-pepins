@@ -65,26 +65,27 @@ function dedupe(values: readonly string[], limit: number): string[] {
  * (liste de contacts collée, spam massif), et chacune déclenche une analyse.
  */
 export function extractEntities(text: string, limitPerType = 5): ExtractedEntities {
-  const emails = dedupe(text.match(EMAIL_IN_TEXT_RE) ?? [], limitPerType);
+  const emailMatches = Array.from(text.matchAll(EMAIL_IN_TEXT_RE));
+  const emails = dedupe(emailMatches.map((match) => match[0]), limitPerType);
 
-  // Une adresse email contient un domaine : sans cette exclusion, « @laposte.fr »
-  // serait aussi remonté comme une URL.
-  const emailDomains = new Set(
-    emails.map((e) => e.split("@")[1]?.toLowerCase()).filter(Boolean),
-  );
-
-  const rawUrls = (text.match(URL_IN_TEXT_RE) ?? []).filter((candidate) => {
+  // Exclure les positions des emails, pas leurs domaines : le même domaine
+  // peut apparaître plus loin comme un vrai lien. Inclure aussi les emails
+  // au-delà du quota pour ne pas inventer des URLs à partir de leurs domaines.
+  const rawUrls = Array.from(text.matchAll(URL_IN_TEXT_RE)).filter((match) => {
+    const candidate = match[0];
     const lower = candidate.toLowerCase();
 
     if (lower.startsWith("http")) return true;
 
+    if (emailMatches.some((email) =>
+      match.index >= email.index && match.index < email.index + email[0].length
+    )) return false;
+
     // Domaine nu : on écarte les fragments qui sont en réalité la partie droite
     // d'un email déjà extrait, et la ponctuation collée d'une phrase.
     const host = lower.split(/[/?#]/)[0] ?? "";
-    if (emailDomains.has(host)) return false;
-
     return hasRealPublicSuffix(host);
-  });
+  }).map((match) => match[0].replace(/[.,;!:]+$/, ""));
 
   const phones = (text.match(PHONE_IN_TEXT_RE) ?? []).filter(
     (p) => p.replaceAll(/\D/g, "").length >= 8,

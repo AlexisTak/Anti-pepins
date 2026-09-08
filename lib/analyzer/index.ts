@@ -492,21 +492,27 @@ function applyThreatIntel(
 // ─── Analyse rapide (sans IA) ─────────────────────────────────────────────────
 
 export function analyzeQuick(value: string, type?: AnalyzableType): AnalysisResult {
-  const detectedType = type ?? detectType(value);
+  const detectedType = resolveType(value, type ?? detectType(value));
   let sanitized: string;
   try {
     sanitized = sanitize(value, detectedType);
   } catch {
     sanitized = value.trim().substring(0, 500);
   }
-  const regexResult = analyzeWithRegex(sanitized, detectedType);
-  return calculateFinalScore(regexResult, null, detectedType, sanitized);
+  if (isInWhitelist(sanitized)) return buildInstantResult(sanitized, detectedType, "whitelist");
+  if (isInBlacklist(sanitized)) return buildInstantResult(sanitized, detectedType, "blacklist");
+
+  const { regexResult, specializedScamTypes } = runSpecializedAnalysis(
+    sanitized, detectedType, undefined,
+  );
+  return calculateFinalScore(regexResult, null, detectedType, sanitized, specializedScamTypes);
 }
 
 // ─── Détection automatique du type ────────────────────────────────────────────
 
-const URL_DETECT_RE   = /^https?:\/\/\S+|^[a-zA-Z0-9-]+\.[a-zA-Z]{2,}/;
-const EMAIL_DETECT_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+/;
+// Une correspondance partielle ferait perdre le corps d'un message qui débute
+// par un lien ou une adresse. Le domaine nu doit aussi couvrir les sous-domaines.
+const URL_DETECT_RE = /^(?:https?:\/\/\S+|(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?::\d+)?(?:[/?#]\S*)?)$/i;
 // SIRET: exactement 14 chiffres (9 chiffres SIREN + 5 chiffres NIC)
 // Le format complet est 14 chiffres, ou avec séparateurs entre chaque groupe
 // On n'accepte pas 9 chiffres seuls car ce serait un SIREN, pas un SIRET
@@ -537,7 +543,7 @@ function looksLikePhone(value: string): boolean {
 export function detectType(value: string): AnalyzableType {
   const trimmed = value.trim();
   if (URL_DETECT_RE.test(trimmed))   return "url";
-  if (EMAIL_DETECT_RE.test(trimmed)) return "email";
+  if (isBareEmailAddress(trimmed)) return "email";
   if (SIRET_DETECT_RE.test(trimmed)) return "siret";
   if (RNA_DETECT_RE.test(trimmed))   return "rna";
   if (looksLikePhone(trimmed))       return "phone";
