@@ -33,6 +33,9 @@
 export const runtime = 'edge';
 
 import { NextRequest, NextResponse } from 'next/server';
+import { scoreToRisk } from '@/lib/analyzer/constants';
+import { calculateFinalScore } from '@/lib/analyzer/scoring';
+import { mergeAnalysisEvidence, analyzeEvidenceContext } from '@/lib/analyzer/evidence';
 import {
   analyze,
   detectType,
@@ -168,18 +171,7 @@ const ALLOWED_CONTEXT_KEYS = new Set<keyof AnalysisContextFields>([
 ]);
 
 /** Regex URL stricte pour emailLinks */
-const URL_REGEX = /^https?:\/\/.{1,2000}$/;
-
-const RISK_SCORE_MAP = [
-  { threshold: 20,  risk: 'safe'       as const },
-  { threshold: 30,  risk: 'low'        as const },
-  { threshold: 50,  risk: 'suspicious' as const },
-  { threshold: 70,  risk: 'dangerous'  as const },
-  { threshold: 100, risk: 'critical'   as const },
-] as const satisfies ReadonlyArray<{
-  threshold: number;
-  risk: AnalysisResult['risk'];
-}>;
+const URL_REGEX = /^https?:\/\/\S{1,2000}$/i;
 
 /** Actions POST qui nécessitent un rôle admin */
 const ADMIN_POST_ACTIONS = new Set<PostAction>(['manage-list', 'import']);
@@ -346,13 +338,6 @@ function sanitizeContextFields(raw: unknown): AnalysisContextFields {
 
 // ─── Utilitaires métier ───────────────────────────────────────────────────────
 
-function scoreToRisk(score: number): AnalysisResult['risk'] {
-  for (const { threshold, risk } of RISK_SCORE_MAP) {
-    if (score <= threshold) return risk;
-  }
-  return 'critical';
-}
-
 function extractLinksFromContext(context: string): string[] {
   const urlRegex = /https?:\/\/[^\s<>"{}|\\^`[\]]+/g;
   return (context.match(urlRegex) ?? [])
@@ -390,21 +375,11 @@ function mergeWithSuspiciousLinks(
   suspiciousLinks: AnalysisResult[],
   allLinkResults: AnalysisResult[],
 ): AnalysisResult & { linkAnalysis: LinkSummary[] } {
-  const allScamTypes = new Set([
-    ...result.scamTypes,
-    ...suspiciousLinks.flatMap((r) => r.scamTypes),
-  ]);
-
-  const maxLinkScore  = Math.max(...suspiciousLinks.map((r) => r.score), 0);
-  const adjustedScore = Math.max(result.score, maxLinkScore);
-
+  const merged = mergeAnalysisEvidence(result, allLinkResults);
   return {
-    ...result,
-    score:     adjustedScore,
-    risk:      scoreToRisk(adjustedScore),
-    scamTypes: [...allScamTypes],
+    ...merged,
     triggers: [
-      ...result.triggers,
+      ...merged.triggers,
       ...suspiciousLinks.map((r) => `⚠️ Lien suspect détecté : ${r.inputValue}`),
     ],
     linkAnalysis: toLinkSummaries(allLinkResults),
@@ -432,8 +407,8 @@ interface AttachedImageOutcome {
  * beaucoup d'Escroqueries se logent entièrement dans une pièce jointe ou une
  * capture (faux logo, faux formulaire) pour échapper à l'analyse du texte.
  *
- * Un échec de l'analyse vision ne doit pas faire échouer toute l'analyse du
- * texte principal — contrairement à `handleImageAnalyze`, on avale l'erreur.
+ * Un échec vision est signalé au handler : il ne doit jamais devenir un
+ * verdict rassurant obtenu en ignorant la capture fournie.
  */
 async function analyzeAttachedImage(
   imageBase64: string,
@@ -468,22 +443,19 @@ function mergeWithImage(
 ): AnalysisResult & { imageAnalysis: ImageSummary } {
   const { vision, text } = outcome;
   const imageScore = Math.max(vision.score, text?.score ?? 0);
-  const finalScore = Math.max(result.score, imageScore);
 
-  const scamTypes = new Set([
-    ...result.scamTypes,
-    vision.type,
-    ...(text?.scamTypes ?? []),
+  const visionAnalysis = calculateFinalScore(
+    { score: 0, triggers: [], details: {} }, vision, 'image', '',
+  );
+  const merged = mergeAnalysisEvidence(result, [
+    ...(text ? [text] : []),
+    { ...visionAnalysis, score: vision.score, risk: scoreToRisk(vision.score) },
   ]);
-
   return {
-    ...result,
-    score:     finalScore,
-    risk:      scoreToRisk(finalScore),
-    scamTypes: [...scamTypes],
+    ...merged,
     triggers: imageScore >= 30
-      ? [...result.triggers, `⚠️ Image jointe suspecte (score ${imageScore}/100)`]
-      : result.triggers,
+      ? [...merged.triggers, `⚠️ Image jointe suspecte (score ${imageScore}/100)`]
+      : merged.triggers,
     imageAnalysis: {
       risk:          scoreToRisk(imageScore),
       scamTypes:     [...new Set([vision.type, ...(text?.scamTypes ?? [])])],
@@ -892,18 +864,9 @@ async function handleImageAnalyze(imageBase64: string): Promise<NextResponse> {
     throw error;
   }
 
-  const finalScore = Math.max(result.score, visionResult.score);
-  const mergedScamTypes: ScamType[] = [
-    ...new Set([...result.scamTypes, visionResult.type as ScamType]),
-  ];
-
   const mergedResult: AnalysisResult = {
-    ...result,
-    score:      finalScore,
-    risk:       scoreToRisk(finalScore),
-    scamTypes:  mergedScamTypes,
-    ai:         visionResult,
-    inputType:  'image',
+    ...mergeWithImage(result, { vision: visionResult, text: result }),
+    inputType: 'image',
     inputValue: baseValue.slice(0, 200),
   };
 
@@ -950,6 +913,10 @@ async function handleAnalyze(body: unknown): Promise<NextResponse> {
     return handleImageAnalyze(body.imageBase64);
   }
 
+  if (body.quick === true && (body.imageBase64 || body.emailLinks?.length)) {
+    return err("L'analyse des liens et captures nécessite une analyse complète.");
+  }
+
   if (body.quick === true) {
     return ok(analyzeQuick(body.value, type), { quick: true });
   }
@@ -962,10 +929,18 @@ async function handleAnalyze(body: unknown): Promise<NextResponse> {
     safeContextFields !== undefined &&
     Object.values(safeContextFields).some((v) => typeof v === 'string' && v.trim().length > 0);
 
+  if (body.emailLinks !== undefined && !Array.isArray(body.emailLinks)) {
+    return err('Le champ emailLinks doit être une liste de liens.');
+  }
+
   const safeEmailLinks = (body.emailLinks ?? [])
     .filter((l): l is string => typeof l === 'string' && URL_REGEX.test(l.trim()))
     .map((l) => l.trim())
     .slice(0, MAX_ANALYZED_LINKS);
+
+  if (safeEmailLinks.length !== (body.emailLinks ?? []).length) {
+    return err(`Fournissez au maximum ${MAX_ANALYZED_LINKS} liens HTTP(S) valides.`);
+  }
 
   const safeCompanyName = body.claimedCompanyName?.trim().slice(0, MAX_COMPANY_NAME_LEN);
 
@@ -1027,17 +1002,32 @@ async function handleAnalyze(body: unknown): Promise<NextResponse> {
     attachedImage.length > 0 ? analyzeAttachedImage(attachedImage) : Promise.resolve(null),
   ]);
 
+  if (linkResults.length !== allLinks.length) {
+    return err("Certains liens n'ont pas pu être analysés. Réessayez ; aucun verdict complet n'a été établi.", 422);
+  }
+
   const suspiciousLinks = linkResults.filter((r) => r.risk !== 'safe' && r.risk !== 'low');
 
   let finalResult: AnalysisResult & { linkAnalysis?: LinkSummary[]; imageAnalysis?: ImageSummary } =
     suspiciousLinks.length > 0
       ? mergeWithSuspiciousLinks(result, suspiciousLinks, linkResults)
       : linkResults.length > 0
-        ? { ...result, linkAnalysis: toLinkSummaries(linkResults) }
+        ? { ...mergeAnalysisEvidence(result, linkResults), linkAnalysis: toLinkSummaries(linkResults) }
         : result;
 
+  if (attachedImage.length > 0 && imageOutcome === null) {
+    return err("La capture n'a pas pu être analysée. Réessayez ou recopiez son contenu ; aucun verdict complet n'a été établi.", 422);
+  }
   if (imageOutcome !== null) {
     finalResult = mergeWithImage(finalResult, imageOutcome);
+  }
+  if (allLinks.length > 0 || imageOutcome !== null) {
+    finalResult = {
+      ...finalResult,
+      ...mergeAnalysisEvidence(finalResult, [analyzeEvidenceContext(
+        [body.value, body.context ?? '', imageOutcome?.vision.extractedText ?? ''], allLinks,
+      )]),
+    };
   }
 
   await saveToHistory(finalResult);
