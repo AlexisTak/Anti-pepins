@@ -695,8 +695,12 @@ export function resetDatabase(): void {
 // ─── Synchronisation Supabase ─────────────────────────────────────────────────
 
 let _loadingPromise: Promise<void> | null = null;
+let _loadedAt = 0;
+// Les autres instances serverless ne voient une confirmation admin qu'au rechargement.
+const LISTS_TTL_MS = 5 * 60_000;
 
-async function _doLoadLists(): Promise<void> {
+/** Renvoie false si une des deux lectures a échoué, pour réessayer au prochain appel. */
+async function _doLoadLists(): Promise<boolean> {
   try {
     const supabase = createServerSupabaseClient();
     const [bl, wl] = await Promise.all([
@@ -731,9 +735,11 @@ async function _doLoadLists(): Promise<void> {
         });
       }
     }
+    return !bl.error && !wl.error;
   } catch (err) {
     console.error(`[database] Erreur chargement listes depuis Supabase:`, err);
     // Continuer avec les données par défaut en mémoire
+    return false;
   }
 }
 
@@ -749,18 +755,24 @@ function formatSupabaseError(error: { message?: string; details?: string; hint?:
 
 /**
  * Charge blacklist et whitelist depuis Supabase dans les Maps en mémoire.
- * No-op si déjà chargé (une fois par cold start). Utilise un pattern Promise
- * pour éviter les race conditions sur les appels concurrents.
+ * No-op si le dernier chargement réussi date de moins de LISTS_TTL_MS ; un
+ * échec n'est pas mémorisé. Les appels concurrents partagent la même Promise.
+ * shortcut: le rechargement ajoute sans retirer — une entrée supprimée sur une
+ * autre instance reste ici jusqu'au cold start ; resynchroniser si ça gêne.
  */
 export async function loadListsFromSupabase(): Promise<void> {
   if (_loadingPromise) return _loadingPromise;
-  _loadingPromise = _doLoadLists();
+  if (_loadedAt && Date.now() - _loadedAt < LISTS_TTL_MS) return;
+  _loadingPromise = _doLoadLists()
+    .then((ok) => { if (ok) _loadedAt = Date.now(); })
+    .finally(() => { _loadingPromise = null; });
   return _loadingPromise;
 }
 
-/** Resets la Promise de chargement (pour les tests). */
+/** Resets l'état de chargement (pour les tests). */
 export function resetLoadFlag(): void {
   _loadingPromise = null;
+  _loadedAt = 0;
 }
 
 async function _persistBlacklistEntry(entry: ListEntry): Promise<void> {
