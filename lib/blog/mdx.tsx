@@ -4,7 +4,7 @@ import type { CompileOptions } from '@mdx-js/mdx';
 import remarkGfm from 'remark-gfm';
 import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
-import rehypeShiki from 'rehype-shiki';
+import rehypeShiki from '@shikijs/rehype';
 
 import {
   Callout,
