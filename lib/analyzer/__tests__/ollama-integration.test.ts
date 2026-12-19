@@ -76,3 +76,73 @@ it("keeps vision off separately in production with text configured", () => {
   process.env.OLLAMA_VISION_ENABLED = "true";
   expect(isAIVisionConfigured()).toBe(true);
 });
+
+function clefResponse(noul: number) {
+  return Response.json({ answers: { solicitation_signal: { type: "noul", noul } } });
+}
+
+it("adds a strong Clef signal to the eligible text result without changing its verdict", async () => {
+  jest.replaceProperty(process, "env", {
+    NODE_ENV: "development", AI_PROVIDER: "ollama", OLLAMA_API_KEY: "test-fixture",
+    OLLAMA_TEXT_MODEL: "gpt-oss:120b", OLLAMA_CLEF_ENABLED: "true",
+  });
+  const external = jest.spyOn(globalThis, "fetch").mockResolvedValue(clefResponse(0.94));
+  const value = "Bonjour, tu peux appeler le 06 12 34 56 78 pour confirmer la date ?";
+  const withClef = await analyze({ type: "text", value });
+  process.env.OLLAMA_CLEF_ENABLED = "false";
+  const withoutClef = await analyze({ type: "text", value });
+  expect(withClef.clefSolicitation).toBe(true);
+  expect(withoutClef.clefSolicitation).toBeUndefined();
+  expect(withClef).toMatchObject({ score: withoutClef.score, risk: withoutClef.risk, recommendation: withoutClef.recommendation });
+  expect(request.mock.calls[0][0].model).toBe("gpt-oss:120b");
+  expect(external).toHaveBeenCalledTimes(1);
+  expect(external.mock.calls[0][0]).toBe("https://ollama.com/v1/systemone");
+  expect(String(external.mock.calls[0][1]?.body)).not.toContain("06 12 34 56 78");
+});
+
+it("does not accept an uncorroborated, failed or primary-model supplied Clef signal", async () => {
+  jest.replaceProperty(process, "env", {
+    NODE_ENV: "development", AI_PROVIDER: "ollama", OLLAMA_API_KEY: "test-fixture",
+    OLLAMA_CLEF_ENABLED: "true",
+  });
+  request.mockResolvedValue(JSON.stringify({ ...output, clefSolicitation: true }));
+  const external = jest.spyOn(globalThis, "fetch").mockResolvedValueOnce(clefResponse(0.89))
+    .mockRejectedValueOnce(new Error("network unavailable"));
+  await expect(analyzeWithAI("Texte de recette.", { includeClef: true })).resolves.toEqual(
+    expect.not.objectContaining({ clefSolicitation: true }),
+  );
+  await expect(analyzeWithAI("Texte de recette.", { includeClef: true })).resolves.toMatchObject({ source: "ollama" });
+  expect(external).toHaveBeenCalledTimes(2);
+});
+
+it.each(["production", "vercel", "one-slot", "no-budget"])(
+  "skips Clef instead of bypassing protection: %s", async (mode) => {
+    jest.replaceProperty(process, "env", {
+      NODE_ENV: mode === "production" ? "production" : "development",
+      VERCEL: mode === "vercel" ? "1" : undefined,
+      AI_PROVIDER: "ollama", OLLAMA_API_KEY: "test-fixture", OLLAMA_CLEF_ENABLED: "true",
+      AI_PROVIDER_LIMITS_CONFIRMED: "true", AI_PUBLIC_RATE_LIMIT_CONFIRMED: "true",
+      AI_DAILY_CALL_LIMIT: mode === "no-budget" ? "0" : "100000",
+      AI_MAX_CONCURRENT_CALLS: mode === "one-slot" ? "1" : "2",
+    });
+    const external = jest.spyOn(globalThis, "fetch").mockResolvedValue(clefResponse(0.99));
+    const result = await analyzeWithAI("Texte de recette.", { includeClef: true });
+    expect(result.source).toBe(mode === "no-budget" ? "heuristic" : "ollama");
+    expect(result.clefSolicitation).toBeUndefined();
+    expect(external).not.toHaveBeenCalled();
+  },
+);
+
+it("does not send OCR, context or a skipAI request to Clef", async () => {
+  jest.replaceProperty(process, "env", {
+    NODE_ENV: "development", AI_PROVIDER: "ollama", OLLAMA_API_KEY: "test-fixture",
+    OLLAMA_CLEF_ENABLED: "true",
+  });
+  const external = jest.spyOn(globalThis, "fetch").mockResolvedValue(clefResponse(0.99));
+  await analyze({ type: "text", value: "Bonjour.", skipAI: true });
+  await analyze({ type: "text", value: "Bonjour.", context: "Contexte fictif." });
+  const png = await sharp({ create: { width: 7, height: 7, channels: 3, background: "white" } }).png().toBuffer();
+  request.mockResolvedValueOnce(JSON.stringify({ ...output, extractedText: "Capture fictive" }));
+  await analyzeImageWithAI("data:image/png;base64," + png.toString("base64"));
+  expect(external).not.toHaveBeenCalled();
+});

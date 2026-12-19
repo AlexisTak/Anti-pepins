@@ -41,3 +41,10 @@ test("une analyse incertaine garde une consigne prudente et n’affiche pas l’
   expect(box.textContent).not.toContain("Indice indicatif");
   expect(box.textContent).not.toContain("0/100");
 });
+
+test("affiche le signal Clef à vérifier sans modifier un verdict incertain", () => {
+  const box = show({ risk: "uncertain", clefSolicitation: true });
+  expect(box.querySelector('[role="status"]')?.textContent).toContain("Impossible de conclure");
+  expect(box.querySelector("details")?.textContent).toContain("Clef 2 : possible demande");
+  expect(show({ risk: "uncertain" }).textContent).not.toContain("Clef 2");
+});

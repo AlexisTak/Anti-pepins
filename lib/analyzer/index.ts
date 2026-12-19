@@ -337,7 +337,7 @@ export async function analyze(request: AnalyzeRequest): Promise<AnalysisResult> 
   const [aiResult, intel] = await Promise.all([
     request.skipAI || type === "siret" || type === "rna" || (isOllamaSelected() && !eligibleForOllama)
       ? Promise.resolve(null)
-      : runAI(value, safeContext),
+      : runAI(value, safeContext, (type === "text" || type === "message") && !safeContext),
     runThreatIntel(value, type),
   ]);
 
@@ -361,16 +361,18 @@ export async function analyze(request: AnalyzeRequest): Promise<AnalysisResult> 
   return {
     ...result,
     contextFields: request.contextFields,
+    // Keep corroborating evidence separate from the score, including for uncertain results.
+    ...(aiResult?.clefSolicitation === true ? { clefSolicitation: true as const } : {}),
   };
 }
 
-async function runAI(value: string, context: string | undefined) {
+async function runAI(value: string, context: string | undefined, includeClef: boolean) {
   if (!isAIConfigured()) return null;
 
   try {
     const aiInput = context ? `${value}\n\n${context}` : value;
     // La réponse peut reprendre des extraits de l’entrée personnelle, même sans OCR.
-    return await analyzeWithAI(aiInput.substring(0, 8000));
+    return await analyzeWithAI(aiInput.substring(0, 8000), { includeClef: includeClef && aiInput.length <= 8000 });
   } catch {
     console.error("[analyze] AI_ANALYSIS_FAILED");
     return null;

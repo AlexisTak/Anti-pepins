@@ -56,6 +56,7 @@ export interface ImageAnalysisLike {
 }
 
 export interface AnalysisResultLike {
+  readonly clefSolicitation?: true;
   risk: 'uncertain' | 'safe' | 'low' | 'suspicious' | 'dangerous' | 'critical';
   score: number;
   recommendation: string;
@@ -534,6 +535,9 @@ export function AnalysisResultCard({
   const signals: Signal[] = [
     ...(result.regex.triggers ?? []).map(ruleTriggerToSignal),
   ];
+  if (result.clefSolicitation === true) {
+    signals.push({ kind: "ai", severity: "warn", label: "Clef 2 : possible demande de paiement, de code ou d’identifiants. À vérifier manuellement." });
+  }
   const steps = actionsToSteps(result.recommendation, result.actions);
   const titleId = React.useId();
   const urgent = result.risk === 'dangerous' || result.risk === 'critical';

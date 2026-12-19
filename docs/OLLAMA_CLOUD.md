@@ -17,3 +17,7 @@ Cette commande volontaire peut consommer des crédits Ollama. Elle n’utilise q
 L’adaptateur d’analyse ne journalise pas les messages, accepte seulement l’hôte attendu et n’envoie pas l’OCR à nouveau au fournisseur. Les captures peuvent néanmoins contenir des informations directement identifiantes : masquer les données inutiles avant l’envoi.
 
 Références : [API Chat Ollama](https://docs.ollama.com/api/chat), [Gemma 4 Cloud](https://ollama.com/library/gemma4:31b-cloud), [Qwen3-VL](https://ollama.com/library/qwen3-vl), [Clef 2](https://ollama.com/library/clef-2).
+
+## Signal expérimental Clef 2 en développement
+
+Avec OLLAMA_CLEF_ENABLED=true dans .env.local et le serveur npm run dev, Clef 2 peut examiner en parallèle certains textes déjà éligibles à Ollama, sans contexte additionnel ni image. Le modèle principal conserve son rôle. Un signal élevé ajoute une observation à vérifier, pas un score ni une probabilité d’arnaque. Seul le texte minimisé est envoyé à la même API Ollama ; une analyse peut utiliser deux tentatives du même quota si deux créneaux sont libres. Si Clef est indisponible ou sans créneau, l’analyse reste inchangée. Aucun appel Clef sur Vercel ou sous NODE_ENV=production, même si le drapeau y est défini. Tester en développement avec des exemples fictifs, sans données personnelles.

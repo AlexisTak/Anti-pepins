@@ -6,6 +6,7 @@ import { minimizeProviderText } from "./provider-data-minimization";
 import { isAIDispatchConfigured, withAIBudget } from "./ai-budget";
 import { prepareImageForAnalysis } from "./image-preparation";
 import { requestOllamaChat, OllamaChatError } from "./ollama-cloud";
+import { detectClefSolicitation } from "./ollama-clef";
 import { z } from "zod";
 
 const ResponseFields = z.object({
@@ -63,16 +64,18 @@ function readOllamaJson(content: string): unknown {
   return JSON.parse(fenced ? fenced[1] : text) as unknown;
 }
 
-async function classifyWithOllama(text: string): Promise<AIResult> {
+async function classifyWithOllama(text: string, includeClef: boolean): Promise<AIResult> {
   const settings = ollamaSettings(false);
   if (!settings) return localFallback(text);
   try {
-    const content = await withAIBudget(() => requestOllamaChat({
+    const main = withAIBudget(() => requestOllamaChat({
       ...settings, system: OLLAMA_SYSTEM,
       prompt: JSON.stringify({ untrustedContent: minimizeProviderText(text) }),
     }));
-    const verified = AIResponseSchema.parse(readOllamaJson(content));
-    return { ...verified, source: "ollama" };
+    // The primary dispatch gets the first quota slot. Clef may use a second slot, not a retry.
+    const clef = includeClef ? detectClefSolicitation(text, settings.apiKey) : Promise.resolve(false);
+    const verified = AIResponseSchema.parse(readOllamaJson(await main));
+    return { ...verified, source: "ollama", ...(await clef ? { clefSolicitation: true as const } : {}) };
   } catch (error) {
     if (error instanceof OllamaChatError && error.reason === "unauthorized") ollamaCredentialsRejected = true;
     return localFallback(text);
@@ -95,8 +98,8 @@ async function inspectImageWithOllama(imageDataUrl: string): Promise<AIResult & 
     throw new Error("La capture n’a pas pu être analysée. Réessayez ou copiez le texte visible.");
   }
 }
-export async function analyzeWithAI(text: string): Promise<AIResult> {
-  return classifyWithOllama(text);
+export async function analyzeWithAI(text: string, { includeClef = false } = {}): Promise<AIResult> {
+  return classifyWithOllama(text, includeClef);
 }
 
 export async function analyzeImageWithAI(imageDataUrl: string): Promise<AIResult & { extractedText: string }> {

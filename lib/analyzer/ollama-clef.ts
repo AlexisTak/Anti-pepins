@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { withAIBudget } from "./ai-budget";
 import { minimizeProviderText } from "./provider-data-minimization";
 import { readBoundedJson } from "./read-bounded-json";
 
@@ -24,13 +25,32 @@ export async function compareClefSyntheticText(
   { allowNetwork, apiKey }: { allowNetwork?: boolean; apiKey?: string } = {},
 ): Promise<ClefComparison> {
   if (allowNetwork !== true) return { ok: false, reason: "disabled" };
+  return requestClefText(syntheticText, apiKey);
+}
+
+/** Optional second opinion for local development; never available in a deployment. */
+export async function detectClefSolicitation(text: string, apiKey: string): Promise<boolean> {
+  if (process.env.NODE_ENV !== "development" || process.env.VERCEL === "1" ||
+    process.env.AI_PROVIDER !== "ollama" || process.env.OLLAMA_CLEF_ENABLED !== "true" ||
+    !text.trim() || text.length > INPUT_LIMIT) return false;
+  try {
+    const result = await withAIBudget(() => requestClefText(text, apiKey));
+    // Conservative pilot threshold, not a calibrated probability of fraud.
+    return result.ok && result.signalProbability >= 0.9;
+  } catch {
+    // The optional opinion must not replace the main result or reserve another attempt.
+    return false;
+  }
+}
+
+async function requestClefText(text: string, apiKey?: string): Promise<ClefComparison> {
   const key = apiKey?.trim();
   if (!key || /\s/.test(key)) return { ok: false, reason: "missing_key" };
-  if (!syntheticText.trim() || syntheticText.length > INPUT_LIMIT) {
+  if (!text.trim() || text.length > INPUT_LIMIT) {
     return { ok: false, reason: "invalid_input" };
   }
 
-  const state = minimizeProviderText(syntheticText);
+  const state = minimizeProviderText(text);
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout>;
   const timeout = new Promise<ClefComparison>((resolve) => {

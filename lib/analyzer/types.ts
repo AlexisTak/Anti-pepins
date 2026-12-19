@@ -81,6 +81,7 @@ export interface AIResult {
   readonly confidence: number; // 0–100
   readonly language?: SupportedLanguage;
   readonly indicators?: readonly string[];
+  readonly clefSolicitation?: true;
   /**
    * Origine du verdict.
    *
@@ -102,6 +103,8 @@ export interface AnalysisResult {
   readonly risk: RiskLevel;
   readonly regex: RegexResult;
   readonly ai: AIResult | null;
+  /** Signal expérimental distinct du verdict, sans valeur probabiliste brute. */
+  readonly clefSolicitation?: true;
   readonly triggers: readonly string[];
   readonly scamTypes: readonly ScamType[];
   readonly timestamp: string; // ISO 8601
