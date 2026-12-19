@@ -85,7 +85,11 @@ const FORM_INITIAL_STATE: FormState = {
 
 function formReducer(state: FormState, action: FormAction): FormState {
   switch (action.type) {
-    case "SET_TYPE": return { ...FORM_INITIAL_STATE, analysisType: action.payload };
+    case "SET_TYPE": {
+      const textModes = ["auto", "email", "message", "text", "url"];
+      const keepText = textModes.includes(state.analysisType) && textModes.includes(action.payload);
+      return { ...FORM_INITIAL_STATE, analysisType: action.payload, mainValue: keepText ? state.mainValue : "" };
+    }
     case "SET_MAIN_VALUE": return { ...state, mainValue: action.payload };
     case "SET_CONTEXT_FIELD": return { ...state, contextFields: { ...state.contextFields, [action.payload.key]: action.payload.value } };
     case "SET_EMAIL_LINKS": return { ...state, emailLinks: action.payload };
@@ -191,6 +195,7 @@ export function AnalyzeForm({
   const inputId = embedded ? `${instance}-input` : "main-input";
   const privacyId = embedded ? `${instance}-privacy` : "analyze-privacy";
   const errorId = embedded ? `${instance}-error` : "analysis-error";
+  const emailFieldsId = `${instance}-email-fields`;
   const [form, dispatchForm] = useReducer(formReducer, FORM_INITIAL_STATE);
   const [status, setStatus] = useState<AnalysisStatus>("idle");
   const [result, setResult] = useState<ExtendedResult | null>(null);
@@ -275,8 +280,8 @@ export function AnalyzeForm({
 
   const getPrimaryValue = useCallback((): string => {
     const { analysisType, mainValue, imageFileName } = form;
-    if (embedded) return mainValue.trim() || (form.imageBase64 ? "capture-ecran" : "");
     if (analysisType === "email") return getEmailInput(form).value;
+    if (embedded) return mainValue.trim() || (form.imageBase64 ? "capture-ecran" : "");
     if (analysisType === "image") return imageFileName.trim() || "capture-ecran";
     return mainValue.trim();
   }, [embedded, form]);
@@ -284,7 +289,7 @@ export function AnalyzeForm({
   const buildRequestBody = useCallback((primaryValue: string): Record<string, unknown> => {
     const { analysisType, contextFields, enrichedFields, emailLinks, siretCompanyName, imageBase64 } = form;
     const body: Record<string, unknown> = { value: primaryValue };
-    if (embedded) {
+    if (embedded && analysisType !== "email") {
       if (imageBase64) {
         body["imageBase64"] = imageBase64;
         if (!form.mainValue.trim()) body["type"] = "image";
@@ -322,10 +327,10 @@ export function AnalyzeForm({
     }
     if (!primaryValue && !hasEmailContent) {
       if (analysisType !== "email") setFieldError("main");
-      const emptyMessage = embedded
-        ? (imageAvailable ? "Collez un message ou ajoutez une capture à vérifier." : "Collez un message ou un lien à vérifier.")
-        : analysisType === "email"
-          ? (imageAvailable ? "Ajoutez du texte, une image ou un lien à analyser." : "Ajoutez du texte ou un lien à analyser.")
+      const emptyMessage = analysisType === "email"
+        ? (imageAvailable ? "Ajoutez du texte, une image ou un lien à analyser." : "Ajoutez du texte ou un lien à analyser.")
+        : embedded
+          ? (imageAvailable ? "Collez un message ou ajoutez une capture à vérifier." : "Collez un message ou un lien à vérifier.")
           : "Veuillez remplir le champ principal.";
       setError(emptyMessage);
       return;
@@ -425,11 +430,22 @@ export function AnalyzeForm({
         })}
       </div>}
 
+      {embedded && (
+        <div className="space-y-1">
+          <button type="button" aria-pressed={form.analysisType === "email"}
+            onClick={() => handleTypeChange(form.analysisType === "email" ? "auto" : "email")}
+            className="inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-semibold text-brand-800 underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
+            Analyser un e-mail
+          </button>
+          <p className="text-sm text-slate-700">Ajoutez l’expéditeur et le lien du message pour que le site puisse les comparer, sans les ouvrir.</p>
+        </div>
+      )}
+
       {/* Champ principal */}
       {form.analysisType !== "image" && (
         <div className="space-y-2">
           <label htmlFor={inputId} className="block text-sm font-semibold text-slate-700">
-            {embedded ? "Message ou lien à vérifier" : form.analysisType === "email" ? "Texte de l’email (facultatif si image ou lien joint)" : "Contenu à analyser"}
+            {form.analysisType === "email" ? "Texte de l’e-mail (facultatif si lien ou capture)" : embedded ? "Message ou lien à vérifier" : "Contenu à analyser"}
           </label>
           <TextArea id={inputId} value={form.mainValue} onChange={handleMainValueChange}
             placeholder={embedded ? "Collez ici un SMS, un e-mail ou un lien…" : form.analysisType === "url" ? "https://..." : form.analysisType === "email" ? "Copiez l'email..." : form.analysisType === "message" ? "Copiez le message..." : form.analysisType === "siret" ? "12345678901234" : "Collez un message ou un lien…"}
@@ -478,20 +494,20 @@ export function AnalyzeForm({
 
       {/* Champs enrichis selon le type */}
       {form.analysisType === "email" && (
-        <>
+        <div className="space-y-4 rounded-lg border border-slate-200 p-3" role="group" aria-label="Détails de l’e-mail">
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="email-sender" className="block text-sm font-medium text-slate-700">Expéditeur</label>
-              <Input id="email-sender" value={form.contextFields.senderName || ""} onChange={(v) => setContextField("senderName", v)} placeholder="Nom affiché" />
+              <label htmlFor={emailFieldsId + "-sender"} className="block text-sm font-medium text-slate-700">Expéditeur</label>
+              <Input id={emailFieldsId + "-sender"} value={form.contextFields.senderName || ""} onChange={(v) => setContextField("senderName", v)} placeholder="Nom affiché" />
             </div>
             <div>
-              <label htmlFor="email-address" className="block text-sm font-medium text-slate-700">Email expéditeur</label>
-              <Input id="email-address" type="email" value={form.contextFields.senderEmail || ""} onChange={(v) => setContextField("senderEmail", v)} placeholder="expediteur@..." />
+              <label htmlFor={emailFieldsId + "-address"} className="block text-sm font-medium text-slate-700">Email expéditeur</label>
+              <Input id={emailFieldsId + "-address"} type="email" value={form.contextFields.senderEmail || ""} onChange={(v) => setContextField("senderEmail", v)} placeholder="expediteur@..." />
             </div>
           </div>
           <div>
-            <label htmlFor="email-subject" className="block text-sm font-medium text-slate-700">Objet</label>
-            <Input id="email-subject" value={form.contextFields.subject || ""} onChange={(v) => setContextField("subject", v)} placeholder="Objet de l'email" />
+            <label htmlFor={emailFieldsId + "-subject"} className="block text-sm font-medium text-slate-700">Objet</label>
+            <Input id={emailFieldsId + "-subject"} value={form.contextFields.subject || ""} onChange={(v) => setContextField("subject", v)} placeholder="Objet de l'email" />
           </div>
 
           {/* Liens joints : un bouton "cliquez ici" ou une image cliquable ne
@@ -524,7 +540,7 @@ export function AnalyzeForm({
               <Link2 className="h-4 w-4" /> Ajouter un lien
             </button>
           </div>
-        </>
+        </div>
       )}
 
       {form.analysisType === "siret" && (
@@ -586,6 +602,9 @@ export function AnalyzeForm({
       {status === "success" && result && (
         <div ref={resultRef} tabIndex={-1} role="region" aria-label="Résultat de l’analyse" className="scroll-mt-24 border-t border-slate-200 pt-6">
           <AnalysisResultCard result={result} onCopy={handleCopyResult} copied={copied} />
+          {result.risk === "uncertain" && (form.analysisType === "auto" || form.analysisType === "email") && (!form.contextFields.senderEmail?.trim() || !form.emailLinks.some(link => link.value.trim())) && (
+            <p className="text-sm text-slate-700">C’est un e-mail ? Ajoutez son adresse d’envoi et le lien du message en mode Email. Un texte seul peut masquer les indices, et ce verdict ne veut pas dire que le contenu est sûr.</p>
+          )}
           {copied && <p className="text-center text-emerald-700 font-semibold mt-2">Résultat copié !</p>}
           <p className="my-4 text-slate-700">
             <Link href="/deja-clique" prefetch={false} className="font-semibold text-brand-700 underline underline-offset-2">

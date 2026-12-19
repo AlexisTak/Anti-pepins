@@ -285,3 +285,33 @@ describe('usurpation d’un expéditeur de santé', () => {
     } finally { outbound.mockRestore(); }
   });
 });
+
+describe("portail de santé imité sans contexte d’expéditeur", () => {
+  it.each([
+    { value: "https://monespaces-santes.example/" },
+    { value: "Un remboursement de soins est en attente. Consultez https://monespaces-santes.example/" },
+  ])("détecte le lien depuis le mode Auto, sans visiter la destination", async (sample) => {
+    const outbound = jest.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Réseau interdit"));
+    try {
+      const response = await submit(sample);
+      expect(response.status).toBe(200);
+      const { data } = await response.json();
+      expect(data.risk).not.toBe("uncertain");
+      expect(data.regex.triggers).toEqual(expect.arrayContaining([expect.objectContaining({ type: "health-portal-lookalike" })]));
+      expect(outbound).not.toHaveBeenCalled();
+    } finally { outbound.mockRestore(); }
+  });
+
+  it.each(["https://www.monespacesante.fr/", "https://centre-sante.example/"])(
+    "ne déclenche pas la règle sur le portail officiel ou un domaine générique (%s)", async (value) => {
+      const outbound = jest.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Réseau interdit"));
+      try {
+        const response = await submit({value, type:"url"});
+        expect(response.status).toBe(200);
+        const { data } = await response.json();
+        expect((data.regex.triggers as { type: string }[]).map(t => t.type)).not.toContain("health-portal-lookalike");
+        expect(outbound).not.toHaveBeenCalled();
+      } finally { outbound.mockRestore(); }
+    },
+  );
+});

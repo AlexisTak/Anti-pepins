@@ -194,6 +194,7 @@ const TRIGGER_TO_SCAM: Readonly<Record<string, ScamType>> = {
   "brand-shortened-link":     "phishing",
   "brand-in-domain":          "phishing",
   "health-sender-link-mismatch": "impersonation",
+  "health-portal-lookalike":     "impersonation",
   "conflicting-brands":       "impersonation",
   "blacklisted-entity":       "phishing",
   "suspicious-embedded-url":  "phishing",

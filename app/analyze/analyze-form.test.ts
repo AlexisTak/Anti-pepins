@@ -171,3 +171,52 @@ test.each(["", "Un message avec une capture fictive"])(
     }
   },
 );
+
+function editField(label: string, value: string): void {
+  const input = [...container.querySelectorAll("input")].find(node =>
+    node.getAttribute("aria-label") === label || [...(node.labels ?? [])].some(item => item.textContent?.trim() === label));
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+  if (!input || !setter) throw Error("Champ absent : " + label);
+  setter.call(input, value);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+test("l’accueil conserve l’e-mail collé et transmet l’expéditeur ainsi que le lien joint", async () => {
+  await act(async () => root.render(createElement(AnalyzeForm, { variant: "embedded" })));
+  await act(async () => editMessage("Un remboursement de soins est en attente."));
+  await act(async () => button("Analyser un e-mail").click());
+  expect(container.querySelector("textarea")?.value).toBe("Un remboursement de soins est en attente.");
+  await act(async () => {
+    editField("Expéditeur", "Expéditeur de recette");
+    editField("Email expéditeur", "expediteur@fixture.example");
+    editField("Objet", "Remboursement de soins");
+  });
+  await act(async () => button("Ajouter un lien").click());
+  await act(async () => editField("Lien joint à l'email", "https://portail-fictif.example/"));
+  fakeFetch.mockResolvedValue(response());
+  await act(async () => button("Vérifier").click());
+  expect(JSON.parse(fakeFetch.mock.calls[0][1].body)).toEqual({
+    type: "email", value: "Un remboursement de soins est en attente.",
+    contextFields: { senderName: "Expéditeur de recette", senderEmail: "expediteur@fixture.example", subject: "Remboursement de soins" },
+    emailLinks: ["https://portail-fictif.example/"],
+  });
+});
+
+test("l’accueil accepte un e-mail dont seul le lien joint est disponible", async () => {
+  await act(async () => root.render(createElement(AnalyzeForm, { variant: "embedded" })));
+  await act(async () => button("Analyser un e-mail").click());
+  await act(async () => button("Ajouter un lien").click());
+  await act(async () => editField("Lien joint à l'email", "https://portail-fictif.example/"));
+  fakeFetch.mockResolvedValue(response());
+  await act(async () => button("Vérifier").click());
+  expect(JSON.parse(fakeFetch.mock.calls[0][1].body)).toEqual({
+    type: "email", value: "", emailLinks: ["https://portail-fictif.example/"],
+  });
+  expect(container.querySelector("[role=region]")?.textContent).toContain("ne veut pas dire que le contenu est sûr");
+});
+
+test("le mode Email ne vide pas un texte déjà collé sur la page d’analyse", async () => {
+  await act(async () => editMessage("Texte collé avant de sélectionner Email."));
+  await act(async () => button("Email").click());
+  expect(container.querySelector("textarea")?.value).toBe("Texte collé avant de sélectionner Email.");
+});

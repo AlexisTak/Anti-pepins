@@ -406,6 +406,7 @@ const STANDALONE_WEIGHTS: Readonly<Record<string, number>> = {
   // Plus faible : trahit un gabarit recyclé, mais sans destination à opposer.
   "conflicting-brands": 40,
   "health-sender-link-mismatch": 38,
+  "health-portal-lookalike": 38,
 };
 
 /** Poids autonome d'un déclencheur de marque (0 s'il n'en a pas). */
@@ -480,6 +481,17 @@ export function detectBrandInHost(url: string): RegexTrigger | null {
   if (host === null) return null;
 
   const label = registrableLabel(host);
+  // A near-copy of the named public health portal is a clue even when the mail
+  // body or sender is missing. Restrict it to this service name, not generic health vocabulary.
+  if (!isOfficialHealthHost(host) && /^monespaces{1,2}antes?$/.test(label.replaceAll("-", ""))) {
+    return {
+      type: "health-portal-lookalike",
+      pattern: "public-health-portal-outside-official-domain",
+      match: "",
+      severity: "medium",
+      description: "Le domaine ressemble à Mon espace santé, mais ne correspond pas au domaine officiel monespacesante.fr.",
+    };
+  }
 
   for (const brand of BRANDS) {
     if (!brand.domainTokens) continue;
