@@ -82,6 +82,8 @@ export interface AIResult {
   readonly language?: SupportedLanguage;
   readonly indicators?: readonly string[];
   readonly clefSolicitation?: true;
+  /** Nombre de citations retrouvées ; aucun extrait supplémentaire n’est exposé. */
+  readonly verification?: Readonly<{ groundedQuotes: number }>;
   /**
    * Origine du verdict.
    *

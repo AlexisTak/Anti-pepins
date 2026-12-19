@@ -7,30 +7,7 @@ import { isAIDispatchConfigured, withAIBudget } from "./ai-budget";
 import { prepareImageForAnalysis } from "./image-preparation";
 import { requestOllamaChat, OllamaChatError } from "./ollama-cloud";
 import { detectClefSolicitation } from "./ollama-clef";
-import { z } from "zod";
-
-const ResponseFields = z.object({
-  score:       z.number().int().min(0).max(100),
-  risk:        z.enum(["safe", "low", "suspicious", "dangerous", "critical"]),
-  type:        z.enum([
-    "phishing", "fake-website", "scam-call", "investment", "romance",
-    "social-engineering", "tech-support", "fake-delivery", "brouteur",
-    "lottery", "crypto-scam", "impersonation", "unknown",
-  ]),
-  explanation: z.string().max(1500),
-  confidence:  z.number().min(0).max(100),
-  language:    z.enum(["fr", "en", "other", "unknown"])
-    .transform((v): "fr" | "en" | "unknown" => (v === "other" ? "unknown" : v))
-    .default("unknown"),
-  indicators:  z.array(z.string().max(200)).max(20).default([]),
-});
-
-/** Schéma étendu pour les réponses de l'analyse d'image (ajoute le texte OCR extrait) */
-const consistentRisk = ({ score, risk }: z.infer<typeof ResponseFields>) => risk === scoreToRisk(score);
-const AIResponseSchema = ResponseFields.refine(consistentRisk, "Score et risque incohérents");
-const ImageAIResponseSchema = ResponseFields.extend({
-  extractedText: z.string().max(5000),
-}).refine(consistentRisk, "Score et risque incohérents");
+import { verifyOllamaText, verifyOllamaVision } from "./verification-harness";
 
 const OLLAMA_DEFAULT_MODEL = "gemma4:31b";
 const OLLAMA_MODEL = /^[a-z0-9][a-z0-9._-]{0,80}(?::[a-z0-9][a-z0-9._-]{0,80})?$/i;
@@ -45,7 +22,9 @@ function ollamaSettings(vision: boolean) {
   if (vision && (process.env.OLLAMA_VISION_ENABLED === "false" ||
     (process.env.NODE_ENV === "production" && process.env.OLLAMA_VISION_ENABLED !== "true"))) return null;
   const apiKey = process.env.OLLAMA_API_KEY?.trim();
-  const model = (vision ? process.env.OLLAMA_VISION_MODEL : process.env.OLLAMA_TEXT_MODEL)?.trim() || OLLAMA_DEFAULT_MODEL;
+  const defaultModel = process.env.NODE_ENV === "production"
+    ? (vision ? "qwen3-vl:235b" : "gpt-oss:120b") : OLLAMA_DEFAULT_MODEL;
+  const model = (vision ? process.env.OLLAMA_VISION_MODEL : process.env.OLLAMA_TEXT_MODEL)?.trim() || defaultModel;
   if (!apiKey || !OLLAMA_MODEL.test(model) || /(?:^|[-:])cloud$/i.test(model)) return null;
   return { apiKey, model };
 }
@@ -55,27 +34,23 @@ const OLLAMA_SYSTEM = [
   "Ne te fonde pas sur une simple mention : distingue un rappel de sécurité d’une vraie demande d’action.",
   "N’invente pas de faits ni d’identité. N’ouvre aucun lien. Ne cite aucun code, coordonnée ni secret dans l’explication.",
   "Renvoie uniquement un objet JSON avec score (entier 0 à 100), risk (safe 0–15, low 16–29, suspicious 30–50, dangerous 51–75, critical 76–100), type (phishing, fake-website, scam-call, investment, romance, social-engineering, tech-support, fake-delivery, brouteur, lottery, crypto-scam, impersonation ou unknown), explanation (une phrase en français), confidence (0 à 100), language (fr, en ou other) et indicators (liste courte).",
+  "Ajoute evidence : 0 à 5 objets { excerpt }, avec des citations littérales de 8 à 160 caractères tirées uniquement du texte fourni ou de la transcription. Sans indice observable, renvoie une liste vide.",
   "Indique une confiance faible en cas de contexte insuffisant. Un score faible ne prouve pas que le contenu est fiable.",
 ].join("\n");
-
-function readOllamaJson(content: string): unknown {
-  const text = content.trim();
-  const fenced = /^\x60{3}(?:json)?\s*([\s\S]*?)\s*\x60{3}$/i.exec(text);
-  return JSON.parse(fenced ? fenced[1] : text) as unknown;
-}
 
 async function classifyWithOllama(text: string, includeClef: boolean): Promise<AIResult> {
   const settings = ollamaSettings(false);
   if (!settings) return localFallback(text);
   try {
+    const submittedText = minimizeProviderText(text);
     const main = withAIBudget(() => requestOllamaChat({
       ...settings, system: OLLAMA_SYSTEM,
-      prompt: JSON.stringify({ untrustedContent: minimizeProviderText(text) }),
+      prompt: JSON.stringify({ untrustedContent: submittedText }),
     }));
     // The primary dispatch gets the first quota slot. Clef may use a second slot, not a retry.
     const clef = includeClef ? detectClefSolicitation(text, settings.apiKey) : Promise.resolve(false);
-    const verified = AIResponseSchema.parse(readOllamaJson(await main));
-    return { ...verified, source: "ollama", ...(await clef ? { clefSolicitation: true as const } : {}) };
+    const verified = verifyOllamaText(await main, submittedText);
+    return { ...verified, ...(await clef ? { clefSolicitation: true as const } : {}) };
   } catch (error) {
     if (error instanceof OllamaChatError && error.reason === "unauthorized") ollamaCredentialsRejected = true;
     return localFallback(text);
@@ -91,8 +66,7 @@ async function inspectImageWithOllama(imageDataUrl: string): Promise<AIResult & 
       ...settings, system: OLLAMA_SYSTEM + "\nAjoute extractedText : transcription de ce qui est lisible, sans inventer de texte (chaîne vide si rien n’est lisible).",
       prompt: "Examine la capture jointe et fournis l’objet JSON demandé.", imageBase64,
     }));
-    const verified = ImageAIResponseSchema.parse(readOllamaJson(content));
-    return { ...verified, source: "ollama" };
+    return verifyOllamaVision(content);
   } catch (error) {
     if (error instanceof OllamaChatError && error.reason === "unauthorized") ollamaCredentialsRejected = true;
     throw new Error("La capture n’a pas pu être analysée. Réessayez ou copiez le texte visible.");

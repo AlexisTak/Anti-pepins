@@ -405,6 +405,7 @@ const STANDALONE_WEIGHTS: Readonly<Record<string, number>> = {
   "brand-in-domain": 70,
   // Plus faible : trahit un gabarit recyclé, mais sans destination à opposer.
   "conflicting-brands": 40,
+  "health-sender-link-mismatch": 38,
 };
 
 /** Poids autonome d'un déclencheur de marque (0 s'il n'en a pas). */
@@ -500,6 +501,43 @@ export function detectBrandInHost(url: string): RegexTrigger | null {
   }
 
   return null;
+}
+
+const HEALTH_IDENTITY_DOMAINS = ["ameli.fr", "assurance-maladie.fr", "monespacesante.fr"];
+
+function isOfficialHealthHost(host: string): boolean {
+  return HEALTH_IDENTITY_DOMAINS.some(domain => host === domain || host.endsWith("." + domain));
+}
+
+/** Cross-check an explicit sender identity, not incidental brand mentions in the body. */
+export function detectHealthSenderMismatch(
+  context: Readonly<{ senderName?: string; senderEmail?: string }>,
+  emailText: string,
+  urls: readonly string[],
+): RegexTrigger | null {
+  const name = deaccent((context.senderName ?? "").normalize("NFKC"))
+    .toLowerCase().replace(/[\p{P}\p{Z}\p{Cf}]/gu, "");
+  const healthClaim = /^(?:(?:[il]nfos?)?ame[il][il]|cpam|assurancemaladie|monespacesante)$/.test(name);
+  if (!healthClaim) return null;
+
+  const senderDomain = /^[^@\s<>]+@([a-z0-9-]+(?:\.[a-z0-9-]+)+)$/i
+    .exec(context.senderEmail?.trim() ?? "")?.[1]?.toLowerCase();
+  if (!senderDomain || isOfficialHealthHost(senderDomain)) return null;
+
+  const normalizedText = deaccent(emailText.toLowerCase());
+  if (!/\b(?:espace\s+assure|espace\s+sante|rembours(?:ement|er)|soins|carte\s+vitale)\b/.test(normalizedText)) return null;
+
+  const hasOutsideDestination = urls.map(hostOf).some(host => host !== null && !isOfficialHealthHost(host));
+  if (!hasOutsideDestination) return null;
+
+  // This is a reason for caution, not proof that the email or link is fraudulent.
+  return {
+    type: "health-sender-link-mismatch",
+    pattern: "declared-health-identity-vs-sender-and-destination",
+    match: "",
+    severity: "medium",
+    description: "Le nom de l’expéditeur évoque l’Assurance Maladie, mais son adresse et un lien du message sont hors des domaines officiels.",
+  };
 }
 
 export interface BrandAnalysis {

@@ -1,7 +1,7 @@
 import type { AnalysisResult } from "./types";
 import { scoreToRisk } from "./constants";
 import { calculateFinalScore, getRecommendations } from "./scoring";
-import { analyzeBrandUsage, standaloneWeightFor } from "./brand";
+import { analyzeBrandUsage, detectHealthSenderMismatch, standaloneWeightFor } from "./brand";
 import { extractEntities } from "./extract";
 import { sanitize } from "./sanitize";
 
@@ -39,10 +39,16 @@ export function mergeAnalysisEvidence(
 }
 
 /** Une marque peut être dans la capture et sa destination dans le champ liens. */
-export function analyzeEvidenceContext(texts: readonly string[], links: readonly string[]): AnalysisResult {
+export function analyzeEvidenceContext(
+  texts: readonly string[],
+  links: readonly string[],
+  sender?: Readonly<{ senderName?: string; senderEmail?: string }>,
+): AnalysisResult {
   const text = texts.filter((value) => value.trim()).map((value) => sanitize(value, "text")).join("\n");
   const urls = [...new Set([...links, ...extractEntities(text, 10).urls])];
-  const { triggers } = analyzeBrandUsage(text, urls);
+  const base = analyzeBrandUsage(text, urls);
+  const senderMismatch = sender ? detectHealthSenderMismatch(sender, text, urls) : null;
+  const triggers = senderMismatch ? [...base.triggers, senderMismatch] : base.triggers;
   return calculateFinalScore({
     score: Math.max(0, ...triggers.map((trigger) => standaloneWeightFor(trigger.type))),
     triggers,

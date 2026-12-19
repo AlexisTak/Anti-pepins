@@ -73,9 +73,7 @@ describe("calculateFinalScore — plancher anti-écrasement IA", () => {
     expect(result.risk).toBe("safe");
   });
 
-  it("laisse l'IA nuancer un simple indice lexical", () => {
-    // « urgent » est ambigu : un vrai rappel de rendez-vous l'emploie aussi.
-    // L'IA lit le contexte, elle a légitimité à relativiser.
+  it("ne retire pas une alerte lexicale sur un avis Ollama rassurant", () => {
     const lexical: RegexResult = {
       score: 45,
       triggers: [
@@ -87,10 +85,10 @@ describe("calculateFinalScore — plancher anti-écrasement IA", () => {
     const withoutAi = calculateFinalScore(lexical, null, "message", "x");
     const withAi = calculateFinalScore(lexical, confidentButWrongAi(5, 92), "message", "x");
 
-    expect(withAi.score).toBeLessThan(withoutAi.score);
+    expect(withAi.score).toBe(withoutAi.score);
   });
 
-  it("laisse l'IA confiante et correcte confirmer un score élevé", () => {
+  it("ne transforme pas un risque local élevé en preuve critique par la confiance du modèle", () => {
     const highConfidenceScamAi: AIResult = {
       score: 95,
       risk: "critical",
@@ -107,7 +105,8 @@ describe("calculateFinalScore — plancher anti-écrasement IA", () => {
       "email de phishing colis",
     );
 
-    expect(result.risk).toBe("critical");
+    const withoutAi = calculateFinalScore(REGEX_SCORE_ADJUSTED_FOR_MESSAGE, null, "message", "email de phishing colis");
+    expect(result.score).toBe(withoutAi.score);
   });
 });
 
@@ -115,7 +114,7 @@ describe("calculateFinalScore — plancher anti-écrasement IA", () => {
  * Un constat vérifiable — lien qui n'appartient pas à la marque invoquée, URL
  * en liste noire, identifiants dans l'adresse — n'est pas une interprétation.
  * L'IA n'y dispose d'aucune information que nous n'ayons déjà, et se tromper
- * lui arrive : elle peut aggraver le verdict, jamais l'effacer.
+ * lui arrive : seule, elle ne peut ni retirer ni amplifier un fait établi.
  */
 describe("constats opposables face à une IA qui se trompe", () => {
   function factual(type: string, score: number): RegexResult {
@@ -148,7 +147,7 @@ describe("constats opposables face à une IA qui se trompe", () => {
     expect(withAi.score).toBe(withoutAi.score);
   });
 
-  it("mais peut toujours l'aggraver", () => {
+  it("ne laisse pas un avis Ollama alarmant aggraver seul un constat", () => {
     const regexResult = factual("brand-domain-mismatch", 60);
     const alarmingAi: AIResult = {
       score: 99,
@@ -162,6 +161,6 @@ describe("constats opposables face à une IA qui se trompe", () => {
     const withoutAi = calculateFinalScore(regexResult, null, "message", "x");
     const withAi = calculateFinalScore(regexResult, alarmingAi, "message", "x");
 
-    expect(withAi.score).toBeGreaterThan(withoutAi.score);
+    expect(withAi.score).toBe(withoutAi.score);
   });
 });

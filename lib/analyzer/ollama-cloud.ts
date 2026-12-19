@@ -49,6 +49,7 @@ export async function requestOllamaChat(input: ChatInput): Promise<string> {
       body: JSON.stringify({
         model: input.model,
         stream: false,
+        ...(input.model.startsWith("gpt-oss:") ? { think: "low" } : {}),
         options: { num_predict: MAX_OUTPUT_TOKENS },
         messages: [
           { role: 'system', content: input.system },

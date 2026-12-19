@@ -80,7 +80,7 @@ describe('analyse des liens et captures', () => {
     expect(vision).toHaveBeenCalledWith(imageBase64);
   });
 
-  it('analyse une capture frauduleuse seule en mode email', async () => {
+  it('borne une alerte vision non étayée par la capture en mode email', async () => {
     vision.mockResolvedValueOnce({
       score: 90, risk: 'critical', type: 'phishing', confidence: 95,
       explanation: 'Faux formulaire.', extractedText: '', source: 'ollama',
@@ -88,8 +88,8 @@ describe('analyse des liens et captures', () => {
     const response = await submit({ type: 'email', value: '  ', imageBase64 });
     expect(response.status).toBe(200);
     const { data } = await response.json();
-    expect(data.score).toBe(90);
-    expect(data.risk).toBe('critical');
+    expect(data.score).toBe(29);
+    expect(data.risk).toBe('uncertain');
   });
 
   it('analyse un lien seul en mode email', async () => {
@@ -171,18 +171,18 @@ describe('analyse des liens et captures', () => {
     expect(data.score).toBeGreaterThanOrEqual(60);
   });
 
-  it.each(['email', 'image'])('actualise les conseils quand la vision seule détecte le danger (%s)', async (type) => {
+  it.each(['email', 'image'])('traite la vision étayée comme un indice, pas une preuve (%s)', async (type) => {
     vision.mockResolvedValueOnce({
       score: 90, risk: 'critical', type: 'phishing', confidence: 95,
-      explanation: 'Faux formulaire bancaire.', extractedText: 'Bonjour',
-      source: 'ollama', indicators: ['Faux formulaire bancaire'],
+      explanation: 'Faux formulaire bancaire.', extractedText: 'Bonjour, demande inhabituelle.',
+      source: 'ollama', indicators: ['Faux formulaire bancaire'], verification: { groundedQuotes: 1 },
     });
     const response = await submit({ type, imageBase64 });
     const { data } = await response.json();
-    expect(data.score).toBe(90);
-    expect(data.risk).toBe('critical');
-    expect(data.recommendation).toBe(getRecommendations('critical').text);
-    expect(data.actions).toEqual(getRecommendations('critical').actions);
+    expect(data.score).toBe(50);
+    expect(data.risk).toBe('suspicious');
+    expect(data.recommendation).toBe(getRecommendations('suspicious').text);
+    expect(data.actions).toEqual(getRecommendations('suspicious').actions);
     expect(data.aiVerdict.isScam).toBe(true);
   });
 
@@ -215,7 +215,8 @@ describe('analyse des liens et captures', () => {
   it('utilise les mêmes seuils pour une image et pour le moteur', async () => {
     vision.mockResolvedValueOnce({
       score: 30, risk: 'suspicious', type: 'phishing', confidence: 90,
-      explanation: 'Vérification nécessaire', extractedText: 'Bonjour', source: 'ollama',
+      explanation: 'Vérification nécessaire', extractedText: 'Bonjour, demande inhabituelle.', source: 'ollama',
+      verification: { groundedQuotes: 1 },
     });
     const { data } = await (await submit({ type: 'image', imageBase64 })).json();
     expect(data.risk).toBe(scoreToRisk(30));
@@ -225,13 +226,62 @@ describe('analyse des liens et captures', () => {
 it('returns a retry hint when the instance analysis window is exhausted', async () => {
   const clock = jest.spyOn(Date, 'now').mockReturnValue(Date.UTC(2027, 0, 1));
   try {
-    let response: Response | undefined;
-    for (let i = 0; i <= 120; i++) {
-      response = await POST(new Request('http://localhost/api/analyze', { method:'POST', body:'invalid format' }) as NextRequest);
-    }
-    expect(response?.status).toBe(429);
-    expect(response?.headers.get('retry-after')).toBe('60');
-    expect(response?.headers.get('cache-control')).toBe('no-store');
+    // A future clock must not leave the shared route limiter exhausted for later tests.
+    await jest.isolateModulesAsync(async () => {
+      const { POST: limitedPost } = await import('./route');
+      let response: Response | undefined;
+      for (let i = 0; i <= 120; i++) {
+        response = await limitedPost(new Request('http://localhost/api/analyze', { method:'POST', body:'invalid format' }) as NextRequest);
+      }
+      expect(response?.status).toBe(429);
+      expect(response?.headers.get('retry-after')).toBe('60');
+      expect(response?.headers.get('cache-control')).toBe('no-store');
+    });
     expect(vision).not.toHaveBeenCalled();
   } finally { clock.mockRestore(); }
+});
+
+const raw = 'Une somme liée à votre dossier est en attente. Elle concerne des soins déjà réalisés.\nMerci d’ouvrir votre espace assuré pour en consulter le détail. Les informations seront actualisées après traitement.';
+const subject = 'Une somme liée à votre dossier est en attente';
+const imitator = { senderName: 'lnfosAmeIi', senderEmail: 'contact@expediteur.example', subject };
+const nonOfficial = 'https://mon-espace-sante-dossier.example/';
+const signalType = 'health-sender-link-mismatch';
+
+describe('usurpation d’un expéditeur de santé', () => {
+  it.each([false, true])('croise le nom affiché, l’adresse et le lien (lien joint : %s)', async (attached) => {
+    const outbound = jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Réseau interdit dans cette recette'));
+    try {
+      const response = await submit({
+        type: 'email',
+        value: attached ? raw : raw + '\n' + nonOfficial,
+        emailLinks: attached ? [nonOfficial] : [],
+        contextFields: imitator,
+      });
+      expect(response.status).toBe(200);
+      const { data } = await response.json();
+      expect(data.regex.triggers).toEqual(expect.arrayContaining([
+        expect.objectContaining({ type: signalType }),
+      ]));
+      expect(data.score).toBeGreaterThanOrEqual(30);
+      expect(data.risk).not.toBe('uncertain');
+      expect(outbound).not.toHaveBeenCalled();
+    } finally { outbound.mockRestore(); }
+  });
+
+  it.each([
+    [{...imitator, senderEmail: 'contact@info.ameli.fr'}, [nonOfficial]],
+    [imitator, ['https://www.monespacesante.fr/']],
+    [{...imitator, senderName: 'Service adhérents'}, [nonOfficial]],
+    [{...imitator, senderEmail: ''}, [nonOfficial]],
+    [imitator, []],
+  ])('ne déduit pas une usurpation quand une preuve manque (%j, %j)', async (contextFields, emailLinks) => {
+    const outbound = jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Réseau interdit dans cette recette'));
+    try {
+      const response = await submit({type:'email', value:raw, contextFields, emailLinks});
+      expect(response.status).toBe(200);
+      const { data } = await response.json();
+      expect(data.regex.triggers).not.toEqual(expect.arrayContaining([expect.objectContaining({type:signalType})]));
+      expect(outbound).not.toHaveBeenCalled();
+    } finally { outbound.mockRestore(); }
+  });
 });

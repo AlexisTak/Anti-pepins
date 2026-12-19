@@ -8,6 +8,7 @@ import { scoreToRisk } from '@/lib/analyzer/constants';
 import { readBoundedJson } from '@/lib/analyzer/read-bounded-json';
 import { calculateFinalScore, incompleteAnalysis } from '@/lib/analyzer/scoring';
 import { mergeAnalysisEvidence, analyzeEvidenceContext } from '@/lib/analyzer/evidence';
+import { effectiveOllamaAssessment } from '@/lib/analyzer/verification-harness';
 import {
   analyze,
   detectType,
@@ -246,7 +247,8 @@ function mergeWithImage(
   result: AnalysisResult,
   outcome: AttachedImageOutcome,
 ): AnalysisResult & { imageAnalysis: ImageSummary } {
-  const { vision, text } = outcome;
+  const { text } = outcome;
+  const vision = effectiveOllamaAssessment(outcome.vision);
   const imageScore = Math.max(vision.score, text?.score ?? 0);
   const incomplete = !vision.extractedText.trim() || !text || text.risk === "uncertain" || vision.confidence < 60;
 
@@ -264,7 +266,7 @@ function mergeWithImage(
       : merged.triggers,
     imageAnalysis: {
       risk:          incomplete && imageScore < 30 ? "uncertain" : scoreToRisk(imageScore),
-      scamTypes:     [...new Set([vision.type, ...(text?.scamTypes ?? [])])],
+      scamTypes:     [...new Set([...(vision.score >= 30 && vision.type !== "unknown" ? [vision.type] : []), ...(text?.scamTypes ?? [])])],
       extractedText: vision.extractedText.slice(0, 500),
       score:         imageScore,
     },
@@ -807,13 +809,16 @@ async function handleAnalyze(body: unknown): Promise<NextResponse> {
   if (imageOutcome !== null) {
     finalResult = mergeWithImage(finalResult, imageOutcome);
   }
-  if (allLinks.length > 0 || imageOutcome !== null) {
-    finalResult = {
-      ...finalResult,
-      ...mergeAnalysisEvidence(finalResult, [analyzeEvidenceContext(
-        [body.value, body.context ?? '', safeContextFields?.subject ?? '', safeContextFields?.senderName ?? '', imageOutcome?.vision.extractedText ?? ''], allLinks,
-      )]),
-    };
+  const declaredSender = safeContextFields?.senderName && safeContextFields.senderEmail
+    ? { senderName: safeContextFields.senderName, senderEmail: safeContextFields.senderEmail }
+    : undefined;
+  if (allLinks.length > 0 || imageOutcome !== null || declaredSender) {
+    const evidence = analyzeEvidenceContext(
+      [body.value, body.context ?? '', safeContextFields?.subject ?? '', safeContextFields?.senderName ?? '', imageOutcome?.vision.extractedText ?? ''],
+      allLinks,
+      declaredSender,
+    );
+    if (evidence.regex.triggers.length > 0) finalResult = mergeAnalysisEvidence(finalResult, [evidence]);
   }
 
   if (attachmentsOnly) {

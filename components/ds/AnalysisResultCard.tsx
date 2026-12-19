@@ -572,7 +572,7 @@ export function AnalysisResultCard({
             {result.risk !== 'uncertain' ? (
               <div className="flex flex-col items-center rounded-xl border border-slate-200 bg-slate-50 p-4">
                 <RiskGauge score={result.score} level={result.risk} />
-                <p className="mt-2 text-sm text-slate-700">Indice indicatif, pas une preuve de fiabilité.</p>
+                <p className="mt-2 text-sm text-slate-700">Indice de risque, pas une probabilité d’arnaque ni une preuve de fiabilité.</p>
               </div>
             ) : null}
             {result.scamTypes.length ? (

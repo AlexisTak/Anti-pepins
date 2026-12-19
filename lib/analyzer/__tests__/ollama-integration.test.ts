@@ -146,3 +146,19 @@ it("does not send OCR, context or a skipAI request to Clef", async () => {
   await analyzeImageWithAI("data:image/png;base64," + png.toString("base64"));
   expect(external).not.toHaveBeenCalled();
 });
+
+it("routes the production defaults to GPT-OSS for text and Qwen for vision, without Clef", async () => {
+  jest.replaceProperty(process, "env", {
+    NODE_ENV: "production", AI_PROVIDER: "ollama", OLLAMA_API_KEY: "test-fixture",
+    AI_PROVIDER_LIMITS_CONFIRMED: "true", AI_PUBLIC_RATE_LIMIT_CONFIRMED: "true",
+    AI_DAILY_CALL_LIMIT: "100000", AI_MAX_CONCURRENT_CALLS: "2",
+    OLLAMA_VISION_ENABLED: "true", OLLAMA_CLEF_ENABLED: "true",
+  });
+  const external = jest.spyOn(globalThis, "fetch").mockRejectedValue(new Error("No non-mocked provider calls"));
+  await analyzeWithAI("Recette fictive.", { includeClef: true });
+  const image = await sharp({ create: { width: 7, height: 7, channels: 3, background: "white" } }).png().toBuffer();
+  request.mockResolvedValueOnce(JSON.stringify({ ...output, extractedText: "Capture fictive" }));
+  await analyzeImageWithAI("data:image/png;base64," + image.toString("base64"));
+  expect(request.mock.calls.map(([args]) => args.model)).toEqual(["gpt-oss:120b", "qwen3-vl:235b"]);
+  expect(external).not.toHaveBeenCalled();
+});

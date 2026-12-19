@@ -1,6 +1,7 @@
 import { analyzeWithAI, analyzeImageWithAI, analyzeQuick, resetAICredentialState } from "../index";
 import sharp from "sharp";
 import { compareClefSyntheticText } from "../ollama-clef";
+import { effectiveOllamaAssessment } from "../verification-harness";
 
 const cases = [
   ["code", "Pouvez-vous me dicter les six chiffres que vous venez de recevoir ?", true],
@@ -19,13 +20,17 @@ bench("compare text models on fictional fixtures only (operator opt-in)", async 
   try {
     const rows = [];
     for (const [label, value, expected] of cases) {
-      const row: Record<string, unknown> = { label, expected, local: analyzeQuick(value, "text").score >= 30 };
-      for (const model of ["gemma4:31b", "qwen3-vl:235b"]) {
+      const localScore = analyzeQuick(value, "text").score;
+      const row: Record<string, unknown> = { label, expected, local: localScore >= 30 };
+      for (const model of ["gpt-oss:120b", "gemma4:31b", "qwen3-vl:235b"]) {
         process.env.OLLAMA_TEXT_MODEL = model;
         resetAICredentialState();
         const start = Date.now();
         const outcome = await analyzeWithAI(value);
-        row[model] = { providerResponded: outcome.source === "ollama", alert: outcome.source === "ollama" && outcome.score >= 30, ms: Date.now() - start };
+        const providerResponded = outcome.source === "ollama";
+        const effective = providerResponded ? effectiveOllamaAssessment(outcome).score : 0;
+        row[model] = { providerResponded, groundedQuotes: outcome.verification?.groundedQuotes ?? 0,
+          guardedAlert: Math.max(localScore, effective) >= 30, ms: Date.now() - start };
       }
       const clef = await compareClefSyntheticText(value, { allowNetwork: true, apiKey: process.env.OLLAMA_API_KEY });
       row.clef = clef;

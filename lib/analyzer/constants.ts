@@ -229,7 +229,7 @@ export const RECOMMENDATIONS: Readonly<Record<RiskLevel, { text: string; actions
     ],
   },
   critical: {
-    text: "DANGER CRITIQUE — ESCROQUERIE CONFIRMÉE! PROTÉGEZ-VOUS IMMÉDIATEMENT!",
+    text: "RISQUE CRITIQUE : indices forts d’arnaque. Ne suivez pas la demande et vérifiez par un canal officiel.",
     actions: [
       "SUPPRIMEZ CE MESSAGE MAINTENANT sans y répondre",
       "BLOQUEZ L'EXPÉDITEUR dans tous vos comptes (email, téléphone, réseaux sociaux)",
