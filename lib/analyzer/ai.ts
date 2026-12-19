@@ -3,7 +3,7 @@
 import type { AIResult, ScamType, SupportedLanguage } from "./types";
 import { scoreToRisk } from "./constants";
 import { minimizeProviderText } from "./provider-data-minimization";
-import { isAIDispatchConfigured, withAIBudget } from "./ai-budget";
+import { AIBudgetError, isAIDispatchConfigured, withAIBudget } from "./ai-budget";
 import { prepareImageForAnalysis } from "./image-preparation";
 import { requestOllamaChat, OllamaChatError } from "./ollama-cloud";
 import { detectClefSolicitation } from "./ollama-clef";
@@ -12,6 +12,15 @@ import { verifyOllamaText, verifyOllamaVision } from "./verification-harness";
 const OLLAMA_DEFAULT_MODEL = "gemma4:31b";
 const OLLAMA_MODEL = /^[a-z0-9][a-z0-9._-]{0,80}(?::[a-z0-9][a-z0-9._-]{0,80})?$/i;
 let ollamaCredentialsRejected = false;
+
+function recordFailure(kind: "text" | "image", error: unknown) {
+  if (error instanceof OllamaChatError && error.reason === "unauthorized") ollamaCredentialsRejected = true;
+  if (process.env.NODE_ENV !== "production") return;
+  // Ne jamais journaliser la réponse, la requête ou le message d'erreur brut.
+  const reason = error instanceof OllamaChatError ? error.reason
+    : error instanceof AIBudgetError ? "budget_" + error.reason : "invalid_output";
+  console.warn("[analyze] ollama", kind, reason);
+}
 
 export function isOllamaSelected(): boolean {
   return process.env.AI_PROVIDER === "ollama";
@@ -53,7 +62,7 @@ async function classifyWithOllama(text: string, includeClef: boolean): Promise<A
     const verified = verifyOllamaText(await main, submittedText);
     return { ...verified, ...(await clef ? { clefSolicitation: true as const } : {}) };
   } catch (error) {
-    if (error instanceof OllamaChatError && error.reason === "unauthorized") ollamaCredentialsRejected = true;
+    recordFailure("text", error);
     return localFallback(text);
   }
 }
@@ -69,7 +78,7 @@ async function inspectImageWithOllama(imageDataUrl: string): Promise<AIResult & 
     }));
     return verifyOllamaVision(content);
   } catch (error) {
-    if (error instanceof OllamaChatError && error.reason === "unauthorized") ollamaCredentialsRejected = true;
+    recordFailure("image", error);
     throw new Error("La capture n’a pas pu être analysée. Réessayez ou copiez le texte visible.");
   }
 }

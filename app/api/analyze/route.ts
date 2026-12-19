@@ -1,7 +1,7 @@
 /** Analyse à la demande : aucun stockage applicatif du contenu ou des résultats. */
 
-// ✅ Edge Runtime — compatible Cloudflare Pages & Workers
-export const runtime = 'edge';
+// Même environnement d'exécution que les essais d'intégration Ollama.
+export const runtime = 'nodejs';
 
 import { NextRequest, NextResponse } from 'next/server';
 import { scoreToRisk } from '@/lib/analyzer/constants';

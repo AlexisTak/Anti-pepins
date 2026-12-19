@@ -8,7 +8,7 @@ const MAX_RESPONSE_BYTES = 64 * 1024;
 const MAX_CONTENT_CHARS = 12_000;
 const MAX_OUTPUT_TOKENS = 2_500;
 
-type Failure = 'unauthorized' | 'rate_limited' | 'unavailable' | 'invalid_response' | 'timeout';
+type Failure = 'unauthorized' | 'payment_required' | 'rate_limited' | 'unavailable' | 'invalid_response' | 'timeout';
 
 export class OllamaChatError extends Error {
   constructor(public readonly reason: Failure) {
@@ -59,6 +59,7 @@ export async function requestOllamaChat(input: ChatInput): Promise<string> {
     });
 
     if (response.status === 401 || response.status === 403) throw new OllamaChatError('unauthorized');
+    if (response.status === 402) throw new OllamaChatError('payment_required');
     if (response.status === 429) throw new OllamaChatError('rate_limited');
     if (!response.ok) throw new OllamaChatError('unavailable');
 

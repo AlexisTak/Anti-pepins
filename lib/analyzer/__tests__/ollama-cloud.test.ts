@@ -26,7 +26,7 @@ test.each([undefined, 'aGk='])('uses a bounded plain nonstreaming request with f
     messages: [{ role: 'system', content: input.system }, { role: 'user', content: input.prompt, ...(imageBase64 ? { images: [imageBase64] } : {}) }] });
 });
 
-test.each([[401, 'unauthorized'], [403, 'unauthorized'], [429, 'rate_limited'], [503, 'unavailable']])(
+test.each([[401, 'unauthorized'], [402, 'payment_required'], [403, 'unauthorized'], [429, 'rate_limited'], [503, 'unavailable']])(
   'does not retry or expose provider error details on HTTP %i',
   async (status, reason) => {
     mockFetch.mockResolvedValue(new Response('provider detail', { status }));
