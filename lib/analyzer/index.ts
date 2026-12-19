@@ -107,6 +107,11 @@ function analyzeMessageWithEntities(value: string, context?: string): Specialize
     entityScore = Math.max(entityScore, standaloneWeightFor(t.type));
     scamTypes.add(t.type === "conflicting-brands" ? "impersonation" : "phishing");
   }
+  // Deux transporteurs concurrents dans un même avis : faux suivi de colis.
+  if (brand.triggers.some((t) => t.type === "conflicting-brands") &&
+      brand.brands.filter((b) => b.category === "carrier").length >= 2) {
+    scamTypes.add("fake-delivery");
+  }
 
   for (const url of urls) {
     // Une entité en liste noire condamne le message entier, sans discussion.
@@ -177,8 +182,16 @@ function analyzeMessageWithEntities(value: string, context?: string): Specialize
  * « credit-agricole-securite.com » scorait 0.
  */
 function analyzeUrlWithBrand(value: string): SpecializedResult {
-  const base = mergeRich(analyzeURL(value));
-  const brandTrigger = detectBrandInHost(value);
+  return withHostBrand(mergeRich(analyzeURL(value)), value, "phishing");
+}
+
+/** Une adresse dont le domaine s'approprie une marque usurpe cette marque. */
+function analyzeEmailWithBrand(value: string): SpecializedResult {
+  return withHostBrand(mergeRich(analyzeEmail(value)), value.split("@").pop() ?? "", "impersonation");
+}
+
+function withHostBrand(base: SpecializedResult, host: string, scamType: ScamType): SpecializedResult {
+  const brandTrigger = detectBrandInHost(host);
   if (brandTrigger === null) return base;
 
   return {
@@ -187,13 +200,13 @@ function analyzeUrlWithBrand(value: string): SpecializedResult {
       score: Math.max(base.regexResult.score, standaloneWeightFor(brandTrigger.type)),
       triggers: [...base.regexResult.triggers, brandTrigger],
     },
-    specializedScamTypes: [...new Set([...base.specializedScamTypes, "phishing" as ScamType])],
+    specializedScamTypes: [...new Set([...base.specializedScamTypes, scamType])],
   };
 }
 
 const SPECIALIZED_ANALYZERS: Partial<Record<AnalyzableType, SpecializedAnalyzer>> = {
   url:     analyzeUrlWithBrand,
-  email:   (value)          => mergeRich(analyzeEmail(value)),
+  email:   analyzeEmailWithBrand,
   message: analyzeMessageWithEntities,
   text:    analyzeMessageWithEntities,
   phone:   (value)          => mergeRich(analyzePhone(value)),
@@ -252,12 +265,19 @@ function resolveType(value: string, type: AnalyzableType): AnalyzableType {
   return type;
 }
 
-function blacklistData(): Pick<AnalysisResult, "score" | "risk" | "triggers" | "scamTypes" | "recommendation" | "actions"> {
+// Mêmes types que pour une entité en liste noire trouvée dans un message.
+const BLACKLIST_SCAM_TYPES: Partial<Record<AnalyzableType, ScamType>> = {
+  url: "phishing",
+  email: "impersonation",
+  phone: "scam-call",
+};
+
+function blacklistData(type: AnalyzableType): Pick<AnalysisResult, "score" | "risk" | "triggers" | "scamTypes" | "recommendation" | "actions"> {
   return {
     score: 100,
     risk: "critical",
     triggers: ["🚨 Présent dans notre liste noire d'escroqueries signalées"],
-    scamTypes: ["unknown"],
+    scamTypes: [BLACKLIST_SCAM_TYPES[type] ?? "unknown"],
     recommendation:
       "🚨 DANGER — ESCROQUERIE RÉPERTORIÉE\n\n" +
       "⚠️ Ce contenu, domaine ou numéro figure dans notre base d'escroqueries signalées et vérifiées.\n\n" +
@@ -281,7 +301,7 @@ function buildInstantResult(
   value: string,
   type: AnalyzableType,
 ): AnalysisResult {
-  const data = blacklistData();
+  const data = blacklistData(type);
   const analysisId = crypto.randomUUID();
 
   const result: AnalysisResult = {
