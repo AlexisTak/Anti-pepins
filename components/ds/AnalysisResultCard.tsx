@@ -56,6 +56,7 @@ export interface ImageAnalysisLike {
 }
 
 export interface AnalysisResultLike {
+  readonly reviewMethod?: "local" | "ollama" | "fallback";
   readonly clefSolicitation?: true;
   risk: 'uncertain' | 'safe' | 'low' | 'suspicious' | 'dangerous' | 'critical';
   score: number;
@@ -117,7 +118,7 @@ function ruleTriggerToSignal(trigger: RegexTrigger): Signal {
 const RESULT_NOTICE: Record<AnalysisResultLike['risk'], { title: string; description: string; tone: string }> = {
   "uncertain": {
     "title": "Impossible de conclure",
-    "description": "L’analyse est incomplète. Ne payez rien et ne communiquez aucun code avant d’avoir vérifié la demande autrement.",
+    "description": "Les indices disponibles ne suffisent pas pour évaluer ce contenu. Vérifiez la demande par un autre moyen avant de payer ou de communiquer un code.",
     "tone": "border-amber-200 bg-amber-50 text-amber-950"
   },
   "safe": {
@@ -550,8 +551,18 @@ export function AnalysisResultCard({
       <CardBody className="space-y-5 p-4 sm:p-7">
         <section role={urgent ? 'alert' : 'status'} className={`rounded-2xl border p-4 sm:p-5 ${notice.tone}`}>
           <p className="mb-1 text-sm font-semibold">Ce que nous avons repéré</p>
-          <h3 id={titleId} className="text-xl font-bold leading-tight text-inherit sm:text-2xl">{notice.title}</h3>
+          <h3 id={titleId} className="text-xl font-bold leading-tight text-inherit sm:text-2xl">
+            {result.risk === "uncertain" && result.reviewMethod === "local" && result.score < 30
+              ? "Analyse locale sans alerte majeure" : notice.title}
+          </h3>
           <p className="mt-2 text-base">{notice.description}</p>
+          {result.reviewMethod && (
+            <p className="mt-2 text-sm">
+              {result.reviewMethod === "ollama" ? "Texte examiné par les règles locales et l’IA."
+                : result.reviewMethod === "fallback" ? "Réponse de l’IA indisponible. Seules les règles locales ont été utilisées pour le texte."
+                : "Contenu vérifié par les règles locales."}
+            </p>
+          )}
           {firstObservation ? <p className="mt-2 break-words text-base"><strong>Indice relevé :</strong> {firstObservation}</p> : null}
           {signals.length ? <p className="mt-2 text-sm font-semibold">{signals.length} {signals.length === 1 ? 'signal dans les détails' : 'signaux dans les détails'}</p> : null}
         </section>

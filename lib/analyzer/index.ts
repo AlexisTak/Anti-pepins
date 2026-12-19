@@ -356,10 +356,15 @@ export async function analyze(request: AnalyzeRequest): Promise<AnalysisResult> 
   if (isOllamaSelected()) {
     result = mergeAnalysisEvidence(result, [calculateFinalScore(regexResult, null, type, value, specializedScamTypes)]);
   }
-  if (!registry && (!aiResult || truncated || isOllamaSelected())) result = incompleteAnalysis(result);
+  // Un avis plafonné ou peu fiable ne doit pas produire un verdict rassurant.
+  const verified = aiResult?.source === "ollama";
+  if (!registry && (!verified || truncated || result.risk === "uncertain" || aiResult.score >= 29)) {
+    result = incompleteAnalysis(result);
+  }
 
   return {
     ...result,
+    reviewMethod: verified ? "ollama" : aiResult ? "fallback" : "local",
     contextFields: request.contextFields,
     // Keep corroborating evidence separate from the score, including for uncertain results.
     ...(aiResult?.clefSolicitation === true ? { clefSolicitation: true as const } : {}),

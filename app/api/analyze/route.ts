@@ -653,6 +653,7 @@ async function handleImageAnalyze(imageBase64: string): Promise<NextResponse> {
   const mergedResult: AnalysisResult = {
     ...mergeWithImage(result, { vision: visionResult, text: result }),
     inputType: 'image',
+    reviewMethod: undefined,
     inputValue: "Capture analysée",
   };
 

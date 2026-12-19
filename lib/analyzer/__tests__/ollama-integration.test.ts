@@ -61,12 +61,26 @@ it("no key or provider selection means no request", async () => {
 });
 
 it("uses Gemma by default, receives only minimized text and keeps weak conclusions uncertain", async () => {
+  request.mockResolvedValueOnce(JSON.stringify({ ...output, confidence: 35 }));
   const result = await analyze({ type: "text", value: "Bonjour, appellez-moi au 06 12 34 56 78 pour confirmer." });
   expect(request).toHaveBeenCalledTimes(1);
   const arg = request.mock.calls[0][0];
   expect(arg.model).toBe("gemma4:31b");
   expect(arg.prompt).not.toContain("06 12 34 56 78");
   expect(result.risk).toBe("uncertain");
+});
+
+it.each([[5, "safe"], [22, "low"]] as const)("conserve le verdict fiable à %i", async (score, risk) => {
+  request.mockResolvedValueOnce(JSON.stringify({ ...output, score, risk }));
+  const result = await analyze({ type: "message", value: "On se retrouve demain à la gare ?" });
+  expect(result).toMatchObject({ score, risk, reviewMethod: "ollama" });
+});
+
+it("distingue l’échec du fournisseur du mode local", async () => {
+  const input = { type: "message" as const, value: "On se retrouve demain à la gare ?" };
+  request.mockRejectedValueOnce(new OllamaChatError("timeout"));
+  expect(await analyze(input)).toMatchObject({ risk: "uncertain", reviewMethod: "fallback" });
+  expect(await analyze({ ...input, skipAI: true })).toMatchObject({ risk: "uncertain", reviewMethod: "local" });
 });
 
 it("doesn't lower a local warning, resubmit OCR, or examine a standalone phone in the cloud", async () => {

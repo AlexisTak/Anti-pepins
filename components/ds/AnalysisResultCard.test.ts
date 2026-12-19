@@ -42,6 +42,14 @@ test("une analyse incertaine garde une consigne prudente et n’affiche pas l’
   expect(box.textContent).not.toContain("0/100");
 });
 
+test("distingue les contrôles locaux, le repli et une réponse IA validée", () => {
+  const local = show({ risk: "uncertain", score: 0, reviewMethod: "local" });
+  expect(local.textContent).toContain("Analyse locale sans alerte majeure");
+  expect(local.textContent).toContain("ne suffisent pas");
+  expect(show({ risk: "uncertain", score: 0, reviewMethod: "fallback" }).textContent).toContain("IA indisponible");
+  expect(show({ risk: "safe", score: 5, reviewMethod: "ollama" }).textContent).toContain("règles locales et l’IA");
+});
+
 test("affiche le signal Clef à vérifier sans modifier un verdict incertain", () => {
   const box = show({ risk: "uncertain", clefSolicitation: true });
   expect(box.querySelector('[role="status"]')?.textContent).toContain("Impossible de conclure");

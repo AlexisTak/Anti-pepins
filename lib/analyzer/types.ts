@@ -105,6 +105,8 @@ export interface AnalysisResult {
   readonly risk: RiskLevel;
   readonly regex: RegexResult;
   readonly ai: AIResult | null;
+  /** Méthode réellement exécutée, indépendante de l'avis affichable. */
+  readonly reviewMethod?: "local" | "ollama" | "fallback";
   /** Signal expérimental distinct du verdict, sans valeur probabiliste brute. */
   readonly clefSolicitation?: true;
   readonly triggers: readonly string[];
