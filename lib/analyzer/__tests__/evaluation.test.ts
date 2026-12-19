@@ -2,8 +2,9 @@
  * @file evaluation.test.ts
  * Mesure la qualité de détection sur le corpus étiqueté.
  *
- * Ce test ne vérifie pas un comportement ponctuel : il mesure précision et
- * rappel globaux et échoue si l'un des deux passe sous le seuil de référence.
+ * Chaque entrée doit recevoir le bon verdict : une régression nomme l'entrée
+ * fautive au lieu de se cacher sous un seuil global. Le type d'escroquerie
+ * attendu (`expectedTypes`) est mesuré à part, avec un plancher à cliquet.
  * Tout ajustement de poids, de regex ou de mots-clés se juge ici.
  *
  * L'IA n'est volontairement pas sollicitée (OLLAMA_API_KEY absent en test) :
@@ -11,6 +12,7 @@
  */
 
 import { analyze } from "../index";
+import type { ScamType } from "../types";
 import {
   CORPUS,
   SCAM_DECISION_THRESHOLD,
@@ -21,6 +23,7 @@ interface Prediction {
   readonly entry: CorpusEntry;
   readonly score: number;
   readonly predictedScam: boolean;
+  readonly scamTypes: readonly ScamType[];
 }
 
 interface Metrics {
@@ -65,6 +68,13 @@ function computeMetrics(predictions: readonly Prediction[]): Metrics {
   };
 }
 
+// Cliquet : à relever dès qu'un type manquant est corrigé, jamais à baisser.
+const MIN_TYPED_ENTRIES = 40;
+
+function typeMatches(p: Prediction): boolean {
+  return p.entry.expectedTypes?.some((t) => p.scamTypes.includes(t)) ?? true;
+}
+
 function pct(n: number): string {
   return `${(n * 100).toFixed(1)}%`;
 }
@@ -81,6 +91,7 @@ describe("évaluation du système d'analyse sur le corpus étiqueté", () => {
           entry,
           score: result.score,
           predictedScam: result.score >= SCAM_DECISION_THRESHOLD,
+          scamTypes: result.scamTypes,
         };
       }),
     );
@@ -94,6 +105,9 @@ describe("évaluation du système d'analyse sur le corpus étiqueté", () => {
     const falseNegatives = predictions.filter(
       (p) => p.entry.isScam && !p.predictedScam,
     );
+
+    const typeMisses = predictions.filter((p) => !typeMatches(p));
+    const typed = predictions.filter((p) => p.entry.expectedTypes?.length);
 
     const report = [
       "",
@@ -116,6 +130,11 @@ describe("évaluation du système d'analyse sur le corpus étiqueté", () => {
       falseNegatives.length > 0
         ? `FAUX NÉGATIFS (arnaque non détectée) :\n${falseNegatives.map((p) => `  - [${p.score}] ${p.entry.id}`).join("\n")}`
         : "Aucun faux négatif.",
+      "",
+      `Types attendus : ${typed.length - typeMisses.length}/${typed.length}`,
+      ...typeMisses.map(
+        (p) => `  - ${p.entry.id} : attendu ${p.entry.expectedTypes?.join("|")}, obtenu ${p.scamTypes.join("|") || "aucun"}`,
+      ),
       "═══════════════════════════",
       "",
     ].join("\n");
@@ -124,28 +143,22 @@ describe("évaluation du système d'analyse sur le corpus étiqueté", () => {
     expect(predictions).toHaveLength(CORPUS.length);
   });
 
-  it("détecte au moins 85 % des arnaques du corpus (rappel)", () => {
-    expect(metrics.recall).toBeGreaterThanOrEqual(0.85);
+  it.each(CORPUS.map((e) => [e.id, e] as const))("%s reçoit le bon verdict", (id, entry) => {
+    const p = predictions.find((x) => x.entry.id === id);
+    expect({ id, score: p?.score, flagged: p?.predictedScam }).toEqual({
+      id,
+      score: p?.score,
+      flagged: entry.isScam,
+    });
   });
 
-  it("garde au moins 80 % de précision (peu de faux positifs)", () => {
-    expect(metrics.precision).toBeGreaterThanOrEqual(0.8);
+  it("garde la précision et le rappel à 100 %", () => {
+    expect({ precision: metrics.precision, recall: metrics.recall }).toEqual({ precision: 1, recall: 1 });
   });
 
-  it("ne classe aucun site institutionnel légitime comme arnaque", () => {
-    const institutional = predictions.filter((p) =>
-      ["legit-url-01", "legit-url-03", "legit-url-04", "legit-url-05"].includes(
-        p.entry.id,
-      ),
-    );
-
-    for (const p of institutional) {
-      expect({ id: p.entry.id, score: p.score, flagged: p.predictedScam }).toEqual({
-        id: p.entry.id,
-        score: p.score,
-        flagged: false,
-      });
-    }
+  it(`attribue le type attendu à au moins ${MIN_TYPED_ENTRIES} entrées`, () => {
+    const typed = predictions.filter((p) => p.entry.expectedTypes?.length && typeMatches(p));
+    expect(typed.length).toBeGreaterThanOrEqual(MIN_TYPED_ENTRIES);
   });
 
   it("classe les arnaques les plus flagrantes en risque élevé (score >= 60)", () => {
