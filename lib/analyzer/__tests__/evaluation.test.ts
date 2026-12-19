@@ -69,7 +69,7 @@ function computeMetrics(predictions: readonly Prediction[]): Metrics {
 }
 
 // Cliquet : à relever dès qu'un type manquant est corrigé, jamais à baisser.
-const MIN_TYPED_ENTRIES = 40;
+const MIN_TYPED_ENTRIES = 51;
 
 function typeMatches(p: Prediction): boolean {
   return p.entry.expectedTypes?.some((t) => p.scamTypes.includes(t)) ?? true;

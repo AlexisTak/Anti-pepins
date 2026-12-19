@@ -251,6 +251,14 @@ const BRANDS: readonly Brand[] = [
     domainTokens: ["francetravail","france-travail","pole-emploi","poleemploi"],
   },
   {
+    id: "critair",
+    label: "Crit'Air",
+    category: "admin",
+    patterns: [/\bcrit['’ ]?air\b/iu, /\bcertificat\s+qualit[eé]\s+de\s+l['’]air\b/iu],
+    domains: ["certificat-air.gouv.fr"],
+    domainTokens: ["critair", "certificat-air"],
+  },
+  {
     id: "antai",
     label: "ANTAI",
     category: "admin",
