@@ -3,6 +3,7 @@
 // Décrit l'écosystème de partenariat et renvoie vers /devenir-partenaire
 // pour la conversion. Cible « partenariat prévention arnaques collectivité ».
 
+import { SITE_URL } from '@/lib/seo/site-url';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
@@ -17,7 +18,6 @@ import {
 } from 'lucide-react';
 import { MainLayout, SectionHeader } from '@/components/layout';
 
-const SITE_URL = 'https://anti-pepins.biscuits-ia.com';
 const PAGE_URL = `${SITE_URL}/partenaires`;
 
 export const metadata: Metadata = {

@@ -1,66 +1,21 @@
-/**
- * @file src/app/api/analyze/route.ts
- *
- * v3.1 — Cloudflare Workers / Edge Runtime + analyse d'image
- *
- * ⚠️ CHANGEMENT REQUIS AILLEURS DANS LE PROJET (obligatoire pour compiler) :
- *  - Ajoutez 'image' à l'union `AnalyzableType` dans votre fichier de types
- *    (probablement src/lib/analyzer/types.ts).
- *  - Exportez `analyzeImageWithAI` depuis le barrel src/lib/analyzer/index.ts
- *    (à côté de `analyzeWithAI`/`isAIConfigured` etc.) pour que l'import
- *    ci-dessous fonctionne.
- *
- * Changements v3.1 vs v3 :
- *  - Nouveau type analysable 'image' : reçoit une image en data URL base64,
- *    la fait analyser par le modèle de vision Mistral (OCR + jugement de
- *    risque en un seul appel), puis réinjecte le texte extrait dans le
- *    pipeline regex existant (`analyze()`) pour bénéficier des mêmes
- *    triggers/scam-types que pour du texte classique.
- *  - Aucune image n'est persistée : seul le texte extrait + le verdict sont
- *    sauvegardés dans l'historique, comme pour les autres types.
- *
- * Changements clés vs v2 :
- *  - `export const runtime = 'edge'` → compatible Cloudflare Pages Functions
- *  - getClientIp priorise CF-Connecting-IP (en-tête Cloudflare natif)
- *    puis X-Forwarded-For, puis fallback '127.0.0.1'
- *  - Corps de requête parsé une seule fois via parseRequestBody()
- *  - Type guards exhaustifs pour chaque action POST/GET
- *  - Aucun import Node.js (process, fs, path, etc.)
- *  - Constantes Cloudflare typées (CloudflareRequestMeta)
- */
+/** Analyse à la demande : aucun stockage applicatif du contenu ou des résultats. */
 
 // ✅ Edge Runtime — compatible Cloudflare Pages & Workers
 export const runtime = 'edge';
 
 import { NextRequest, NextResponse } from 'next/server';
 import { scoreToRisk } from '@/lib/analyzer/constants';
-import { calculateFinalScore } from '@/lib/analyzer/scoring';
+import { readBoundedJson } from '@/lib/analyzer/read-bounded-json';
+import { calculateFinalScore, incompleteAnalysis } from '@/lib/analyzer/scoring';
 import { mergeAnalysisEvidence, analyzeEvidenceContext } from '@/lib/analyzer/evidence';
+import { effectiveOllamaAssessment } from '@/lib/analyzer/verification-harness';
 import {
   analyze,
   detectType,
   analyzeQuick,
-  loadListsFromSupabase,
-  getHistory,
-  getHistoryById,
-  getReportedScams,
-  getDatabaseStats,
-  addToBlacklist,
-  addToWhitelist,
-  getBlacklist,
-  getWhitelist,
-  removeFromBlacklist,
-  removeFromWhitelist,
-  markAsReported,
-  addReportedScam,
-  exportDatabase,
-  importDatabase,
   isAIConfigured,
   analyzeImageWithAI,
   SanitizationError,
-  addToHistory,
-  recordSiretMisuseAlert,
-  getSiretMisuseAlerts,
 } from '@/lib/analyzer';
 import {
   verifyWithInsee,
@@ -76,84 +31,16 @@ import type {
   AnalysisResult,
   ScamType,
 } from '@/lib/analyzer';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
 
-// ─── Previous verification count ───────────────────────────────────────────
-
-/**
- * Récupère le nombre de fois qu'une donnée a déjà été vérifiée dans l'historique
- * Cela permet d'informer les utilisateurs si leurs données ont déjà été scannées
- */
-async function getPreviousVerificationCount(
-  inputValue: string,
-  inputType: AnalyzableType,
-): Promise<number> {
-  try {
-    const supabase = createServerSupabaseClient();
-    const { count, error } = await supabase
-      .from('analysis_history')
-      .select('id', { count: 'exact', head: true })
-      .eq('input_value', inputValue)
-      .eq('input_type', inputType);
-
-    if (error) {
-      console.error('[getPreviousVerificationCount] Supabase error:', error);
-      return 0;
-    }
-
-    return count ?? 0;
-  } catch (err) {
-    console.error('[getPreviousVerificationCount] Error:', err);
-    return 0;
-  }
-}
-import { verifyTurnstileToken, isTurnstileToken } from '@/lib/turnstile';
-import { guardAdminRoute } from '@/lib/admin-route-guard';
-import { logAdminAction } from '@/lib/admin-audit';
-
-// ─── Cloudflare — types d'en-têtes natifs ────────────────────────────────────
-
-/**
- * En-têtes injectés par Cloudflare sur chaque requête.
- * Référence : https://developers.cloudflare.com/fundamentals/reference/http-request-headers/
- */
-interface CloudflareRequestHeaders {
-  /** IP réelle du visiteur, injectée par Cloudflare (plus fiable que X-Forwarded-For) */
-  readonly 'cf-connecting-ip'?: string;
-  /** Code pays ISO 3166-1 alpha-2 du visiteur */
-  readonly 'cf-ipcountry'?: string;
-  /** Ray ID unique de la requête — utile pour les logs */
-  readonly 'cf-ray'?: string;
-}
-
-/**
- * Extrait l'IP réelle du visiteur depuis les en-têtes HTTP.
- *
- * Priorité (Cloudflare recommandé) :
- *  1. CF-Connecting-IP  — toujours présent sur Cloudflare
- *  2. X-Forwarded-For   — premier élément (avant un éventuel proxy interne)
- *  3. Fallback '127.0.0.1'
- */
-function getClientIp(request: NextRequest): string {
-  const cfHeaders = Object.fromEntries(request.headers.entries()) as CloudflareRequestHeaders;
-
-  const cfConnectingIp = cfHeaders['cf-connecting-ip'];
-  if (cfConnectingIp?.trim()) return cfConnectingIp.trim();
-
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) {
-    const first = forwarded.split(',')[0]?.trim();
-    if (first) return first;
-  }
-
-  return '127.0.0.1';
-}
+import { createPublicAnalysisLimiter, getPublicAnalysisClient } from '@/lib/public-analysis-limit';
 
 // ─── Constantes ───────────────────────────────────────────────────────────────
 
 // ⚠️ 'image' doit exister dans l'union AnalyzableType (voir note en haut du fichier)
 const VALID_TYPES = new Set<AnalyzableType>(['url', 'email', 'message', 'phone', 'text', 'siret', 'rna', 'image']);
 
+// 2,5 Mo de fichier, encodage base64 et métadonnées JSON inclus.
+const MAX_JSON_BYTES       = 4_000_000;
 const MAX_ANALYZED_LINKS   = 10;
 const MAX_VALUE_LENGTH     = 10_000;
 const MAX_CONTEXT_LENGTH   = 5_000;
@@ -173,26 +60,24 @@ const ALLOWED_CONTEXT_KEYS = new Set<keyof AnalysisContextFields>([
 /** Regex URL stricte pour emailLinks */
 const URL_REGEX = /^https?:\/\/\S{1,2000}$/i;
 
-/** Actions POST qui nécessitent un rôle admin */
-const ADMIN_POST_ACTIONS = new Set<PostAction>(['manage-list', 'import']);
+const RETIRED_GET_ACTIONS = new Set(['history', 'reported', 'blacklist', 'whitelist', 'export', 'siret-alerts']);
+const RETIRED_POST_ACTIONS = new Set(['report', 'manage-list', 'import']);
+const RESPONSE_HEADERS = { 'Cache-Control': 'no-store' };
+const acquirePublicAnalysis = createPublicAnalysisLimiter();
 
-/** Actions GET qui nécessitent un rôle admin */
-const ADMIN_GET_ACTIONS = new Set<GetAction>(['history', 'reported', 'blacklist', 'whitelist', 'export', 'siret-alerts']);
+async function limitPublicAnalysis(request: NextRequest, run: () => Promise<NextResponse>): Promise<NextResponse> {
+  const permit = acquirePublicAnalysis(await getPublicAnalysisClient(request.headers));
+  if ('retryAfter' in permit) return NextResponse.json({ error: 'Trop de demandes. Réessayez dans un instant.' }, {
+    status: 429,
+    headers: { ...RESPONSE_HEADERS, 'Retry-After': String(permit.retryAfter) },
+  });
+  try { return await run(); } finally { permit.release(); }
+}
+const REGISTRY_DISABLED = 'La vérification du registre en ligne est désactivée.';
 
-// ─── Types discriminés des corps de requête ───────────────────────────────────
-
-type PostAction = 'analyze' | 'report' | 'manage-list' | 'import';
-
-type GetAction =
-  | 'stats'
-  | 'history'
-  | 'reported'
-  | 'blacklist'
-  | 'whitelist'
-  | 'export'
-  | 'detect-type'
-  | 'verify-siret'
-  | 'siret-alerts';
+function canLookupPublicRegistry(): boolean {
+  return process.env.ENABLE_REGISTRY_LOOKUPS === '1';
+}
 
 interface AnalyzeBody {
   readonly action?: 'analyze';
@@ -203,33 +88,9 @@ interface AnalyzeBody {
   readonly contextFields?: AnalysisContextFields;
   readonly emailLinks?: string[];
   readonly claimedCompanyName?: string;
-  readonly turnstileToken?: string;
   /** Data URL base64 de l'image à analyser (ex: "data:image/jpeg;base64,...") — requis si type === 'image' */
   readonly imageBase64?: string;
 }
-
-interface ReportBody {
-  readonly action: 'report';
-  readonly analysisId: string;
-  readonly details?: string;
-  readonly turnstileToken?: string;
-}
-
-interface ManageListBody {
-  readonly action: 'manage-list';
-  readonly list: 'blacklist' | 'whitelist';
-  readonly value: string;
-  readonly type?: AnalyzableType;
-  readonly reason?: string;
-  readonly manageAction: 'add' | 'remove';
-}
-
-interface ImportBody {
-  readonly action: 'import';
-  readonly data: string;
-}
-
-// Union discriminée de tous les corps POST valides (utilisé pour la documentation des types)
 
 // ─── Type Guards exhaustifs ───────────────────────────────────────────────────
 
@@ -248,68 +109,14 @@ function isAnalyzeBody(body: unknown): body is AnalyzeBody {
   return isRecord(body) && typeof body['value'] === 'string';
 }
 
-/** Vérifie qu'un corps est un ReportBody */
-function isReportBody(body: unknown): body is ReportBody {
-  return (
-    isRecord(body) &&
-    body['action'] === 'report' &&
-    typeof body['analysisId'] === 'string'
-  );
-}
-
-/** Vérifie qu'un corps est un ManageListBody */
-function isManageListBody(body: unknown): body is ManageListBody {
-  return (
-    isRecord(body) &&
-    body['action'] === 'manage-list' &&
-    typeof body['list'] === 'string' &&
-    typeof body['value'] === 'string' &&
-    typeof body['manageAction'] === 'string'
-  );
-}
-
-/** Vérifie qu'un corps est un ImportBody */
-function isImportBody(body: unknown): body is ImportBody {
-  return (
-    isRecord(body) &&
-    body['action'] === 'import' &&
-    typeof body['data'] === 'string'
-  );
-}
-
-/** Vérifie qu'un string est une GetAction valide */
-function isGetAction(value: unknown): value is GetAction {
-  return (
-    value === 'stats' ||
-    value === 'history' ||
-    value === 'reported' ||
-    value === 'blacklist' ||
-    value === 'whitelist' ||
-    value === 'export' ||
-    value === 'detect-type' ||
-    value === 'verify-siret' ||
-    value === 'siret-alerts'
-  );
-}
-
-/** Vérifie qu'un string est une PostAction valide */
-function isPostAction(value: unknown): value is PostAction {
-  return (
-    value === 'analyze' ||
-    value === 'report' ||
-    value === 'manage-list' ||
-    value === 'import'
-  );
-}
-
 // ─── Helpers de réponse ───────────────────────────────────────────────────────
 
 function ok<T>(data: T, extra?: Record<string, unknown>): NextResponse {
-  return NextResponse.json({ success: true, data, ...extra });
+  return NextResponse.json({ success: true, data, ...extra }, { headers: RESPONSE_HEADERS });
 }
 
 function err(message: string, status = 400): NextResponse {
-  return NextResponse.json({ error: message }, { status });
+  return NextResponse.json({ error: message }, { status, headers: RESPONSE_HEADERS });
 }
 
 
@@ -416,8 +223,8 @@ async function analyzeAttachedImage(
   let vision: Awaited<ReturnType<typeof analyzeImageWithAI>>;
   try {
     vision = await analyzeImageWithAI(imageBase64);
-  } catch (error: unknown) {
-    console.error('[analyze] Image jointe : échec de l\'analyse vision :', error);
+  } catch {
+    console.error('[analyze] ATTACHMENT_VISION_FAILED');
     return null;
   }
 
@@ -427,12 +234,11 @@ async function analyzeAttachedImage(
   try {
     // Réutilise le pipeline texte existant (regex/triggers/scamTypes) sur le
     // texte extrait par la vision, comme le fait `handleImageAnalyze`.
-    const text = await analyze({ type: 'text', value: extractedText });
+    const text = await analyze({ type: 'text', value: extractedText, skipAI: true });
     return { vision, text };
-  } catch (error: unknown) {
-    // Le texte extrait a pu échouer la sanitisation (répétitions
-    // pathologiques…) — le verdict vision seul reste exploitable.
-    console.error('[analyze] Image jointe : échec de la ré-analyse du texte extrait :', error);
+  } catch {
+    // La réanalyse de l’OCR peut échouer indépendamment du verdict vision.
+    console.error('[analyze] ATTACHMENT_TEXT_ANALYSIS_FAILED');
     return { vision, text: null };
   }
 }
@@ -441,15 +247,17 @@ function mergeWithImage(
   result: AnalysisResult,
   outcome: AttachedImageOutcome,
 ): AnalysisResult & { imageAnalysis: ImageSummary } {
-  const { vision, text } = outcome;
+  const { text } = outcome;
+  const vision = effectiveOllamaAssessment(outcome.vision);
   const imageScore = Math.max(vision.score, text?.score ?? 0);
+  const incomplete = !vision.extractedText.trim() || !text || text.risk === "uncertain" || vision.confidence < 60;
 
   const visionAnalysis = calculateFinalScore(
     { score: 0, triggers: [], details: {} }, vision, 'image', '',
   );
   const merged = mergeAnalysisEvidence(result, [
     ...(text ? [text] : []),
-    { ...visionAnalysis, score: vision.score, risk: scoreToRisk(vision.score) },
+    { ...visionAnalysis, score: vision.score, risk: incomplete && imageScore < 30 ? "uncertain" : scoreToRisk(vision.score) },
   ]);
   return {
     ...merged,
@@ -457,23 +265,12 @@ function mergeWithImage(
       ? [...merged.triggers, `⚠️ Image jointe suspecte (score ${imageScore}/100)`]
       : merged.triggers,
     imageAnalysis: {
-      risk:          scoreToRisk(imageScore),
-      scamTypes:     [...new Set([vision.type, ...(text?.scamTypes ?? [])])],
+      risk:          incomplete && imageScore < 30 ? "uncertain" : scoreToRisk(imageScore),
+      scamTypes:     [...new Set([...(vision.score >= 30 && vision.type !== "unknown" ? [vision.type] : []), ...(text?.scamTypes ?? [])])],
       extractedText: vision.extractedText.slice(0, 500),
       score:         imageScore,
     },
   };
-}
-
-async function saveToHistory(result: AnalysisResult): Promise<void> {
-  await addToHistory(
-    result.analysisId,
-    result.inputType,
-    result.inputValue,
-    result.score,
-    result.risk,
-    result.scamTypes,
-  );
 }
 
 // ─── Enrichissement SIRET ─────────────────────────────────────────────────────
@@ -484,35 +281,22 @@ export async function enrichSiretResult(
   claimedCompanyName?: string,
 ): Promise<AnalysisResult> {
   const extracted = extractSiretOrSiren(rawValue);
-  if (extracted === null) return result;
-  if (!isValidLuhn(extracted)) return result;
+  if (extracted === null) return incompleteAnalysis(result);
+  if (!isValidLuhn(extracted)) return incompleteAnalysis(result);
 
+  if (!canLookupPublicRegistry()) return buildInseeErrorResult(result, REGISTRY_DISABLED);
   const inseeResult = await verifyWithInsee(extracted, claimedCompanyName);
 
   if (inseeResult.error !== undefined) return buildInseeErrorResult(result, inseeResult.error);
   if (!inseeResult.exists)             return buildInseeNotFoundResult(result, extracted);
   if (!inseeResult.isActive)           return buildInseeInactiveResult(result, inseeResult, extracted);
 
-  if (inseeResult.nameMatch?.level === 'mismatch' && inseeResult.siren !== undefined) {
-    await recordSiretMisuseAlert({
-      analysisId:      result.analysisId,
-      siren:           inseeResult.siren,
-      siret:           inseeResult.siret,
-      companyName:     inseeResult.nameMatch.officialName,
-      companyAddress:  inseeResult.companyAddress,
-      legalForm:       inseeResult.legalForm,
-      creationDate:    inseeResult.creationDate,
-      claimedName:     inseeResult.nameMatch.claimedName,
-      similarity:      inseeResult.nameMatch.similarity,
-    });
-  }
-
   return buildInseeActiveResult(result, inseeResult);
 }
 
 function buildInseeErrorResult(result: AnalysisResult, errorMsg: string): AnalysisResult {
   return {
-    ...result,
+    ...incompleteAnalysis(result),
     triggers: [
       ...result.triggers,
       `⚠️ Vérification INSEE impossible (${errorMsg}) — résultat non définitif`,
@@ -668,8 +452,9 @@ export async function enrichRnaResult(
   claimedAssociationName?: string,
 ): Promise<AnalysisResult> {
   const extracted = extractRna(rawValue);
-  if (extracted === null) return result;
+  if (extracted === null) return incompleteAnalysis(result);
 
+  if (!canLookupPublicRegistry()) return buildRnaErrorResult(result, REGISTRY_DISABLED);
   const govResult = await verifyRnaWithGov(extracted, claimedAssociationName);
 
   if (govResult.error !== undefined) return buildRnaErrorResult(result, govResult.error);
@@ -681,7 +466,7 @@ export async function enrichRnaResult(
 
 function buildRnaErrorResult(result: AnalysisResult, errorMsg: string): AnalysisResult {
   return {
-    ...result,
+    ...incompleteAnalysis(result),
     triggers: [
       ...result.triggers,
       `⚠️ Vérification RNA impossible (${errorMsg}) — résultat non définitif`,
@@ -828,17 +613,17 @@ function buildRnaActiveResult(
   };
 }
 
-// ─── Enrichissement Image (vision Mistral + regex) ───────────────────────────
+// ─── Enrichissement Image (vision + regex) ───────────────────────────
 
 /**
  * Traite une analyse de type 'image' :
- *  1. Envoie l'image au modèle de vision Mistral (OCR + jugement de risque).
+ *  1. Envoie l'image au modèle de vision (OCR + jugement de risque).
  *  2. Réanalyse le texte extrait avec le pipeline regex existant (`analyze`)
  *     pour bénéficier des mêmes triggers/scam-types que pour du texte.
  *  3. Fusionne les deux verdicts (score max, union des scamTypes).
  *
- * Aucune image n'est conservée : seul le texte extrait et le résultat final
- * sont retournés / sauvegardés.
+ * Le texte extrait peut être renvoyé dans la réponse, mais il n’est pas écrit
+ * dans l’historique ordinaire de l’application.
  */
 async function handleImageAnalyze(imageBase64: string): Promise<NextResponse> {
   let visionResult: Awaited<ReturnType<typeof analyzeImageWithAI>>;
@@ -852,13 +637,14 @@ async function handleImageAnalyze(imageBase64: string): Promise<NextResponse> {
   }
 
   const extractedText = visionResult.extractedText.trim();
-  const baseValue = extractedText.length > 0 ? extractedText : '[image sans texte détecté]';
+  const baseValue = extractedText;
 
   let result: AnalysisResult;
   try {
     // Réutilise le pipeline texte existant (regex/triggers/scamTypes) sur le
     // texte extrait par la vision, afin de ne pas dupliquer cette logique.
-    result = await analyze({ type: 'text', value: baseValue });
+    result = baseValue ? await analyze({ type: 'text', value: baseValue, skipAI: true })
+      : calculateFinalScore({ score: 0, triggers: [], details: {} }, null, 'image', '');
   } catch (error: unknown) {
     if (error instanceof SanitizationError) return err(error.message);
     throw error;
@@ -867,19 +653,13 @@ async function handleImageAnalyze(imageBase64: string): Promise<NextResponse> {
   const mergedResult: AnalysisResult = {
     ...mergeWithImage(result, { vision: visionResult, text: result }),
     inputType: 'image',
-    inputValue: baseValue.slice(0, 200),
+    inputValue: "Capture analysée",
   };
 
-  const previousCount = await getPreviousVerificationCount(mergedResult.inputValue, 'image');
-
-  await saveToHistory(mergedResult);
   return ok(mergedResult, {
     quick: false,
     aiConfigured: isAIConfigured(),
-    verificationCount: previousCount,
-    verificationMessage: previousCount > 0
-      ? `✓ Ces données ont déjà été vérifiées ${previousCount} fois par les utilisateurs`
-      : undefined,
+
   });
 }
 
@@ -905,12 +685,16 @@ async function handleAnalyze(body: unknown): Promise<NextResponse> {
     return err(`Type invalide. Types acceptés : ${[...VALID_TYPES].join(', ')}`);
   }
 
-  // ── Type 'image' : chemin dédié (vision Mistral + réinjection dans le pipeline texte) ──
+  // ── Type 'image' : chemin dédié (vision + réinjection dans le pipeline texte) ──
   if (type === 'image') {
     if (typeof body.imageBase64 !== 'string' || body.imageBase64.trim().length === 0) {
       return err("Aucune image fournie (champ 'imageBase64' requis pour le type 'image')");
     }
     return handleImageAnalyze(body.imageBase64);
+  }
+
+  if ((type === 'siret' || type === 'rna') && (body.imageBase64 || body.emailLinks?.length)) {
+    return err('Vérifiez le numéro de registre et la capture ou les liens séparément.', 422);
   }
 
   if (body.quick === true && (body.imageBase64 || body.emailLinks?.length)) {
@@ -968,31 +752,24 @@ async function handleAnalyze(body: unknown): Promise<NextResponse> {
   }
 
   // Récupérer le nombre de vérifications précédentes
-  const previousCount = attachmentsOnly ? 0 : await getPreviousVerificationCount(body.value, type);
 
   if (type === 'siret') {
     result = await enrichSiretResult(result, body.value, safeCompanyName);
-    await saveToHistory(result);
+
     return ok(result, {
       quick: false,
       aiConfigured: isAIConfigured(),
-      verificationCount: previousCount,
-      verificationMessage: previousCount > 0
-        ? `✓ Ces données ont déjà été vérifiées ${previousCount} fois par les utilisateurs`
-        : undefined,
+
     });
   }
 
   if (type === 'rna') {
     result = await enrichRnaResult(result, body.value, safeCompanyName);
-    await saveToHistory(result);
+
     return ok(result, {
       quick: false,
       aiConfigured: isAIConfigured(),
-      verificationCount: previousCount,
-      verificationMessage: previousCount > 0
-        ? `✓ Ces données ont déjà été vérifiées ${previousCount} fois par les utilisateurs`
-        : undefined,
+
     });
   }
 
@@ -1001,7 +778,10 @@ async function handleAnalyze(body: unknown): Promise<NextResponse> {
   const allLinks     = [
     ...safeEmailLinks,
     ...contextLinks.filter((l) => !explicitSet.has(l)),
-  ].slice(0, MAX_ANALYZED_LINKS);
+  ];
+  if (allLinks.length > MAX_ANALYZED_LINKS) {
+    return err("Trop de liens pour une analyse complète. Envoyez-les en plusieurs fois.", 422);
+  }
 
   // Liens et image jointe s'analysent en parallèle : deux enrichissements
   // indépendants du même contenu principal, aucune raison de les enchaîner.
@@ -1014,7 +794,7 @@ async function handleAnalyze(body: unknown): Promise<NextResponse> {
     return err("Certains liens n'ont pas pu être analysés. Réessayez ; aucun verdict complet n'a été établi.", 422);
   }
 
-  const suspiciousLinks = linkResults.filter((r) => r.risk !== 'safe' && r.risk !== 'low');
+  const suspiciousLinks = linkResults.filter((r) => r.score >= 30);
 
   let finalResult: AnalysisResult & { linkAnalysis?: LinkSummary[]; imageAnalysis?: ImageSummary } =
     suspiciousLinks.length > 0
@@ -1029,93 +809,31 @@ async function handleAnalyze(body: unknown): Promise<NextResponse> {
   if (imageOutcome !== null) {
     finalResult = mergeWithImage(finalResult, imageOutcome);
   }
-  if (allLinks.length > 0 || imageOutcome !== null) {
-    finalResult = {
-      ...finalResult,
-      ...mergeAnalysisEvidence(finalResult, [analyzeEvidenceContext(
-        [body.value, body.context ?? '', safeContextFields?.subject ?? '', safeContextFields?.senderName ?? '', imageOutcome?.vision.extractedText ?? ''], allLinks,
-      )]),
-    };
+  const declaredSender = safeContextFields?.senderName && safeContextFields.senderEmail
+    ? { senderName: safeContextFields.senderName, senderEmail: safeContextFields.senderEmail }
+    : undefined;
+  if (allLinks.length > 0 || imageOutcome !== null || declaredSender) {
+    const evidence = analyzeEvidenceContext(
+      [body.value, body.context ?? '', safeContextFields?.subject ?? '', safeContextFields?.senderName ?? '', imageOutcome?.vision.extractedText ?? ''],
+      allLinks,
+      declaredSender,
+    );
+    if (evidence.regex.triggers.length > 0) finalResult = mergeAnalysisEvidence(finalResult, [evidence]);
   }
 
   if (attachmentsOnly) {
     finalResult = {
       ...finalResult,
-      inputValue: [imageOutcome?.vision.extractedText, ...allLinks].filter(Boolean).join('\n').slice(0, MAX_VALUE_LENGTH),
+      inputValue: "Pièces jointes analysées",
       contextFields: hasContextFields ? safeContextFields : undefined,
     };
   }
 
-  await saveToHistory(finalResult);
   return ok(finalResult, {
     quick: false,
     aiConfigured: isAIConfigured(),
-    verificationCount: previousCount,
-    verificationMessage: previousCount > 0
-      ? `✓ Ces données ont déjà été vérifiées ${previousCount} fois par les utilisateurs`
-      : undefined,
+
   });
-}
-
-async function handleReport(body: unknown): Promise<NextResponse> {
-  if (!isReportBody(body)) {
-    return err("Le champ 'analysisId' est requis");
-  }
-
-  await markAsReported(body.analysisId);
-
-  const analysis = await getHistoryById(body.analysisId);
-
-  if (analysis !== undefined) {
-    await addReportedScam(
-      analysis.inputValue,
-      analysis.inputType,
-      analysis.score,
-      analysis.scamTypes,
-      body.details ?? 'Signalement utilisateur',
-    );
-  }
-
-  return ok(null, { message: 'Signalement enregistré avec succès' });
-}
-
-async function handleManageList(body: unknown, ip: string): Promise<NextResponse> {
-  if (!isManageListBody(body)) {
-    return err("Les champs 'manageAction', 'list' et 'value' sont requis");
-  }
-
-  const { manageAction, list, value, reason = 'Ajout manuel' } = body;
-  const type = isAnalyzableType(body.type) ? body.type : detectType(value);
-
-  if (manageAction === 'add') {
-    const entry = list === 'blacklist'
-      ? await addToBlacklist(value, type, reason)
-      : await addToWhitelist(value, type, reason);
-    await logAdminAction('manage-list:add', value, { list, type, reason }, ip);
-    return ok(entry, { message: `Ajouté à la ${list}` });
-  }
-
-  if (manageAction === 'remove') {
-    const removed = list === 'blacklist'
-      ? await removeFromBlacklist(value)
-      : await removeFromWhitelist(value);
-    await logAdminAction('manage-list:remove', value, { list, removed }, ip);
-    return ok(null, { message: removed ? `Retiré de la ${list}` : 'Élément non trouvé' });
-  }
-
-  return err(`Action non supportée : ${manageAction}`);
-}
-
-function handleImport(body: unknown): NextResponse {
-  if (!isImportBody(body)) {
-    return err("Le champ 'data' est requis");
-  }
-  try {
-    importDatabase(body.data);
-    return ok(null, { message: 'Base de données importée avec succès' });
-  } catch {
-    return err("Erreur lors de l'import de la base de données");
-  }
 }
 
 // ─── Handlers GET ─────────────────────────────────────────────────────────────
@@ -1150,6 +868,24 @@ async function handleVerifySiret(params: URLSearchParams): Promise<NextResponse>
       risk:            'dangerous',
       message:         `❌ ${formatted} : numéro mathématiquement invalide (Luhn échoué). Faux ${label} très probable.`,
       warning:         generateWarningMessage(extracted),
+    });
+  }
+
+  if (!canLookupPublicRegistry()) {
+    return ok({
+      siret: extracted,
+      siretFormatted: formatted,
+      label,
+      luhnValid: true,
+      inseeVerified: false,
+      exists: null,
+      isActive: null,
+      companyName: null,
+      companyAddress: null,
+      creationDate: null,
+      nameMatch: null,
+      risk: 'uncertain',
+      message: REGISTRY_DISABLED,
     });
   }
 
@@ -1208,100 +944,38 @@ function buildInseeVerdict(
   };
 }
 
-// ─── Table des handlers GET ───────────────────────────────────────────────────
-
-type GetHandler = (params: URLSearchParams) => NextResponse | Promise<NextResponse>;
-
-const GET_HANDLERS: Readonly<Record<GetAction, GetHandler>> = {
-  stats: async () =>
-    NextResponse.json({
-      success:     true,
-      data:        await getDatabaseStats(),
-      aiConfigured: isAIConfigured(),
-    }),
-
-  history:   async (p) => ok(await getHistory(Number.parseInt(p.get('limit') ?? '50', 10))),
-  reported:  async (p) => ok(await getReportedScams(Number.parseInt(p.get('limit') ?? '50', 10))),
-  blacklist: ()        => ok(getBlacklist()),
-  whitelist: ()        => ok(getWhitelist()),
-  export:    async ()  => ok(await exportDatabase()),
-
-  'detect-type': (p) => {
-    const value = p.get('value');
-    if (!value?.trim()) return err("Paramètre 'value' requis");
-    return ok({ type: detectType(value) });
-  },
-
-  'verify-siret': (p) => handleVerifySiret(p),
-
-  'siret-alerts': async (p) =>
-    ok(await getSiretMisuseAlerts(Number.parseInt(p.get('limit') ?? '50', 10))),
-};
-
-// ─── Table des handlers POST ──────────────────────────────────────────────────
-
-type PostHandler = (body: unknown, ip: string) => NextResponse | Promise<NextResponse>;
-
-/**
- * Construit la table des handlers POST.
- * Séparée de la fonction pour éviter de recréer des closures à chaque requête.
- */
-const POST_HANDLERS: Readonly<Record<PostAction, PostHandler>> = {
-  analyze:       (body)       => handleAnalyze(body),
-  report:        (body)       => handleReport(body),
-  'manage-list': (body, ip)   => handleManageList(body, ip),
-  import:        (body)       => handleImport(body),
-};
-
 // ─── Points d'entrée HTTP ─────────────────────────────────────────────────────
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
+  return limitPublicAnalysis(request, () => analyzePost(request));
+}
+
+async function analyzePost(request: NextRequest): Promise<NextResponse> {
   try {
-    const ip = getClientIp(request);
+    if (request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase() !== "application/json") {
+      return err("Type de contenu non pris en charge.", 415);
+    }
 
     // Parsing du corps — une seule fois
-    let body: unknown;
-    try {
-      body = await request.json();
-    } catch {
-      return err('Corps de requête JSON invalide');
+    const decoded = await readBoundedJson(request, MAX_JSON_BYTES);
+    if (!decoded.ok) {
+      return decoded.status === 413
+        ? err('Requête trop volumineuse.', 413)
+        : err('Corps de requête JSON invalide.');
     }
-
+    const body = decoded.value;
     if (!isRecord(body)) return err('Corps de requête invalide');
 
-    // Détermination de l'action — PostAction uniquement
-    const rawAction = body['action'] ?? 'analyze';
-    const action = isPostAction(rawAction) ? rawAction : 'analyze';
-
-    if (ADMIN_POST_ACTIONS.has(action)) {
-      const guard = await guardAdminRoute({ unauthorizedMessage: 'Accès refusé.' });
-      if (!guard.ok) return guard.response;
+    const action = body['action'] ?? 'analyze';
+    if (typeof action === 'string' && RETIRED_POST_ACTIONS.has(action)) {
+      return err("Cette fonctionnalité n’est plus disponible.", 410);
     }
+    if (action !== 'analyze') return err('Action non reconnue.');
 
-    // Turnstile est désormais la seule barrière contre l'abus sur les actions
-    // publiques : le rate limiting a été retiré du projet.
-    const token = body['turnstileToken'];
-    const requiresCaptcha = isAnalyzeBody(body) || isReportBody(body);
-    if (requiresCaptcha) {
-      if (!isTurnstileToken(token)) {
-        return err('Captcha Turnstile requis.', 400);
-      }
+    return await handleAnalyze(body);
 
-      const verification = await verifyTurnstileToken(token, ip, request);
-      if (!verification.success) {
-        return err('Captcha Turnstile invalide ou expiré.', 403);
-      }
-    }
-
-    // Chargement des listes uniquement apr?s authentification/captcha
-    // pour ?viter de solliciter Supabase sur du trafic non autoris?.
-    await loadListsFromSupabase();
-
-    const handler = POST_HANDLERS[action];
-    return await handler(body, ip);
-
-  } catch (error: unknown) {
-    console.error('Erreur API POST /analyze :', error);
+  } catch {
+    console.error('[analyze] POST_ANALYSIS_FAILED');
     return err('Erreur interne du serveur', 500);
   }
 }
@@ -1311,23 +985,19 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const params    = new URL(request.url).searchParams;
     const rawAction = params.get('action') ?? 'stats';
 
-    if (!isGetAction(rawAction)) {
-      return err(`Action non supportée : ${rawAction}`);
+    if (RETIRED_GET_ACTIONS.has(rawAction)) return err("Cette fonctionnalité n’est plus disponible.", 410);
+    if (rawAction === 'stats') {
+      return ok(null, { aiConfigured: isAIConfigured() });
     }
-
-    if (ADMIN_GET_ACTIONS.has(rawAction)) {
-      const guard = await guardAdminRoute({ unauthorizedMessage: 'Accès refusé.' });
-      if (!guard.ok) return guard.response;
+    if (rawAction === 'detect-type') {
+      const value = params.get('value');
+      return value?.trim() ? ok({ type: detectType(value) }) : err("Paramètre 'value' requis");
     }
+    if (rawAction === 'verify-siret') return await limitPublicAnalysis(request, () => handleVerifySiret(params));
+    return err('Action non supportée.');
 
-    // Chargement des listes uniquement apr?s authentification.
-    await loadListsFromSupabase();
-
-    const handler = GET_HANDLERS[rawAction];
-    return await handler(params);
-
-  } catch (error: unknown) {
-    console.error('Erreur API GET /analyze :', error);
+  } catch {
+    console.error('[analyze] GET_ANALYSIS_FAILED');
     return err('Erreur interne du serveur', 500);
   }
 }

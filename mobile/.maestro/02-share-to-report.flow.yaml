@@ -10,7 +10,6 @@ appId: app.antipepins.mobile
       app.antipepins.mobile
 - assertVisible: "Score"
 - tapOn: "Signaler"
-- assertVisible: "Signaler"
-- tapOn: "J’accepte que ces informations soient transmises pour analyse"
-- tapOn: "Envoyer le signalement"
-- assertVisible: "Signalement envoyé"
+- assertVisible: "Signaler une arnaque"
+- assertVisible: ".*17Cyber.*"
+- assertVisible: ".*33700.*"

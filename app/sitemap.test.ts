@@ -5,10 +5,10 @@ describe('sitemap', () => {
     const result = await sitemap();
     const urls = result.map((entry) => entry.url);
 
-    expect(urls).toContain('https://anti-pepins.biscuits-ia.com/deja-clique');
-    expect(urls).toContain('https://anti-pepins.biscuits-ia.com/transparence');
-    expect(urls).toContain('https://anti-pepins.biscuits-ia.com/docs/sdk');
-    expect(urls).toContain('https://anti-pepins.biscuits-ia.com/api-sdk/demande');
+    expect(urls).toContain('https://anti-pepins.vercel.app/deja-clique');
+    expect(urls).toContain('https://anti-pepins.vercel.app/transparence');
+    expect(urls).toContain('https://anti-pepins.vercel.app/docs/sdk');
+    expect(urls).toContain('https://anti-pepins.vercel.app/api-sdk/demande');
   });
 
   it('includes every guide page', async () => {
@@ -17,7 +17,7 @@ describe('sitemap', () => {
 
     const { GUIDES } = await import('./resources/guides');
     for (const guide of GUIDES) {
-      expect(urls).toContain(`https://anti-pepins.biscuits-ia.com/resources/${guide.slug}`);
+      expect(urls).toContain(`https://anti-pepins.vercel.app/resources/${guide.slug}`);
     }
   });
 

@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useShareIntentContext } from 'expo-share-intent';
 
 import { useShareIntentRedirect } from './use-share-intent-redirect';
+import { usePendingAnalysisValue } from './pending-analysis';
 
 jest.mock('expo-router', () => ({ useRouter: jest.fn() }));
 jest.mock('expo-share-intent', () => ({ useShareIntentContext: jest.fn() }));
@@ -29,7 +30,7 @@ describe('useShareIntentRedirect', () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it('redirects to /result with the shared text and clears the intent', async () => {
+  it('redirects with an opaque id, keeps the shared text only in memory and clears the intent', async () => {
     const push = jest.fn();
     const resetShareIntent = jest.fn();
     mockedUseRouter.mockReturnValue({ push });
@@ -44,8 +45,11 @@ describe('useShareIntentRedirect', () => {
     expect(resetShareIntent).toHaveBeenCalled();
     expect(push).toHaveBeenCalledWith({
       pathname: '/result',
-      params: { value: 'Votre colis est bloqué, cliquez ici' },
+      params: { id: expect.any(String) },
     });
+    const id = push.mock.calls[0][0].params.id as string;
+    const { result } = await renderHook(() => usePendingAnalysisValue(id));
+    expect(result.current).toBe('Votre colis est bloqué, cliquez ici');
   });
 
   it('ignores a share intent without text (e.g. an image share)', async () => {

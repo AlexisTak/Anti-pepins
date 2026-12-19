@@ -1,14 +1,14 @@
+import { SITE_URL } from '@/lib/seo/site-url';
 import type { Metadata } from 'next';
-import { Home, Mail, Megaphone, ShieldX } from 'lucide-react';
+import { Home, Megaphone, ShieldX } from 'lucide-react';
 import { MainLayout } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
 
-const SITE_URL = 'https://anti-pepins.biscuits-ia.com';
 
 export const metadata: Metadata = {
   title: { absolute: '404 — Page non trouvée | Anti-Pépins' },
   description:
-    "La page demandée n'existe pas (ou plus). Revenez à l'accueil, signalez une arnaque, ou contactez-nous.",
+    "La page demandée n'existe pas (ou plus). Revenez à l’accueil ou trouvez où signaler une arnaque.",
   robots: { index: false, follow: true },
 };
 
@@ -77,26 +77,8 @@ export default function NotFound(): React.JSX.Element {
               <Megaphone className="h-5 w-5" aria-hidden="true" />
               Signaler une arnaque
             </LinkButton>
-            <LinkButton href="/contact" variant="outline" size="lg">
-              <Mail className="h-5 w-5" aria-hidden="true" />
-              Nous contacter
-            </LinkButton>
           </nav>
 
-          <aside className="mt-10 rounded-2xl border border-slate-200 bg-white p-6 text-left">
-            <h2 className="text-lg font-semibold text-slate-900">
-              Vous pensez que cette page devrait exister&nbsp;?
-            </h2>
-            <p className="mt-2 text-slate-600">
-              Si vous avez suivi un lien cassé, dites-le-nous&nbsp;: on
-              investigue et on corrige.
-            </p>
-            <div className="mt-4">
-              <LinkButton href="/contact" variant="ghost" size="sm">
-                Signaler un lien cassé
-              </LinkButton>
-            </div>
-          </aside>
         </div>
       </main>
     </MainLayout>

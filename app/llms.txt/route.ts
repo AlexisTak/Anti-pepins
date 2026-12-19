@@ -24,7 +24,6 @@ export async function GET(): Promise<NextResponse> {
   lines.push(`- [Accueil](${base})`);
   lines.push(`- [Analyser un message suspect](${base}/analyze)`);
   lines.push(`- [Signaler une arnaque](${base}/report)`);
-  lines.push(`- [Contact](${base}/contact)`);
   lines.push(`- [FAQ](${base}/faq)`);
   lines.push(`- [Documentation du SDK](${base}/docs/sdk)`);
   lines.push(`- [Méthode d'analyse et limites](${base}/transparence)`);
@@ -84,7 +83,6 @@ export async function GET(): Promise<NextResponse> {
   lines.push('## Métadonnées');
   lines.push('');
   lines.push(`- Langue : fr-FR`);
-  lines.push(`- Contact : ${base}/contact`);
   lines.push(`- Source : [Anti-Pépins sur GitHub](https://github.com/AlexisTak/Anti-pepins)`);
   lines.push(`- Dernière mise à jour : ${new Date().toISOString()}`);
   lines.push('');

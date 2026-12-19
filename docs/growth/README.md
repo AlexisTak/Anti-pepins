@@ -30,7 +30,7 @@ Documents de ce dossier :
 | --- | --- | --- |
 | Arrivée | Aucune (landing claire) | — |
 | Compréhension | Faible | Garder le champ de collage au-dessus de la ligne de flottaison |
-| Premier test | **Turnstile** peut ralentir | Vérifier le taux d'abandon sur le captcha |
+| Premier test | Le quota temporaire peut toucher un usage légitime | Vérifier la lisibilité du refus HTTP 429 et le retour à l’analyse après le délai |
 | Habitude | Pas de raison de revenir | Newsletter « arnaques du moment » (Phase 6) |
 | Partage | ✅ Résolu | Boucle virale « prévenez un proche » livrée |
 | Retour | Faible | Emailing + réseaux sociaux |

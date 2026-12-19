@@ -184,28 +184,6 @@ export interface Category {
   readonly count: number;
 }
 
-export interface ContactFormValues {
-  readonly name: string;
-  readonly email: string;
-  readonly subject: string;
-  readonly message: string;
-  readonly acceptTerms: boolean;
-}
-
-export type ContactMethodId = "email" | "discord" | "phone";
-
-export interface ContactMethod {
-  readonly id: ContactMethodId;
-  readonly name: string;
-  readonly description: string;
-  readonly infoLabel: string;
-  readonly infoValue: string;
-  readonly availability?: string;
-  readonly icon: string;
-  readonly actionLabel: string;
-  readonly href: string;
-}
-
 export interface TeamMember {
   readonly name: string;
   readonly role: string;

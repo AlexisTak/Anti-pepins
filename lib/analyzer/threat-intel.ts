@@ -46,37 +46,14 @@ const NEUTRAL: ThreatIntelResult = { scoreDelta: 0, findings: [], resolvedUrl: n
  * tests qui dépend d'un service tiers n'est ni reproductible ni hermétique.
  */
 export function isThreatIntelEnabled(): boolean {
-  return process.env.NODE_ENV !== "test" && process.env.DISABLE_THREAT_INTEL !== "1";
-}
-
-// ─── Cache mémoire ────────────────────────────────────────────────────────────
-
-interface CacheEntry<T> {
-  readonly value: T;
-  readonly expiresAt: number;
-}
-
-const CACHE_TTL_MS = 6 * 60 * 60 * 1_000; // 6 h — l'âge d'un domaine bouge peu.
-const cache = new Map<string, CacheEntry<unknown>>();
-
-async function cached<T>(key: string, compute: () => Promise<T>): Promise<T> {
-  const hit = cache.get(key);
-  if (hit && Date.now() < hit.expiresAt) return hit.value as T;
-
-  const value = await compute();
-  if (cache.size >= 1_000) {
-    const oldest = cache.keys().next().value;
-    if (oldest !== undefined) cache.delete(oldest);
-  }
-  cache.set(key, { value, expiresAt: Date.now() + CACHE_TTL_MS });
-  return value;
+  return process.env.NODE_ENV !== "test" && process.env.ENABLE_THREAT_INTEL === "1" && process.env.DISABLE_THREAT_INTEL !== "1";
 }
 
 async function fetchWithTimeout(url: string, init?: RequestInit): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), LOOKUP_TIMEOUT_MS);
   try {
-    return await fetch(url, { ...init, signal: controller.signal });
+    return await fetch(url, { ...init, signal: controller.signal, cache: "no-store" });
   } finally {
     clearTimeout(timer);
   }
@@ -96,44 +73,42 @@ export async function checkSafeBrowsing(url: string): Promise<readonly string[] 
   const apiKey = process.env.GOOGLE_SAFE_BROWSING_API_KEY;
   if (!apiKey) return null;
 
-  return cached(`sb:${url}`, async () => {
-    try {
-      const response = await fetchWithTimeout(
-        `https://safebrowsing.googleapis.com/v4/threatMatches:find?key=${apiKey}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            client: { clientId: "anti-pepins", clientVersion: "1.0.0" },
-            threatInfo: {
-              threatTypes: [
-                "MALWARE",
-                "SOCIAL_ENGINEERING",
-                "UNWANTED_SOFTWARE",
-                "POTENTIALLY_HARMFUL_APPLICATION",
-              ],
-              platformTypes: ["ANY_PLATFORM"],
-              threatEntryTypes: ["URL"],
-              threatEntries: [{ url }],
-            },
-          }),
-        },
-      );
+  try {
+    const response = await fetchWithTimeout(
+      `https://safebrowsing.googleapis.com/v4/threatMatches:find?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          client: { clientId: "anti-pepins", clientVersion: "1.0.0" },
+          threatInfo: {
+            threatTypes: [
+              "MALWARE",
+              "SOCIAL_ENGINEERING",
+              "UNWANTED_SOFTWARE",
+              "POTENTIALLY_HARMFUL_APPLICATION",
+            ],
+            platformTypes: ["ANY_PLATFORM"],
+            threatEntryTypes: ["URL"],
+            threatEntries: [{ url }],
+          },
+        }),
+      },
+    );
 
-      if (!response.ok) {
-        console.error(`[threat-intel] Safe Browsing HTTP ${response.status}`);
-        return null;
-      }
-
-      const data = (await response.json()) as { matches?: SafeBrowsingMatch[] };
-      return (data.matches ?? [])
-        .map((m) => m.threatType ?? "THREAT")
-        .filter((t): t is string => typeof t === "string");
-    } catch (err) {
-      console.error("[threat-intel] Safe Browsing indisponible :", err);
+    if (!response.ok) {
+      console.error(`[threat-intel] Safe Browsing HTTP ${response.status}`);
       return null;
     }
-  });
+
+    const data = (await response.json()) as { matches?: SafeBrowsingMatch[] };
+    return (data.matches ?? [])
+      .map((m) => m.threatType ?? "THREAT")
+      .filter((t): t is string => typeof t === "string");
+  } catch {
+    console.error("[threat-intel] SAFE_BROWSING_UNAVAILABLE");
+    return null;
+  }
 }
 
 // ─── Âge du domaine (RDAP) ────────────────────────────────────────────────────
@@ -148,31 +123,29 @@ interface RdapEvent {
  * `null` si le registre ne répond pas ou ne publie pas la date.
  */
 export async function getDomainAgeDays(domain: string): Promise<number | null> {
-  return cached(`age:${domain}`, async () => {
-    try {
-      const response = await fetchWithTimeout(`https://rdap.org/domain/${domain}`, {
-        headers: { Accept: "application/rdap+json" },
-      });
+  try {
+    const response = await fetchWithTimeout(`https://rdap.org/domain/${domain}`, {
+      headers: { Accept: "application/rdap+json" },
+    });
 
-      // 404 = domaine inconnu du registre. Ce n'est pas une preuve de fraude
-      // (certains TLD ne servent pas de RDAP public), donc signal neutre.
-      if (!response.ok) return null;
+    // 404 = domaine inconnu du registre. Ce n'est pas une preuve de fraude
+    // (certains TLD ne servent pas de RDAP public), donc signal neutre.
+    if (!response.ok) return null;
 
-      const data = (await response.json()) as { events?: RdapEvent[] };
-      const registration = (data.events ?? []).find(
-        (e) => e.eventAction === "registration",
-      );
-      if (!registration?.eventDate) return null;
+    const data = (await response.json()) as { events?: RdapEvent[] };
+    const registration = (data.events ?? []).find(
+      (e) => e.eventAction === "registration",
+    );
+    if (!registration?.eventDate) return null;
 
-      const registeredAt = new Date(registration.eventDate).getTime();
-      if (!Number.isFinite(registeredAt)) return null;
+    const registeredAt = new Date(registration.eventDate).getTime();
+    if (!Number.isFinite(registeredAt)) return null;
 
-      return Math.floor((Date.now() - registeredAt) / 86_400_000);
-    } catch (err) {
-      console.error(`[threat-intel] RDAP indisponible pour ${domain} :`, err);
-      return null;
-    }
-  });
+    return Math.floor((Date.now() - registeredAt) / 86_400_000);
+  } catch {
+    console.error("[threat-intel] RDAP_UNAVAILABLE");
+    return null;
+  }
 }
 
 // ─── Résolution des raccourcisseurs ───────────────────────────────────────────
@@ -243,38 +216,36 @@ function isBlockedIpLiteral(hostname: string): boolean {
  * le budget réseau de l'utilisateur.
  */
 export async function resolveRedirects(url: string): Promise<string | null> {
-  return cached(`redir:${url}`, async () => {
-    const initial = parseExternalHttpUrl(url);
-    if (!initial || !isKnownShortenerHost(initial.hostname)) return null;
+  const initial = parseExternalHttpUrl(url);
+  if (!initial || !isKnownShortenerHost(initial.hostname)) return null;
 
-    let current = initial.toString();
+  let current = initial.toString();
 
-    try {
-      for (let hop = 0; hop < MAX_REDIRECTS; hop++) {
-        const response = await fetchWithTimeout(current, {
-          method: "HEAD",
-          redirect: "manual",
-        });
+  try {
+    for (let hop = 0; hop < MAX_REDIRECTS; hop++) {
+      const response = await fetchWithTimeout(current, {
+        method: "HEAD",
+        redirect: "manual",
+      });
 
-        const location = response.headers.get("location");
-        if (!location) break;
+      const location = response.headers.get("location");
+      if (!location) break;
 
-        const next = parseExternalHttpUrl(new URL(location, current).toString());
-        if (!next) return null;
+      const next = parseExternalHttpUrl(new URL(location, current).toString());
+      if (!next) return null;
 
-        current = next.toString();
+      current = next.toString();
 
-        // La destination finale est révélée, mais jamais contactée par notre
-        // serveur. Seuls les raccourcisseurs connus peuvent recevoir un HEAD.
-        if (!isKnownShortenerHost(next.hostname)) return current;
-      }
-
-      return current === initial.toString() ? null : current;
-    } catch (err) {
-      console.error(`[threat-intel] Résolution impossible pour ${url} :`, err);
-      return null;
+      // La destination finale est révélée, mais jamais contactée par notre
+      // serveur. Seuls les raccourcisseurs connus peuvent recevoir un HEAD.
+      if (!isKnownShortenerHost(next.hostname)) return current;
     }
-  });
+
+    return current === initial.toString() ? null : current;
+  } catch {
+    console.error("[threat-intel] REDIRECT_UNAVAILABLE");
+    return null;
+  }
 }
 
 // ─── Enrichissement d'une URL ─────────────────────────────────────────────────

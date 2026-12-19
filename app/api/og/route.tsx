@@ -1,8 +1,7 @@
 import { ImageResponse } from 'next/og';
+import { SITE_URL } from '@/lib/seo/site-url';
 import { NextRequest } from 'next/server';
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import sharp from 'sharp';
+import { brandIconDataUrl } from '@/lib/seo/brand-image';
 
 export const runtime = 'nodejs';
 export const contentType = 'image/png';
@@ -33,9 +32,7 @@ export async function GET(request: NextRequest): Promise<Response> {
   const title = searchParams.get('title') ?? 'Anti-Pépins';
   const subtitle = searchParams.get('subtitle') ?? 'Blog anti-arnaques';
 
-  const logoData = await readFile(join(process.cwd(), 'public', 'logo.webp'));
-  const logoPng = await sharp(logoData).png().toBuffer();
-  const logoSrc = `data:image/png;base64,${logoPng.toString('base64')}`;
+  const logoSrc = await brandIconDataUrl();
 
   const titleLines = splitTitle(title);
 
@@ -102,7 +99,7 @@ export async function GET(request: NextRequest): Promise<Response> {
             {subtitle}
           </div>
           <div style={{ fontSize: 16, color: '#94A3B8' }}>
-            anti-pepins.biscuits-ia.com
+            {new URL(SITE_URL).hostname}
           </div>
         </div>
       </div>

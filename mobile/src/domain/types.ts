@@ -4,7 +4,7 @@
 
 export type AnalyzableType = 'url' | 'email' | 'phone' | 'message' | 'text';
 
-export type RiskLevel = 'safe' | 'low' | 'suspicious' | 'dangerous' | 'critical';
+export type RiskLevel = 'uncertain' | 'safe' | 'low' | 'suspicious' | 'dangerous' | 'critical';
 
 export type ScamType =
   | 'phishing'

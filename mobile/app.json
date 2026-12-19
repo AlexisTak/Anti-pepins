@@ -36,7 +36,6 @@
         }
       ],
       "expo-share-intent",
-      "expo-sqlite",
       "expo-secure-store",
       [
         "expo-build-properties",

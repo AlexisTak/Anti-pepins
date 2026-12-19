@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/seo/site-url';
 import type { Metadata } from 'next';
 import {
   AlertOctagon,
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
     description:
       "Comment fonctionne notre moteur d'analyse, qui nous sommes, comment nous finançons, quelles données nous collectons.",
     type: 'website',
-    url: 'https://anti-pepins.biscuits-ia.com/transparence',
+    url: `${SITE_URL}/transparence`,
   },
   twitter: {
     card: 'summary_large_image',
@@ -36,10 +37,10 @@ export const metadata: Metadata = {
       "Comment fonctionne notre moteur d'analyse, qui nous sommes, comment nous finançons, quelles données nous collectons.",
   },
   alternates: {
-    canonical: 'https://anti-pepins.biscuits-ia.com/transparence',
+    canonical: `${SITE_URL}/transparence`,
     languages: {
-      'fr-FR': 'https://anti-pepins.biscuits-ia.com/transparence',
-      fr: 'https://anti-pepins.biscuits-ia.com/transparence',
+      'fr-FR': `${SITE_URL}/transparence`,
+      fr: `${SITE_URL}/transparence`,
     },
   },
 };
@@ -61,19 +62,19 @@ const METHOD: readonly MethodItem[] = [
     icon: Bot,
     title: 'Modèle d\'IA généraliste',
     body:
-      "Mistral AI, modèle compact, exécuté uniquement sur la demande de l'utilisateur. Le prompt système et la liste des règles sont publics sur GitHub.",
+      "Les règles locales sont utilisées par défaut. Une IA externe n’intervient que si elle est activée et sollicitée. Le prompt système et la liste des règles sont publics sur GitHub.",
   },
   {
     icon: Database,
-    title: 'Listes noires communautaires',
+    title: 'Repères de réputation versionnés',
     body:
-      "Les signalements confirmés enrichissent une liste noire partagée. Une URL signalée par 3 victimes indépendantes est automatiquement bloquée. Emails et téléphones ne sont jamais ajoutés (les coordonnées d'une victime apparaissent dans son propre récit).",
+      "Les listes de repères sont intégrées au code. Aucune soumission ne les alimente automatiquement.",
   },
   {
     icon: Server,
     title: 'Threat intel',
     body:
-      "Croisement avec Google Safe Browsing et RDAP (date de création du domaine). Un domaine créé il y a moins de 30 jours et inconnu des listes grises reçoit un bonus de risque.",
+      "Croisement avec Google Safe Browsing et RDAP (date de création du domaine) si ces vérifications externes sont activées.",
   },
 ];
 
@@ -86,15 +87,15 @@ interface PromiseItem {
 const PROMISES: readonly PromiseItem[] = [
   {
     icon: Lock,
-    title: 'Contenu brut non conservé',
+    title: 'Pas d’historique d’analyse',
     body:
-      "Le message, l'URL, l'email, le numéro ou l'image que vous collez sert uniquement à produire le verdict. Il n'est pas stocké tel quel. Seules des métadonnées anonymisées (type d'analyse, score, horodatage) sont conservées pour les statistiques.",
+      "Anti-Pépins n’enregistre ni les contenus soumis ni les résultats dans une base ou un cache applicatif. Consultez la politique de confidentialité pour les traitements des prestataires.",
   },
   {
     icon: CheckCircle2,
     title: 'Aucune donnée revendue',
     body:
-      "Anti-Pépins ne vend rien, à personne, jamais. Le projet est porté par l'association Biscuits IA (loi 1901) et financé uniquement par dons.",
+      "Anti-Pépins est présenté comme un service de prévention de l’association Biscuits IA. La politique de confidentialité détaille les destinataires des données, notamment les prestataires nécessaires au fonctionnement du service.",
   },
   {
     icon: Code2,
@@ -116,9 +117,9 @@ const PROMISES: readonly PromiseItem[] = [
   },
   {
     icon: FileText,
-    title: 'Conformité RGPD',
+    title: 'Politique de confidentialité',
     body:
-      "Pas de cookie de tracking. Pas de fingerprinting. Hébergement en Europe. Registre des traitements public. DPO joignable.",
+      "La politique détaille le traitement des analyses, les prestataires et les réglages de mesure d’audience.",
   },
 ];
 
@@ -146,7 +147,7 @@ const LIMITATIONS: readonly LimitationItem[] = [
   },
   {
     q: 'Quelles données conservez-vous exactement ?',
-    a: 'Pour l\'analyse anonyme : uniquement des métadonnées (type de contenu, score de risque, horodatage, valeur masquée). Le contenu brut et les images ne sont pas conservés. Pour les signalements et le contact : nous conservons les données que vous choisissez de nous transmettre, dans les limites de notre politique RGPD.',
+    a: 'Le site ne garde ni historique des analyses ni réponse aux quiz dans une base de données. Les signalements se font auprès des services compétents. La politique de confidentialité précise les traitements des prestataires.',
   },
   {
     q: 'Vous financez-vous par la publicité ?',
@@ -274,15 +275,12 @@ export default function TransparencePage(): React.JSX.Element {
       <section className="bg-white py-16" aria-labelledby="cta-heading">
         <div className="mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
           <h2 id="cta-heading" className="text-2xl font-bold text-slate-900 sm:text-3xl">
-            Une question qu&apos;on n&apos;a pas traitée&nbsp;?
+            Lire les règles de détection
           </h2>
           <p className="mt-3 text-slate-600">
-            Notre équipe lit chaque message. Réponse sous 48h.
+            Le code et les règles de détection sont consultables publiquement.
           </p>
           <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <LinkButton href="/contact" variant="primary" size="lg">
-              Nous contacter
-            </LinkButton>
             <LinkButton href="https://github.com/AlexisTak/Anti-pepins" variant="outline" size="lg">
               Lire le code
             </LinkButton>

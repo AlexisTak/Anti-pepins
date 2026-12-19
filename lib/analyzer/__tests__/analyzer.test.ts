@@ -10,9 +10,8 @@ import { detectType, analyzeQuick } from "../index";
 import { analyzeURL, extractDomain } from "../url";
 import { skeleton, levenshtein, matchBrand } from "../homoglyph";
 import { sanitize, sanitizeContext, isReDoSSafe, SanitizationError } from "../sanitize";
-import { isInBlacklist, isInWhitelist } from "../database";
+import { isInBlacklist, isInWhitelist } from "../static-lists";
 import { extractEntities } from "../extract";
-import { extractReportableEntities } from "../feedback";
 import { scoreToRisk } from "../constants";
 
 describe("detectType", () => {
@@ -225,43 +224,6 @@ describe("extraction d'entités", () => {
   it("ignore la ponctuation de fin de phrase collée aux mots", () => {
     const { urls } = extractEntities("Bonjour.Merci de votre réponse.");
     expect(urls).toHaveLength(0);
-  });
-});
-
-describe("boucle de rétroaction", () => {
-  it("extrait les entités citées dans un signalement", () => {
-    const entities = extractReportableEntities(
-      "J'ai reçu un SMS de arnaque-colis.top et un mail de escroc@yopmail.com, puis un appel du 06 12 34 56 78.",
-    );
-
-    expect(entities.map((e) => e.type).sort()).toEqual(["email", "phone", "url"]);
-  });
-
-  it("exclut l'adresse de la victime, qu'elle cite dans son propre récit", () => {
-    // Le signalement type mêle les coordonnées de la victime et celles de
-    // l'escroc dans la même phrase. Sans exclusion, on blacklisterait la victime.
-    const entities = extractReportableEntities(
-      "J'ai reçu un mail sur mon adresse marie@gmail.com de la part de escroc@yopmail.com",
-      { exclude: ["marie@gmail.com"] },
-    );
-
-    const values = entities.map((e) => e.value);
-    expect(values).not.toContain("marie@gmail.com");
-    expect(values).toContain("escroc@yopmail.com");
-  });
-
-  it("ne met JAMAIS en liste noire la marque usurpée citée par la victime", () => {
-    // Une victime raconte toujours son histoire en nommant la marque imitée.
-    // Sans le filtre par liste blanche, le premier signalement d'un phishing
-    // La Poste ferait blacklister laposte.fr — et casserait le service pour
-    // tout le monde.
-    const entities = extractReportableEntities(
-      "J'ai cru que c'était laposte.fr mais le vrai lien était laposte-colis-suivi.top/pay",
-    );
-
-    const values = entities.map((e) => e.value);
-    expect(values).not.toContain("laposte.fr");
-    expect(values).toContain("laposte-colis-suivi.top/pay");
   });
 });
 

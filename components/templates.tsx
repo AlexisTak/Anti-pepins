@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Sparkles, User } from 'lucide-react';
 import { Header, Footer} from '@/components/layout';
 import { LinkButton } from '@/components/ui';
-import type { Article, Category, TeamMember, SiteValue, ContactMethod } from '@/types';
+import type { Article, Category, TeamMember, SiteValue } from '@/types';
 
 // DatabasePage Template
 interface DatabasePageProps {
@@ -220,74 +220,6 @@ export function AboutPageTemplate({ title, subtitle, stats, teamMembers, values 
                     <h3 className="font-bold text-slate-900 mb-2">{value.title}</h3>
                     <p className="text-slate-600 text-sm">{value.description}</p>
                   </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      </main>
-      <Footer />
-    </div>
-  );
-}
-
-// ContactPage Template
-interface ContactPageProps {
-  title: string;
-  subtitle: string;
-  stats: { value: string; label: string }[];
-  contactMethods: ContactMethod[];
-}
-
-export function ContactPageTemplate({ title, subtitle, stats, contactMethods }: Readonly<ContactPageProps>) {
-  return (
-    <div className="min-h-screen bg-white">
-      <Header />
-      <main>
-        {/* Hero Section */}
-        <section className="bg-slate-50 py-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center max-w-3xl mx-auto">
-              <h1 className="text-4xl font-bold text-slate-900 mb-4">{title}</h1>
-              <p className="text-lg text-slate-600 mb-8">{subtitle}</p>
-              <div className="flex justify-center gap-8">
-                {stats.map((stat) => (
-                  <div key={stat.label}>
-                    <div className="text-3xl font-bold text-emerald-600">{stat.value}</div>
-                    <div className="text-sm text-slate-600">{stat.label}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Contact Methods */}
-        <section className="py-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {contactMethods.map((method) => (
-                <div key={method.id} className="bg-white border border-slate-200 rounded-lg p-6 text-center hover:shadow-md transition-shadow">
-                  <div className="text-4xl mb-4">{method.icon}</div>
-                  <h3 className="font-bold text-lg text-slate-900 mb-2">{method.name}</h3>
-                  <p className="text-slate-600 text-sm mb-4">{method.description}</p>
-                  <div className="space-y-2 text-sm mb-4">
-                    <div>
-                      <span className="text-slate-500">{method.infoLabel}: </span>
-                      <a href={method.href} className="text-emerald-600 hover:underline">
-                        {method.infoValue}
-                      </a>
-                    </div>
-                    {method.availability && (
-                      <div>
-                        <span className="text-slate-500">Disponibilité: </span>
-                        <span className="text-slate-700">{method.availability}</span>
-                      </div>
-                    )}
-                  </div>
-                  <LinkButton href={method.href} variant="outline" className="w-full">
-                    {method.actionLabel}
-                  </LinkButton>
                 </div>
               ))}
             </div>

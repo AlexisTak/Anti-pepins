@@ -634,7 +634,83 @@ const LEGIT: readonly CorpusEntry[] = [
   },
 ];
 
+export const SMS_REGRESSIONS: readonly CorpusEntry[] = [
+  {
+    id: "sms-demande-apres-conseil", type: "message", isScam: true,
+    value: "Ne donne jamais ton code bancaire, envoie-moi les six chiffres reçus par SMS.",
+  },
+  {
+    id: "sms-colis-sans-lien", type: "message", isScam: false,
+    value: "Votre colis ne rentre pas dans la boîte aux lettres. Choisissez un nouveau créneau en agence.",
+  },
+  {
+    id: "sms-maman", type: "message", isScam: true,
+    value: "Coucou maman, mon téléphone est cassé. Écris-moi sur WhatsApp au 06 00 00 00 00.",
+  },
+  {
+    id: "sms-conseiller", type: "message", isScam: true,
+    value: "Je suis ton conseiller bancaire. Donne-moi le code reçu par SMS pour annuler le paiement.",
+  },
+  {
+    id: "sms-chiffres", type: "message", isScam: true,
+    value: "Envoie-moi les 6 chiffres que tu viens de recevoir par SMS.",
+  },
+  {
+    id: "sms-rib", type: "message", isScam: true,
+    value: "Bonjour, nous avons changé de banque. Merci de régler la facture sur le nouveau RIB en pièce jointe.",
+  },
+  {
+    id: "sms-livraison", type: "message", isScam: true,
+    value: "Votre colis ne rentre pas dans la boîte aux lettres. Choisissez un nouveau créneau sur https://livraison-express.example",
+  },
+  {
+    id: "sms-papa", type: "message", isScam: true,
+    value: "Bonjour papa, j'ai perdu mon portable, peux-tu me faire un virement de 800 euros sur ce compte ?",
+  },
+  {
+    id: "sms-otp", type: "message", isScam: false,
+    value: "Votre code de connexion est 123456. Ne le communiquez à personne.",
+  },
+  {
+    id: "sms-prevention", type: "message", isScam: false,
+    value: "Ne donnez jamais votre code bancaire par téléphone, même à votre conseiller.",
+  },
+  {
+    id: "sms-rdv", type: "message", isScam: false,
+    value: "On se retrouve demain à 18h devant la gare ?",
+  },
+  {
+    id: "sms-panne", type: "message", isScam: false,
+    value: "Maman, mon téléphone est cassé. Je passe ce soir.",
+  },
+  {
+    id: "sms-laposte", type: "message", isScam: false,
+    value: "Votre colis ne rentre pas dans la boîte aux lettres. Choisissez un nouveau créneau sur https://www.laposte.fr/suivi",
+  },
+  {
+    id: "sms-conseil", type: "message", isScam: false,
+    value: "Ne donne jamais ton code bancaire par téléphone.",
+  },
+  {
+    id: "sms-dictee", type: "message", isScam: true,
+    value: "Dicte-moi les six chiffres reçus par SMS.",
+  },
+  {
+    id: "sms-mixte", type: "message", isScam: true,
+    value: "Ne partagez jamais votre code bancaire. Envoie-moi les 6 chiffres reçus par SMS.",
+  },
+  {
+    id: "sms-vol", type: "message", isScam: true,
+    value: "Papa, mon portable a été volé. Contacte-moi sur WhatsApp au 06 00 00 00 00.",
+  },
+  {
+    id: "sms-voisin", type: "message", isScam: false,
+    value: "Ton colis ne rentre pas dans la boîte aux lettres, je le dépose chez toi demain.",
+  },
+];
+
 export const CORPUS: readonly CorpusEntry[] = [
+  ...SMS_REGRESSIONS,
   ...SCAM_MESSAGES,
   ...SCAM_URLS,
   ...SCAM_OTHERS,

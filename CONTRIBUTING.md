@@ -6,7 +6,6 @@ Merci de l'intérêt porté à ce projet. Ce document décrit comment proposer u
 
 - Node.js 20+
 - npm 10+
-- Un compte [Supabase](https://supabase.com) pour le développement local (voir `README.md`)
 
 ## Mise en route
 

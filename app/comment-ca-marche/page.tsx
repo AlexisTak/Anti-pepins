@@ -3,6 +3,7 @@
 // landing SEO complète (requête « comment vérifier un message suspect »).
 // Ajoute un schema HowTo pour éligibilité aux rich results Google.
 
+import { SITE_URL } from '@/lib/seo/site-url';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
@@ -18,7 +19,6 @@ import {
 } from 'lucide-react';
 import { MainLayout, SectionHeader } from '@/components/layout';
 
-const SITE_URL = 'https://anti-pepins.biscuits-ia.com';
 const PAGE_URL = `${SITE_URL}/comment-ca-marche`;
 
 export const metadata: Metadata = {
@@ -57,15 +57,15 @@ const STEPS: readonly Step[] = [
     num: '01',
     icon: ClipboardPaste,
     title: 'Vous collez le message suspect',
-    body: "Un SMS, un email, un lien, un numéro de téléphone. Copiez-collez le contenu tel quel dans le champ d'analyse.",
+    body: "Un SMS, un e-mail, un lien ou un numéro : choisissez le type de contenu et retirez les données privées inutiles avant de l’envoyer.",
     detail:
-      "Aucune inscription, aucune donnée personnelle demandée. Le contenu que vous collez sert uniquement à produire l'analyse et n'est pas conservé sur nos serveurs.",
+      "Le site n’enregistre ni le contenu soumis ni le résultat dans un historique. Le traitement peut faire intervenir un prestataire d’IA ; n’envoyez ni mot de passe, ni code, ni coordonnées bancaires.",
   },
   {
     num: '02',
     icon: Cpu,
     title: 'Le moteur et l\'IA analysent',
-    body: "Notre système croise 200 règles déterministes (domaines, mots-clés, expéditeurs) et un modèle d'IA entraîné à repérer les tournures d'arnaque.",
+    body: "Le système croise des règles de détection avec les résultats de l’IA lorsqu’elle est disponible. L’analyse peut être incomplète.",
     detail:
       "Les liens sont confrontés à des listes noires partagées, l'âge du domaine est vérifié, les raccourcisseurs d'URL sont dépliés. Chaque signal contribue à un score de risque.",
   },

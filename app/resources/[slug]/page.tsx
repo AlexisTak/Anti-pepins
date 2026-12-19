@@ -1,6 +1,7 @@
 // app/resources/[slug]/page.tsx
 // Pages guides individuelles, générées statiquement depuis app/resources/guides.ts.
 
+import { SITE_URL } from '@/lib/seo/site-url';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -9,7 +10,6 @@ import { MainLayout } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
 import { GUIDES, getGuide } from '../guides';
 
-const SITE_URL = 'https://anti-pepins.biscuits-ia.com';
 
 export const dynamicParams = false;
 

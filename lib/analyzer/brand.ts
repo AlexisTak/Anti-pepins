@@ -405,6 +405,9 @@ const STANDALONE_WEIGHTS: Readonly<Record<string, number>> = {
   "brand-in-domain": 70,
   // Plus faible : trahit un gabarit recyclé, mais sans destination à opposer.
   "conflicting-brands": 40,
+  "health-sender-link-mismatch": 38,
+  "brand-sender-prize-mismatch": 46,
+  "health-portal-lookalike": 38,
 };
 
 /** Poids autonome d'un déclencheur de marque (0 s'il n'en a pas). */
@@ -479,6 +482,17 @@ export function detectBrandInHost(url: string): RegexTrigger | null {
   if (host === null) return null;
 
   const label = registrableLabel(host);
+  // A near-copy of the named public health portal is a clue even when the mail
+  // body or sender is missing. Restrict it to this service name, not generic health vocabulary.
+  if (!isOfficialHealthHost(host) && /^monespaces{1,2}antes?$/.test(label.replaceAll("-", ""))) {
+    return {
+      type: "health-portal-lookalike",
+      pattern: "public-health-portal-outside-official-domain",
+      match: "",
+      severity: "medium",
+      description: "Le domaine ressemble à Mon espace santé, mais ne correspond pas au domaine officiel monespacesante.fr.",
+    };
+  }
 
   for (const brand of BRANDS) {
     if (!brand.domainTokens) continue;
@@ -500,6 +514,80 @@ export function detectBrandInHost(url: string): RegexTrigger | null {
   }
 
   return null;
+}
+
+const HEALTH_IDENTITY_DOMAINS = ["ameli.fr", "assurance-maladie.fr", "monespacesante.fr"];
+
+function isOfficialHealthHost(host: string): boolean {
+  return HEALTH_IDENTITY_DOMAINS.some(domain => host === domain || host.endsWith("." + domain));
+}
+
+/** Cross-check an explicit sender identity, not incidental brand mentions in the body. */
+export function detectHealthSenderMismatch(
+  context: Readonly<{ senderName?: string; senderEmail?: string }>,
+  emailText: string,
+  urls: readonly string[],
+): RegexTrigger | null {
+  const name = deaccent((context.senderName ?? "").normalize("NFKC"))
+    .toLowerCase().replace(/[\p{P}\p{Z}\p{Cf}]/gu, "");
+  const healthClaim = /^(?:(?:[il]nfos?)?ame[il][il]|cpam|assurancemaladie|monespacesante)$/.test(name);
+  if (!healthClaim) return null;
+
+  const senderDomain = /^[^@\s<>]+@([a-z0-9-]+(?:\.[a-z0-9-]+)+)$/i
+    .exec(context.senderEmail?.trim() ?? "")?.[1]?.toLowerCase();
+  if (!senderDomain || isOfficialHealthHost(senderDomain)) return null;
+
+  const normalizedText = deaccent(emailText.toLowerCase());
+  if (!/\b(?:espace\s+assure|espace\s+sante|rembours(?:ement|er)|soins|carte\s+vitale)\b/.test(normalizedText)) return null;
+
+  const hasOutsideDestination = urls.map(hostOf).some(host => host !== null && !isOfficialHealthHost(host));
+  if (!hasOutsideDestination) return null;
+
+  // This is a reason for caution, not proof that the email or link is fraudulent.
+  return {
+    type: "health-sender-link-mismatch",
+    pattern: "declared-health-identity-vs-sender-and-destination",
+    match: "",
+    severity: "medium",
+    description: "Le nom de l’expéditeur évoque l’Assurance Maladie, mais son adresse et un lien du message sont hors des domaines officiels.",
+  };
+}
+
+// An explicit sender claim is not the same thing as mentioning the service in a message.
+// Doctolib documents addresses on both these domains (patient and marketing messages).
+const PRIZE_SENDER_IDENTITIES = [
+  { name: "doctolib", label: "Doctolib", domains: ["doctolib.fr", "doctolib.com"] },
+] as const;
+
+export function detectBrandSenderPrizeMismatch(
+  context: Readonly<{ senderName?: string; senderEmail?: string }>,
+  emailText: string,
+  urls: readonly string[],
+): RegexTrigger | null {
+  const name = (context.senderName ?? "").normalize("NFKC").trim().toLowerCase();
+  const identity = PRIZE_SENDER_IDENTITIES.find((entry) => entry.name === name);
+  if (!identity) return null;
+
+  const matchesDomain = (host: string) => identity.domains.some(domain =>
+    host === domain || host.endsWith("." + domain));
+  const senderDomain = /^[^@\s<>]+@([a-z0-9-]+(?:\.[a-z0-9-]+)+)$/i
+    .exec(context.senderEmail?.trim() ?? "")?.[1]?.toLowerCase();
+  if (!senderDomain || matchesDomain(senderDomain)) return null;
+
+  const text = deaccent(emailText.toLowerCase());
+  const selection = /\b(?:selectionne(?:e|s|es)?|tirage\s+au\s+sort|gagnants?|gagnantes?|vous\s+avez\s+gagne)\b/;
+  const reward = /\b(?:cadeaux?|recompenses?|lots?|prix\s+a\s+reclamer|(?:offrons|offrir)\s+un(?:e)?\s+kit)\b/;
+  if (!selection.test(text) || !reward.test(text)) return null;
+  if (!urls.map(hostOf).some(host => host !== null && !matchesDomain(host))) return null;
+
+  return {
+    type: "brand-sender-prize-mismatch",
+    pattern: "claimed-brand-vs-sender-destination-and-prize",
+    match: "",
+    severity: "high",
+    description: "Le nom de l’expéditeur indique " + identity.label +
+      ", mais son adresse et un lien du message sont hors des domaines reconnus, et le message annonce un lot.",
+  };
 }
 
 export interface BrandAnalysis {

@@ -25,8 +25,8 @@ export default function QuizClient() {
         setError(null);
 
         const [categoriesRes, quizzesRes] = await Promise.all([
-          fetch('/api/quiz/categories'),
-          fetch('/api/quiz'),
+          fetch('/api/quiz/categories', { credentials: 'omit' }),
+          fetch('/api/quiz', { credentials: 'omit' }),
         ]);
 
         if (!categoriesRes.ok || !quizzesRes.ok) {

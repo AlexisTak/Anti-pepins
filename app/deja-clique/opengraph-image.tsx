@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og';
+import { brandIconDataUrl } from '@/lib/seo/brand-image';
 
 export const runtime = 'nodejs';
 export const alt = 'Vous avez cliqué ? Voici les 6 étapes — Anti-Pépins';
@@ -6,6 +7,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
 export default async function Image(): Promise<ImageResponse> {
+  const logoSrc = await brandIconDataUrl();
   return new ImageResponse(
     (
       <div
@@ -30,7 +32,9 @@ export default async function Image(): Promise<ImageResponse> {
         <div style={{ display: 'flex', marginTop: 16, fontSize: 40, fontWeight: 600, color: '#B45309', textAlign: 'center' }}>
           Les 6 étapes immédiates à suivre
         </div>
-        <div style={{ display: 'flex', marginTop: 40, fontSize: 28, color: '#475569' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 40, fontSize: 28, color: '#475569' }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={logoSrc} width={42} height={42} alt="" />
           Anti-Pépins — Guide gratuit, sans inscription
         </div>
       </div>

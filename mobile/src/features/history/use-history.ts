@@ -1,41 +1,15 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useSQLiteContext } from 'expo-sqlite';
+import type { HistoryEntry } from '@/db/types';
 
-import { clearHistory, deleteHistoryEntry, getHistoryEntry, listHistoryEntries } from '@/db/history-repository';
-
-const HISTORY_QUERY_KEY = ['history'];
-
-export function useHistoryQuery() {
-  const db = useSQLiteContext();
-  return useQuery({
-    queryKey: HISTORY_QUERY_KEY,
-    queryFn: () => listHistoryEntries(db),
-  });
-}
-
-export function useHistoryEntryQuery(id: string | undefined) {
-  const db = useSQLiteContext();
-  return useQuery({
-    queryKey: [...HISTORY_QUERY_KEY, id],
-    queryFn: () => getHistoryEntry(db, id as string),
-    enabled: Boolean(id),
-  });
+// Kept only for the orphaned legacy component during the history removal.
+// No storage or queries: both public history routes now redirect to the home screen.
+export function useHistoryEntryQuery(_id: string) {
+  return { isPending: false, isSuccess: true, data: null } as {
+    readonly isPending: boolean;
+    readonly isSuccess: boolean;
+    readonly data: HistoryEntry | null;
+  };
 }
 
 export function useDeleteHistoryEntryMutation() {
-  const db = useSQLiteContext();
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) => deleteHistoryEntry(db, id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: HISTORY_QUERY_KEY }),
-  });
-}
-
-export function useClearHistoryMutation() {
-  const db = useSQLiteContext();
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: () => clearHistory(db),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: HISTORY_QUERY_KEY }),
-  });
+  return { mutate: (_id: string, _options: { readonly onSuccess?: () => void }) => {} };
 }

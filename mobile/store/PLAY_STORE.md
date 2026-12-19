@@ -36,9 +36,9 @@ jamais « antivirus », jamais « bloque les arnaques », toujours « analyse »
 >
 > • Analyse de SMS, e-mails, liens et numéros
 > • Partage direct depuis vos autres applications
-> • Historique local — jamais envoyé nulle part
+> • Vérification sans historique des analyses
 > • Transfert en un geste au 33700 (service officiel anti-arnaque SMS)
-> • Signalement en un formulaire court
+> • Orientation vers les services officiels de signalement
 > • Fiches pour apprendre à reconnaître les arnaques courantes
 >
 > Anti-Pépins est un outil d'analyse, pas un antivirus : il ne bloque rien
@@ -49,7 +49,7 @@ jamais « antivirus », jamais « bloque les arnaques », toujours « analyse »
 
 **Catégorie** : Outils
 
-**Politique de confidentialité** : https://anti-pepins.biscuits-ia.com/mentions-legales
+**Politique de confidentialité** : https://anti-pepins.vercel.app/mentions-legales
 (couvre déjà RGPD/confidentialité pour le site — à vérifier qu'elle mentionne
 explicitement le traitement mobile avant soumission)
 
@@ -59,24 +59,17 @@ Vérifié dans le code, pas supposé :
 
 | Donnée | Collectée ? | Transmise à qui | Pourquoi |
 | --- | --- | --- | --- |
-| Contenu analysé (SMS/e-mail/lien/numéro) | Oui | Serveur Anti-Pépins | Nécessaire pour produire le verdict (`POST /api/sdk/v1/analyze`) |
-| — même contenu, **masqué** | Oui, stocké | Table `analysis_history` (Supabase) | Tableau de bord admin — voir `lib/analyzer/database.ts:addToHistory`, masquage via `maskValue` avant écriture |
-| Identifiant d'appareil (UUID aléatoire) | Oui | Serveur, avec un signalement uniquement | Limiter les abus par appareil (`POST /api/mobile/v1/report`) — jamais un identifiant publicitaire, jamais lié à un compte |
-| Contenu d'un signalement (description, date, type, montant) | Oui, si l'utilisateur signale | Table `reports` (Supabase) | Signalement volontaire, avec consentement explicite dans l'app |
-| E-mail de contact | Optionnel | Table `reports`, si fourni | Seulement si l'utilisateur veut être recontacté |
-| Historique des vérifications | Oui, **local uniquement** | Jamais transmis | SQLite sur l'appareil (`mobile/src/db/`) |
+| Contenu analysé (SMS/e-mail/lien/numéro) | Oui | Serveur Anti-Pépins | Nécessaire pour produire le verdict si le service distant est activé (`POST /api/sdk/v1/analyze`) ; pas d’écriture en base par la route |
+| Signalements, e-mail associé, identifiant d’appareil | Non | Aucun destinataire via l’application | Le formulaire n’existe plus ; lien vers des services officiels sans transmettre d’information d’analyse |
+| Historique des vérifications | Non | Aucun | L’app ne crée plus d’historique ; les anciens fichiers ne sont pas purgés par cette version |
 | Identifiants publicitaires, localisation, contacts | Non | — | Jamais demandés |
 
-Conséquence pour le formulaire Data Safety de Play Console : répondre **oui**
-à « l'app collecte des données utilisateur », détailler le contenu analysé et
-l'e-mail de contact optionnel comme partagés avec le développeur (pas de
-tiers), et préciser qu'aucune donnée n'est vendue ni utilisée à des fins
-publicitaires.
+L’analyse distante ne fonctionne que lorsque l’exploitant l’a activée et peut faire intervenir un prestataire d’analyse selon la configuration. Si elle est indisponible, l’app peut ouvrir la page web d’analyse sans joindre la saisie. Vérifier les flux, journaux de l’hébergement et prestataires réels avant de renseigner la section Sécurité des données de Play Console. L’orientation vers un service officiel ne transmet aucun contenu automatiquement.
 
 ## Checklist de sortie
 
 - [ ] Icône + splash définitifs
-- [ ] Clé API applicative provisionnée (`EXPO_PUBLIC_API_KEY`, plan section 5)
+- [ ] Accès mobile contrôlé par une passerelle avec quotas globaux ; ne pas embarquer une clé privée dans une application publique
 - [ ] Politique de confidentialité relue pour couvrir explicitement le mobile
 - [ ] `eas build --profile production --platform android`
 - [ ] Compte Google Play Console + fiche store remplie

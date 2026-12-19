@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/seo/site-url';
 import type { Metadata } from 'next';
 import {
   Bird,
@@ -12,7 +13,6 @@ import {
   Users,
   Megaphone,
   ScanSearch,
-  Mail,
   type LucideIcon,
 } from 'lucide-react';
 import { MainLayout, SectionHeader, StatsSection } from '@/components/layout';
@@ -40,10 +40,10 @@ export const metadata: Metadata = {
     title: 'À propos — Anti-Pépins',
     description: "Anti-Pépins, association loi 1901, protège les internautes des arnaques en ligne.",
     type: 'website',
-    url: 'https://anti-pepins.biscuits-ia.com/about',
+    url: `${SITE_URL}/about`,
     images: [
       {
-        url: 'https://anti-pepins.biscuits-ia.com/logo.webp',
+        url: `${SITE_URL}/logo.webp`,
         width: 1200,
         height: 630,
         alt: 'Logo Anti-Pépins',
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     ],
   },
   alternates: {
-    canonical: 'https://anti-pepins.biscuits-ia.com/about',
+    canonical: `${SITE_URL}/about`,
   },
 };
 
@@ -60,8 +60,8 @@ export default function AboutPage(): React.JSX.Element {
     '@context': 'https://schema.org',
     '@type': 'NGO',
     name: 'Anti-Pépins',
-    url: 'https://anti-pepins.biscuits-ia.com',
-    logo: 'https://anti-pepins.biscuits-ia.com/logo.webp',
+    url: SITE_URL,
+    logo: `${SITE_URL}/logo.webp`,
     description:
       "Collectif contre les arnaques en ligne. Association loi 1901, gratuit, sans inscription.",
     parentOrganization: {
@@ -104,7 +104,7 @@ export default function AboutPage(): React.JSX.Element {
 
       <StatsSection
         stats={[
-          { value: 'Communautaire', label: 'Signalements vérifiés' },
+          { value: 'Sans compte', label: 'Accès à l’analyse' },
           { value: 'Partenaires', label: 'Associations et acteurs de prévention' },
           { value: '< 5 s',  label: "Temps d'analyse moyen" },
           { value: '100 %',  label: 'Gratuit et sans inscription' },
@@ -191,7 +191,7 @@ export default function AboutPage(): React.JSX.Element {
             items={[
               { icon: Rocket,     title: 'Lancement',     description: "Création du collectif et mise en ligne de l'outil d'analyse." },
               { icon: TrendingUp, title: 'Croissance',    description: 'La communauté grandit, les premiers partenariats associatifs se nouent.' },
-              { icon: Shield,     title: 'Innovation',    description: "L'IA entre dans le moteur de détection, les listes noires deviennent collaboratives." },
+              { icon: Shield,     title: 'Innovation',    description: "L'IA entre dans le moteur de détection, les repères de détection sont versionnés." },
               { icon: Globe2,     title: 'Impact national', description: "Plusieurs milliers d'utilisateurs aidés chaque mois, partout en France." },
             ]}
           />
@@ -211,12 +211,10 @@ export default function AboutPage(): React.JSX.Element {
           />
           <div className="space-y-3">
             <HelpBox title="Vérification rigoureuse" icon={Shield} variant="tip">
-              Chaque signalement est examiné avant d&apos;alimenter les listes
-              noires communautaires.
+              Le moteur s’appuie sur des règles explicables et des repères versionnés.
             </HelpBox>
             <HelpBox title="Données sécurisées" icon={Lock} variant="info">
-              Vos informations sont chiffrées, hébergées en Europe, et
-              conformes RGPD.
+              L’analyse ne crée pas d’historique et ne demande pas de compte.
             </HelpBox>
             <HelpBox title="Équipe pluridisciplinaire" icon={Users} variant="tip">
               Experts en sécurité informatique, droit du numérique et
@@ -240,8 +238,7 @@ export default function AboutPage(): React.JSX.Element {
             Rejoignez le mouvement
           </h2>
           <p className="mt-3 text-brand-100">
-            Un signalement prend 3 minutes et peut protéger des centaines de
-            personnes.
+            Retrouvez le service vers lequel signaler une arnaque.
           </p>
           <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <LinkButton href="/report" variant="inverse" size="lg">
@@ -251,10 +248,6 @@ export default function AboutPage(): React.JSX.Element {
             <LinkButton href="/analyze" variant="outline-inverse" size="lg">
               <ScanSearch className="h-5 w-5" aria-hidden="true" />
               Analyser un message
-            </LinkButton>
-            <LinkButton href="/contact" variant="outline-inverse" size="lg">
-              <Mail className="h-5 w-5" aria-hidden="true" />
-              Nous contacter
             </LinkButton>
           </div>
         </div>

@@ -6,7 +6,7 @@
  * rappel globaux et échoue si l'un des deux passe sous le seuil de référence.
  * Tout ajustement de poids, de regex ou de mots-clés se juge ici.
  *
- * L'IA n'est volontairement pas sollicitée (MISTRAL_API_KEY absent en test) :
+ * L'IA n'est volontairement pas sollicitée (OLLAMA_API_KEY absent en test) :
  * on mesure la couche déterministe seule, ce qui rend le résultat reproductible.
  */
 

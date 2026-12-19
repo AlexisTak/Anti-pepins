@@ -66,6 +66,7 @@ function useCookieConsent() {
   function save(s: ConsentStatus, prefs?: CookiePreferences) {
     const payload = { status: s, preferences: prefs ?? preferences };
     writeConsentCookie(payload);
+    window.dispatchEvent(new Event('anti-pepins:consent-change'));
     setState({ status: s, preferences: payload.preferences, visible: false });
   }
 

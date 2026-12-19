@@ -3,7 +3,7 @@
 // une clé applicative dédiée, révocable, quota limité. Son extraction d'un APK est un
 // risque accepté, pas une fuite de données personnelles.
 
-export const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL ?? 'https://anti-pepins.biscuits-ia.com';
+export const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL ?? 'https://anti-pepins.vercel.app';
 
 export const API_KEY = process.env.EXPO_PUBLIC_API_KEY ?? '';
 

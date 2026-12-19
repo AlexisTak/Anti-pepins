@@ -1,23 +1,19 @@
 // app/devenir-partenaire/page.tsx
 // Landing de conversion partenaire (Phase 7 du plan SEO).
 // Cible mairies, CCAS, France Services, associations, écoles, collectivités.
-// La collecte de leads réutilise /contact (objet « Partenariat ») plutôt qu'un
-// endpoint dédié — une seule source de vérité, déjà protégée (rate-limit + Turnstile).
 
+import { SITE_URL } from '@/lib/seo/site-url';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   ArrowRight,
   CheckCircle2,
-  Mail,
   MessageCircle,
-  Phone,
   Send,
   type LucideIcon,
 } from 'lucide-react';
 import { MainLayout, SectionHeader } from '@/components/layout';
 
-const SITE_URL = 'https://anti-pepins.biscuits-ia.com';
 const PAGE_URL = `${SITE_URL}/devenir-partenaire`;
 
 export const metadata: Metadata = {
@@ -61,18 +57,18 @@ interface NextStep {
 const NEXT_STEPS: readonly NextStep[] = [
   {
     icon: Send,
-    title: '1. Vous nous écrivez',
-    desc: "Via le formulaire de contact, objet « Partenariat », en décrivant votre structure et votre besoin.",
+    title: '1. Choisissez des ressources',
+    desc: "Repérez les guides adaptés aux besoins de votre public.",
   },
   {
     icon: MessageCircle,
-    title: '2. On en discute',
-    desc: "Nous vous recontactons sous 24 à 48h pour comprendre votre public et vos objectifs de prévention.",
+    title: '2. Préparez un atelier',
+    desc: "Utilisez des exemples concrets et les quiz pour travailler les bons réflexes.",
   },
   {
     icon: CheckCircle2,
-    title: '3. On met en place',
-    desc: "Ressources pédagogiques, ateliers, relais de l'outil : nous adaptons le partenariat à vos moyens.",
+    title: '3. Relayez l’outil',
+    desc: "Partagez le lien du site dans vos supports de prévention.",
   },
 ];
 
@@ -102,13 +98,6 @@ export default function DevenirPartenairePage(): React.JSX.Element {
             et les ressources, vous portez le message.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link
-              href="/contact"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-700 px-6 text-base font-semibold text-white shadow-sm transition-colors hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
-            >
-              <Mail className="h-5 w-5" aria-hidden="true" />
-              Nous contacter
-            </Link>
             <Link
               href="/partenaires"
               className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border-2 border-slate-200 bg-white px-6 text-base font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
@@ -188,24 +177,15 @@ export default function DevenirPartenairePage(): React.JSX.Element {
             Prêt à agir pour votre public&nbsp;?
           </h2>
           <p className="mt-3 text-brand-100">
-            Écrivez-nous en choisissant l&apos;objet « Partenariat ». Réponse sous
-            24 à 48h.
+            Les guides et les quiz sont en accès libre.
           </p>
           <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link
-              href="/contact"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 text-base font-semibold text-brand-800 shadow-sm transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-700"
-            >
-              <Mail className="h-5 w-5" aria-hidden="true" />
-              Contacter l&apos;équipe
-            </Link>
-            <a
-              href="tel:33700"
+            <Link href="/apprendre"
               className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border-2 border-white/30 bg-transparent px-6 text-base font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-700"
             >
-              <Phone className="h-5 w-5" aria-hidden="true" />
-              Urgence arnaque : 33700
-            </a>
+              <ArrowRight className="h-5 w-5" aria-hidden="true" />
+              Voir les ressources
+            </Link>
           </div>
         </div>
       </section>

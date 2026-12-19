@@ -1,45 +1,54 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useRef } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ApiError } from '@/api/errors';
 import { useAnalyzeMutation } from '@/api/use-analyze';
-import { insertHistoryEntry } from '@/db/history-repository';
-import { ficheUrlForScamType } from '@/domain/learn-links';
-import { mapToReportScamType } from '@/domain/map-scam-type';
+import { ANALYZE_WEB_URL, ficheUrlForScamType } from '@/domain/learn-links';
 import { MaxContentWidth, Spacing } from '@/ui/theme';
 import { ThemedText } from '@/ui/themed-text';
 import { ThemedView } from '@/ui/themed-view';
 import { useTheme } from '@/ui/use-theme';
 import { openSms33700 } from './sms-transfer';
+import { usePendingAnalysisValue } from './pending-analysis';
 import { VerdictSummary } from './VerdictSummary';
 
 export function ResultScreen() {
-  const { value } = useLocalSearchParams<{ value: string }>();
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const analysisId = typeof id === 'string' ? id : undefined;
+  const value = usePendingAnalysisValue(analysisId);
   const router = useRouter();
   const theme = useTheme();
   const mutation = useAnalyzeMutation();
-  const db = useSQLiteContext();
-  const hasStarted = useRef(false);
-  const hasSaved = useRef(false);
+  const [webOpenFailed, setWebOpenFailed] = useState(false);
+  const offerWeb = mutation.error instanceof ApiError && mutation.error.kind === 'unavailable';
+  const startedId = useRef<string | undefined>(undefined);
 
   useEffect(() => {
-    if (hasStarted.current || !value) return;
-    hasStarted.current = true;
+    if (!analysisId || !value || startedId.current === analysisId) return;
+    startedId.current = analysisId;
     mutation.mutate(value);
-    // useAnalyzeMutation() returns a new object each render; only `value` should
-    // re-trigger this effect, and hasStarted guards against StrictMode double-invoke.
+    // Use the transient id and value, not the new mutation object each render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
+  }, [analysisId, value]);
 
-  useEffect(() => {
-    if (!mutation.isSuccess || hasSaved.current) return;
-    hasSaved.current = true;
-    insertHistoryEntry(db, mutation.data).catch(() => {
-      /* l'historique est un confort, pas une garantie — le verdict reste affiché même si la sauvegarde échoue */
-    });
-  }, [mutation.isSuccess, mutation.data, db]);
+  if (!value) {
+    return (
+      <ThemedView style={styles.container}>
+        <SafeAreaView style={styles.safeArea}>
+          <ThemedText style={styles.centered}>Aucune analyse en cours.</ThemedText>
+          <Pressable
+            onPress={() => router.replace('/')}
+            accessibilityRole="button"
+            style={styles.retryButton}
+          >
+            <ThemedText style={styles.retryLabel}>Retour à l’accueil</ThemedText>
+          </Pressable>
+        </SafeAreaView>
+      </ThemedView>
+    );
+  }
 
   return (
     <ThemedView style={styles.container}>
@@ -59,6 +68,27 @@ export function ResultScreen() {
             >
               <ThemedText style={styles.retryLabel}>Réessayer</ThemedText>
             </Pressable>
+            {offerWeb && (
+              <>
+                <Pressable
+                  onPress={() => {
+                    setWebOpenFailed(false);
+                    Linking.openURL(ANALYZE_WEB_URL).catch(() => setWebOpenFailed(true));
+                  }}
+                  accessibilityRole="button"
+                  style={styles.retryButton}
+                >
+                  <ThemedText style={styles.retryLabel}>Vérifier sur le site</ThemedText>
+                </Pressable>
+                <ThemedText type="small" themeColor="textSecondary">
+                  Vous pouvez copier votre saisie ci-dessous et la coller sur le site. Elle ne s’y ouvre pas automatiquement.
+                </ThemedText>
+                <ThemedText selectable type="small" themeColor="textSecondary">{value}</ThemedText>
+                {webOpenFailed && (
+                  <ThemedText type="small" accessibilityLiveRegion="polite">Impossible d’ouvrir le navigateur.</ThemedText>
+                )}
+              </>
+            )}
           </View>
         )}
 
@@ -101,10 +131,7 @@ export function ResultScreen() {
             <View style={styles.actionsRow}>
               <Pressable
                 onPress={() =>
-                  router.push({
-                    pathname: '/report',
-                    params: { description: value ?? '', scamType: mapToReportScamType(mutation.data.scamTypes) },
-                  })
+                  router.push('/report')
                 }
                 accessibilityRole="button"
                 accessibilityLabel="Signaler"

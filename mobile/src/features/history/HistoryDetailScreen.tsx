@@ -4,7 +4,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { openSms33700 } from '@/features/analyze/sms-transfer';
 import { VerdictSummary } from '@/features/analyze/VerdictSummary';
-import { mapToReportScamType } from '@/domain/map-scam-type';
 import type { HistoryEntry } from '@/db/types';
 import { MaxContentWidth, Spacing } from '@/ui/theme';
 import { ThemedText } from '@/ui/themed-text';
@@ -63,10 +62,7 @@ function EntryDetails({ entry, onDelete }: { entry: HistoryEntry; onDelete: () =
       <View style={styles.actions}>
         <Pressable
           onPress={() =>
-            router.push({
-              pathname: '/report',
-              params: { description: entry.inputValue, scamType: mapToReportScamType(entry.scamTypes) },
-            })
+            router.push('/report')
           }
           accessibilityRole="button"
           accessibilityLabel="Signaler"
