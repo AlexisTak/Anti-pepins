@@ -551,7 +551,7 @@ function buildAiVerdict(
       confidence: aiResult.confidence,
       text:
         `✅ Verdict IA: Aucune Escroquerie détectée (confiance: ${aiResult.confidence}%). ` +
-        `Ce contenu semble légitime.`,
+        `Vérifiez toute demande d’argent par un autre moyen.`,
     } satisfies AnalysisResult["aiVerdict"];
   }
 
@@ -597,15 +597,24 @@ export function calculateFinalScore(
     structuralScore,
     hasFactualEvidence(regexResult),
   );
-  const finalScore = Math.round(Math.max(0, Math.min(100, rawScore)));
+  // A concrete sensitive-action cue warrants a warning even with a reassuring model.
+  const sensitiveAction = regexResult.triggers.some(({ type }) =>
+    type === "secret-sharing-request" || type === "login-approval-request" || type === "prepaid-payment-request");
+  const finalScore = Math.round(Math.max(sensitiveAction ? 30 : 0, Math.min(100, rawScore)));
 
-  const risk      = scoreToRisk(finalScore);
+  // Une analyse partielle ne peut rassurer ni effacer une alerte locale.
+  const unreliable = aiResult && (
+    aiResult.source === "heuristic" ||
+    aiResult.confidence < AI_LOW_CONFIDENCE_THRESHOLD ||
+    aiResult.risk !== scoreToRisk(aiResult.score)
+  );
+  const risk = unreliable && finalScore < 30 ? "uncertain" : scoreToRisk(finalScore);
   const scamTypes = mergeScamTypes(regexResult.triggers, aiResult, extraScamTypes);
   const triggers  = buildTriggersList(regexResult.triggers, aiResult, regexResult.score);
 
   const { text: recommendation, actions } = RECOMMENDATIONS[risk];
 
-  const aiVerdict = buildAiVerdict(aiResult);
+  const aiVerdict = unreliable ? undefined : buildAiVerdict(aiResult);
 
   return {
     inputType,
@@ -613,7 +622,7 @@ export function calculateFinalScore(
     score:      finalScore,
     risk,
     regex:      regexResult,
-    ai:         aiResult,
+    ai:         unreliable ? null : aiResult,
     triggers,
     scamTypes,
     timestamp:  new Date().toISOString(),
@@ -623,6 +632,13 @@ export function calculateFinalScore(
     actions,
     aiVerdict,
   };
+}
+
+/** Conserve les alertes établies quand une vérification manque. */
+export function incompleteAnalysis(result: AnalysisResult): AnalysisResult {
+  if (result.score >= 30) return result;
+  const { text, actions } = RECOMMENDATIONS.uncertain;
+  return { ...result, risk: "uncertain", recommendation: text, actions, ai: null, aiVerdict: undefined };
 }
 
 // ─── Exports utilitaires ──────────────────────────────────────────────────────

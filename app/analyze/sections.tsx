@@ -19,7 +19,7 @@ import {
 // vérifiables. Les sections utilisent désormais des formulations factuelles.
 const TRUST_PILLARS = [
   { icon: Search, label: "Analyse instantanée", detail: "URL, email, téléphone, SMS, SIRET" },
-  { icon: AlertTriangle, label: "Liste noire communautaire", detail: "Enrichie par les signalements vérifiés" },
+  { icon: AlertTriangle, label: "Vérifications locales", detail: "Analyse des indices visibles" },
   { icon: Clock, label: "Résultat en quelques secondes", detail: "Règles + IA optionnelle" },
   { icon: Award, label: "Transparence", detail: "Code source public, RGPD" },
 ] as const;
@@ -57,7 +57,7 @@ export function HeroSection() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full border border-white/20 mb-6">
           <Zap className="h-4 w-4 text-yellow-300" aria-hidden="true" />
-          <span className="text-sm font-medium text-white">Analyse gratuite • Résultat immédiat • Contenu brut non conservé</span>
+          <span className="text-sm font-medium text-white">Analyse gratuite • Sans inscription</span>
         </div>
         <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-tight mb-6">
           Analyse Arnaque Gratuite
@@ -87,9 +87,9 @@ export function TrustBadgesSection() {
           Ce que garantit notre analyse
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <TrustBadge icon={Shield} title="100% Gratuit" description="Sans inscription, sans limite" />
-          <TrustBadge icon={Lock} title="Confidentiel" description="Contenu brut non conservé, images jamais stockées" />
-          <TrustBadge icon={Bot} title="IA Avancée" description="Mistral AI + règles expertes" />
+          <TrustBadge icon={Shield} title="100% Gratuit" description="Sans inscription" />
+          <TrustBadge icon={Lock} title="Données personnelles" description="Masquez les informations inutiles à l’analyse" />
+          <TrustBadge icon={Bot} title="IA Avancée" description="Règles locales et IA facultative" />
           <TrustBadge icon={Database} title="Listes Noires" description="Mises à jour en temps réel" />
         </div>
       </div>
@@ -99,7 +99,7 @@ export function TrustBadgesSection() {
 
 export function TrustPillarsSection() {
   return (
-    <section id="statistiques" className="py-16 bg-slate-50">
+    <section id="statistiques" tabIndex={-1} className="scroll-mt-24 py-16 bg-slate-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="text-3xl font-bold text-center text-slate-900 mb-4">Un outil transparent</h2>
         <p className="text-lg text-slate-600 text-center mb-12 max-w-2xl mx-auto">Nous n&apos;affichons pas de chiffres inventés : voici ce que Anti-Pépins garantit concrètement.</p>
@@ -129,7 +129,7 @@ export function HowItWorksSection() {
   ];
 
   return (
-    <section id="comment-ca-marche" className="py-16 bg-white">
+    <section id="comment-ca-marche" tabIndex={-1} className="scroll-mt-24 py-16 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="text-3xl font-bold text-center text-slate-900 mb-4">Comment Fonctionne l&apos;Analyse</h2>
         <p className="text-lg text-slate-600 text-center mb-12 max-w-2xl mx-auto">Quatre étapes simples pour vérifier si un contenu est frauduleux.</p>
@@ -150,7 +150,7 @@ export function HowItWorksSection() {
 
 export function ReliabilitySection() {
   const features = [
-    { icon: Bot, title: "IA Mistral", description: "Analyse sémantique et contextuelle avancée" },
+    { icon: Bot, title: "IA externe facultative", description: "Analyse sémantique et contextuelle avancée" },
     { icon: Ruler, title: "Règles Expertes", description: "200+ règles de détection anti-arnaque" },
     { icon: Database, title: "Listes Noires", description: "Phishing et arnaques signalées" },
     { icon: Globe, title: "Safe Browsing", description: "Google Safe Browsing API" },
@@ -159,7 +159,7 @@ export function ReliabilitySection() {
   ];
 
   return (
-    <section id="fiabilite" className="py-16 bg-slate-50">
+    <section id="fiabilite" tabIndex={-1} className="scroll-mt-24 py-16 bg-slate-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="text-3xl font-bold text-center text-slate-900 mb-4">Pourquoi Notre Analyse Est Fiable</h2>
         <p className="text-lg text-slate-600 text-center mb-12 max-w-3xl mx-auto">Notre moteur combine IA de pointe et règles expertes pour une détection maximale.</p>
@@ -188,7 +188,7 @@ export function WhatIsCheckedSection() {
   ];
 
   return (
-    <section id="ce-qui-est-verifie" className="py-16 bg-white">
+    <section id="ce-qui-est-verifie" tabIndex={-1} className="scroll-mt-24 py-16 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="text-3xl font-bold text-center text-slate-900 mb-4">Quels Éléments Sont Vérifiés</h2>
         <p className="text-lg text-slate-600 text-center mb-12 max-w-2xl mx-auto">Notre analyseur examine des dizaines de signaux pour chaque type.</p>
@@ -224,7 +224,7 @@ export function ScamExamplesSection() {
   ];
 
   return (
-    <section id="exemples-arnaques" className="py-16 bg-slate-50">
+    <section id="exemples-arnaques" tabIndex={-1} className="scroll-mt-24 py-16 bg-slate-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="text-3xl font-bold text-center text-slate-900 mb-4">Exemples d&apos;Arnaques Courantes</h2>
         <p className="text-lg text-slate-600 text-center mb-12 max-w-2xl mx-auto">Reconnaissez les signes avant-coureurs.</p>
@@ -255,12 +255,12 @@ export function ScamExamplesSection() {
 
 export function FAQSection() {
   const faqs = [
-    { q: "Comment fonctionne l'analyse d'arnaque ?", a: "Notre analyseur combine l'IA Mistral avec des règles expertes. Il vérifie les URLs contre les listes noires, analyse le contenu sémantique, détecte le phishing, vérifie l'âge du domaine, et identifie le typosquatting." },
-    { q: "L'analyse est-elle gratuite ?", a: "Oui, l'analyse est gratuite, sans inscription et sans limite d'utilisation. Anti-Pépins est porté par l'association Biscuits IA." },
-    { q: "Mes données sont-elles conservées ?", a: "Le contenu brut que vous collez (URL, message, email, téléphone, SIRET, image) n'est pas conservé tel quel. Seules des métadonnées anonymisées (score, type de risque, horodatage) sont stockées pour les statistiques. Les images sont analysées puis immédiatement oubliées." },
+    { q: "Comment fonctionne l'analyse d'arnaque ?", a: "L’analyseur applique des règles locales aux liens et messages. Si des services complémentaires sont configurés, ils peuvent ajouter des indices. Aucun résultat ne garantit qu’un contenu est fiable." },
+    { q: "L'analyse est-elle gratuite ?", a: "Oui, l'analyse est gratuite, sans inscription. Anti-Pépins est porté par l'association Biscuits IA." },
+    { q: "Mes données sont-elles conservées ?", a: "Anti-Pépins ne conserve pas d’historique des analyses. Des services tiers peuvent traiter certaines données si les vérifications correspondantes sont activées. Masquez les données personnelles inutiles et consultez la politique de confidentialité." },
     { q: "Que faire si arnaque détectée ?", a: "Suivez nos recommandations : ne cliquez pas, ne répondez pas, bloquez l'expéditeur, signalez sur Pharos.gouv.fr. Pour SMS, transférez au 33700." },
-    { q: "Comment signaler une arnaque ?", a: "Via notre formulaire de signalement. Les signalements vérifiés alimentent nos listes noires. Aussi sur Pharos.gouv.fr ou 33700." },
-    { q: "Peut-on analyser des images ?", a: "Oui, notre IA lit les captures d'écran, photos de SMS, emails. Elle extrait le texte et analyse les éléments visuels." },
+    { q: "Comment signaler une arnaque ?", a: "Anti-Pépins ne collecte pas de signalements. Utilisez PHAROS pour les contenus illicites en ligne et le 33700 pour les SMS indésirables." },
+    { q: "Peut-on analyser des images ?", a: "Uniquement lorsque l’analyse d’images est activée. Sinon, recopiez le texte visible sans information personnelle inutile." },
     { q: "Comment vérifier un SIRET ?", a: "Validité format Luhn, registre SIRENE officiel, statut actif/inactif, correspondance du nom pour détecter usurpations." },
     { q: "Qu'est-ce que le phishing ?", a: "Technique frauduleuse où escrocs se font passer pour organisme de confiance pour voler infos personnelles et bancaires." },
     { q: "Reconnaître un email frauduleux ?", a: "Urgence exagérée, fautes, expéditeur suspect, liens inconnus, demande infos sensibles, ton menaçant." },
@@ -273,12 +273,12 @@ export function FAQSection() {
     { q: "Intégrer l'API ?", a: "Oui, API pour développeurs et pros. Page API pour clé et documentation avec SDK JavaScript." },
     { q: "Attaque homographes ?", a: "Caractères Unicode similaires (cyrillique, grec) pour créer URLs trompeuses imitant sites légitimes." },
     { q: "Vérifier âge domaine ?", a: "Protocole RDAP (WHOIS) pour date création. Domaine < 30 jours souvent suspect." },
-    { q: "Score de risque ?", a: "0-100 : 0-20 sûr, 21-40 faible, 41-60 suspect, 61-80 dangereux, 81-100 critique." },
+    { q: "Score de risque ?", a: "0-100 : 0–15 aucun signal détecté, 16–29 faible, 30–50 suspect, 51–75 dangereux, 76–100 critique. Une analyse incomplète peut rester sans verdict." },
     { q: "Pourquoi Anti-Pépins ?", a: "IA avancée, règles expertes, listes noires, vérifications officielles, français, gratuit, spécialisé francophone." },
   ];
 
   return (
-    <section id="faq" className="py-16 bg-white">
+    <section id="faq" tabIndex={-1} className="scroll-mt-24 py-16 bg-white">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="text-3xl font-bold text-center text-slate-900 mb-4">Questions Fréquentes</h2>
         <p className="text-lg text-slate-600 text-center mb-12 max-w-2xl mx-auto">Toutes les réponses pour bien utiliser notre outil.</p>
@@ -297,10 +297,10 @@ export function InternalLinksSection() {
         <h2 className="text-3xl font-bold text-center text-slate-900 mb-4">Nos Autres Outils Gratuits</h2>
         <p className="text-lg text-slate-600 text-center mb-12 max-w-2xl mx-auto">Complétez votre protection.</p>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <a href="/report" className="group p-6 bg-slate-50 rounded-2xl border-2 border-slate-200 hover:border-brand-300 hover:bg-brand-50 transition-colors">
+          <a href="https://www.internet-signalement.gouv.fr/PharosS1/" className="group p-6 bg-slate-50 rounded-2xl border-2 border-slate-200 hover:border-brand-300 hover:bg-brand-50 transition-colors">
             <FileText className="h-8 w-8 text-brand-600 mb-4 group-hover:scale-110 transition-transform" />
             <h3 className="text-lg font-bold text-slate-900 mb-2">Signaler une Arnaque</h3>
-            <p className="text-sm text-slate-600">Contribuez à protéger la communauté.</p>
+            <p className="text-sm text-slate-600">Utilisez la plateforme officielle PHAROS.</p>
           </a>
           <a href="/deja-clique" className="group p-6 bg-slate-50 rounded-2xl border-2 border-slate-200 hover:border-brand-300 hover:bg-brand-50 transition-colors">
             <AlertTriangle className="h-8 w-8 text-orange-600 mb-4 group-hover:scale-110 transition-transform" />
@@ -325,7 +325,7 @@ export function InternalLinksSection() {
 
 export function TechnologiesSection() {
   const technologies = [
-    { name: "Mistral AI", description: "IA française de pointe pour l'analyse sémantique", icon: Bot },
+    { name: "IA externe facultative", description: "Analyse du texte ou des captures selon la configuration", icon: Bot },
     { name: "Google Safe Browsing", description: "Base de données de millions de sites dangereux", icon: Shield },
     { name: "RDAP/WHOIS", description: "Protocole d'interrogation des registres de domaines", icon: Database },
     { name: "API SIRENE", description: "Registre officiel des entreprises françaises", icon: Building2 },
@@ -334,7 +334,7 @@ export function TechnologiesSection() {
   ];
 
   return (
-    <section id="technologies" className="py-16 bg-white border-t border-slate-200">
+    <section id="technologies" tabIndex={-1} className="scroll-mt-24 py-16 bg-white border-t border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="text-3xl font-bold text-center text-slate-900 mb-4">Nos Technologies</h2>
         <p className="text-lg text-slate-600 text-center mb-12 max-w-2xl mx-auto">Une stack technologique de pointe pour une détection maximale.</p>
@@ -369,11 +369,11 @@ export function ComparisonSection() {
   ];
 
   return (
-    <section id="comparaison" className="py-16 bg-slate-50">
+    <section id="comparaison" tabIndex={-1} className="scroll-mt-24 py-16 bg-slate-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="text-3xl font-bold text-center text-slate-900 mb-4">Comparaison</h2>
         <p className="text-lg text-slate-600 text-center mb-12 max-w-2xl mx-auto">Pourquoi Anti-Pépins est adapté aux arnaques francophones.</p>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700" role="region" aria-label="Tableau comparatif des outils" tabIndex={0}>
           <table className="w-full bg-white rounded-2xl border border-slate-200 overflow-hidden">
             <thead className="bg-slate-100">
               <tr>

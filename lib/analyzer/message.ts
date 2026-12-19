@@ -5,6 +5,7 @@
 
 import type { RegexResult, ScamType, RiskLevel, ConversationAnalysis } from "./types";
 import { analyzeWithRegex } from "./regex";
+import { assessSensitiveActions } from "./sensitive-actions";
 import { scoreToRisk } from "./constants";
 import { containsAnyKeyword, matchedKeywords } from "./keywords";
 
@@ -222,14 +223,25 @@ export function analyzeMessage(
   score: number;
   scamTypes: ScamType[];
 } {
-  const regexResult = analyzeWithRegex(message, "message");
   const lower = message.toLowerCase();
   // Le lexique d'arnaque s'applique à la PROSE, pas aux URLs : celles-ci ont
   // leur propre analyseur (`analyzeURL`, appelé sur les entités extraites).
   // Sans ce retrait, le paramètre de suivi d'un lien parfaitement légitime
   // — « laposte.fr/outils/suivre-vos-envois?code=6A12345678901 » — était lu
   // comme une demande de code secret et faisait basculer le message en alerte.
-  const prose = stripUrls(lower);
+  const links: string[] = [];
+  const maskedMessage = message.replaceAll(URL_IN_TEXT_RE, (link) => {
+    links.push(link);
+    return " \uE000 ";
+  });
+  const { lexicalText, findings } = assessSensitiveActions(maskedMessage);
+  let linkIndex = 0;
+  const legacyInput = lexicalText === maskedMessage
+    ? message
+    : lexicalText.replace(/ \uE000 /g, () => links[linkIndex++] ?? " ");
+  const legacy = analyzeWithRegex(legacyInput, "message");
+  const prose = stripUrls(lexicalText.toLowerCase());
+  const regexResult = { ...legacy, triggers: [...findings, ...legacy.triggers] };
 
   // Flags sémantiques : le lexique sur la prose seule, la présence d'un lien
   // sur le message complet.
@@ -270,7 +282,8 @@ export function analyzeMessage(
     indicators.push(`atténuation_contexte_bénin: ${mitigation.reason}`);
   }
 
-  const rawScore = (regexResult.score + indicatorScore) * mitigation.factor;
+  if (findings.length) scamTypes.add("social-engineering");
+  const rawScore = Math.max(findings.length ? 30 : 0, (legacy.score + indicatorScore) * mitigation.factor);
   const finalScore = Math.max(0, Math.min(100, rawScore));
 
   const details: MessageAnalysisDetails = {

@@ -12,20 +12,20 @@ export function mergeAnalysisEvidence(
 ): AnalysisResult {
   const results = [base, ...evidence];
   const score = Math.max(...results.map((result) => result.score));
-  const risk = scoreToRisk(score);
+  const risk = score < 30 && results.some(r => r.risk === "uncertain") ? "uncertain" : scoreToRisk(score);
   const guidance = getRecommendations(risk);
   const strongestAI = results
     .filter((result) => result.ai && result.ai.source !== "heuristic")
     .sort((a, b) => (b.ai?.score ?? 0) - (a.ai?.score ?? 0))[0];
   // Ne pas présenter un avis rassurant sur le seul texte comme l'avis global.
-  const aiSource = score >= 30 && (strongestAI?.ai?.score ?? 0) < 30
+  const aiSource = risk === "uncertain" || (score >= 30 && (strongestAI?.ai?.score ?? 0) < 30)
     ? undefined : strongestAI;
   return {
     ...base,
     score,
     risk,
-    recommendation: score > base.score ? guidance.text : base.recommendation,
-    actions: score > base.score ? guidance.actions : base.actions,
+    recommendation: risk !== base.risk ? guidance.text : base.recommendation,
+    actions: risk !== base.risk ? guidance.actions : base.actions,
     ai: aiSource?.ai ?? null,
     aiVerdict: aiSource?.aiVerdict,
     scamTypes: [...new Set(results.flatMap((result) => result.scamTypes))],

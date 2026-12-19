@@ -27,11 +27,6 @@ interface ReportFormProps {
   readonly isLoading?: boolean;
 }
 
-interface ContactFormProps {
-  readonly onSubmit: (data: ContactFormData) => void;
-  readonly isLoading?: boolean;
-}
-
 interface ReportFormData {
   readonly scamType: ScamType;
   readonly date: string;
@@ -41,13 +36,6 @@ interface ReportFormData {
   readonly loss: LossStatus;
   readonly acknowledgeTruth: boolean;
   readonly shareData: boolean;
-}
-
-interface ContactFormData {
-  readonly email: string;
-  readonly subject: string;
-  readonly message: string;
-  readonly acceptTerms: boolean;
 }
 
 // ─── Données statiques ────────────────────────────────────────────────────────
@@ -67,14 +55,6 @@ const LOSS_OPTIONS: readonly { value: LossStatus; label: string }[] = [
   { value: 'yes',       label: 'Oui' },
   { value: 'no',        label: 'Non' },
   { value: 'attempted', label: 'Tentative' },
-] as const;
-
-const CONTACT_SUBJECT_OPTIONS = [
-  { value: 'question',    label: 'Question générale' },
-  { value: 'suggestion',  label: "Suggestion d'amélioration" },
-  { value: 'partenariat', label: 'Partenariat' },
-  { value: 'media',       label: 'Presse / Médias' },
-  { value: 'autre',       label: 'Autre' },
 ] as const;
 
 // ─── SearchForm ───────────────────────────────────────────────────────────────
@@ -247,58 +227,6 @@ export function ReportForm({ onSubmit, isLoading = false }: ReportFormProps): Re
       <div className="flex flex-col sm:flex-row gap-4 pt-6">
         <Button type="submit" variant="primary" size="lg" isLoading={isLoading}>
           Soumettre le signalement
-        </Button>
-        <LinkButton href="/" variant="ghost">
-          Annuler
-        </LinkButton>
-      </div>
-    </form>
-  );
-}
-
-// ─── ContactForm ──────────────────────────────────────────────────────────────
-
-export function ContactForm({ onSubmit, isLoading = false }: ContactFormProps): React.JSX.Element {
-  const [email, setEmail]           = React.useState('');
-  const [subject, setSubject]       = React.useState('');
-  const [message, setMessage]       = React.useState('');
-  const [acceptTerms, setAcceptTerms] = React.useState(false);
-
-  function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
-    e.preventDefault();
-    onSubmit({ email, subject, message, acceptTerms });
-  }
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-      <Input type="email" placeholder="votre@email.com *" value={email} onChange={setEmail} required />
-
-      <Select
-        value={subject}
-        onChange={setSubject}
-        options={[{ value: '', label: 'Sélectionnez un sujet *' }, ...CONTACT_SUBJECT_OPTIONS]}
-        required
-      />
-
-      <TextArea
-        value={message}
-        onChange={setMessage}
-        rows={6}
-        placeholder="Décrivez votre demande en détail…"
-        required
-      />
-
-      <Checkbox
-        checked={acceptTerms}
-        onChange={setAcceptTerms}
-        label="J'accepte que mes informations soient utilisées pour répondre à ma demande."
-        required
-      />
-
-      <div className="flex flex-col sm:flex-row gap-4 pt-6">
-        <Button type="submit" variant="primary" size="lg" isLoading={isLoading}>
-          <Send className="h-4 w-4" aria-hidden="true" />
-          Envoyer le message
         </Button>
         <LinkButton href="/" variant="ghost">
           Annuler

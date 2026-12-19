@@ -4,6 +4,7 @@
 // Cible la requête « apprendre à reconnaître les arnaques » et donne une
 // page-cible réelle au label « Apprendre » de la navbar (corrige l'ancien 404).
 
+import { SITE_URL } from '@/lib/seo/site-url';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
@@ -18,7 +19,6 @@ import {
 } from 'lucide-react';
 import { MainLayout, SectionHeader } from '@/components/layout';
 
-const SITE_URL = 'https://anti-pepins.biscuits-ia.com';
 const PAGE_URL = `${SITE_URL}/apprendre`;
 
 export const metadata: Metadata = {

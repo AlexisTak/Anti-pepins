@@ -14,7 +14,7 @@
  * // Analyse via API (avec IA)
  * const result = await analyze('https://site-suspect.com', {
  *   apiKey: 'ap_sk_...',
- *   apiEndpoint: 'https://anti-pepins.biscuits-ia.com/api/sdk/v1',
+ *   apiEndpoint: 'https://anti-pepins.vercel.app/api/sdk/v1/analyze',
  * });
  * ```
  */
@@ -112,7 +112,7 @@ async function analyzeWithAPI(
   value: string,
   options: AnalyzeOptions,
 ): Promise<AnalysisResult> {
-  const endpoint = options.apiEndpoint ?? 'https://anti-pepins.biscuits-ia.com/api/sdk/v1/analyze';
+  const endpoint = options.apiEndpoint ?? 'https://anti-pepins.vercel.app/api/sdk/v1/analyze';
   const timeout = options.timeout ?? 10000;
 
   const controller = new AbortController();

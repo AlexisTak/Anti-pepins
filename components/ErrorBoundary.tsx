@@ -107,7 +107,7 @@ export class ErrorBoundary extends Component<Props, State> {
           </button>
 
           <p className="mt-4 text-sm text-slate-500">
-            Si le problème persiste, n&apos;hésitez pas à nous contacter pour que nous puissions vous aider.
+            Si le problème persiste, revenez à l’accueil et réessayez plus tard.
           </p>
         </div>
       </div>

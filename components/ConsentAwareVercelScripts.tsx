@@ -27,7 +27,7 @@ function readConsentCookie(): { status: ConsentStatus; preferences: CookiePrefer
 function analyticsAccepted(): boolean {
   const stored = readConsentCookie();
   if (!stored) return false;
-  return stored.status === 'accepted' || (stored.status === 'custom' && stored.preferences.analytics);
+  return stored.status === 'accepted' || (stored.status === 'custom' && stored.preferences?.analytics === true);
 }
 
 /**
@@ -41,8 +41,13 @@ export default function ConsentAwareVercelScripts(): React.JSX.Element | null {
   React.useEffect(() => {
     // Décalé d'un micro-task pour s'aligner sur la lecture du CookieBanner
     // et ne pas bloquer l'hydratation.
-    const timer = window.setTimeout(() => setEnabled(analyticsAccepted()), 0);
-    return () => window.clearTimeout(timer);
+    const update = () => setEnabled(analyticsAccepted());
+    const timer = window.setTimeout(update, 0);
+    window.addEventListener('anti-pepins:consent-change', update);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('anti-pepins:consent-change', update);
+    };
   }, []);
 
   if (!enabled) return null;

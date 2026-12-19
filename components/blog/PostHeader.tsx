@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Calendar, Clock, User } from 'lucide-react';
 import type { Post, Author } from '@/lib/blog/types';
 import { getCategoryMeta } from '@/lib/blog/category-icons';
+import { resolveCoverDimensions } from '@/lib/blog/cover-dimensions';
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('fr-FR', {
@@ -11,14 +12,15 @@ function formatDate(iso: string): string {
   });
 }
 
-export function PostHeader({
+export async function PostHeader({
   post,
   author,
 }: {
   post: Post;
   author: Author | null;
-}): React.ReactElement {
+}): Promise<React.ReactElement> {
   const fm = post.frontmatter;
+  const coverDimensions = fm.cover ? await resolveCoverDimensions(fm.cover) : null;
 
   return (
     <header className="mb-12 pb-8 border-b border-slate-200">
@@ -89,13 +91,15 @@ export function PostHeader({
         </div>
       )}
 
-      {fm.cover && (
+      {fm.cover && coverDimensions && (
         <figure className="mt-10">
-          {/* eslint-disable-next-line @next/next/no-img-element -- cover dimensions are author-controlled, not worth the next/image sizing complexity */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- local assets and editor-provided remote dimensions reserve native image space without remote optimizer configuration */}
           <img
             src={fm.cover.src}
             alt={fm.cover.alt}
-            className="w-full rounded-2xl object-cover shadow-sm"
+            width={coverDimensions.width}
+            height={coverDimensions.height}
+            className="h-auto w-full rounded-2xl object-cover shadow-sm"
             loading="eager"
           />
           {fm.cover.credit && (

@@ -1,95 +1,20 @@
-import { Metadata } from 'next';
+import type { Metadata } from 'next';
 import ApiKeyRequestForm from './ApiKeyRequestForm';
 import { MainLayout } from '@/components/layout';
 
 export const metadata: Metadata = {
-  title: 'Demander une clé API',
-  description: "Intégrez la détection d'arnaques Anti-Pépins à votre site ou application : demandez gratuitement une clé API et analysez URL, emails et SMS depuis votre code.",
+  title: 'Accès API et SDK',
+  description: 'Utilisez le SDK local ou consultez les conditions d’accès à une API configurée par votre exploitant.',
   alternates: { canonical: '/api-sdk/demande' },
 };
 
 export default function ApiKeyRequestPage() {
   return (
     <MainLayout>
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
-      {/* Hero */}
-      <section className="py-12 bg-brand-600 text-white">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="text-4xl font-bold mb-4">
-            Demander une clé API
-          </h1>
-          <p className="text-lg text-brand-100 max-w-2xl mx-auto">
-            Intégrez notre détecteur d&apos;arnaques dans votre site web ou application mobile.
-            Protection contre les URL frauduleuses, emails de phishing, SMS suspects et plus encore.
-          </p>
-        </div>
-      </section>
-
-      {/* Features */}
-      <section className="py-8 bg-white border-b">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-            <div className="text-center">
-              <div className="w-12 h-12 bg-brand-50 rounded-full flex items-center justify-center mx-auto mb-3">
-                <svg className="w-6 h-6 text-brand-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-              </div>
-              <h2 className="font-semibold text-slate-900">Analyse rapide</h2>
-              <p className="text-sm text-slate-600 mt-1">Détection en temps réel des menaces</p>
-            </div>
-            <div className="text-center">
-              <div className="w-12 h-12 bg-brand-50 rounded-full flex items-center justify-center mx-auto mb-3">
-                <svg className="w-6 h-6 text-brand-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                </svg>
-              </div>
-              <h2 className="font-semibold text-slate-900">Fiable</h2>
-              <p className="text-sm text-slate-600 mt-1">Base de données mise à jour en continu</p>
-            </div>
-            <div className="text-center">
-              <div className="w-12 h-12 bg-brand-50 rounded-full flex items-center justify-center mx-auto mb-3">
-                <svg className="w-6 h-6 text-brand-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-                </svg>
-              </div>
-              <h2 className="font-semibold text-slate-900">SDK simple</h2>
-              <p className="text-sm text-slate-600 mt-1">Intégration en quelques lignes de code</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Form */}
-      <section className="py-12">
-        <div className="container mx-auto px-4">
-          <div className="max-w-2xl mx-auto">
-            <ApiKeyRequestForm />
-          </div>
-        </div>
-      </section>
-
-      {/* Documentation link */}
-      <section className="py-8 bg-slate-50 border-t">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-xl font-semibold text-slate-900 mb-2">
-            Déjà une clé API ?
-          </h2>
-          <p className="text-slate-600 container mx-auto  mb-4">
-            Consultez notre documentation pour intégrer le SDK à votre projet.
-          </p>
-          <a
-            href="/docs/sdk"
-            className="inline-flex items-center gap-2 text-brand-700 hover:text-brand-800 font-medium"
-          >
-            Voir la documentation
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-            </svg>
-          </a>
-        </div>
-      </section>
-    </div>
+      <div className="container mx-auto max-w-3xl space-y-6 px-4 py-12">
+        <h1 className="text-3xl font-bold text-slate-900">Accès API et SDK</h1>
+        <ApiKeyRequestForm />
+      </div>
     </MainLayout>
   );
 }

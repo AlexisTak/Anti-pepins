@@ -400,7 +400,7 @@ function renderWidgetHTML(config: WidgetConfig): string {
       <div id="ap-result" class="ap-hidden"></div>
 
       <div class="ap-footer ${hideFooter}">
-        Propulsé par <a href="https://anti-pepins.biscuits-ia.com" target="_blank" rel="noopener">Anti-Pépins</a>
+        Propulsé par <a href="https://anti-pepins.vercel.app" target="_blank" rel="noopener">Anti-Pépins</a>
       </div>
     </div>
   `;
@@ -408,7 +408,10 @@ function renderWidgetHTML(config: WidgetConfig): string {
 
 // ─── Custom Element ───────────────────────────────────────────────────────────
 
-class AntiPepinsWidget extends HTMLElement {
+// Allow the SDK entry point to be imported outside a browser.
+const WidgetElementBase = globalThis.HTMLElement ?? (class {} as unknown as typeof HTMLElement);
+
+class AntiPepinsWidget extends WidgetElementBase {
   private config: WidgetConfig | null = null;
   private shadow: ShadowRoot;
   private result: AnalysisResult | null = null;
@@ -558,7 +561,8 @@ class AntiPepinsWidget extends HTMLElement {
     const { score, risk, scamTypes, recommendation, actions, triggers } = this.result;
 
     const riskLabels: Record<string, string> = {
-      safe: '✅ Semble sûr',
+      uncertain: 'Impossible de conclure',
+      safe: 'Aucun signal détecté',
       low: 'ℹ️ Risque faible',
       suspicious: '⚠️ Suspect',
       dangerous: '🚨 Dangereux',
@@ -571,10 +575,10 @@ class AntiPepinsWidget extends HTMLElement {
     container.innerHTML = `
       <div class="ap-result ${riskClass}">
         <div class="ap-result-header">
-          <div class="ap-score ${scoreClass}">${score}</div>
+          <div class="ap-score ${scoreClass}">${risk === "uncertain" ? "?" : score}</div>
           <div>
             <h3 class="ap-risk-title">${riskLabels[risk] ?? 'Inconnu'}</h3>
-            <p class="ap-risk-desc">Score d'arnaque : ${score}/100</p>
+            <p class="ap-risk-desc">${risk === 'uncertain' ? 'Vérifiez la demande avant d’agir.' : `Score d’arnaque : ${score}/100`}</p>
           </div>
         </div>
 
@@ -691,6 +695,7 @@ export const Widget = {
    * À appeler une seule fois au chargement de la page.
    */
   init(config?: WidgetConfig): void {
+    if (typeof customElements === 'undefined' || typeof document === 'undefined') return;
     // Définir le custom element s'il n'existe pas déjà
     if (!customElements.get('anti-pepins-widget')) {
       customElements.define('anti-pepins-widget', AntiPepinsWidget);
@@ -717,6 +722,7 @@ export const Widget = {
    * Détruit tous les widgets et nettoie le DOM.
    */
   destroy(): void {
+    if (typeof document === 'undefined') return;
     const widgets = document.querySelectorAll('anti-pepins-widget');
     widgets.forEach((widget) => {
       widget.remove();

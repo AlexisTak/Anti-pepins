@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/seo/site-url';
 import type { Metadata } from "next";
 import FAQClient from "./FAQClient";
 
@@ -9,9 +10,9 @@ export const metadata: Metadata = {
     title: 'FAQ : vos questions sur les arnaques — Anti-Pépins',
     description: 'Trouvez des réponses à vos questions sur les arnaques et les escroqueries en ligne.',
     type: 'website',
-    url: 'https://anti-pepins.biscuits-ia.com/faq',
+    url: `${SITE_URL}/faq`,
     images: [{
-      url: 'https://anti-pepins.biscuits-ia.com/logo.webp',
+      url: `${SITE_URL}/logo.webp`,
       width: 250,
       height: 250,
       alt: 'FAQ Anti-arnaques - Anti-Pépins',
@@ -21,13 +22,13 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'FAQ : vos questions sur les arnaques — Anti-Pépins',
     description: 'Trouvez des réponses à vos questions sur les arnaques et les escroqueries en ligne.',
-    images: ['https://anti-pepins.biscuits-ia.com/logo.webp'],
+    images: [`${SITE_URL}/logo.webp`],
   },
   alternates: {
-    canonical: 'https://anti-pepins.biscuits-ia.com/faq',
+    canonical: `${SITE_URL}/faq`,
     languages: {
-      'fr-FR': 'https://anti-pepins.biscuits-ia.com/faq',
-      'fr': 'https://anti-pepins.biscuits-ia.com/faq',
+      'fr-FR': `${SITE_URL}/faq`,
+      'fr': `${SITE_URL}/faq`,
     },
   },
 };
@@ -43,7 +44,7 @@ export default function FAQPage() {
         "name": "Comment signaler une arnaque ?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Rendez-vous sur la page Signalement et remplissez le formulaire avec un titre descriptif, une description détaillée et des preuves (captures d'écran, emails, etc.). Votre signalement sera traité sous 48h par notre équipe de modération."
+          "text": "La page Signalement indique le service compétent. Anti-Pépins ne reçoit pas de signalement."
         }
       },
       {
@@ -51,23 +52,15 @@ export default function FAQPage() {
         "name": "Mes données sont-elles sécurisées ?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Oui, nous respectons le RGPD et chiffrons toutes les données sensibles. Consultez notre politique de confidentialité pour plus d'informations."
+          "text": "Le site ne conserve pas d’historique des analyses ni les réponses aux quiz dans une base de données. Consultez la politique de confidentialité."
         }
       },
       {
         "@type": "Question",
-        "name": "Comment devenir modérateur ?",
+        "name": "Comment contribuer au projet ?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Envoyez un email à contact@biscuits-ia.com avec votre expérience en modération, votre motivation et votre disponibilité. Une formation vous sera proposée avant de commencer."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Comment signaler un problème sur la plateforme ?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Utilisez le bouton en bas de page ou envoyez un email à contact@biscuits-ia.com."
+          "text": "Retrouvez le code public et les modalités de contribution sur la page À propos."
         }
       },
       {
@@ -75,7 +68,7 @@ export default function FAQPage() {
         "name": "Un signalement peut-il servir en justice ?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Les signalements publiés sur Anti-Pépins sont des informations publiques destinées à informer. Ils ne constituent pas des preuves juridiques. Pour une procédure judiciaire, il faut obtenir des preuves officielles (plainte, constats d'huissier, etc.)."
+          "text": "Anti-Pépins ne reçoit pas de signalements et ne dépose pas plainte à votre place."
         }
       },
       {
@@ -83,15 +76,15 @@ export default function FAQPage() {
         "name": "Qui est responsable des signalements ?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "L'association Biscuits IA est responsable de la plateforme. Les signalements sont publiés sous la responsabilité de leurs auteurs, après modération."
+          "text": "Le service externe qui reçoit votre signalement vous indique comment il le traite."
         }
       },
       {
         "@type": "Question",
-        "name": "Comment signaler un contenu illégal ?",
+        "name": "Où sont décrites les démarches pour signaler un contenu illégal ?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Contactez-nous immédiatement à contact@biscuits-ia.com. Nous retirerons le contenu dans les 24h et le signalerons aux autorités compétentes si nécessaire."
+          "text": "Les mentions légales indiquent les démarches et les informations nécessaires."
         }
       }
     ]

@@ -59,7 +59,7 @@ const EMERGENCY_STEPS: readonly EmergencyStep[] = [
     step: '4',
     title: 'Signalez rapidement',
     description:
-      "Contactez-nous ou appelez les autorités compétentes. Plus vite vous signalez, plus on peut protéger d'autres personnes.",
+      "Utilisez le canal officiel adapté à votre situation. La page Signalement vous indique lequel choisir.",
     icon: Siren,
   },
 ];
@@ -121,7 +121,7 @@ interface HelpLine {
 
 const HELP_LINES: readonly HelpLine[] = [
   {
-    name: 'Urgence vitale',
+    name: 'Police secours (urgence)',
     number: '17',
     hours: '24h/24 · 7j/7',
     description: 'Police secours. Si vous êtes en danger immédiat ou si vous êtes victime d\'une agression.',

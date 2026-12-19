@@ -1,5 +1,4 @@
 import type { AnalyzableType, AnalysisResult } from '@/domain/types';
-import type { ReportInput } from '@/domain/report-types';
 import { API_BASE_URL, API_KEY } from './env';
 import { ApiError, toApiError } from './errors';
 
@@ -54,12 +53,4 @@ interface AnalyzeRequestBody {
 
 export function analyzeValue(body: AnalyzeRequestBody): Promise<AnalysisResult> {
   return postJson<AnalysisResult>('/api/sdk/v1/analyze', body);
-}
-
-interface ReportRequestBody extends ReportInput {
-  readonly deviceId: string;
-}
-
-export function submitReport(body: ReportRequestBody): Promise<{ message: string }> {
-  return postJson<{ message: string }>('/api/mobile/v1/report', body);
 }

@@ -1,8 +1,9 @@
 import type { ScamType } from './types';
 
-const SITE_BASE_URL = 'https://anti-pepins.biscuits-ia.com';
+const SITE_BASE_URL = 'https://anti-pepins.vercel.app';
 
 export const LEARN_HUB_URL = `${SITE_BASE_URL}/apprendre`;
+export const ANALYZE_WEB_URL = `${SITE_BASE_URL}/analyze`;
 export const QUIZ_URL = `${SITE_BASE_URL}/quiz`;
 export const HELP_URL = `${SITE_BASE_URL}/support`;
 export const LEGAL_URL = `${SITE_BASE_URL}/mentions-legales`;

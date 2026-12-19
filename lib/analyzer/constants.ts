@@ -6,7 +6,7 @@ import type { RiskLevel, ScamType } from "./types";
 
 // ─── Seuils de risque ─────────────────────────────────────────────────────────
 
-export const RISK_SCORE_THRESHOLDS: Readonly<Record<RiskLevel, readonly [number, number]>> = {
+export const RISK_SCORE_THRESHOLDS: Readonly<Record<Exclude<RiskLevel, "uncertain">, readonly [number, number]>> = {
   safe:       [0,  15],
   low:        [16, 29],
   suspicious: [30, 50],
@@ -44,7 +44,7 @@ export const VALID_SCAM_TYPES = new Set<ScamType>([
 ]);
 
 export const VALID_RISK_LEVELS = new Set<RiskLevel>([
-  "safe", "low", "suspicious", "dangerous", "critical",
+  "uncertain", "safe", "low", "suspicious", "dangerous", "critical",
 ]);
 
 // ─── TLDs de confiance ────────────────────────────────────────────────────────
@@ -57,8 +57,8 @@ export const TRUSTED_TLDS = new Set([
 // ─── Domaines de confiance ────────────────────────────────────────────────────
 
 export const TRUSTED_DOMAINS = new Set([
-  // Domaines officiels Biscuits IA / Anti-Pépins
-  "biscuits-ia.com", "anti-pepins.biscuits-ia.com",
+  // Domaine actif d’Anti-Pépins pour le lancement.
+  "anti-pepins.vercel.app",
   // Autres domaines de confiance
   "google.com", "google.fr", "gmail.com",
   "apple.com", "icloud.com",
@@ -94,8 +94,6 @@ export const TRUSTED_DOMAINS = new Set([
 // ─── Domaines email de confiance ──────────────────────────────────────────────
 
 export const TRUSTED_EMAIL_DOMAINS = new Set([
-  // Domaines officiels Biscuits IA / Anti-Pépins
-  "biscuits-ia.com",
   // Autres domaines de confiance
   "gmail.com", "yahoo.com", "yahoo.fr", "outlook.com", "hotmail.com", "live.com",
   "icloud.com", "me.com", "mac.com",
@@ -176,17 +174,25 @@ export const SCAM_TYPE_DESCRIPTIONS: Readonly<Record<ScamType, string>> = {
 // ─── Recommandations par niveau de risque ─────────────────────────────────────
 
 export const RECOMMENDATIONS: Readonly<Record<RiskLevel, { text: string; actions: readonly string[] }>> = {
-  safe: {
-    text: "AUCUN RISQUE DÉTECTÉ — Ce contenu est sûr et légitime.",
+  uncertain: {
+    text: "Analyse incomplète. Impossible de confirmer la fiabilité de ce contenu.",
     actions: [
-      "Vous pouvez interagir en toute confiance avec ce contenu",
+      "Ne payez rien et ne communiquez aucun code.",
+      "Contactez directement l’organisme avec des coordonnées que vous connaissez déjà.",
+      "Réessayez plus tard ou demandez de l’aide à une personne de confiance.",
+    ],
+  },
+  safe: {
+    text: "Aucun signal détecté. Une arnaque reste possible.",
+    actions: [
+      "Vérifiez toute demande d’argent ou de données par un autre moyen avant d’agir.",
       "Conseils de sécurité: vérifiez toujours les URL et les expéditeurs avant de cliquer",
       "Aidez-nous à améliorer la détection en signalant toute escroquerie que vous rencontrez",
       "Consultez nos guides pour apprendre à reconnaître les arnaques courantes",
     ],
   },
   low: {
-    text: "RISQUE FAIBLE — Quelques éléments suspects détectés, mais probablement bénins.",
+    text: "RISQUE FAIBLE — Quelques signaux demandent une vérification.",
     actions: [
       "Vérifiez l'authenticité: domaine officiel? Expéditeur connu?",
       "Prudence: évitez de cliquer sur les liens si vous avez un doute",

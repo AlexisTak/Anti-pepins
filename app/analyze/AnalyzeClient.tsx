@@ -1,60 +1,97 @@
-/**
- * Page d'analyse SEO-optimisée - Anti-Pépins
- *
- * Server Component : compose les sections marketing/SEO statiques
- * (sections.tsx) autour du seul bout de page qui a besoin d'hydratation, le
- * formulaire (AnalyzeForm.tsx). Décomposé depuis un unique fichier
- * "use client" de ~960 lignes qui expédiait tout le JS marketing au client
- * pour rien — l'audit de perf de /analyze pointait un LCP à 6,3s, le pire
- * du site, en grande partie à cause de ce bundle client surdimensionné.
- */
-
+// Page d’analyse : formulaire en premier, explications secondaires côté serveur.
+import Link from "next/link";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { MainLayout } from "@/components/layout";
 import { AnalyzeForm } from "./AnalyzeForm";
 import { TableOfContents } from "./TableOfContents";
 import {
-  HeroSection, TrustBadgesSection, HowItWorksSection, ReliabilitySection,
-  WhatIsCheckedSection, TrustPillarsSection, ScamExamplesSection,
-  TechnologiesSection, ComparisonSection, FAQSection, InternalLinksSection,
-  CTASection,
+  HowItWorksSection,
+  ReliabilitySection,
+  WhatIsCheckedSection,
+  TrustPillarsSection,
+  ScamExamplesSection,
+  TechnologiesSection,
+  ComparisonSection,
+  FAQSection,
+  InternalLinksSection,
 } from "./sections";
 
-export default function AnalyzeClient(): React.JSX.Element {
+export default function AnalyzeClient({ imageAvailable = false }: { readonly imageAvailable?: boolean }): React.JSX.Element {
   return (
     <MainLayout>
-      {/* Skip link pour accessibilité */}
-      <a href="#analyze-form" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-brand-700 text-white px-6 py-3 rounded-xl z-50 font-bold shadow-lg focus:ring-4 focus:ring-brand-300">
-        Aller au formulaire d&apos;analyse
+      <a
+        href="#analyze-form"
+        className="sr-only z-50 rounded-lg bg-brand-700 px-5 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:ring-4 focus:ring-brand-300"
+      >
+        Aller au formulaire d’analyse
       </a>
 
-      <TableOfContents />
-      <HeroSection />
-      <TrustBadgesSection />
+      <div className="border-b border-slate-200 bg-slate-50">
+        <div className="mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6 sm:pt-12 sm:pb-16 lg:px-8">
+          <div className="max-w-3xl">
+            <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-brand-800">
+              <ShieldCheck className="size-5 shrink-0" aria-hidden="true" />
+              Analyse gratuite, sans inscription
+            </p>
+            <h1 className="text-3xl leading-tight font-bold tracking-tight text-slate-900 sm:text-5xl">
+              Un message vous paraît suspect&nbsp;?
+            </h1>
+            <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-700 sm:text-lg">
+              {imageAvailable ? "Collez ce que vous avez reçu ou ajoutez une capture." : "Collez le texte que vous avez reçu."} Ne cliquez pas sur le lien pour le vérifier.
+            </p>
+            <Link
+              href="/deja-clique"
+              prefetch={false}
+              className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-md font-semibold text-brand-800 underline underline-offset-4 hover:text-brand-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"
+            >
+              J’ai déjà cliqué ou payé
+              <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+            </Link>
+          </div>
 
-      {/* Formulaire */}
-      <section id="analyze-form" className="py-16 bg-white" aria-label="Formulaire d'analyse">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white rounded-3xl shadow-2xl border-2 border-slate-200 overflow-hidden">
-            <div className="bg-slate-50 px-6 py-8 border-b border-slate-200">
-              <h2 className="text-2xl font-bold text-slate-900 text-center">Analysez Votre Contenu Suspect</h2>
-              <p className="text-slate-600 text-center mt-2">Collez ci-dessous ce que vous souhaitez vérifier</p>
-            </div>
-            <AnalyzeForm />
+          <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
+            <section
+              id="analyze-form"
+              tabIndex={-1}
+              className="min-w-0 scroll-mt-24 rounded-2xl border border-slate-200 bg-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700"
+              aria-labelledby="analyze-form-title"
+            >
+              <div className="border-b border-slate-200 px-4 py-4 sm:px-6 sm:py-5">
+                <h2 id="analyze-form-title" className="text-xl font-bold text-slate-900 sm:text-2xl">
+                  Vérifier un contenu
+                </h2>
+                <p className="mt-1 text-sm leading-relaxed text-slate-700">
+                  En cas de doute sur le type de contenu, laissez « Auto ».
+                </p>
+              </div>
+              <AnalyzeForm imageAvailable={imageAvailable} />
+            </section>
+
+            <aside className="rounded-2xl border border-brand-200 bg-brand-50 p-4 sm:p-5" aria-labelledby="analyse-conseil">
+              <h2 id="analyse-conseil" className="font-bold text-brand-900">Avant d’envoyer</h2>
+              <p className="mt-2 text-sm leading-relaxed text-slate-800">
+                Masquez les mots de passe, les codes reçus par SMS et les données personnelles inutiles.
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-slate-700">
+                Une analyse peut manquer une arnaque. Vérifiez toute demande d’argent ou de données par un autre moyen.
+              </p>
+            </aside>
           </div>
         </div>
-      </section>
+      </div>
 
-      {/* Sections SEO */}
+      <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
+        <TableOfContents />
+      </div>
       <HowItWorksSection />
+      <FAQSection />
       <ReliabilitySection />
       <WhatIsCheckedSection />
-      <TrustPillarsSection />
       <ScamExamplesSection />
+      <TrustPillarsSection />
       <TechnologiesSection />
       <ComparisonSection />
-      <FAQSection />
       <InternalLinksSection />
-      <CTASection />
     </MainLayout>
   );
 }

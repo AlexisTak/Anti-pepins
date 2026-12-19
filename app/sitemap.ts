@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/seo/site-url';
 import type { MetadataRoute } from 'next'
 import { execFileSync } from 'node:child_process'
 import { GUIDES } from './resources/guides'
@@ -14,7 +15,6 @@ import { COCON_PAGES } from '@/lib/seo/cocon'
 
 // ─── Constantes ───────────────────────────────────────────────────────────────
 
-const SITE_URL = 'https://anti-pepins.biscuits-ia.com'
 
 // ─── Dates réelles ───────────────────────────────────────────────────────────
 // `lastModified: new Date()` sur chaque entrée fait croire aux moteurs que
@@ -67,7 +67,6 @@ const STATIC_PAGES: readonly {
   { path: 'api-sdk/demande', file: 'app/api-sdk/demande/page.tsx', changeFrequency: 'monthly', priority: 0.4 },
   { path: 'about', file: 'app/about/page.tsx', changeFrequency: 'monthly', priority: 0.5 },
   { path: 'support', file: 'app/support/page.tsx', changeFrequency: 'monthly', priority: 0.5 },
-  { path: 'contact', file: 'app/contact/page.tsx', changeFrequency: 'yearly', priority: 0.4 },
   { path: 'accessibilite', file: 'app/accessibilite/page.tsx', changeFrequency: 'yearly', priority: 0.3 },
   { path: 'mentions-legales', file: 'app/mentions-legales/page.tsx', changeFrequency: 'yearly', priority: 0.2 },
   { path: 'cgu', file: 'app/cgu/page.tsx', changeFrequency: 'yearly', priority: 0.2 },

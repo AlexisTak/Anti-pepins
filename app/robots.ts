@@ -13,12 +13,12 @@
 // Bloquer ces agents protégerait un contenu que nous publions précisément pour
 // qu'il circule ; l'arbitrage d'un média payant ne s'applique pas ici.
 
+import { SITE_URL } from '@/lib/seo/site-url';
 import type { MetadataRoute } from 'next'
 
-const SITE_URL = 'https://anti-pepins.biscuits-ia.com'
 
 /** Chemins sans valeur d'indexation, ou réservés à l'administration. */
-const DISALLOWED = ['/api/', '/admin/', '/studio/', '/_next/', '/quiz/results']
+const DISALLOWED = ['/api/', '/admin/', '/studio/', '/quiz/results']
 
 /** Moteurs de recherche classiques. */
 const SEARCH_ENGINES = [

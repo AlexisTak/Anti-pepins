@@ -1,48 +1,72 @@
 import type { NextRequest } from 'next/server';
-import { POST } from './route';
+import { GET, POST } from './route';
 import { analyzeImageWithAI } from '@/lib/analyzer';
 import { getRecommendations } from '@/lib/analyzer/scoring';
 import { scoreToRisk } from '@/lib/analyzer/constants';
 
-jest.mock('@/lib/turnstile', () => ({
-  isTurnstileToken: () => true,
-  verifyTurnstileToken: jest.fn().mockResolvedValue({ success: true }),
-}));
-jest.mock('@/lib/supabase/server', () => ({
-  createServerSupabaseClient: () => ({
-    from: () => ({ select: () => ({ eq: () => ({ eq: async () => ({ count: 0 }) }) }) }),
-  }),
-}));
 jest.mock('@/lib/analyzer', () => ({
   ...jest.requireActual('@/lib/analyzer'),
   analyzeImageWithAI: jest.fn(),
-  loadListsFromSupabase: jest.fn().mockResolvedValue(undefined),
-  addToHistory: jest.fn().mockResolvedValue(undefined),
 }));
 
 const link = 'https://total-travel.com/cl/12527_rd/170/0/3730/831/69ea6499582628a3102f329b';
 const imageBase64 = 'data:image/png;base64,dGVzdA==';
 const vision = jest.mocked(analyzeImageWithAI);
-const originalKey = process.env.MISTRAL_API_KEY;
+const originalKey = process.env.OLLAMA_API_KEY;
 
 async function submit(body: Record<string, unknown>) {
   return POST(new Request('http://localhost/api/analyze', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action: 'analyze', value: 'Bonjour', turnstileToken: 'test', ...body }),
+    body: JSON.stringify({ action: 'analyze', value: 'Bonjour', ...body }),
   }) as NextRequest);
 }
 
 beforeEach(() => {
-  delete process.env.MISTRAL_API_KEY;
+  delete process.env.OLLAMA_API_KEY;
   jest.clearAllMocks();
   vision.mockResolvedValue({
     score: 5, risk: 'safe', type: 'unknown', confidence: 90,
     explanation: 'Texte sans lien visible.', extractedText: 'Votre compte PayPal',
-    source: 'mistral', indicators: [],
+    source: 'ollama', indicators: [],
   });
 });
 afterAll(() => {
-  if (originalKey !== undefined) process.env.MISTRAL_API_KEY = originalKey;
+  if (originalKey !== undefined) process.env.OLLAMA_API_KEY = originalKey;
+});
+
+describe('analyse sans stockage', () => {
+  it('accepte une requête JSON sans CAPTCHA et refuse les autres formats', async () => {
+    expect((await submit({type:'text', value:'Bonjour'})).status).toBe(200);
+    const wrong = new Request('http://localhost/api/analyze', {method:'POST', body:'bonjour'});
+    expect((await POST(wrong as NextRequest)).status).toBe(415);
+  });
+
+  it('refuse un corps trop grand avant de lire ou traiter le contenu', async () => {
+    const response = await POST(new Request('http://localhost/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Content-Length': '4000001' },
+      body: JSON.stringify({ value: 'Entrée synthétique' }),
+    }) as NextRequest);
+    expect(response.status).toBe(413);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(vision).not.toHaveBeenCalled();
+  });
+
+  it('laisse le verdict du registre indéterminé lorsque la recherche réseau est désactivée', async () => {
+    const env = jest.replaceProperty(process, 'env', { NODE_ENV: 'test' });
+    const outbound = jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Réseau non autorisé dans ce test'));
+    try {
+      const response = await GET(new Request('http://localhost/api/analyze?action=verify-siret&siret=73282932000074') as NextRequest);
+      expect(response.status).toBe(200);
+      expect((await response.json()).data).toMatchObject({
+        luhnValid: true, risk: 'uncertain', inseeVerified: false, exists: null,
+      });
+      expect(outbound).not.toHaveBeenCalled();
+    } finally {
+      outbound.mockRestore();
+      env.restore();
+    }
+  });
 });
 
 describe('analyse des liens et captures', () => {
@@ -59,7 +83,7 @@ describe('analyse des liens et captures', () => {
   it('analyse une capture frauduleuse seule en mode email', async () => {
     vision.mockResolvedValueOnce({
       score: 90, risk: 'critical', type: 'phishing', confidence: 95,
-      explanation: 'Faux formulaire.', extractedText: '', source: 'mistral',
+      explanation: 'Faux formulaire.', extractedText: '', source: 'ollama',
     });
     const response = await submit({ type: 'email', value: '  ', imageBase64 });
     expect(response.status).toBe(200);
@@ -73,6 +97,33 @@ describe('analyse des liens et captures', () => {
     expect(response.status).toBe(200);
     const { data } = await response.json();
     expect(data.score).toBe(100);
+  });
+
+  it('ne met pas en cache la réponse contenant du texte OCR', async () => {
+    const response = await submit({ type: 'email', value: '', imageBase64 });
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect((await response.json()).verificationCount).toBeUndefined();
+  });
+
+  it.each(['history', 'reported', 'blacklist', 'whitelist', 'export', 'siret-alerts'])(
+    'retire l’ancienne action GET %s',
+    async (action) => {
+      const response = await GET(new Request('http://localhost/api/analyze?action=' + action) as NextRequest);
+      expect(response.status).toBe(410);
+      expect(response.headers.get('cache-control')).toBe('no-store');
+    },
+  );
+
+  it('demande de vérifier séparément une image avec un numéro de registre', async () => {
+    const response = await submit({ type: 'siret', value: '12345678901234', imageBase64 });
+    expect(response.status).toBe(422);
+    expect(vision).not.toHaveBeenCalled();
+  });
+
+  it('retire les anciens signalements effectués sur l’analyseur', async () => {
+    const response = await submit({ action: 'report', analysisId: 'reference-fictive' });
+    expect(response.status).toBe(410);
   });
 
   it('refuse un email sans aucune donnée', async () => {
@@ -124,7 +175,7 @@ describe('analyse des liens et captures', () => {
     vision.mockResolvedValueOnce({
       score: 90, risk: 'critical', type: 'phishing', confidence: 95,
       explanation: 'Faux formulaire bancaire.', extractedText: 'Bonjour',
-      source: 'mistral', indicators: ['Faux formulaire bancaire'],
+      source: 'ollama', indicators: ['Faux formulaire bancaire'],
     });
     const response = await submit({ type, imageBase64 });
     const { data } = await response.json();
@@ -164,9 +215,23 @@ describe('analyse des liens et captures', () => {
   it('utilise les mêmes seuils pour une image et pour le moteur', async () => {
     vision.mockResolvedValueOnce({
       score: 30, risk: 'suspicious', type: 'phishing', confidence: 90,
-      explanation: 'Vérification nécessaire', extractedText: 'Bonjour', source: 'mistral',
+      explanation: 'Vérification nécessaire', extractedText: 'Bonjour', source: 'ollama',
     });
     const { data } = await (await submit({ type: 'image', imageBase64 })).json();
     expect(data.risk).toBe(scoreToRisk(30));
   });
+});
+
+it('returns a retry hint when the instance analysis window is exhausted', async () => {
+  const clock = jest.spyOn(Date, 'now').mockReturnValue(Date.UTC(2027, 0, 1));
+  try {
+    let response: Response | undefined;
+    for (let i = 0; i <= 120; i++) {
+      response = await POST(new Request('http://localhost/api/analyze', { method:'POST', body:'invalid format' }) as NextRequest);
+    }
+    expect(response?.status).toBe(429);
+    expect(response?.headers.get('retry-after')).toBe('60');
+    expect(response?.headers.get('cache-control')).toBe('no-store');
+    expect(vision).not.toHaveBeenCalled();
+  } finally { clock.mockRestore(); }
 });

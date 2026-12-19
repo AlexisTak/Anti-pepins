@@ -17,7 +17,7 @@ import {
 import { MainLayout } from '@/components/layout';
 import { Button } from '@/components/ui';
 import { QuizShareActions } from '@/components/social-share';
-import type { Quiz, QuizQuestion, QuizResult } from '@/types';
+import type { PublicQuiz, PublicQuizQuestion, QuizCompletion } from '@/app/api/quiz/quiz-contract';
 
 interface QuizGameClientProps {
   readonly quizId: string;
@@ -41,12 +41,12 @@ function resultTier(score: number): { icon: LucideIcon; message: string; classes
 export default function QuizGameClient({ quizId }: QuizGameClientProps): React.JSX.Element {
   const router = useRouter();
 
-  const [quiz, setQuiz] = useState<Quiz | null>(null);
+  const [quiz, setQuiz] = useState<PublicQuiz | null>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [result, setResult] = useState<QuizResult | null>(null);
+  const [completion, setCompletion] = useState<QuizCompletion | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -55,7 +55,7 @@ export default function QuizGameClient({ quizId }: QuizGameClientProps): React.J
         setLoading(true);
         setError(null);
 
-        const res = await fetch(`/api/quiz/${quizId}`);
+        const res = await fetch(`/api/quiz/${quizId}`, { credentials: 'omit' });
         if (!res.ok) {
           throw new Error('Failed to fetch quiz');
         }
@@ -63,7 +63,7 @@ export default function QuizGameClient({ quizId }: QuizGameClientProps): React.J
         const data = await res.json();
 
         if (data.data?.questions) {
-          const shuffledQuestions = data.data.questions.map((question: QuizQuestion) => ({
+          const shuffledQuestions = data.data.questions.map((question: PublicQuizQuestion) => ({
             ...question,
             answers: shuffleArray(question.answers || []),
           }));
@@ -109,6 +109,8 @@ export default function QuizGameClient({ quizId }: QuizGameClientProps): React.J
 
       const res = await fetch(`/api/quiz/${quizId}/submit`, {
         method: 'POST',
+        credentials: 'omit',
+        cache: 'no-store',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ answers: userAnswers }),
       });
@@ -117,8 +119,8 @@ export default function QuizGameClient({ quizId }: QuizGameClientProps): React.J
         throw new Error('Failed to submit quiz');
       }
 
-      const data = await res.json();
-      setResult(data.result);
+      const data: QuizCompletion = await res.json();
+      setCompletion(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
@@ -161,7 +163,9 @@ export default function QuizGameClient({ quizId }: QuizGameClientProps): React.J
     );
   }
 
-  if (result) {
+  if (completion) {
+    const { result, corrections } = completion;
+    const correctionByQuestion = new Map(corrections.map((correction) => [correction.questionId, correction]));
     const tier = resultTier(result.score);
     const TierIcon = tier.icon;
 
@@ -222,10 +226,8 @@ export default function QuizGameClient({ quizId }: QuizGameClientProps): React.J
             <h2 className="mb-4 text-2xl font-bold text-slate-900">Révision des réponses</h2>
 
             {quiz.questions?.map((question, index) => {
-              const userAnswerId = userAnswers[question.id];
-              const userAnswer = question.answers?.find((a) => a.id === userAnswerId);
-              const correctAnswer = question.answers?.find((a) => a.is_correct);
-              const isCorrect = userAnswerId === correctAnswer?.id;
+              const correction = correctionByQuestion.get(question.id);
+              const isCorrect = correction?.isCorrect === true;
 
               return (
                 <div
@@ -261,21 +263,21 @@ export default function QuizGameClient({ quizId }: QuizGameClientProps): React.J
                         isCorrect ? 'border-emerald-300' : 'border-red-300'
                       }`}
                     >
-                      {userAnswer?.answer_text || '(Non répondu)'}
+                      {correction?.selectedAnswerText ?? '(Non répondu)'}
                     </div>
                   </div>
 
-                  {!isCorrect && correctAnswer ? (
+                  {!isCorrect && correction?.correctAnswerText ? (
                     <div className="ml-0 mt-3 sm:ml-8">
                       <p className="mb-2 text-sm font-semibold text-slate-600">Bonne réponse&nbsp;:</p>
                       <div className="flex items-center gap-2 rounded-lg border-2 border-emerald-300 bg-emerald-100 p-3">
                         <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
-                        {correctAnswer.answer_text}
+                        {correction.correctAnswerText}
                       </div>
                     </div>
                   ) : null}
 
-                  {question.explanation ? (
+                  {correction?.explanation ? (
                     <div className="ml-0 mt-4 flex items-start gap-2 rounded-lg border-2 border-amber-200 bg-amber-50 p-3 sm:ml-8">
                       <Lightbulb
                         className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
@@ -283,7 +285,7 @@ export default function QuizGameClient({ quizId }: QuizGameClientProps): React.J
                       />
                       <p className="text-sm text-amber-900">
                         <span className="font-semibold">Explication&nbsp;:</span>{' '}
-                        {question.explanation}
+                        {correction.explanation}
                       </p>
                     </div>
                   ) : null}
@@ -301,7 +303,7 @@ export default function QuizGameClient({ quizId }: QuizGameClientProps): React.J
               onClick={() => {
                 setCurrentQuestionIndex(0);
                 setUserAnswers({});
-                setResult(null);
+                setCompletion(null);
               }}
               variant="secondary"
               className="w-full"

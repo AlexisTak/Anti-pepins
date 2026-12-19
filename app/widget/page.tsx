@@ -3,13 +3,13 @@
 // associations et France Services (Phase 5 boucle virale + Phase 4 partenariats).
 // Le badge est un lien HTML : backlink SEO + portée, sans surface de sécurité.
 
+import { SITE_URL } from '@/lib/seo/site-url';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Code2, Link2, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { MainLayout, SectionHeader } from '@/components/layout';
 import { WidgetEmbed } from '@/components/widget-embed';
 
-const SITE_URL = 'https://anti-pepins.biscuits-ia.com';
 const PAGE_URL = `${SITE_URL}/widget`;
 
 export const metadata: Metadata = {

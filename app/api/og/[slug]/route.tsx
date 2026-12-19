@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og';
+import { SITE_URL } from '@/lib/seo/site-url';
 import { NextRequest } from 'next/server';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -167,7 +168,7 @@ export async function GET(
           </div>
 
           <div style={{ fontSize: 16, color: '#94A3B8' }}>
-            anti-pepins.biscuits-ia.com
+            {new URL(SITE_URL).hostname}
           </div>
         </div>
       </div>

@@ -7,6 +7,7 @@
 // signaler une faille. Toute affirmation doit être vérifiable dans le dépôt —
 // une page sécurité qui promet plus que le code ne fait est un passif.
 
+import { SITE_URL } from '@/lib/seo/site-url';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
@@ -22,7 +23,6 @@ import {
 } from 'lucide-react';
 import { MainLayout, SectionHeader } from '@/components/layout';
 
-const SITE_URL = 'https://anti-pepins.biscuits-ia.com';
 const PAGE_URL = `${SITE_URL}/securite`;
 const CONTACT_SECURITE = 'contact@biscuits-ia.com';
 const UPDATED = '2026-07-27';
@@ -79,7 +79,7 @@ const TRANSPORT: readonly Measure[] = [
   {
     icon: FileCheck2,
     title: "En-têtes de durcissement",
-    body: "X-Content-Type-Options, Referrer-Policy en strict-origin-when-cross-origin, Permissions-Policy qui désactive caméra, micro et géolocalisation, et X-Frame-Options en DENY sur l'administration.",
+    body: "X-Content-Type-Options, Referrer-Policy en strict-origin-when-cross-origin, Permissions-Policy qui désactive caméra, micro et géolocalisation.",
   },
 ];
 
@@ -87,7 +87,7 @@ const APPLICATION: readonly Measure[] = [
   {
     icon: FileCheck2,
     title: 'Validation systématique des entrées',
-    body: "Chaque route API suit le même ordre : contrôle du type de contenu, analyse du corps, validation par schéma, puis écriture. Les balises HTML et les caractères de contrôle sont retirés avant tout stockage.",
+    body: "L’analyse valide les données à l’entrée. Le résultat est renvoyé en réponse sans écrire le contenu soumis ni le résultat dans une base.",
   },
   {
     icon: Bot,
@@ -96,8 +96,8 @@ const APPLICATION: readonly Measure[] = [
   },
   {
     icon: KeyRound,
-    title: 'Séparation stricte des clés',
-    body: "La clé à privilèges élevés de la base de données ne quitte jamais le serveur. Le navigateur n'utilise qu'une clé publique restreinte, encadrée par des politiques d'accès au niveau des tables. L'espace d'administration exige un rôle explicite, vérifié côté serveur à chaque requête.",
+    title: 'Aucun espace d’administration',
+    body: "Le site ne propose pas de connexion administrateur ni de compte utilisateur. Les secrets des services facultatifs restent côté serveur.",
   },
 ];
 
@@ -110,7 +110,7 @@ const API: readonly Measure[] = [
   {
     icon: Gauge,
     title: 'Quotas sur les clés partenaires',
-    body: "Les clés délivrées aux partenaires intégrant notre SDK sont nominatives, révocables et soumises à quota. Une clé compromise est révoquée sans impact sur les autres.",
+    body: "L’API partenaire est désactivée par défaut. Si elle est activée, les limites en mémoire s’appliquent par instance et doivent être complétées par un plafond global indépendant.",
   },
 ];
 
@@ -190,20 +190,10 @@ export default function SecuritePage(): React.JSX.Element {
               de profilage.
             </p>
             <p>
-              Les entités techniques extraites du message (adresses web, adresses e-mail,
-              numéros de téléphone) peuvent alimenter nos listes de réputation lorsqu&apos;un
-              signalement est confirmé. Une règle explicite encadre ce mécanisme : les
-              adresses web corroborées par trois signalements indépendants basculent
-              automatiquement en liste noire, mais les adresses e-mail et numéros de
-              téléphone ne le sont jamais automatiquement — dans le récit d&apos;une victime,
-              ses propres coordonnées apparaissent aussi.
+              Les analyses n’alimentent pas de liste communautaire. Les repères connus du moteur sont versionnés avec le code.
             </p>
             <p>
-              Lorsque l&apos;analyse par intelligence artificielle est activée, le texte est
-              transmis au modèle pour la seule durée du traitement. Si vous préférez ne rien
-              transmettre à un tiers, retirez du message ce qui vous identifie avant de le
-              coller : le moteur fonctionne parfaitement sur un message expurgé de vos nom,
-              adresse ou références de dossier.
+              Si l’intelligence artificielle est activée, les éléments nécessaires à l’analyse peuvent être transmis au fournisseur. Masquez vos coordonnées ou références de dossier avant de les soumettre.
             </p>
           </div>
         </div>
@@ -246,12 +236,7 @@ export default function SecuritePage(): React.JSX.Element {
               <MailWarning className="mt-1 h-5 w-5 shrink-0 text-brand-700" aria-hidden="true" />
               <span>
                 Écrivez à{' '}
-                <a
-                  href={`mailto:${CONTACT_SECURITE}?subject=S%C3%A9curit%C3%A9%20%E2%80%94%20signalement%20de%20vuln%C3%A9rabilit%C3%A9`}
-                  className="font-semibold text-brand-700 underline hover:text-brand-800"
-                >
-                  {CONTACT_SECURITE}
-                </a>{' '}
+                <strong>{CONTACT_SECURITE}</strong>{' '}
                 avec l&apos;objet « Sécurité ». Décrivez la vulnérabilité, les étapes de
                 reproduction et l&apos;impact estimé.
               </span>

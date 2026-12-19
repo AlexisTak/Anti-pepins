@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/seo/site-url';
 import type { Metadata } from 'next';
 import { Shield } from 'lucide-react';
 import { MainLayout, SectionHeader } from '@/components/layout';
@@ -12,9 +13,9 @@ export const metadata: Metadata = {
     title: 'Quiz Anti-arnaque — Anti-Pépins',
     description: 'Testez vos connaissances et apprenez à reconnaître les techniques d\'arnaque grâce à nos quiz interactifs.',
     type: 'website',
-    url: 'https://anti-pepins.biscuits-ia.com/quiz',
+    url: `${SITE_URL}/quiz`,
     images: [{
-      url: 'https://anti-pepins.biscuits-ia.com/logo.webp',
+      url: `${SITE_URL}/logo.webp`,
       width: 250,
       height: 250,
       alt: 'Quiz Anti-Pépins',
@@ -45,7 +46,7 @@ export default function QuizPage() {
             <SectionHeader
               as="h1"
               title="Testez vos réflexes anti-arnaque"
-              subtitle="Apprenez à reconnaître les techniques utilisées par les escrocs, en quelques minutes."
+              subtitle="Apprenez à reconnaître les arnaques en quelques minutes. Aucun compte n’est nécessaire et vos résultats ne sont pas enregistrés."
               align="center"
             />
           </div>

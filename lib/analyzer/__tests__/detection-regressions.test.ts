@@ -21,10 +21,10 @@ describe("routage des contenus complets", () => {
 });
 
 describe("analyse rapide avec les signaux spécialisés", () => {
-  const originalKey = process.env.MISTRAL_API_KEY;
-  beforeAll(() => { delete process.env.MISTRAL_API_KEY; });
+  const originalKey = process.env.OLLAMA_API_KEY;
+  beforeAll(() => { delete process.env.OLLAMA_API_KEY; });
   afterAll(() => {
-    if (originalKey !== undefined) process.env.MISTRAL_API_KEY = originalKey;
+    if (originalKey !== undefined) process.env.OLLAMA_API_KEY = originalKey;
   });
 
   it.each([

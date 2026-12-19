@@ -5,13 +5,13 @@
 // que le JS expédié au client se limite à ce qui a réellement besoin
 // d'hydratation : les sections marketing/SEO restent des Server Components.
 
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useReducer, useRef, useState } from "react";
+import Link from "next/link";
 import {
   Building2, Camera, ChevronDown, Link2, Mail, MessageSquare,
   RefreshCw, Search, Target, XCircle,
 } from "lucide-react";
 import { Button, TextArea, Select, Input } from "@/components/ui";
-import { CloudflareTurnstile } from "@/components/CloudflareTurnstile";
 import { AnalysisResultCard } from "@/components/ds/AnalysisResultCard";
 import { AnalyzeShareActions } from "@/components/social-share";
 import type { AnalysisResult, AnalyzableType, AnalysisContextFields } from "@/lib/analyzer";
@@ -19,7 +19,7 @@ import { getEmailInput } from "./email-input";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type AnalysisStatus = "idle" | "loading" | "success" | "error";
+type AnalysisStatus = "idle" | "loading" | "success";
 
 interface LinkEntry { readonly id: string; readonly value: string; }
 
@@ -53,7 +53,6 @@ type ExtendedResult = AnalysisResult & {
 };
 
 interface ApiSuccessResponse { readonly success: true; readonly data: ExtendedResult; }
-interface ApiErrorResponse { readonly success: false; readonly error?: string; }
 
 // ─── State formulaire ─────────────────────────────────────────────────────────
 
@@ -154,7 +153,7 @@ const HOW_RECEIVED_OPTIONS = [
 ] as const;
 
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const MAX_IMAGE_SIZE_BYTES = 8 * 1024 * 1024;
+const MAX_IMAGE_SIZE_BYTES = 2_500_000;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -180,60 +179,118 @@ function useClipboard(timeoutMs = 2000) {
 
 // ─── Composant ────────────────────────────────────────────────────────────────
 
-export function AnalyzeForm(): React.JSX.Element {
-  const [form, dispatch] = useReducer(formReducer, FORM_INITIAL_STATE);
+export function AnalyzeForm({
+  variant = "advanced",
+  imageAvailable = false,
+}: {
+  readonly variant?: "advanced" | "embedded";
+  readonly imageAvailable?: boolean;
+}): React.JSX.Element {
+  const embedded = variant === "embedded";
+  const instance = useId();
+  const inputId = embedded ? `${instance}-input` : "main-input";
+  const privacyId = embedded ? `${instance}-privacy` : "analyze-privacy";
+  const errorId = embedded ? `${instance}-error` : "analysis-error";
+  const [form, dispatchForm] = useReducer(formReducer, FORM_INITIAL_STATE);
   const [status, setStatus] = useState<AnalysisStatus>("idle");
   const [result, setResult] = useState<ExtendedResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [turnstileToken, setTurnstileToken] = useState("");
-  const [turnstileWidgetKey, setTurnstileWidgetKey] = useState(0);
   const { copied, copy } = useClipboard();
   const resultRef = useRef<HTMLDivElement>(null);
+  const request = useRef<AbortController | null>(null);
+  const imageReader = useRef<FileReader | null>(null);
+  const [readingImage, setReadingImage] = useState(false);
+  const [fieldError, setFieldError] = useState<"main" | "image" | null>(null);
 
-  // Scroll vers résultat
-  useEffect(() => {
-    if (status !== "success" || !resultRef.current) return;
-    const timer = setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
-    return () => clearTimeout(timer);
-  }, [status]);
 
-  // Handlers
-  const handleTypeChange = useCallback((type: AnalyzableType | "auto") => {
-    dispatch({ type: "SET_TYPE", payload: type });
-    setError(null); setResult(null); setStatus("idle");
+  useEffect(() => () => {
+    const currentRequest = request.current;
+    request.current = null;
+    currentRequest?.abort();
+    const currentReader = imageReader.current;
+    imageReader.current = null;
+    currentReader?.abort();
   }, []);
 
-  const handleMainValueChange = useCallback((v: string) => dispatch({ type: "SET_MAIN_VALUE", payload: v }), []);
-  const handleSiretCompanyChange = useCallback((v: string) => dispatch({ type: "SET_SIRET_COMPANY", payload: v }), []);
-  const handleImageChange = useCallback((base64: string, fileName: string) => dispatch({ type: "SET_IMAGE", payload: { base64, fileName } }), []);
-  const handleImageClear = useCallback(() => dispatch({ type: "CLEAR_IMAGE" }), []);
+  useEffect(() => {
+    const node = resultRef.current;
+    if (status !== "success" || !node) return;
+    node.focus({ preventScroll: true });
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    node.scrollIntoView?.({ behavior: reduceMotion ? "instant" : "smooth", block: "start" });
+  }, [status]);
+
+  const invalidateAnalysis = useCallback(() => {
+    const current = request.current;
+    request.current = null;
+    if (current) {
+      current.abort();
+    }
+    setResult(null);
+    setError(null);
+    setFieldError(null);
+    setStatus("idle");
+  }, []);
+
+  const cancelImageRead = useCallback(() => {
+    const current = imageReader.current;
+    imageReader.current = null;
+    current?.abort();
+    setReadingImage(false);
+  }, []);
+
+  // Toutes les modifications du formulaire invalident le résultat précédent.
+  const dispatch = useCallback((action: FormAction) => {
+    invalidateAnalysis();
+    dispatchForm(action);
+  }, [invalidateAnalysis]);
+
+  const handleTypeChange = useCallback((type: AnalyzableType | "auto") => {
+    if (type === form.analysisType) return;
+    cancelImageRead();
+    dispatch({ type: "SET_TYPE", payload: type });
+  }, [cancelImageRead, dispatch, form.analysisType]);
+
+  const handleMainValueChange = useCallback((v: string) => dispatch({ type: "SET_MAIN_VALUE", payload: v }), [dispatch]);
+  const handleSiretCompanyChange = useCallback((v: string) => dispatch({ type: "SET_SIRET_COMPANY", payload: v }), [dispatch]);
+  const handleImageChange = useCallback((base64: string, fileName: string) => dispatch({ type: "SET_IMAGE", payload: { base64, fileName } }), [dispatch]);
+  const handleImageClear = useCallback(() => {
+    cancelImageRead();
+    dispatch({ type: "CLEAR_IMAGE" });
+  }, [cancelImageRead, dispatch]);
 
   // Liens joints à un email : certaines Escroqueries se logent dans un lien
   // (bouton, image cliquable) que le texte collé ne transporte pas toujours.
   const handleAddEmailLink = useCallback(() => {
     dispatch({ type: "SET_EMAIL_LINKS", payload: [...form.emailLinks, { id: crypto.randomUUID(), value: "" }] });
-  }, [form.emailLinks]);
+  }, [dispatch, form.emailLinks]);
   const handleEmailLinkChange = useCallback((id: string, value: string) => {
     dispatch({ type: "SET_EMAIL_LINKS", payload: form.emailLinks.map((l) => (l.id === id ? { ...l, value } : l)) });
-  }, [form.emailLinks]);
+  }, [dispatch, form.emailLinks]);
   const handleRemoveEmailLink = useCallback((id: string) => {
     dispatch({ type: "SET_EMAIL_LINKS", payload: form.emailLinks.filter((l) => l.id !== id) });
-  }, [form.emailLinks]);
-  const setEnrichedField = useCallback((key: keyof EnrichedFields, value: string | boolean) => dispatch({ type: "SET_ENRICHED_FIELD", payload: { key, value } }), []);
-  const setContextField = useCallback(<K extends keyof AnalysisContextFields>(key: K, value: string) => dispatch({ type: "SET_CONTEXT_FIELD", payload: { key, value } }), []);
-
-  const resetTurnstile = useCallback(() => { setTurnstileToken(""); setTurnstileWidgetKey(k => k + 1); }, []);
+  }, [dispatch, form.emailLinks]);
+  const setEnrichedField = useCallback((key: keyof EnrichedFields, value: string | boolean) => dispatch({ type: "SET_ENRICHED_FIELD", payload: { key, value } }), [dispatch]);
+  const setContextField = useCallback(<K extends keyof AnalysisContextFields>(key: K, value: string) => dispatch({ type: "SET_CONTEXT_FIELD", payload: { key, value } }), [dispatch]);
 
   const getPrimaryValue = useCallback((): string => {
     const { analysisType, mainValue, imageFileName } = form;
+    if (embedded) return mainValue.trim() || (form.imageBase64 ? "capture-ecran" : "");
     if (analysisType === "email") return getEmailInput(form).value;
     if (analysisType === "image") return imageFileName.trim() || "capture-ecran";
     return mainValue.trim();
-  }, [form]);
+  }, [embedded, form]);
 
   const buildRequestBody = useCallback((primaryValue: string): Record<string, unknown> => {
     const { analysisType, contextFields, enrichedFields, emailLinks, siretCompanyName, imageBase64 } = form;
     const body: Record<string, unknown> = { value: primaryValue };
+    if (embedded) {
+      if (imageBase64) {
+        body["imageBase64"] = imageBase64;
+        if (!form.mainValue.trim()) body["type"] = "image";
+      }
+      return body;
+    }
     if (isAnalyzableType(analysisType)) body["type"] = analysisType;
     const hasContext = Object.values(contextFields).some(v => typeof v === "string" && v.trim());
     if (hasContext) body["contextFields"] = contextFields;
@@ -245,82 +302,140 @@ export function AnalyzeForm(): React.JSX.Element {
     if ((analysisType === "image" || analysisType === "email") && imageBase64) body["imageBase64"] = imageBase64;
     const enrichedContext = buildEnrichedContext(enrichedFields);
     if (enrichedContext.trim()) body["context"] = enrichedContext;
-    body["turnstileToken"] = turnstileToken;
     return body;
-  }, [form, turnstileToken]);
+  }, [embedded, form]);
 
   const handleAnalyze = useCallback(async () => {
     const { analysisType, imageBase64 } = form;
     const primaryValue = getPrimaryValue();
     const hasEmailContent = analysisType === "email" && getEmailInput(form).hasContent;
 
-    if (analysisType === "image" && !imageBase64) { setError("Veuillez ajouter une image"); return; }
-    if (!primaryValue && !hasEmailContent) { setError(analysisType === "email" ? "Ajoutez du texte, une image ou un lien à analyser." : "Veuillez remplir le champ principal"); return; }
-    if (!turnstileToken) { setError("Veuillez valider le captcha"); return; }
-
-    setStatus("loading"); setError(null); setResult(null);
-
-    try {
-      const requestBody = buildRequestBody(primaryValue);
-      const response = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(requestBody) });
-      const rawData: unknown = await response.json().catch(() => null);
-
-      if (!response.ok) throw new Error(rawData as ApiErrorResponse ? (rawData as ApiErrorResponse).error || `Erreur ${response.status}` : `Erreur ${response.status}`);
-      if (!isApiSuccessResponse(rawData)) throw new Error("Réponse inattendue");
-
-      setResult(rawData.data); setStatus("success");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Une erreur est survenue");
-      setStatus("error");
-    } finally {
-      resetTurnstile();
+    if (request.current || imageReader.current) return;
+    setError(null);
+    setFieldError(null);
+    setResult(null);
+    setStatus("idle");
+    if (analysisType === "image" && !imageBase64) {
+      setFieldError("image");
+      setError("Veuillez ajouter une image.");
+      return;
     }
-  }, [form, getPrimaryValue, buildRequestBody, resetTurnstile, turnstileToken]);
+    if (!primaryValue && !hasEmailContent) {
+      if (analysisType !== "email") setFieldError("main");
+      const emptyMessage = embedded
+        ? (imageAvailable ? "Collez un message ou ajoutez une capture à vérifier." : "Collez un message ou un lien à vérifier.")
+        : analysisType === "email"
+          ? (imageAvailable ? "Ajoutez du texte, une image ou un lien à analyser." : "Ajoutez du texte ou un lien à analyser.")
+          : "Veuillez remplir le champ principal.";
+      setError(emptyMessage);
+      return;
+    }
+
+    const controller = new AbortController();
+    request.current = controller;
+    setStatus("loading");
+    try {
+      const response = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(buildRequestBody(primaryValue)),
+        signal: controller.signal,
+      });
+      const rawData: unknown = await response.json().catch(() => null);
+      if (request.current !== controller) return;
+      if (!response.ok) {
+        const message = isRecord(rawData) && typeof rawData.error === "string" && rawData.error.trim();
+        throw new Error(message || `L’analyse n’a pas abouti (erreur ${response.status}). Réessayez.`);
+      }
+      if (!isApiSuccessResponse(rawData)) throw new Error("Réponse inattendue. Réessayez.");
+
+      setResult(rawData.data);
+      setStatus("success");
+    } catch (e) {
+      if (request.current !== controller) return;
+      setError(e instanceof Error ? e.message : "Une erreur est survenue. Réessayez.");
+      setStatus("idle");
+    } finally {
+      if (request.current === controller) {
+        request.current = null;
+      }
+    }
+  }, [embedded, form, getPrimaryValue, buildRequestBody, imageAvailable]);
 
   const handleCopyResult = useCallback(() => {
     if (!result) return;
-    copy(`Analyse Anti-Pépins\nType : ${result.inputType}\nRisque : ${result.risk}\nScore : ${result.score}/100\nRecommandation : ${result.recommendation}`);
+    const verdict = result.risk === "uncertain"
+      ? "Verdict : Impossible de conclure"
+      : `Risque : ${result.risk}\nScore : ${result.score}/100`;
+    copy(`Analyse Anti-Pépins\nType : ${result.inputType}\n${verdict}\nRecommandation : ${result.recommendation}`);
   }, [result, copy]);
-
-  const isError = status === "error";
 
   const handleFileSelect = useCallback((file: File | undefined) => {
     if (!file) return;
-    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) { setError("Format non supporté (JPEG, PNG, WEBP)"); return; }
-    if (file.size > MAX_IMAGE_SIZE_BYTES) { setError("Image trop volumineuse (8 Mo max)"); return; }
+    cancelImageRead();
+    invalidateAnalysis();
+    const showImageError = (message: string) => {
+      setFieldError("image");
+      setError(message);
+    };
+    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+      showImageError("Format non supporté (JPEG, PNG, WEBP).");
+      return;
+    }
+    if (file.size > MAX_IMAGE_SIZE_BYTES) {
+      showImageError("Image trop volumineuse (2,5 Mo max).");
+      return;
+    }
+
     const reader = new FileReader();
-    reader.onload = () => { if (typeof reader.result === "string") handleImageChange(reader.result, file.name); };
-    reader.onerror = () => setError("Impossible de lire l'image");
+    imageReader.current = reader;
+    setReadingImage(true);
+    function finishRead() {
+      if (imageReader.current !== reader) return false;
+      imageReader.current = null;
+      setReadingImage(false);
+      return true;
+    }
+    reader.onload = () => {
+      if (!finishRead()) return;
+      if (typeof reader.result === "string") handleImageChange(reader.result, file.name);
+      else showImageError("Impossible de lire l’image.");
+    };
+    reader.onerror = () => {
+      if (finishRead()) showImageError("Impossible de lire l’image.");
+    };
     reader.readAsDataURL(file);
-  }, [handleImageChange]);
+  }, [cancelImageRead, handleImageChange, invalidateAnalysis]);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className={embedded ? "min-w-0 space-y-4" : "space-y-5 px-4 py-4 sm:space-y-6 sm:px-6 sm:py-5"}>
       {/* Sélecteur de type */}
-      <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
-        {ANALYSIS_TYPES.map((t) => {
+      {!embedded && <div role="group" aria-label="Type de contenu" className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+        {ANALYSIS_TYPES.filter((item) => imageAvailable || item.value !== "image").map((t) => {
           const isSelected = form.analysisType === t.value;
           const Icon = t.icon;
           return (
             <button key={t.value} type="button" onClick={() => handleTypeChange(t.value)}
-              className={`flex flex-col items-center justify-center gap-1 p-2 rounded-xl border-2 transition-colors ${isSelected ? "border-brand-500 bg-brand-50" : "border-slate-200 bg-white hover:border-brand-300"}`}
+              className={`flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-lg border px-1.5 py-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 sm:flex-col ${isSelected ? "border-brand-700 bg-brand-50" : "border-slate-300 bg-white hover:border-brand-600 hover:bg-slate-50"}`}
               aria-pressed={isSelected}>
-              <Icon className={`h-5 w-5 ${isSelected ? "text-brand-600" : "text-slate-400"}`} />
-              <span className={`text-xs font-medium ${isSelected ? "text-brand-700" : "text-slate-600"}`}>{t.label}</span>
+              <Icon aria-hidden="true" className={`size-4 shrink-0 ${isSelected ? "text-brand-800" : "text-slate-700"}`} />
+              <span className={`text-sm leading-tight ${isSelected ? "font-bold text-brand-800" : "font-medium text-slate-700"}`}>{t.label}</span>
             </button>
           );
         })}
-      </div>
+      </div>}
 
       {/* Champ principal */}
       {form.analysisType !== "image" && (
         <div className="space-y-2">
-          <label htmlFor="main-input" className="block text-sm font-semibold text-slate-700">
-            {form.analysisType === "email" ? "Texte de l’email (facultatif si image ou lien joint)" : "Contenu à analyser"}
+          <label htmlFor={inputId} className="block text-sm font-semibold text-slate-700">
+            {embedded ? "Message ou lien à vérifier" : form.analysisType === "email" ? "Texte de l’email (facultatif si image ou lien joint)" : "Contenu à analyser"}
           </label>
-          <TextArea id="main-input" value={form.mainValue} onChange={handleMainValueChange}
-            placeholder={form.analysisType === "url" ? "https://..." : form.analysisType === "email" ? "Copiez l'email..." : form.analysisType === "message" ? "Copiez le message..." : form.analysisType === "siret" ? "12345678901234" : "Collez le contenu..."}
-            rows={5} hasError={isError} />
+          <TextArea id={inputId} value={form.mainValue} onChange={handleMainValueChange}
+            placeholder={embedded ? "Collez ici un SMS, un e-mail ou un lien…" : form.analysisType === "url" ? "https://..." : form.analysisType === "email" ? "Copiez l'email..." : form.analysisType === "message" ? "Copiez le message..." : form.analysisType === "siret" ? "12345678901234" : "Collez un message ou un lien…"}
+            rows={4} hasError={fieldError === "main"} aria-invalid={fieldError === "main" || undefined}
+            aria-describedby={fieldError === "main" ? `${privacyId} ${errorId}` : privacyId} />
+          <p id={privacyId} className="text-sm leading-relaxed text-slate-700">Ne collez pas de mot de passe ni de code de validation.</p>
           {form.analysisType === "email" && (
             <p className="text-sm text-slate-500">Votre email contient uniquement une image cliquable ? Laissez ce champ vide, ajoutez l’image et collez son lien ci-dessous.</p>
           )}
@@ -328,24 +443,34 @@ export function AnalyzeForm(): React.JSX.Element {
       )}
 
       {/* Image upload : requis pour le type "image", optionnel en pièce jointe d'un email */}
-      {(form.analysisType === "image" || form.analysisType === "email") && (
+      {imageAvailable && (embedded || form.analysisType === "image" || form.analysisType === "email") && (
         <div className="space-y-2">
-          <label className="block text-sm font-semibold text-slate-700">
+          {!embedded && <p className="block text-sm font-semibold text-slate-700">
             {form.analysisType === "email" ? "Image jointe (optionnel)" : "Image à analyser"}
-          </label>
+          </p>}
+          <p className="text-sm leading-relaxed text-slate-700">Si l’analyse d’images est activée, le fournisseur d’IA traite votre capture. Masquez vos informations privées avant l’envoi.</p>
           {form.imageBase64 ? (
             <div className="relative rounded-xl border-2 border-slate-200 overflow-hidden">
               <img src={form.imageBase64} alt="Image à analyser" className="w-full max-h-96 object-contain bg-slate-50" />
               <button type="button" onClick={handleImageClear} className="absolute top-2 right-2 px-3 py-1.5 bg-red-600 text-white text-sm font-bold rounded-lg hover:bg-red-700">Retirer</button>
             </div>
           ) : (
-            <label className="flex flex-col items-center justify-center gap-3 p-8 rounded-2xl border-2 border-dashed border-slate-200 hover:border-brand-300 hover:bg-brand-50 cursor-pointer min-h-40">
-              <Camera className="h-9 w-9 text-slate-400" />
+            <label className={embedded
+              ? "flex min-h-12 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-dashed border-slate-400 px-3 py-2 hover:bg-brand-50 focus-within:ring-2 focus-within:ring-brand-700"
+              : "flex flex-col items-center justify-center gap-3 p-8 rounded-2xl border-2 border-dashed border-slate-200 hover:border-brand-300 hover:bg-brand-50 focus-within:ring-2 focus-within:ring-brand-600 cursor-pointer min-h-32"}>
+              <Camera aria-hidden="true" className={embedded ? "size-5 shrink-0 text-brand-700" : "h-9 w-9 text-slate-600"} />
               <span className="text-base font-semibold text-slate-600">
-                {form.analysisType === "email" ? "Joindre une capture d'écran (logo, formulaire...)" : "Choisir une image"}
+                {embedded ? "Ajouter une capture" : form.analysisType === "email" ? "Joindre une capture d’écran (logo, formulaire...)" : "Choisir une image"}
               </span>
-              <span className="text-sm text-slate-400">JPEG, PNG, WEBP — 8 Mo max</span>
-              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleFileSelect(e.target.files?.[0])} className="sr-only" />
+              <span className="text-sm text-slate-600">JPEG, PNG, WebP · 2,5 Mo max. Fonction disponible si l’analyse d’images est activée.</span>
+              <input type="file" accept="image/jpeg,image/png,image/webp"
+                aria-invalid={fieldError === "image" || undefined}
+                aria-describedby={fieldError === "image" ? errorId : undefined}
+                onChange={(e) => {
+                  const input = e.currentTarget;
+                  handleFileSelect(input.files?.[0]);
+                  input.value = "";
+                }} className="sr-only" />
             </label>
           )}
         </div>
@@ -372,7 +497,7 @@ export function AnalyzeForm(): React.JSX.Element {
           {/* Liens joints : un bouton "cliquez ici" ou une image cliquable ne
               transporte pas toujours son URL dans le texte collé. */}
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-slate-700">Liens joints (optionnel)</label>
+            <p className="block text-sm font-medium text-slate-700">Liens joints (optionnel)</p>
             {form.emailLinks.map((link) => (
               <div key={link.id} className="flex items-center gap-2">
                 <Input
@@ -384,10 +509,10 @@ export function AnalyzeForm(): React.JSX.Element {
                 <button
                   type="button"
                   onClick={() => handleRemoveEmailLink(link.id)}
-                  className="shrink-0 rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                  className="shrink-0 rounded-lg p-2 text-slate-600 hover:bg-red-50 hover:text-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"
                   aria-label="Retirer ce lien"
                 >
-                  <XCircle className="h-5 w-5" />
+                  <XCircle aria-hidden="true" className="h-5 w-5" />
                 </button>
               </div>
             ))}
@@ -410,43 +535,39 @@ export function AnalyzeForm(): React.JSX.Element {
       )}
 
       {/* Panel enrichi */}
-      <details className="group border-2 border-brand-200 rounded-2xl overflow-hidden">
-        <summary className="flex items-center justify-between gap-4 bg-brand-50 px-5 py-4 cursor-pointer font-semibold text-brand-900">
+      {!embedded && <details className="group rounded-xl border border-slate-200 bg-slate-50">
+        <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-3 font-semibold text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 sm:px-4">
           <div className="flex items-center gap-3">
-            <Target className="h-5 w-5 text-brand-600" />
-            <span>Améliorer la précision (optionnel)</span>
+            <Target className="size-5 shrink-0 text-brand-700" aria-hidden="true" />
+            <span>Ajouter du contexte <span className="font-normal text-slate-700">(facultatif)</span></span>
           </div>
-          <ChevronDown className="h-5 w-5 text-brand-600 transition-transform group-open:rotate-180" />
+          <ChevronDown aria-hidden="true" className="h-5 w-5 text-brand-700 motion-safe:transition-transform group-open:rotate-180" />
         </summary>
-        <div className="p-5 bg-white space-y-4">
+        <div className="space-y-4 border-t border-slate-200 bg-white p-3 sm:p-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700">L&apos;expéditeur prétend être</label>
-            <Select value={form.enrichedFields.claimedIdentity || ""} onChange={(v) => setEnrichedField("claimedIdentity", v)} options={CLAIMED_IDENTITY_OPTIONS} />
+            <label htmlFor="analysis-claimed-identity" className="block text-sm font-medium text-slate-700">L&apos;expéditeur prétend être</label>
+            <Select id="analysis-claimed-identity" value={form.enrichedFields.claimedIdentity || ""} onChange={(v) => setEnrichedField("claimedIdentity", v)} options={CLAIMED_IDENTITY_OPTIONS} />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700">Action demandée</label>
-            <Select value={form.enrichedFields.actionRequested || ""} onChange={(v) => setEnrichedField("actionRequested", v)} options={ACTION_REQUESTED_OPTIONS} />
+            <label htmlFor="analysis-requested-action" className="block text-sm font-medium text-slate-700">Action demandée</label>
+            <Select id="analysis-requested-action" value={form.enrichedFields.actionRequested || ""} onChange={(v) => setEnrichedField("actionRequested", v)} options={ACTION_REQUESTED_OPTIONS} />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700">Urgence mentionnée</label>
-            <Select value={form.enrichedFields.urgencyLevel || ""} onChange={(v) => setEnrichedField("urgencyLevel", v)} options={URGENCY_OPTIONS} />
+            <label htmlFor="analysis-urgency" className="block text-sm font-medium text-slate-700">Urgence mentionnée</label>
+            <Select id="analysis-urgency" value={form.enrichedFields.urgencyLevel || ""} onChange={(v) => setEnrichedField("urgencyLevel", v)} options={URGENCY_OPTIONS} />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700">Comment reçu</label>
-            <Select value={form.enrichedFields.howReceived || ""} onChange={(v) => setEnrichedField("howReceived", v)} options={HOW_RECEIVED_OPTIONS} />
+            <label htmlFor="analysis-received" className="block text-sm font-medium text-slate-700">Comment reçu</label>
+            <Select id="analysis-received" value={form.enrichedFields.howReceived || ""} onChange={(v) => setEnrichedField("howReceived", v)} options={HOW_RECEIVED_OPTIONS} />
           </div>
         </div>
-      </details>
+      </details>}
 
-      {/* Turnstile */}
-      <div className="flex justify-center">
-        <CloudflareTurnstile key={turnstileWidgetKey} onSuccess={(token) => setTurnstileToken(token)} onExpire={() => setTurnstileToken("")} />
-      </div>
 
       {/* Erreur */}
-      {isError && (
-        <div role="alert" className="flex items-start gap-4 p-5 bg-red-50 border-2 border-red-300 rounded-2xl">
-          <XCircle className="h-7 w-7 text-red-600 shrink-0" />
+      {error && (
+        <div id={errorId} role="alert" className="flex items-start gap-4 p-5 bg-red-50 border-2 border-red-300 rounded-2xl">
+          <XCircle aria-hidden="true" className="h-7 w-7 text-red-700 shrink-0" />
           <div>
             <p className="font-bold text-red-900">Erreur</p>
             <p className="text-red-700">{error}</p>
@@ -455,18 +576,23 @@ export function AnalyzeForm(): React.JSX.Element {
       )}
 
       {/* Bouton */}
-      <div className="flex justify-center">
-        <Button onClick={handleAnalyze} variant="primary" size="lg" isLoading={status === "loading"} disabled={status === "loading"} className="px-8 py-4 text-lg">
-          {status === "loading" ? <span className="flex items-center gap-3"><RefreshCw className="h-5 w-5 animate-spin" /> Analyse en cours...</span> : <span className="flex items-center gap-3"><Search className="h-5 w-5" /> Analyser maintenant</span>}
+      <div className="flex min-w-0 items-start">
+        <Button onClick={handleAnalyze} variant="primary" size="lg" isLoading={status === "loading"} disabled={status === "loading" || readingImage} className="min-h-12 w-full px-5 text-base font-semibold sm:w-auto sm:min-w-56">
+          {status === "loading" ? <span className="flex items-center gap-3"><RefreshCw className="size-5 motion-safe:animate-spin" aria-hidden="true" /> Analyse en cours...</span> : <span className="flex items-center gap-3"><Search className="size-5" aria-hidden="true" /> {embedded ? "Vérifier" : "Analyser maintenant"}</span>}
         </Button>
       </div>
 
       {/* Résultat */}
       {status === "success" && result && (
-        <div ref={resultRef} className="pt-6 border-t border-slate-200">
+        <div ref={resultRef} tabIndex={-1} role="region" aria-label="Résultat de l’analyse" className="scroll-mt-24 border-t border-slate-200 pt-6">
           <AnalysisResultCard result={result} onCopy={handleCopyResult} copied={copied} />
           {copied && <p className="text-center text-emerald-700 font-semibold mt-2">Résultat copié !</p>}
-          <AnalyzeShareActions risk={result.risk} />
+          <p className="my-4 text-slate-700">
+            <Link href="/deja-clique" prefetch={false} className="font-semibold text-brand-700 underline underline-offset-2">
+              Vous avez déjà cliqué, payé ou communiqué un code ?
+            </Link>
+          </p>
+          {!embedded && <AnalyzeShareActions risk={result.risk} />}
         </div>
       )}
     </div>

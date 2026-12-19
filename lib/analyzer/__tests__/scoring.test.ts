@@ -38,7 +38,7 @@ function confidentButWrongAi(score: number, confidence: number): AIResult {
     type: "unknown",
     explanation: "Semble être une notification de livraison légitime.",
     confidence,
-    source: "mistral",
+    source: "ollama",
   };
 }
 
@@ -97,7 +97,7 @@ describe("calculateFinalScore — plancher anti-écrasement IA", () => {
       type: "phishing",
       explanation: "Demande de paiement urgent avec usurpation de marque.",
       confidence: 92,
-      source: "mistral",
+      source: "ollama",
     };
 
     const result = calculateFinalScore(
@@ -156,7 +156,7 @@ describe("constats opposables face à une IA qui se trompe", () => {
       type: "phishing",
       explanation: "Usurpation manifeste avec demande de paiement.",
       confidence: 95,
-      source: "mistral",
+      source: "ollama",
     };
 
     const withoutAi = calculateFinalScore(regexResult, null, "message", "x");

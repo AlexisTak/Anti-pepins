@@ -13,9 +13,7 @@ export interface VerdictSummaryData {
   readonly recommendation: string;
 }
 
-/** Bandeau de risque + chips + recommandation — partagé entre l'écran Résultat (live) et
- * le détail d'un historique (rejoué depuis SQLite). Jamais la couleur seule pour un risque
- * (accessibilité, plan_mobile.md section 6). */
+/** Bandeau du résultat actuel : le niveau de risque n’est jamais indiqué par la couleur seule. */
 export function VerdictSummary({ score, risk, scamTypes, recommendation }: VerdictSummaryData) {
   return (
     <>
@@ -23,7 +21,7 @@ export function VerdictSummary({ score, risk, scamTypes, recommendation }: Verdi
         <Ionicons name={RiskIcons[risk]} size={32} color="#FFFFFF" />
         <View style={styles.bannerText}>
           <ThemedText style={styles.bannerLabel}>{RiskLabels[risk]}</ThemedText>
-          <ThemedText style={styles.bannerScore}>Score : {score} / 100</ThemedText>
+          {risk !== 'uncertain' && <ThemedText style={styles.bannerScore}>Score : {score} / 100</ThemedText>}
         </View>
       </View>
 

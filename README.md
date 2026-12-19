@@ -1,118 +1,27 @@
-# Anti-Pépins — Collectif contre les Escroqueries
+# Anti-Pépins — Collectif contre les escroqueries
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.x-black)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19.x-blue)](https://reactjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4.x-06B6D4)](https://tailwindcss.com/)
-[![Supabase](https://img.shields.io/badge/Supabase-Backend-3ECF8E)](https://supabase.com/)
-[![License](https://img.shields.io/badge/License-AGPL%20v3-blue)](LICENSE)
+Anti-Pépins aide à vérifier les liens et messages suspects et oriente vers les services compétents en cas d’arnaque. Aucun compte, panneau d’administration ni base applicative n’est nécessaire.
 
-**Anti-Pépins** est un collectif citoyen dédié à la lutte contre les escroqueries en ligne. La plateforme permet d'analyser des URLs, e-mails, numéros de téléphone et messages suspects et de signaler des escroqueries pour protéger la communauté.
+## Parcours
 
----
+- `/analyze` : analyse de lien, e-mail, téléphone ou texte par règles locales. L’IA externe et l’analyse d’images sont désactivées par défaut.
+- `/quiz` : exercices versionnés, corrigés sans stocker les réponses ou l’historique.
+- `/report` : orientation vers les services de signalement ; le site ne reçoit plus le dossier.
 
-## Fonctionnalités
+## Démarrage local
 
-### Site Web
+Prérequis : Node.js 24 et npm. Exécuter `npm ci`, puis `npm run dev` et ouvrir `http://localhost:3000`. La CI exécute aussi `npm run lint`, `npx tsc --noEmit`, `npm test` et `npm run build`.
 
-| Page | Description |
-|---|---|
-| `/analyze` | Analyse d'URL, e-mail, téléphone ou message via regex + IA |
-| `/report` | Signalement d'une escroquerie (sauvegardé en base) |
-| `/contact` | Formulaire de contact |
-| `/quiz` | Quiz éducatif sur les arnaques |
-| `/beginners` | Guide pour les débutants |
-| Help widget | Widget flottant sur toutes les pages, redirige vers des associations spécialisées |
+## Configuration
 
----
+Voir `.env.example`. Renseigner l’URL canonique. L’IA distante en production requiert un vrai plafond de coût et un quota par client vérifié à la passerelle ; le limiteur local ne suffit pas. Ne jamais mettre une clé secrète dans une variable `NEXT_PUBLIC_*`.
 
-## Stack technique
+- Ollama Cloud : définir `AI_PROVIDER=ollama`, `OLLAMA_API_KEY` côté serveur, `OLLAMA_TEXT_MODEL=gemma4:31b` et `OLLAMA_VISION_MODEL=gemma4:31b` (alternative vision : `qwen3-vl:235b`). En production, toute activation exige `AI_PROVIDER_LIMITS_CONFIRMED=true` et les deux limites locales `AI_DAILY_CALL_LIMIT` / `AI_MAX_CONCURRENT_CALLS`. Ne l’activer qu’après vérification d’une limite globale indépendante. Sans configuration valide, l’analyse de texte reste heuristique. Si activée, l’IA traite les captures qui lui sont envoyées : masquer les informations privées avant l’envoi. Pas de garantie concernant la conservation par le fournisseur. Voir la [documentation Ollama Cloud](https://docs.ollama.com/cloud) et la [politique de confidentialité Ollama](https://ollama.com/privacy).
+- L’API SDK partenaire nécessite une configuration des clés côté serveur et une limite globale en amont : voir [la documentation d’intégration](packages/sdk/README.md). Les limites en mémoire ne sont pas globales.
 
-| Catégorie | Technologies |
-|---|---|
-| **Web** | Next.js 16 App Router, React 19, TypeScript 5 |
-| **Style** | Tailwind CSS 4 |
-| **Base de données** | Supabase (PostgreSQL + Realtime) |
-| **Analyse IA** | Mistral AI (optionnel, fallback heuristique) |
-| **Tests** | Jest |
-| **Qualité code** | ESLint, Prettier, Husky |
-| **Analytics** | Vercel Analytics |
+## Ancienne infrastructure
 
----
-
-## Installation
-
-### Prérequis
-
-- Node.js 20+
-- npm 10+
-- Compte [Supabase](https://supabase.com) (obligatoire)
-- Compte [Upstash](https://upstash.com) (optionnel — rate limiting)
-- Clé [Mistral AI](https://console.mistral.ai) (optionnel — analyse IA)
-
-### Démarrage rapide
-
-```bash
-git clone https://github.com/Biscuits-Dev/Anti-pepins.git
-cd Anti-pepins
-npm install
-cp .env.example .env.local   # puis remplir les variables (voir ci-dessous)
-npm run dev                   # http://localhost:3000
-```
-
----
-
-## Variables d'environnement
-
-| Variable | Obligatoire | Description |
-|---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Oui | URL du projet Supabase |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Oui | Clé anonyme (côté client) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Oui | Clé service role — **jamais exposée côté client** |
-| `UPSTASH_REDIS_REST_URL` | Non | Vivacité de la session admin (désactivée si absent) |
-| `UPSTASH_REDIS_REST_TOKEN` | Non | Vivacité de la session admin |
-| `MISTRAL_API_KEY` | Non | Analyse IA (fallback heuristique si absent) |
-
----
-
-## Scripts
-
-| Commande | Description |
-|---|---|
-| `npm run dev` | Serveur de développement |
-| `npm run build` | Build de production |
-| `npm run start` | Serveur de production |
-| `npm run lint` | Vérification ESLint |
-| `npm test` | Tests Jest |
-| `npm run types:supabase` | Régénère `types/supabase.ts` depuis le schéma Supabase |
-
----
-
-## Architecture
-
-```
-.
-├── app/
-│   ├── api/              — Routes API (analyze, report, contact, admin)
-│   ├── admin/            — Panel admin (SSR, accès restreint rôle admin)
-│   └── [pages]/          — Pages publiques (analyze, report, quiz, blog, etc.)
-│
-├── lib/
-│   ├── analyzer/         — Moteur d'analyse (regex + Mistral AI)
-│   │   ├── index.ts      — Point d'entrée
-│   │   ├── url.ts / email.ts / phone.ts / message.ts  — Règles regex par type
-│   │   ├── ai.ts         — Intégration Mistral
-│   │   ├── feedback.ts   — Feedback loop (3 signalements → blacklist auto URLs)
-│   │   └── database.ts   — Blacklist/whitelist en mémoire (reset au cold start)
-│   └── supabase/         — Clients Supabase (server, auth)
-│
-└── docs/
-    └── superpowers/
-        ├── specs/        — Design specs
-        └── plans/        — Plans d'implémentation
-```
-
----
+Les SQL versionnés sous `supabase/` sont historiques. Ils ne sont ni appelés par l’application ni joués par la CI. Retirer le code n’efface ni les anciennes données ni les sauvegardes, et ne révoque pas les anciens secrets. Voir la [recette de publication](docs/RECETTE_PUBLICATION.md).
 
 ## Contribution
 
@@ -138,7 +47,6 @@ Ce projet est sous licence **GNU Affero General Public License v3.0**. Voir [LIC
 ## Support
 
 - Ouvrir une [issue GitHub](https://github.com/Biscuits-Dev/Anti-pepins/issues)
-- Contacter l'équipe via le [formulaire de contact](https://anti-pepins.biscuits-ia.com/contact)
 
 ---
 

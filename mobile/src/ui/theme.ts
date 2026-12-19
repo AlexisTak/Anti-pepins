@@ -68,9 +68,10 @@ export const MaxContentWidth = 800;
 
 // Un niveau de risque = une couleur ET une icône, jamais la couleur seule
 // (contrainte d'accessibilité, plan_mobile.md section 6).
-export type RiskLevel = 'safe' | 'low' | 'suspicious' | 'dangerous' | 'critical';
+export type RiskLevel = 'uncertain' | 'safe' | 'low' | 'suspicious' | 'dangerous' | 'critical';
 
 export const RiskColors: Record<RiskLevel, string> = {
+  uncertain: '#854D0E',
   safe: '#1B8A5A',
   low: '#4C8DFF',
   suspicious: '#D68A00',
@@ -81,6 +82,7 @@ export const RiskColors: Record<RiskLevel, string> = {
 type IoniconsName = ComponentProps<typeof Ionicons>['name'];
 
 export const RiskIcons: Record<RiskLevel, IoniconsName> = {
+  uncertain: 'help-circle',
   safe: 'checkmark-circle',
   low: 'information-circle',
   suspicious: 'help-circle',
@@ -89,6 +91,7 @@ export const RiskIcons: Record<RiskLevel, IoniconsName> = {
 };
 
 export const RiskLabels: Record<RiskLevel, string> = {
+  uncertain: 'Impossible de conclure',
   safe: 'Aucun signal détecté',
   low: 'Risque faible',
   suspicious: 'Suspect',

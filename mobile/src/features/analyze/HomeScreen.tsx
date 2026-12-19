@@ -9,6 +9,7 @@ import { MaxContentWidth, Spacing } from '@/ui/theme';
 import { ThemedText } from '@/ui/themed-text';
 import { ThemedView } from '@/ui/themed-view';
 import { useTheme } from '@/ui/use-theme';
+import { stageAnalysis } from './pending-analysis';
 
 export function HomeScreen() {
   const router = useRouter();
@@ -19,7 +20,7 @@ export function HomeScreen() {
 
   function handleAnalyze() {
     if (!canAnalyze) return;
-    router.push({ pathname: '/result', params: { value: value.trim() } });
+    router.push({ pathname: '/result', params: { id: stageAnalysis(value.trim()) } });
   }
 
   return (
@@ -38,13 +39,6 @@ export function HomeScreen() {
             Anti-Pépins
           </ThemedText>
           <View style={styles.headerRight}>
-            <Pressable
-              onPress={() => router.push('/history')}
-              accessibilityRole="button"
-              accessibilityLabel="Historique"
-            >
-              <Ionicons name="time-outline" size={26} color={theme.text} />
-            </Pressable>
             <Pressable
               onPress={() => router.push('/settings')}
               accessibilityRole="button"
@@ -116,8 +110,7 @@ const styles = StyleSheet.create({
   headerRight: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.three,
-    width: 66,
+    width: 26,
     justifyContent: 'flex-end',
   },
   title: {

@@ -4,7 +4,7 @@
  * Endpoint d'analyse pour le SDK Anti-Pépins.
  *
  * Authentification : Bearer Token (API key)
- * Rate limiting : par API key + IP
+ * Quotas : locaux à chaque instance ; plafonds globaux à la passerelle.
  *
  * Contrat API :
  *   POST /api/sdk/v1/analyze
@@ -25,7 +25,7 @@
  *       "inputType": string,
  *       "inputValue": string,
  *       "score": number,
- *       "risk": "safe" | "low" | "suspicious" | "dangerous" | "critical",
+ *       "risk": "uncertain" | "safe" | "low" | "suspicious" | "dangerous" | "critical",
  *       "scamTypes": string[],
  *       "recommendation": string,
  *       "actions": string[],
@@ -35,11 +35,11 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { SITE_URL } from "@/lib/seo/site-url";
+import { readBoundedJson } from '@/lib/analyzer/read-bounded-json';
 import {
   analyze,
   detectType,
-  loadListsFromSupabase,
-  addToHistory,
   SanitizationError,
 } from '@/lib/analyzer';
 import type { AnalyzableType, AnalysisResult } from '@/lib/analyzer';
@@ -47,18 +47,24 @@ import {
   validateApiKey,
   incrementUsageAndCheckQuota,
   isValidApiKeyFormat,
+  isSdkAnalysisEnabled,
 } from '@/lib/api-keys';
+
+const NO_STORE = { 'Cache-Control': 'private, no-store' };
+const MAX_BODY_BYTES = 96 * 1024;
+const MAX_VALUE_LENGTH = 10_000;
+const MAX_CONTEXT_LENGTH = 5_000;
 
 const VALID_TYPES = new Set<AnalyzableType>(['url', 'email', 'message', 'phone', 'text']);
 
 // ─── Helpers de réponse ───────────────────────────────────────────────────────
 
 function ok<T>(data: T): NextResponse {
-  return NextResponse.json({ success: true, data });
+  return NextResponse.json({ success: true, data }, { headers: NO_STORE });
 }
 
 function err(message: string, status = 400): NextResponse {
-  return NextResponse.json({ success: false, error: message }, { status });
+  return NextResponse.json({ success: false, error: message }, { status, headers: NO_STORE });
 }
 
 // ─── Extraction de l'API key ──────────────────────────────────────────────────
@@ -100,18 +106,9 @@ function extractDomain(request: NextRequest): string | undefined {
   return undefined;
 }
 
-/**
- * Extrait l'IP réelle du client — pour l'allowlist de sécurité uniquement.
- *
- * `X-Forwarded-For` et `X-Real-IP` sont posés par le CLIENT et donc
- * falsifiables à volonté (un attaquant envoie `X-Forwarded-For: <ip autorisée>`
- * et contourne l'allowlist). Seul `CF-Connecting-IP` est fiable : il est posé
- * par l'edge Cloudflare et écrasé, jamais transmis tel quel depuis le client.
- *
- * Retourne `undefined` si aucune source fiable n'est disponible — l'appelant
- * doit alors refuser (fail-closed) plutôt que de supposer une IP.
- */
+/** L’en-tête Cloudflare n’est utilisable que si l’exploitant a isolé l’origine. */
 function getClientIp(request: NextRequest): string | undefined {
+  if (process.env.SDK_TRUST_CF_CONNECTING_IP !== 'true') return undefined;
   const cfConnectingIp = request.headers.get('cf-connecting-ip');
   return cfConnectingIp?.trim() || undefined;
 }
@@ -120,7 +117,7 @@ function getClientIp(request: NextRequest): string | undefined {
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
-    await loadListsFromSupabase();
+    if (!isSdkAnalysisEnabled()) return err("L’analyse distante via SDK n’est pas activée.", 503);
 
     // 1. Extraire et valider l'API key
     const apiKey = extractApiKey(request);
@@ -156,17 +153,17 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return err(quotaResult.error ?? 'Quota dépassé', 429);
     }
 
-    // 4. Parser le corps de la requête
-    //
-    // Le plafond par minute (`apikey.rate_limit`) n'est plus appliqué depuis le
-    // retrait du rate limiting : seul le quota cumulé ci-dessus borne l'usage
-    // d'une clé.
-    let body: unknown;
-    try {
-      body = await request.json();
-    } catch {
-      return err('Corps de requête JSON invalide', 400);
+    // 4. Parser le corps après réservation des quotas locaux.
+    if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') ?? '')) {
+      return err('Content-Type invalide. Attendu : application/json', 415);
     }
+    const parsedBody = await readBoundedJson(request, MAX_BODY_BYTES);
+    if (!parsedBody.ok) {
+      return parsedBody.status === 413
+        ? err('Corps de requête trop volumineux', 413)
+        : err('Corps de requête JSON invalide', 400);
+    }
+    const body = parsedBody.value;
 
     if (typeof body !== 'object' || body === null || !('value' in body)) {
       return err("Le champ 'value' est requis", 400);
@@ -177,6 +174,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     if (!value || value.trim().length === 0) {
       return err("Le champ 'value' doit être une chaîne non vide", 400);
+    }
+
+    const context = rawBody['context'];
+    if (context !== undefined && typeof context !== 'string') return err('Contexte invalide', 400);
+    if (value.length > MAX_VALUE_LENGTH || (typeof context === 'string' && context.length > MAX_CONTEXT_LENGTH)) {
+      return err('Contenu ou contexte trop volumineux', 413);
     }
 
     // 5. Déterminer le type d'analyse
@@ -192,7 +195,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       result = await analyze({
         type,
         value,
-        context: typeof rawBody['context'] === 'string' ? rawBody['context'] : undefined,
+        context,
       });
     } catch (error: unknown) {
       if (error instanceof SanitizationError) {
@@ -201,21 +204,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       throw error;
     }
 
-    // 7. Sauvegarder dans l'historique (optionnel, pour le dashboard dev)
-    await addToHistory(
-      result.analysisId,
-      result.inputType,
-      result.inputValue,
-      result.score,
-      result.risk,
-      result.scamTypes,
-    ).catch(console.error);
-
-    // 8. Retourner le résultat
     return ok(result);
 
-  } catch (error: unknown) {
-    console.error('Erreur API POST /api/sdk/v1/analyze :', error);
+  } catch {
+    console.error('[sdk-analyze] unavailable');
     return err('Erreur interne du serveur', 500);
   }
 }
@@ -231,7 +223,7 @@ export async function GET(): Promise<NextResponse> {
         analyze: 'POST /api/sdk/v1/analyze',
         config: 'GET /api/sdk/v1/config',
       },
-      documentation: 'https://anti-pepins.biscuits-ia.com/docs/sdk',
+      documentation: `${SITE_URL}/docs/sdk`,
     },
   });
 }

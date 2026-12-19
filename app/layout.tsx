@@ -1,4 +1,5 @@
 ﻿import type { Metadata } from "next/types";
+import { SITE_URL as BASE_URL } from '@/lib/seo/site-url';
 import { Lexend, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster, type ToasterProps } from "react-hot-toast";
@@ -34,7 +35,6 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 // â”€â”€â”€ Constantes rÃ©utilisables â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-const BASE_URL = "https://anti-pepins.biscuits-ia.com";
 const SITE_NAME = "Anti-PÃ©pins";
 const DESCRIPTION =
   "Signalez et analysez les escroqueries en ligne gratuitement. Anti-PÃ©pins protÃ¨ge les citoyens franÃ§ais contre les escroqueries, phishing et fraudes.";

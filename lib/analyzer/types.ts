@@ -9,7 +9,7 @@ export type AnalyzableType = "url" | "email" | "message" | "phone" | "text" | "s
 
 export type SanitizedString = string & { readonly __brand: unique symbol };
 
-export type RiskLevel = "safe" | "low" | "suspicious" | "dangerous" | "critical";
+export type RiskLevel = "uncertain" | "safe" | "low" | "suspicious" | "dangerous" | "critical";
 
 export type ScamType =
   | "phishing"
@@ -84,14 +84,14 @@ export interface AIResult {
   /**
    * Origine du verdict.
    *
-   * `"mistral"`   — réponse réelle du modèle.
+   * `"ollama"`   — réponse réelle du modèle.
    * `"heuristic"` — repli local par mots-clés, quand l'API est absente ou en échec.
    *
    * La distinction est nécessaire au scoring : le repli cherche exactement les
    * mêmes mots que les regex, il ne constitue donc pas un second avis
    * indépendant et ne doit jamais être traité comme un verdict IA.
    */
-  readonly source?: "mistral" | "heuristic";
+  readonly source?: "ollama" | "heuristic";
 }
 
 export interface AnalysisResult {
@@ -129,6 +129,8 @@ export interface AnalyzeRequest {
   readonly context?: string;
   readonly language?: SupportedLanguage;
   readonly contextFields?: AnalysisContextFields;
+  /** Internal: don't dispatch OCR text or subchecks to the provider. */
+  readonly skipAI?: boolean;
 }
 
 // ─── Base de données ──────────────────────────────────────────────────────────
@@ -151,18 +153,6 @@ export interface AnalysisHistory {
   readonly timestamp: string; // ISO 8601
   /** Intentionnellement mutable — mis à jour après signalement utilisateur */
   reported: boolean;
-}
-
-// ─── Configuration Mistral ────────────────────────────────────────────────────
-
-export interface MistralConfig {
-  readonly apiKey: string;
-  readonly model: string;
-  readonly endpoint: string;
-  readonly maxTokens: number;
-  readonly temperature: number;
-  readonly timeoutMs: number;
-  readonly maxRetries: number;
 }
 
 // ─── Analyse de conversation ────────────────────────────────────────────────────
