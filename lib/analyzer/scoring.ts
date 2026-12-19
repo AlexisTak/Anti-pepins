@@ -198,6 +198,8 @@ const TRIGGER_TO_SCAM: Readonly<Record<string, ScamType>> = {
   "brand-sender-prize-mismatch": "impersonation",
   "conflicting-brands":       "impersonation",
   "blacklisted-entity":       "phishing",
+  "employment-scam":          "social-engineering",
+  "fake-bank-advisor":        "impersonation",
   "suspicious-embedded-url":  "phishing",
 } as const;
 

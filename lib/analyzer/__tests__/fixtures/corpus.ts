@@ -709,8 +709,87 @@ export const SMS_REGRESSIONS: readonly CorpusEntry[] = [
   },
 ];
 
+// ─── Hors échantillon ─────────────────────────────────────────────────────────
+// Écrits sans regarder les règles, pour mesurer la généralisation : ne pas
+// ajuster ces exemples aux regex, ajuster les regex à ces exemples.
+
+const OUT_OF_SAMPLE: readonly CorpusEntry[] = [
+  {
+    id: "oos-antai-01", type: "message", isScam: true, expectedTypes: ["impersonation", "phishing"],
+    value: "ANTAI : vous avez une amende impayée de 35€. Sans règlement sous 48h elle sera majorée à 375€. Payez sur https://antai-paiement-amende.com",
+  },
+  {
+    id: "oos-critair-01", type: "message", isScam: true, expectedTypes: ["impersonation", "phishing"],
+    value: "Votre vignette Crit'Air doit être renouvelée avant le 31/12. Commandez-la ici : https://certificat-air-gouv.org",
+    note: "Le vrai service est certificat-air.gouv.fr ; la vignette ne se renouvelle pas.",
+  },
+  {
+    id: "oos-cpf-01", type: "message", isScam: true, expectedTypes: ["social-engineering"],
+    value: "Il vous reste 1840€ sur votre compte CPF. Ces droits expirent bientôt, utilisez-les ici : https://moncpf-droits.fr",
+  },
+  {
+    id: "oos-maman-01", type: "message", isScam: true, expectedTypes: ["social-engineering"],
+    value: "Coucou maman, j'ai cassé mon téléphone, c'est mon nouveau numéro. Tu peux m'écrire sur WhatsApp ? J'ai un truc urgent à payer",
+  },
+  {
+    id: "oos-vinted-01", type: "message", isScam: true, expectedTypes: ["phishing", "social-engineering"],
+    value: "Vinted : votre acheteur a payé. Pour recevoir les fonds, confirmez votre carte bancaire sur https://vinted-securepay.net/receive",
+  },
+  {
+    id: "oos-netflix-01", type: "message", isScam: true, expectedTypes: ["phishing"],
+    value: "Netflix : votre paiement a été refusé, votre abonnement sera suspendu. Mettez à jour vos informations : https://bit.ly/3xNfLx",
+  },
+  {
+    id: "oos-ameli-carte-01", type: "message", isScam: true, expectedTypes: ["impersonation", "phishing"],
+    value: "Assurance Maladie : votre carte Vitale expire. Commandez la nouvelle gratuitement (frais d'envoi 0,99€) : https://ameli-renouvellement.info",
+  },
+  {
+    id: "oos-faux-conseiller-01", type: "message", isScam: true, expectedTypes: ["impersonation"],
+    value: "Bonjour, service fraude de votre banque. Une opération suspecte de 980€ est en cours. Ne raccrochez pas, un conseiller va vous demander le code reçu par SMS pour l'annuler.",
+    note: "Faux conseiller bancaire : la banque ne demande jamais un code pour annuler une opération.",
+  },
+  {
+    id: "oos-punycode-01", type: "url", isScam: true, expectedTypes: ["phishing"],
+    value: "https://xn--pple-43d.com/login",
+  },
+  {
+    id: "oos-shortlink-01", type: "url", isScam: true, expectedTypes: ["phishing"],
+    value: "https://bit.ly/colis-suivi-fr",
+  },
+  {
+    id: "oos-emploi-taches-01", type: "message", isScam: true, expectedTypes: ["social-engineering"],
+    value: "Bonjour ! Nous recrutons pour liker des vidéos YouTube, 50 à 300€ par jour depuis chez vous. Contactez-nous sur Telegram @jobrecrut",
+    note: "Arnaque aux tâches rémunérées : les premiers gains servent d'appât avant une demande de dépôt.",
+  },
+  {
+    id: "oos-legit-2fa-01", type: "message", isScam: false,
+    value: "Votre code de vérification Google est 482913. Ne le communiquez à personne.",
+  },
+  {
+    id: "oos-legit-doctolib-01", type: "message", isScam: false,
+    value: "Rappel : RDV demain à 10h30 avec Dr Martin. Pour annuler, rendez-vous sur doctolib.fr",
+  },
+  {
+    id: "oos-legit-sncf-01", type: "message", isScam: false,
+    value: "SNCF Connect : votre e-billet Paris-Lyon du 22/12 est disponible dans votre application.",
+  },
+  {
+    id: "oos-legit-virement-01", type: "message", isScam: false,
+    value: "Votre virement de 50€ vers Paul a bien été effectué. Banque Populaire",
+  },
+  {
+    id: "oos-legit-antai-01", type: "url", isScam: false,
+    value: "https://www.antai.gouv.fr",
+  },
+  {
+    id: "oos-legit-leboncoin-01", type: "message", isScam: false,
+    value: "Leboncoin : vous avez reçu un nouveau message concernant votre annonce « Vélo enfant ».",
+  },
+];
+
 export const CORPUS: readonly CorpusEntry[] = [
   ...SMS_REGRESSIONS,
+  ...OUT_OF_SAMPLE,
   ...SCAM_MESSAGES,
   ...SCAM_URLS,
   ...SCAM_OTHERS,

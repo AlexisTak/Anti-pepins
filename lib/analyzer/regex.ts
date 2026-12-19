@@ -479,6 +479,19 @@ const MESSAGE_PATTERNS: readonly PatternDef[] = [
     type: "employment-scam",
   },
   {
+    // Arnaque aux tâches : payé pour liker ou noter, avant une demande de dépôt.
+    re: /\b(?:liker\s+des\s+(?:vid[eé3][o0]s|publicati[o0]ns|p[o0]sts|pages)|(?:pay[eé3]e?s?|r[eé3]mun[eé3]r[eé3]e?s?)\s+p[o0]ur\s+(?:liker|aimer|n[o0]ter|c[o0]mmenter|regarder\s+des\s+vid[eé3][o0]s)|\d+\s*(?:[aà-]\s*\d+\s*)?€\s+par\s+j[o0]ur\s+depuis\s+chez\s+v[o0]us)/gi,
+    severity: "critical",
+    description: "Arnaque aux tâches rémunérées (liker, noter des contenus)",
+    type: "employment-scam",
+  },
+  {
+    re: /\b(?:service\s+(?:anti-?)?fraude\s+de\s+v[o0]tre\s+banque|ne\s+raccr[o0]chez\s+pas|c[o0]nseiller\s+(?:bancaire\s+)?va\s+v[o0]us\s+(?:demander|appeler|rappeler))/gi,
+    severity: "high",
+    description: "Faux conseiller bancaire (service fraude, appel à ne pas raccrocher)",
+    type: "fake-bank-advisor",
+  },
+  {
     re: /\b(?:loyer\s+tr[eè3]s?\s+bas|caution\s+par\s+mandat|envoyez?\s+la\s+caution|virement\s+avant\s+visite|pas\s+disponible\s+pour\s+la\s+visite|cl[eé3]s?\s+par\s+courrier|nous?\s+sommes?\s+(?:actuellement\s+)?[aà]\s+l'[eé3]tranger)\b/gi,
     severity: "high",
     description: "Escroquerie à la location immobilière",
