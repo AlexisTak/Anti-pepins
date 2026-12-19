@@ -1,7 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import sharp from 'sharp';
+import { brandIconDataUrl } from '@/lib/seo/brand-image';
 
 export const runtime = 'nodejs';
 export const alt = "Anti-Pépins — Analysez un message suspect en quelques secondes";
@@ -9,10 +7,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
 export default async function Image(): Promise<ImageResponse> {
-  const logoData = await readFile(join(process.cwd(), 'public', 'logo.webp'));
-  // satori (next/og's renderer) fails to decode WebP data URIs — convert to PNG first.
-  const logoPng = await sharp(logoData).png().toBuffer();
-  const logoSrc = `data:image/png;base64,${logoPng.toString('base64')}`;
+  const logoSrc = await brandIconDataUrl();
 
   return new ImageResponse(
     (

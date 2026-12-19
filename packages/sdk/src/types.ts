@@ -10,7 +10,7 @@
 export type AnalyzableType = 'url' | 'email' | 'phone' | 'message' | 'text';
 
 /** Niveaux de risque. */
-export type RiskLevel = 'safe' | 'low' | 'suspicious' | 'dangerous' | 'critical';
+export type RiskLevel = 'uncertain' | 'safe' | 'low' | 'suspicious' | 'dangerous' | 'critical';
 
 /** Familles d'arnaques détectées. */
 export type ScamType =
@@ -125,7 +125,7 @@ export interface WidgetConfig {
   /** Clé API (optionnelle pour analyse locale, requise pour API). */
   apiKey?: string;
 
-  /** Endpoint API (défaut: https://anti-pepins.biscuits-ia.com/api/sdk/v1). */
+  /** Endpoint API (défaut: https://anti-pepins.vercel.app/api/sdk/v1/analyze). */
   endpoint?: string;
 
   /** Sélecteur DOM ou élément cible. */

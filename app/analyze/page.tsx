@@ -1,7 +1,8 @@
+import { SITE_URL } from '@/lib/seo/site-url';
 import type { Metadata } from "next";
 import AnalyzeClient from "./AnalyzeClient";
+import { isAIVisionConfigured } from "@/lib/analyzer/ai";
 
-const SITE_URL = "https://anti-pepins.biscuits-ia.com";
 const PAGE_URL = `${SITE_URL}/analyze`;
 
 export const metadata: Metadata = {
@@ -150,7 +151,7 @@ const FAQ_SCHEMA = {
       name: "Comment fonctionne l'analyse d'arnaque ?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Notre analyseur combine l'intelligence artificielle (IA Mistral) avec des règles expertes pour examiner votre contenu. Il vérifie les URLs contre les listes noires, analyse le contenu sémantique, détecte les techniques de phishing, vérifie l'âge du domaine, et identifie les signaux d'alerte comme le typosquatting ou les URL shorteners.",
+        text: "Notre analyseur utilise des règles locales et, si elle est activée, une IA externe pour examiner votre contenu. Il vérifie les URLs contre les listes noires, analyse le contenu sémantique, détecte les techniques de phishing, vérifie l'âge du domaine, et identifie les signaux d'alerte comme le typosquatting ou les URL shorteners.",
       },
     },
     {
@@ -158,7 +159,7 @@ const FAQ_SCHEMA = {
       name: "L'analyse est-elle vraiment gratuite ?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Oui, l'analyse est gratuite, sans inscription et sans limite d'utilisation. Anti-Pépins est un service public porté par l'association Biscuits IA.",
+        text: "Oui, l'analyse est gratuite, sans inscription. Anti-Pépins est un service porté par l'association Biscuits IA.",
       },
     },
     {
@@ -166,7 +167,7 @@ const FAQ_SCHEMA = {
       name: "Mes données sont-elles conservées ?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Le contenu brut que vous soumettez (URL, message, email, téléphone, SIRET, image) n'est pas conservé tel quel. Nous stockons uniquement des métadonnées anonymisées (type d'analyse, score de risque, horodatage) pour les statistiques et l'amélioration du service. Les images sont analysées puis immédiatement oubliées.",
+        text: "Anti-Pépins ne conserve pas d’historique des analyses. Des services tiers peuvent traiter certaines données si les vérifications correspondantes sont activées. Masquez les données personnelles inutiles et consultez la politique de confidentialité.",
       },
     },
     {
@@ -182,7 +183,7 @@ const FAQ_SCHEMA = {
       name: "Comment signaler une arnaque ?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Vous pouvez signaler une arnaque via notre formulaire de signalement. Les signalements vérifiés alimentent nos listes noires pour protéger toute la communauté. Vous pouvez aussi signaler sur Pharos.gouv.fr ou le 33700 pour les SMS.",
+        text: "Anti-Pépins ne collecte pas de signalements. Utilisez les canaux officiels : PHAROS pour les contenus illicites en ligne ou le 33700 pour les SMS indésirables.",
       },
     },
     {
@@ -190,7 +191,7 @@ const FAQ_SCHEMA = {
       name: "L'outil peut-il analyser des images ?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Oui, notre IA peut analyser des captures d'écran, photos de SMS, emails ou sites suspects. Elle extrait et analyse le texte visible ainsi que les éléments visuels suspects.",
+        text: "Uniquement lorsque l’analyse d’images est activée. Sinon, recopiez le texte visible et masquez les informations personnelles inutiles.",
       },
     },
     {
@@ -294,7 +295,7 @@ const FAQ_SCHEMA = {
       name: "Que signifie le score de risque ?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Le score de 0 à 100 représente le niveau de dangerosité : 0-20 (sûr), 21-40 (risque faible), 41-60 (suspect), 61-80 (dangereux), 81-100 (critique). Plus le score est élevé, plus le contenu présente de signaux d'arnaque.",
+        text: "Le score de 0 à 100 représente le niveau de dangerosité : 0–15 aucun signal détecté, 16–29 faible, 30–50 suspect, 51–75 dangereux, 76–100 critique. Une analyse incomplète peut rester sans verdict. Plus le score est élevé, plus le contenu présente de signaux d'arnaque.",
       },
     },
     {
@@ -302,7 +303,7 @@ const FAQ_SCHEMA = {
       name: "Pourquoi utiliser Anti-Pépins plutôt qu'un autre outil ?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Anti-Pépins combine IA avancée, règles expertes, listes noires communautaires, vérifications officielles (SIRENE), et Safe Browsing. C'est un outil français, gratuit, sans inscription, spécialisé dans les arnaques francophones. Le contenu analysé n'est pas conservé tel quel.",
+        text: "Anti-Pépins combine des vérifications locales avec des services facultatifs, lorsqu’ils sont activés. L’analyse est gratuite, en français et sans inscription.",
       },
     },
   ],
@@ -331,8 +332,8 @@ const HOWTO_SCHEMA = {
     },
     {
       "@type": "HowToStep",
-      name: "Validez le captcha",
-      text: "Complétez la vérification anti-robot pour lancer l'analyse. Cette étape protège notre service des abus.",
+      name: "Lancez l’analyse",
+      text: "Sélectionnez Analyser maintenant pour obtenir le résultat.",
     },
     {
       "@type": "HowToStep",
@@ -448,7 +449,7 @@ export default function AnalyzePage() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
         />
       ))}
-      <AnalyzeClient />
+      <AnalyzeClient imageAvailable={isAIVisionConfigured()} />
     </>
   );
 }

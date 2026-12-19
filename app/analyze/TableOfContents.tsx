@@ -1,10 +1,6 @@
 "use client";
 
-// Sommaire flottant : nécessite useState + scrollIntoView, donc client.
-// Séparé du reste de la page pour que ce soit le seul bout de JS de nav
-// hydraté — les sections qu'il pointe restent des Server Components.
-
-import { useState } from "react";
+import { useId, useRef, useState, type MouseEvent } from "react";
 import { Menu } from "lucide-react";
 
 const SECTIONS = [
@@ -19,32 +15,55 @@ const SECTIONS = [
 ] as const;
 
 export function TableOfContents(): React.JSX.Element {
+  const panelId = useId();
+  const button = useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = useState(false);
 
-  const scrollTo = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  function followSection(event: MouseEvent<HTMLAnchorElement>, id: string) {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    document.getElementById(id)?.focus({ preventScroll: true });
     setIsOpen(false);
-  };
+  }
 
   return (
-    <nav className="fixed top-20 right-4 z-40 lg:right-8" aria-label="Table des matières">
-      <button onClick={() => setIsOpen(!isOpen)} className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-lg shadow-sm hover:bg-slate-50 transition-colors" aria-expanded={isOpen}>
+    <nav
+      className="relative w-fit max-w-full"
+      aria-label="Table des matières"
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !isOpen) return;
+        event.preventDefault();
+        setIsOpen(false);
+        button.current?.focus();
+      }}
+    >
+      <button
+        ref={button}
+        type="button"
+        onClick={() => setIsOpen((open) => !open)}
+        className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 shadow-sm transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+      >
         <Menu className="h-4 w-4" aria-hidden="true" />
-        <span className="text-sm font-semibold text-slate-700">Sommaire</span>
+        <span className="text-sm font-semibold text-slate-700">Sommaire des explications</span>
       </button>
-      {isOpen && (
-        <div className="absolute right-0 mt-2 w-64 bg-white border border-slate-200 rounded-lg shadow-lg overflow-hidden">
-          <ul className="py-2">
-            {SECTIONS.map((section) => (
-              <li key={section.id}>
-                <button onClick={() => scrollTo(section.id)} className="w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-brand-50 hover:text-brand-700 transition-colors">
-                  {section.label}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <ul
+        id={panelId}
+        hidden={!isOpen}
+        className="mt-2 w-72 max-w-full rounded-lg border border-slate-200 bg-white py-2"
+      >
+        {SECTIONS.map((section) => (
+          <li key={section.id}>
+            <a
+              href={`#${section.id}`}
+              onClick={(event) => followSection(event, section.id)}
+              className="block w-full px-4 py-2 text-sm text-slate-700 hover:bg-brand-50 hover:text-brand-700 focus-visible:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-700"
+            >
+              {section.label}
+            </a>
+          </li>
+        ))}
+      </ul>
     </nav>
   );
 }

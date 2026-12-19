@@ -1,26 +1,10 @@
-/**
- * @file lib/api-keys/index.ts
- *
- * Gestion des API keys pour le SDK Anti-Pépins.
- * - Validation et hash des clés
- * - Vérification des domaines/IPs autorisés
- * - Rate limiting et quotas
- */
+import 'server-only';
 
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import type { Database } from '@/types/supabase';
+import { z } from 'zod';
 
-type ApiKeyRow = Database['public']['Tables']['api_keys']['Row'];
-
-// ─── Constantes ───────────────────────────────────────────────────────────────
-
-/** Préfixe des clés API pour les identifier dans les en-têtes */
 const API_KEY_PREFIX = 'ap_sk_';
-
-/** Longueur totale d'une clé API (préfixe + entropy) */
-const API_KEY_LENGTH = 48; // "ap_sk_" (6) + 42 chars d'entropy
-
-// ─── Types ────────────────────────────────────────────────────────────────────
+const API_KEY_LENGTH = 48;
+const MAX_CONFIG_LENGTH = 300_000;
 
 export interface ApiKeyValidationResult {
   valid: false;
@@ -29,575 +13,179 @@ export interface ApiKeyValidationResult {
   key?: never;
 }
 
-export interface ApiKeyValidationSuccess {
-  valid: true;
-  key: ApiKeyRow;
-}
+export type ApiKeyValidation = ApiKeyValidationResult | { valid: true; key: { id: string } };
 
-export type ApiKeyValidation = ApiKeyValidationResult | ApiKeyValidationSuccess;
-
-export interface ApiKeyQuotaStatus {
-  daily: { used: number; limit: number; remaining: number };
-  monthly: { used: number; limit: number; remaining: number };
-  hourly: { used: number; limit: number; remaining: number };
-}
-
-// ─── Génération de clé ────────────────────────────────────────────────────────
-
-/**
- * Génère une nouvelle clé API sécurisée.
- * Format: ap_sk_<entropy> où entropy est une chaîne aléatoire de 42 caractères.
- */
-export function generateApiKey(): string {
-  const entropy = generateSecureRandomString(42);
-  return `${API_KEY_PREFIX}${entropy}`;
-}
-
-/**
- * Génère une chaîne aléatoire cryptographiquement sûre.
- * Utilise crypto.randomUUID() comme source d'entropie.
- */
-function generateSecureRandomString(length: number): string {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  let result = '';
-
-  // On génère suffisamment d'UUIDs pour couvrir la longueur demandée
-  const uuidsNeeded = Math.ceil(length / 32);
-  let allRandomChars = '';
-
-  for (let i = 0; i < uuidsNeeded; i++) {
-    // crypto.randomUUID() retourne un UUID v4 (32 chars hex + 4 tirets = 36)
-    const uuid = crypto.randomUUID().replace(/-/g, '');
-    allRandomChars += uuid;
-  }
-
-  // On prend les 'length' premiers caractères
-  for (let i = 0; i < length; i++) {
-    // On mappe les 128 bits de l'UUID sur notre alphabet (62 chars)
-    const charCode = allRandomChars.charCodeAt(i % allRandomChars.length);
-    result += chars[charCode % chars.length];
-  }
-
-  return result;
-}
-
-/**
- * Hash une clé API pour le stockage sécurisé.
- * Utilise SHA-256 via Web Crypto API.
- */
-export async function hashApiKey(apiKey: string): Promise<string> {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(apiKey);
-  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
-/**
- * Extrait le préfixe d'une clé pour l'affichage UI.
- */
-export function getKeyPrefix(apiKey: string): string {
-  return apiKey.slice(0, 12); // "ap_sk_" + 6 premiers chars d'entropy
-}
-
-// ─── Validation ───────────────────────────────────────────────────────────────
-
-/**
- * Vérifie le format d'une clé API.
- */
 export function isValidApiKeyFormat(apiKey: string): boolean {
-  if (!apiKey.startsWith(API_KEY_PREFIX)) return false;
-  if (apiKey.length !== API_KEY_LENGTH) return false;
-  // Vérifie que le reste contient uniquement des caractères alphanumériques
-  const entropy = apiKey.slice(API_KEY_PREFIX.length);
-  return /^[A-Za-z0-9]+$/.test(entropy);
+  return apiKey.startsWith(API_KEY_PREFIX) && apiKey.length === API_KEY_LENGTH
+    && /^[A-Za-z0-9]{42}$/.test(apiKey.slice(API_KEY_PREFIX.length));
 }
 
-/**
- * Vérifie si un domaine correspond à un pattern (support des wildcards).
- *
- * Sécurité : `*.example.com` matche à la fois `foo.example.com` ET `example.com`
- * (le domaine racine). Ne pas le faire permettrait à un attaquant d'utiliser
- * le domaine racine quand seul le wildcard est autorisé.
- */
+/** The operator stores a digest of a high-entropy key, never the cleartext key. */
+export async function hashApiKey(apiKey: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(apiKey));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function normalizedDomain(domain: string): string {
+  return domain.toLowerCase().replace(/\.$/, '');
+}
+
+function isDomainPattern(value: string): boolean {
+  const domain = value.startsWith('*.') ? value.slice(2) : value;
+  return domain.length <= 253 && domain.split('.').every((label) =>
+    /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label));
+}
+
 export function domainMatches(pattern: string, domain: string): boolean {
-  // Pattern exact
-  if (pattern === domain) return true;
+  const normalized = normalizedDomain(domain);
+  const scope = normalizedDomain(pattern);
+  return scope.startsWith('*.')
+    ? normalized === scope.slice(2) || normalized.endsWith('.' + scope.slice(2))
+    : normalized === scope;
+}
 
-  // Wildcard: *.example.com matche foo.example.com ET example.com
-  if (pattern.startsWith('*.')) {
-    const baseDomain = pattern.slice(2);
-    // Matche les sous-domaines : foo.example.com, bar.example.com, etc.
-    if (domain.endsWith(`.${baseDomain}`)) return true;
-    // Matche aussi le domaine racine : example.com
-    if (domain === baseDomain) return true;
-    return false;
+function ipv4(value: string): number | undefined {
+  const octets = value.split('.');
+  if (octets.length !== 4 || octets.some((octet) => !/^(?:0|[1-9][0-9]{0,2})$/.test(octet) || Number(octet) > 255)) {
+    return undefined;
   }
-
-  return false;
+  return octets.reduce((address, part) => (address << 8) | Number(part), 0) >>> 0;
 }
 
-/**
- * Vérifie si un domaine est autorisé par une clé.
- * Empty array = tous les domaines autorisés.
- */
-export function isDomainAllowed(allowedDomains: string[], domain: string): boolean {
-  if (allowedDomains.length === 0) return true;
-  return allowedDomains.some(pattern => domainMatches(pattern, domain));
+function canonicalIp(value: string): string | undefined {
+  if (ipv4(value) !== undefined) return value;
+  if (!value.includes(':') || !/^[0-9a-f:.]+$/i.test(value)) return undefined;
+  try {
+    return new URL('http://[' + value + ']/').hostname;
+  } catch {
+    return undefined;
+  }
 }
 
-/**
- * Vérifie si une IP est autorisée par une clé.
- * Supporte les IPs simples et CIDR.
- * Empty array = toutes les IPs autorisées.
- */
-export function isIpAllowed(allowedIps: string[], ip: string): boolean {
-  if (allowedIps.length === 0) return true;
+function ipv4Cidr(value: string): readonly [number, number] | undefined {
+  const [base, prefix, ...remaining] = value.split('/');
+  if (remaining.length || !prefix || !/^(?:0|[1-9][0-9]?)$/.test(prefix) || Number(prefix) > 32) return undefined;
+  const address = ipv4(base);
+  if (address === undefined) return undefined;
+  return [address, Number(prefix)];
+}
 
-  return allowedIps.some(allowed => {
-    // CIDR notation
-    if (allowed.includes('/')) {
-      return ipInCidr(ip, allowed);
+function ipMatches(pattern: string, ip: string): boolean {
+  if (!pattern.includes('/')) return canonicalIp(pattern) === canonicalIp(ip);
+  const range = ipv4Cidr(pattern);
+  const address = ipv4(ip);
+  if (!range || address === undefined) return false;
+  const [base, bits] = range;
+  const mask = bits === 0 ? 0 : (0xffffffff << (32 - bits)) >>> 0;
+  return (address & mask) === (base & mask);
+}
+
+const limit = z.number().int().positive().max(1_000_000_000);
+const keyList = z.array(z.strictObject({
+  id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
+  keyHash: z.string().regex(/^[0-9a-f]{64}$/),
+  allowedDomains: z.array(z.string().refine(isDomainPattern)).max(100),
+  allowedIps: z.array(z.string().refine((ip) => ip.includes('/') ? !!ipv4Cidr(ip) : !!canonicalIp(ip))).max(100),
+  quotaDaily: limit,
+  quotaMonthly: limit,
+  rateLimit: limit,
+  expiresAt: z.iso.datetime({ offset: true }).optional(),
+})).min(1).max(200);
+type ConfigKey = z.infer<typeof keyList>[number];
+
+interface KeyConfig {
+  byHash: Map<string, ConfigKey>;
+  byId: Map<string, ConfigKey>;
+}
+
+let rememberedSource: string | undefined;
+let rememberedConfig: KeyConfig | undefined;
+
+interface Bucket { stamp: string; count: number }
+interface Usage { hourly: Bucket; daily: Bucket; monthly: Bucket }
+const usageById = new Map<string, Usage>();
+
+function getConfig(): KeyConfig | undefined {
+  const source = process.env.SDK_GATEWAY_LIMITS_CONFIRMED === 'true'
+    ? process.env.SDK_API_KEYS_JSON : undefined;
+  if (rememberedSource === source) return rememberedConfig;
+  rememberedSource = source;
+  rememberedConfig = undefined;
+  if (!source || source.length > MAX_CONFIG_LENGTH) {
+    usageById.clear();
+    return undefined;
+  }
+  try {
+    const keys = keyList.safeParse(JSON.parse(source));
+    if (!keys.success) return undefined;
+    const byHash = new Map<string, ConfigKey>();
+    const byId = new Map<string, ConfigKey>();
+    for (const key of keys.data) {
+      if (byHash.has(key.keyHash) || byId.has(key.id)) return undefined;
+      byHash.set(key.keyHash, key);
+      byId.set(key.id, key);
     }
-    // IP exacte
-    return allowed === ip;
-  });
-}
-
-/**
- * Vérifie si une IP est dans un range CIDR.
- */
-function ipInCidr(ip: string, cidr: string): boolean {
-  const [range, bits] = cidr.split('/');
-  const mask = ~(Math.pow(2, 32 - parseInt(bits)) - 1);
-
-  const ipNum = ipToNumber(ip);
-  const rangeNum = ipToNumber(range);
-
-  if (ipNum === null || rangeNum === null) return false;
-
-  return (ipNum & mask) === (rangeNum & mask);
-}
-
-/**
- * Convertit une IPv4 en nombre.
- */
-function ipToNumber(ip: string): number | null {
-  // IPv4 seulement pour l'instant
-  if (!/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(ip)) {
-    return null;
+    for (const id of usageById.keys()) if (!byId.has(id)) usageById.delete(id);
+    return rememberedConfig = { byHash, byId };
+  } catch {
+    return undefined;
   }
-
-  return ip.split('.').reduce((acc, octet) => {
-    return (acc << 8) + parseInt(octet, 10);
-  }, 0) >>> 0;
 }
 
-// ─── Vérification complète ────────────────────────────────────────────────────
+export function isSdkAnalysisEnabled(): boolean {
+  return getConfig() !== undefined;
+}
 
-/**
- * Valide une clé API complète :
- * 1. Format valide
- * 2. Existe dans la BDD
- * 3. Non révoquée / active
- * 4. Non expirée
- * 5. Domaine autorisé
- * 6. IP autorisée
- * 7. Quota non dépassé
- */
+function isExpired(key: ConfigKey, now: number): boolean {
+  return !!key.expiresAt && Date.parse(key.expiresAt) <= now;
+}
+
 export async function validateApiKey(
   apiKey: string,
-  options: {
-    domain?: string;
-    ip?: string;
-  } = {},
+  options: { domain?: string; ip?: string } = {},
 ): Promise<ApiKeyValidation> {
-  // 1. Vérifier le format
-  if (!isValidApiKeyFormat(apiKey)) {
-    return { valid: false, error: 'invalid_format', message: 'Format de clé API invalide' };
+  if (!isValidApiKeyFormat(apiKey)) return { valid: false, error: 'invalid_format' };
+  const config = getConfig();
+  if (!config) return { valid: false, error: 'not_found' };
+  const key = config.byHash.get(await hashApiKey(apiKey));
+  if (!key) return { valid: false, error: 'not_found' };
+  if (isExpired(key, Date.now())) return { valid: false, error: 'expired', message: 'Cette clé API a expiré.' };
+  const domain = options.domain ? normalizedDomain(options.domain) : undefined;
+  if (key.allowedDomains.length > 0 && (!domain || domain.includes('*') || !isDomainPattern(domain)
+    || !key.allowedDomains.some((pattern) => domainMatches(pattern, domain)))) {
+    return { valid: false, error: 'domain_not_allowed', message: 'Domaine non autorisé pour cette clé.' };
   }
-
-  // 2. Hasher la clé pour la recherche
-  const keyHash = await hashApiKey(apiKey);
-
-  // 3. Rechercher dans la BDD
-  const supabase = createServerSupabaseClient();
-  const { data: key, error } = await supabase
-    .from('api_keys')
-    .select('*')
-    .eq('key_hash', keyHash)
-    .single();
-
-  if (error || !key) {
-    return { valid: false, error: 'not_found', message: 'Clé API invalide ou inexistante' };
+  const ip = options.ip;
+  if (key.allowedIps.length > 0 && (!ip || !canonicalIp(ip)
+    || !key.allowedIps.some((pattern) => ipMatches(pattern, ip)))) {
+    return { valid: false, error: 'ip_not_allowed', message: 'Adresse IP non autorisée pour cette clé.' };
   }
-
-  // 4. Vérifier si active
-  if (!key.is_active) {
-    return { valid: false, error: 'revoked', message: 'Cette clé API a été révoquée' };
-  }
-
-  // 5. Vérifier expiration
-  if (key.expires_at && new Date(key.expires_at) < new Date()) {
-    return { valid: false, error: 'expired', message: 'Cette clé API a expiré' };
-  }
-
-  // 6. Vérifier le domaine
-  if (options.domain && !isDomainAllowed(key.allowed_domains || [], options.domain)) {
-    return {
-      valid: false,
-      error: 'domain_not_allowed',
-      message: `Le domaine "${options.domain}" n'est pas autorisé pour cette clé`
-    };
-  }
-
-  // 7. Vérifier l'IP — fail-closed : une clé avec allowlist configurée mais
-  // sans IP fiable déterminable (source non fiable, header absent) est
-  // refusée plutôt que de supposer qu'elle est autorisée.
-  const hasIpAllowlist = (key.allowed_ips ?? []).length > 0;
-  if (hasIpAllowlist) {
-    if (!options.ip) {
-      return {
-        valid: false,
-        error: 'ip_not_allowed',
-        message: "Impossible de déterminer une adresse IP fiable pour cette requête",
-      };
-    }
-    if (!isIpAllowed(key.allowed_ips ?? [], options.ip)) {
-      return {
-        valid: false,
-        error: 'ip_not_allowed',
-        message: `L'adresse IP "${options.ip}" n'est pas autorisée pour cette clé`,
-      };
-    }
-  }
-
-  // 8. Vérifier les quotas
-  const quotaStatus = await getQuotaStatus(key.id);
-
-  if (quotaStatus.daily.remaining <= 0) {
-    return { valid: false, error: 'quota_exceeded', message: 'Quota journalier dépassé' };
-  }
-
-  if (quotaStatus.monthly.remaining <= 0) {
-    return { valid: false, error: 'quota_exceeded', message: 'Quota mensuel dépassé' };
-  }
-
-  return { valid: true, key };
+  return { valid: true, key: { id: key.id } };
 }
 
-// ─── Quotas et rate limiting ──────────────────────────────────────────────────
-
-/**
- * Récupère le statut des quotas d'une clé API.
- */
-export async function getQuotaStatus(apiKeyId: string): Promise<ApiKeyQuotaStatus> {
-  const supabase = createServerSupabaseClient();
-  const today = new Date().toISOString().split('T')[0];
-  const yearMonth = new Date().toISOString().slice(0, 7); // 'YYYY-MM'
-
-  // Récupérer la clé pour avoir les limites
-  const { data: key } = await supabase
-    .from('api_keys')
-    .select('rate_limit, quota_daily, quota_monthly, usage_today, usage_this_month')
-    .eq('id', apiKeyId)
-    .single();
-
-  if (!key) {
-    return {
-      daily: { used: 0, limit: 0, remaining: 0 },
-      monthly: { used: 0, limit: 0, remaining: 0 },
-      hourly: { used: 0, limit: 0, remaining: 0 },
-    };
-  }
-
-  // Usage quotidien
-  const { data: dailyUsage } = await supabase
-    .from('api_key_usage_daily')
-    .select('request_count')
-    .eq('api_key_id', apiKeyId)
-    .eq('date', today)
-    .single();
-
-  // Usage mensuel
-  const { data: monthlyUsage } = await supabase
-    .from('api_key_usage_monthly')
-    .select('request_count')
-    .eq('api_key_id', apiKeyId)
-    .eq('year_month', yearMonth)
-    .single();
-
-  // Pour le rate limiting horaire, on utilise un compteur en mémoire via Upstash
-  // Ici on retourne juste la limite
-  const hourlyUsed = 0; // Non suivi : le rate limiting a été retiré du projet
-
-  return {
-    daily: {
-      used: dailyUsage?.request_count ?? 0,
-      limit: key.quota_daily ?? 10000,
-      remaining: (key.quota_daily ?? 10000) - (dailyUsage?.request_count ?? 0),
-    },
-    monthly: {
-      used: monthlyUsage?.request_count ?? 0,
-      limit: key.quota_monthly ?? 100000,
-      remaining: (key.quota_monthly ?? 100000) - (monthlyUsage?.request_count ?? 0),
-    },
-    hourly: {
-      used: hourlyUsed,
-      limit: key.rate_limit ?? 1000,
-      remaining: (key.rate_limit ?? 1000) - hourlyUsed,
-    },
-  };
+function bucket(previous: Bucket | undefined, stamp: string): Bucket {
+  return previous?.stamp === stamp ? previous : { stamp, count: 0 };
 }
 
-/**
- * Incrémente les compteurs d'usage d'une clé API de manière atomique.
- * À appeler AVANT d'exécuter la requête — si l'incrément échoue ou si le
- * quota est dépassé, la requête est refusée (pas de service gratuit).
- *
- * Utilise les incrémentations atomiques de Supabase pour éviter les race
- * conditions sous forte concurrence sur une même clé.
- *
- * @returns true si l'incrément a réussi et que les quotas sont respectés, false sinon.
- */
+/** Local, event-loop-atomic quotas. The external gateway owns the global limit. */
 export async function incrementUsageAndCheckQuota(apiKeyId: string): Promise<{ success: boolean; error?: string }> {
-  const supabase = createServerSupabaseClient();
-  const today = new Date().toISOString().split('T')[0];
-  const yearMonth = new Date().toISOString().slice(0, 7);
+  const key = getConfig()?.byId.get(apiKeyId);
+  const now = new Date();
+  if (!key || isExpired(key, now.getTime())) return { success: false, error: 'Clé API indisponible.' };
 
-  // Récupérer les limites de la clé
-  const { data: key, error: keyError } = await supabase
-    .from('api_keys')
-    .select('quota_daily, quota_monthly')
-    .eq('id', apiKeyId)
-    .single();
+  const usage = usageById.get(apiKeyId);
+  const utc = now.toISOString();
+  const hourly = bucket(usage?.hourly, utc.slice(0, 13));
+  const daily = bucket(usage?.daily, utc.slice(0, 10));
+  const monthly = bucket(usage?.monthly, utc.slice(0, 7));
 
-  if (keyError || !key) {
-    return { success: false, error: 'Clé API introuvable' };
-  }
+  if (monthly.count >= key.quotaMonthly) return { success: false, error: 'Quota mensuel dépassé.' };
+  if (daily.count >= key.quotaDaily) return { success: false, error: 'Quota journalier dépassé.' };
+  if (hourly.count >= key.rateLimit) return { success: false, error: 'Quota horaire dépassé.' };
 
-  const dailyLimit = key.quota_daily ?? 10000;
-  const monthlyLimit = key.quota_monthly ?? 100000;
-
-  // Incrémenter quotidiennement avec upsert + increment atomique
-  // Note: Supabase ne supporte pas l'increment() natif en JS, on utilise une approche
-  // "read then upsert" qui est atomique grâce à la contrainte UNIQUE sur (api_key_id, date)
-  const { data: existingDaily } = await supabase
-    .from('api_key_usage_daily')
-    .select('request_count')
-    .eq('api_key_id', apiKeyId)
-    .eq('date', today)
-    .single();
-
-  const newDailyCount = (existingDaily?.request_count ?? 0) + 1;
-
-  // Vérifier le quota AVANT d'incrémenter (pour éviter de servir si déjà au limit)
-  if (newDailyCount > dailyLimit) {
-    return { success: false, error: 'Quota journalier dépassé' };
-  }
-
-  await supabase
-    .from('api_key_usage_daily')
-    .upsert({
-      api_key_id: apiKeyId,
-      date: today,
-      request_count: newDailyCount,
-    }, {
-      onConflict: 'api_key_id,date',
-    });
-
-  // Incrémenter mensuellement
-  const { data: existingMonthly } = await supabase
-    .from('api_key_usage_monthly')
-    .select('request_count')
-    .eq('api_key_id', apiKeyId)
-    .eq('year_month', yearMonth)
-    .single();
-
-  const newMonthlyCount = (existingMonthly?.request_count ?? 0) + 1;
-
-  if (newMonthlyCount > monthlyLimit) {
-    return { success: false, error: 'Quota mensuel dépassé' };
-  }
-
-  await supabase
-    .from('api_key_usage_monthly')
-    .upsert({
-      api_key_id: apiKeyId,
-      year_month: yearMonth,
-      request_count: newMonthlyCount,
-    }, {
-      onConflict: 'api_key_id,year_month',
-    });
-
-  // Mettre à jour api_keys.last_used_at
-  await supabase
-    .from('api_keys')
-    .update({
-      usage_today: newDailyCount,
-      usage_this_month: newMonthlyCount,
-      last_used_at: new Date().toISOString(),
-    })
-    .eq('id', apiKeyId);
-
+  hourly.count++;
+  daily.count++;
+  monthly.count++;
+  usageById.set(apiKeyId, { hourly, daily, monthly });
   return { success: true };
-}
-
-// ─── CRUD ─────────────────────────────────────────────────────────────────────
-
-export interface CreateApiKeyOptions {
-  /** Nom de la structure/organisation à laquelle la clé est accordée. */
-  name: string;
-  allowedDomains?: string[];
-  allowedIps?: string[];
-  rateLimit?: number;
-  quotaDaily?: number;
-  quotaMonthly?: number;
-  expiresAt?: Date;
-}
-
-/**
- * Crée une nouvelle clé API.
- * Retourne la clé en clair (à montrer une seule fois à l'utilisateur).
- */
-export async function createApiKey(options: CreateApiKeyOptions): Promise<{
-  key: string;
-  stored: Omit<ApiKeyRow, 'key_hash'>;
-} | null> {
-  const rawKey = generateApiKey();
-  const keyHash = await hashApiKey(rawKey);
-  const keyPrefix = getKeyPrefix(rawKey);
-
-  const supabase = createServerSupabaseClient();
-
-  const { data, error } = await supabase
-    .from('api_keys')
-    .insert({
-      name: options.name,
-      key_hash: keyHash,
-      key_prefix: keyPrefix,
-      allowed_domains: options.allowedDomains ?? [],
-      allowed_ips: options.allowedIps ?? [],
-      rate_limit: options.rateLimit ?? 1000,
-      quota_daily: options.quotaDaily ?? 10000,
-      quota_monthly: options.quotaMonthly ?? 100000,
-      usage_today: 0,
-      usage_this_month: 0,
-      is_active: true,
-      expires_at: options.expiresAt?.toISOString() ?? null,
-    })
-    .select()
-    .single();
-
-  if (error) {
-    console.error('[api-keys] Erreur création clé:', error);
-    return null;
-  }
-
-  return {
-    key: rawKey,
-    stored: data,
-  };
-}
-
-/**
- * Révoque une clé API.
- */
-export async function revokeApiKey(apiKeyId: string): Promise<boolean> {
-  const supabase = createServerSupabaseClient();
-
-  const { error } = await supabase
-    .from('api_keys')
-    .update({ is_active: false })
-    .eq('id', apiKeyId);
-
-  return !error;
-}
-
-/**
- * Supprime définitivement une clé API (et son historique d'usage via CASCADE).
- * Contrairement à revokeApiKey, l'opération n'est pas réversible.
- */
-export async function deleteApiKey(apiKeyId: string): Promise<boolean> {
-  const supabase = createServerSupabaseClient();
-
-  const { error } = await supabase
-    .from('api_keys')
-    .delete()
-    .eq('id', apiKeyId);
-
-  return !error;
-}
-
-/**
- * Liste toutes les clés API (panel admin — pas de notion de propriétaire).
- */
-export async function listApiKeys(): Promise<ApiKeyRow[] | null> {
-  const supabase = createServerSupabaseClient();
-
-  const { data, error } = await supabase
-    .from('api_keys')
-    .select('*')
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    console.error('[api-keys] Erreur liste clés:', error);
-    return null;
-  }
-
-  return data;
-}
-
-/**
- * Récupère une clé API par son ID.
- */
-export async function getApiKeyById(apiKeyId: string): Promise<ApiKeyRow | null> {
-  const supabase = createServerSupabaseClient();
-
-  const { data, error } = await supabase
-    .from('api_keys')
-    .select('*')
-    .eq('id', apiKeyId)
-    .single();
-
-  if (error || !data) {
-    return null;
-  }
-
-  return data;
-}
-
-/**
- * Met à jour une clé API (nom, domaines, quotas...).
- */
-export async function updateApiKey(
-  apiKeyId: string,
-  updates: Partial<{
-    name: string;
-    allowedDomains: string[];
-    allowedIps: string[];
-    rateLimit: number;
-    quotaDaily: number;
-    quotaMonthly: number;
-    expiresAt: Date | null;
-  }>,
-): Promise<boolean> {
-  const supabase = createServerSupabaseClient();
-
-  const updateData: Database['public']['Tables']['api_keys']['Update'] = {};
-
-  if (updates.name !== undefined) updateData.name = updates.name;
-  if (updates.allowedDomains !== undefined) updateData.allowed_domains = updates.allowedDomains;
-  if (updates.allowedIps !== undefined) updateData.allowed_ips = updates.allowedIps;
-  if (updates.rateLimit !== undefined) updateData.rate_limit = updates.rateLimit;
-  if (updates.quotaDaily !== undefined) updateData.quota_daily = updates.quotaDaily;
-  if (updates.quotaMonthly !== undefined) updateData.quota_monthly = updates.quotaMonthly;
-  if (updates.expiresAt !== undefined) updateData.expires_at = updates.expiresAt?.toISOString() ?? null;
-
-  const { error } = await supabase
-    .from('api_keys')
-    .update(updateData)
-    .eq('id', apiKeyId);
-
-  return !error;
 }

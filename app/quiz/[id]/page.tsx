@@ -7,5 +7,5 @@ export default function QuizGamePage() {
   const params = useParams();
   const quizId = params.id as string;
 
-  return <QuizGameClient quizId={quizId} />;
+  return <QuizGameClient key={quizId} quizId={quizId} />;
 }

@@ -1,6 +1,7 @@
 // lib/seo/cocon/index.ts
 // Registre des pages piliers du cocon sémantique + helpers metadata/JSON-LD.
 
+import { SITE_URL } from '@/lib/seo/site-url';
 import type { Metadata } from 'next';
 import { OUTIL_PAGES } from './pages-outils';
 import { ARNAQUE_PAGES } from './pages-arnaques';
@@ -10,7 +11,7 @@ export type { CoconPage, CoconFaq, CoconLink, CoconSignal, CoconStep, CoconExamp
 export { OUTIL_PAGES } from './pages-outils';
 export { ARNAQUE_PAGES } from './pages-arnaques';
 
-export const SITE_URL = 'https://anti-pepins.biscuits-ia.com';
+export { SITE_URL };
 
 export const COCON_PAGES: readonly CoconPage[] = [...OUTIL_PAGES, ...ARNAQUE_PAGES];
 

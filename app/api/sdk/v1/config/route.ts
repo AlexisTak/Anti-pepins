@@ -15,7 +15,7 @@
  *     "languages": ["fr", "en"],
  *     "features": {
  *       "analyze": true,
- *       "report": true,
+ *       "report": false,
  *       "history": false
  *     },
  *     "customization": {
@@ -28,6 +28,7 @@
  */
 
 import { NextResponse } from 'next/server';
+import { isSdkAnalysisEnabled } from '@/lib/api-keys';
 
 // ─── Configuration du SDK ─────────────────────────────────────────────────────
 
@@ -43,7 +44,7 @@ const SDK_CONFIG = {
   // Feature flags
   features: {
     analyze: true,
-    report: true,
+    report: false,
     history: false, // Bientôt
     blacklistSync: false, // Non exposé aux intégrateurs du SDK
     customBranding: true,
@@ -60,7 +61,7 @@ const SDK_CONFIG = {
   analyzableTypes: ['url', 'email', 'phone', 'message', 'text'] as const,
 
   // Niveaux de risque
-  riskLevels: ['safe', 'low', 'suspicious', 'dangerous', 'critical'] as const,
+  riskLevels: ['uncertain', 'safe', 'low', 'suspicious', 'dangerous', 'critical'] as const,
 
   // Limites
   limits: {
@@ -75,6 +76,6 @@ const SDK_CONFIG = {
 export async function GET(): Promise<NextResponse> {
   return NextResponse.json({
     success: true,
-    data: SDK_CONFIG,
+    data: { ...SDK_CONFIG, features: { ...SDK_CONFIG.features, remoteAnalyze: isSdkAnalysisEnabled() } },
   });
 }

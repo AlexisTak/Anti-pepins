@@ -1,9 +1,10 @@
+import { SITE_URL } from '@/lib/seo/site-url';
 import { Metadata } from 'next';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import DocsSdkClient from './DocsSdkClient';
 
-const PAGE_URL = 'https://anti-pepins.biscuits-ia.com/docs/sdk';
+const PAGE_URL = `${SITE_URL}/docs/sdk`;
 
 export const metadata: Metadata = {
   title: 'Documentation du SDK JavaScript',

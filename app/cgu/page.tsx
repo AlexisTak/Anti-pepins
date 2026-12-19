@@ -44,39 +44,17 @@ export default function CGUPage() {
               Anti Pepins est une plateforme communautaire permettant aux utilisateurs de :
             </p>
             <ul className="list-disc pl-6 text-slate-700 space-y-2 mt-2">
-              <li>Signaler des arnaques et tentatives de fraude</li>
+              <li>Trouver le service compétent pour signaler une tentative de fraude</li>
               <li>Analyser des messages suspects (URLs, emails, téléphones, messages)</li>
-              <li>Consulter une base de données d&apos;arnaques répertoriées</li>
+              <li>Consulter des exemples d’arnaques</li>
               <li>Accéder à des ressources éducatives sur la sécurité en ligne</li>
               <li>Être orienté vers les associations et services spécialisés d&apos;aide aux victimes</li>
             </ul>
           </div>
 
           <div>
-            <h2 className="text-2xl font-bold text-slate-900 mb-4">4. Création de compte</h2>
-            <p className="text-slate-700">
-              Certaines fonctionnalités du Site peuvent nécessiter la création d&apos;un compte utilisateur. L&apos;utilisateur s&apos;engage à fournir des informations exactes et à les maintenir à jour. Il est responsable de la confidentialité de ses identifiants de connexion.
-            </p>
-          </div>
-
-          <div>
-            <h2 className="text-2xl font-bold text-slate-900 mb-4">5. Contenu des utilisateurs et signalements</h2>
-            <p className="text-slate-700">
-              Les utilisateurs sont responsables du contenu qu&apos;ils publient sur le Site. Ils s&apos;engagent à :
-            </p>
-            <ul className="list-disc pl-6 text-slate-700 space-y-2 mt-2">
-              <li>Ne pas publier de contenu illicite, diffamatoire ou injurieux</li>
-              <li>Ne pas publier de données personnelles de tiers sans leur consentement</li>
-              <li>Respecter les droits de propriété intellectuelle</li>
-              <li>Fournir des informations véridiques lors des signalements</li>
-              <li>Ne pas utiliser la plateforme pour du harcèlement ou de la diffamation</li>
-              <li>Reporter les abus de manière bonne foi et éthique</li>
-            </ul>
-            <p className="text-slate-700 mt-2">
-              <strong>Limitation :</strong> Les signalements sont des rapports communautaires à titre informatif
-              et ne constituent pas un preuve juridique. Anti Pepins n&apos;est pas responsable de l&apos;exactitude
-              ou de la validité des signalements fournis par les utilisateurs.
-            </p>
+            <h2 className="text-2xl font-bold text-slate-900 mb-4">4. Accès sans compte</h2>
+            <p className="text-slate-700">L’analyse et les quiz ne nécessitent ni inscription ni historique. Les signalements se font auprès de services externes, dont les conditions s’appliquent séparément.</p>
           </div>
 
           <div>
@@ -105,35 +83,9 @@ export default function CGUPage() {
             <ul className="list-disc pl-6 text-slate-700 space-y-2 mt-2">
               <li>Les résultats de l&apos;analyse sont à titre informatif uniquement</li>
               <li>L&apos;analyse ne remplace pas un jugement professionnel</li>
-              <li>Les textessoumis peuvent être traités par Mistral AI pour l&apos;analyse (voir Politique de Confidentialité)</li>
+              <li>Les textes ou captures soumis peuvent être traités par le fournisseur d’IA configuré (voir la politique de confidentialité)</li>
               <li>Nous recommandons de ne pas soumettre d&apos;informations extrêmement sensibles</li>
             </ul>
-          </div>
-
-          <div>
-            <h2 className="text-2xl font-bold text-slate-900 mb-4">6. Modération</h2>
-            <p className="text-slate-700">
-              L&apos;équipe de modération d&apos;Anti Pepins se réserve le droit de supprimer ou de modifier tout contenu qui ne respecterait pas les présentes CGU, sans préavis. Les signalements approuvés peuvent être rendus publics de manière anonymisée.
-            </p>
-          </div>
-
-          <div>
-            <h2 className="text-2xl font-bold text-slate-900 mb-4">6b. Obligations des administrateurs et modérateurs</h2>
-            <p className="text-slate-700">
-              Les administrateurs et modérateurs bénévoles d&apos;Anti Pepins s&apos;engagent à :
-            </p>
-            <ul className="list-disc pl-6 text-slate-700 space-y-2 mt-2">
-              <li>Traiter tous les utilisateurs avec respect et équité</li>
-              <li>Maintenir la confidentialité des données des utilisateurs</li>
-              <li>Appliquer les règles de modération de manière cohérente et impartiale</li>
-              <li>Agir en toute bonne foi et dans l&apos;intérêt de la communauté</li>
-              <li>Signaler les abus ou contenus illicites aux autorités compétentes si nécessaire</li>
-            </ul>
-            <p className="text-slate-700 mt-2">
-              Les administrateurs et modérateurs ne peuvent utiliser les données des utilisateurs
-              que pour les finalités spécifiées dans la Politique de Confidentialité et sont soumis
-              à une obligation de confidentialité stricte.
-            </p>
           </div>
 
           <div>
@@ -146,7 +98,7 @@ export default function CGUPage() {
           <div>
             <h2 className="text-2xl font-bold text-slate-900 mb-4">8. Responsabilité</h2>
             <p className="text-slate-700">
-              Anti Pepins s&apos;efforce de fournir des informations fiables, mais ne saurait être tenu responsable des erreurs ou omissions. Les signalements sont publiés à titre informatif et ne constituent pas une preuve juridique.
+              Anti Pepins s&apos;efforce de fournir des informations fiables, mais ne saurait être tenu responsable des erreurs ou omissions.
             </p>
             <p className="text-slate-700 mt-2">
               <strong>Limitations de responsabilité :</strong>
@@ -154,7 +106,6 @@ export default function CGUPage() {
             <ul className="list-disc pl-6 text-slate-700 space-y-2 mt-2">
               <li>Les analyses fournies par la plateforme sont indicatives et ne remplacent pas une expertise professionnelle</li>
               <li>Les informations diffusées ne constituent pas des avis juridiques</li>
-              <li>Anti Pepins n&apos;est responsable ni de l&apos;exactitude ni de la complétude des signalements d&apos;utilisateurs</li>
               <li>Les pertes ou dégâts causés par la dépendance aux informations de la plateforme relèvent de la responsabilité de l&apos;utilisateur</li>
               <li>Anti Pepins ne peut pas garantir la disponibilité permanente du service</li>
             </ul>
@@ -188,9 +139,7 @@ export default function CGUPage() {
             <h2 className="text-2xl font-bold text-slate-900 mb-4">12. Contact</h2>
             <p className="text-slate-700">
               Pour toute question relative aux CGU, vous pouvez nous contacter à l&apos;adresse :{' '}
-              <a href="mailto:contact@biscuits-ia.com" className="text-emerald-600 hover:underline">
-                contact@biscuits-ia.com
-              </a>
+              <strong>contact@biscuits-ia.com</strong>
             </p>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/seo/site-url';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
     description:
       "Après un clic sur un lien frauduleux : les 6 gestes à faire dans l'ordre pour limiter les dégâts, prévenir votre banque et porter plainte.",
     type: 'website',
-    url: 'https://anti-pepins.biscuits-ia.com/deja-clique',
+    url: `${SITE_URL}/deja-clique`,
   },
   twitter: {
     card: 'summary_large_image',
@@ -39,10 +40,10 @@ export const metadata: Metadata = {
       "Après un clic sur un lien frauduleux : les 6 gestes à faire dans l'ordre pour limiter les dégâts, prévenir votre banque et porter plainte.",
   },
   alternates: {
-    canonical: 'https://anti-pepins.biscuits-ia.com/deja-clique',
+    canonical: `${SITE_URL}/deja-clique`,
     languages: {
-      'fr-FR': 'https://anti-pepins.biscuits-ia.com/deja-clique',
-      fr: 'https://anti-pepins.biscuits-ia.com/deja-clique',
+      'fr-FR': `${SITE_URL}/deja-clique`,
+      fr: `${SITE_URL}/deja-clique`,
     },
   },
 };
@@ -82,7 +83,7 @@ const STEPS: readonly EmergencyStep[] = [
     num: '03',
     title: 'Appelez votre banque',
     body:
-      "Si vous avez donné un code SMS, un IBAN, un numéro de carte : appelez d'abord le numéro au dos de votre carte bancaire. En dehors des horaires de votre banque, utilisez le serveur interbancaire d'opposition au 0 892 705 705 (appel payant, 24h/24). Faites opposition sur les transactions suspectes.",
+      "Si vous avez donné un code SMS, un IBAN, un numéro de carte : appelez d'abord le numéro au dos de votre carte bancaire. Si la banque n’est pas joignable, le serveur interbancaire d’opposition à la carte est disponible au 0 892 705 705 (appel payant, 24h/24). Signalez à votre banque toute opération que vous n’avez pas autorisée.",
     icon: Banknote,
     cta: { label: '0 892 705 705 (payant)', href: 'tel:0892705705' },
     timing: 'Dans l\'heure',
@@ -92,7 +93,7 @@ const STEPS: readonly EmergencyStep[] = [
     num: '04',
     title: 'Transférez le SMS au 33700',
     body:
-      "Si c'est un SMS, transférez-le au 33700 (gratuit). Le 33700 bloque le numéro pour tous les abonnés des opérateurs français et signale les fraudeurs aux autorités.",
+      "Si c'est un SMS, transférez-le au 33700 (gratuit). Le 33700 recueille les signalements de SMS et d’appels indésirables.",
     icon: Phone,
     cta: { label: 'Transférer au 33700', href: 'sms:33700' },
     timing: 'Dans la journée',
@@ -110,11 +111,11 @@ const STEPS: readonly EmergencyStep[] = [
   },
   {
     num: '06',
-    title: 'Signalez sur Anti-Pépins',
+    title: 'Choisissez un canal de signalement',
     body:
-      "Votre signalement enrichit la liste noire communautaire. Vous protégez ainsi des centaines d'autres personnes contre la même arnaque. 3 minutes suffisent.",
+      "Utilisez le canal officiel adapté au type d’arnaque. Anti-Pépins vous indique où signaler sans recevoir votre dossier.",
     icon: Siren,
-    cta: { label: 'Faire un signalement', href: '/report' },
+    cta: { label: 'Où signaler ?', href: '/report' },
     timing: 'Dans la semaine',
     critical: false,
   },
@@ -227,8 +228,7 @@ export default function DejaCliquePage(): React.JSX.Element {
             <span className="text-amber-700">Voici les 6 étapes à suivre.</span>
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-slate-700">
-            Pas de panique. Suivez ces étapes dans l&apos;ordre. Chaque
-            minute compte mais vous avez le temps d&apos;agir correctement.
+            Vous pouvez encore agir. Si vous avez payé ou transmis vos données bancaires, contactez d’abord votre banque par un canal officiel.
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <a
@@ -236,14 +236,14 @@ export default function DejaCliquePage(): React.JSX.Element {
               className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-red-700 px-6 text-base font-bold text-white shadow-sm hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2"
             >
               <Phone className="h-5 w-5" aria-hidden="true" />
-              Urgence vitale&nbsp;? 17
+              Police en urgence&nbsp;: 17
             </a>
             <a
               href={`tel:0892705705`}
               className="inline-flex h-12 items-center justify-center gap-2 rounded-md border-2 border-amber-300 bg-white px-6 text-base font-semibold text-amber-900 hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
             >
               <Banknote className="h-5 w-5" aria-hidden="true" />
-              Opposition bancaire&nbsp;: 0 892 705 705
+              Opposition à la carte&nbsp;: 0 892 705 705
             </a>
           </div>
         </div>
@@ -401,10 +401,10 @@ export default function DejaCliquePage(): React.JSX.Element {
             Vous avez terminé les 6 étapes&nbsp;?
           </h2>
           <p className="mt-3 text-brand-100">
-            Aidez la communauté en signalant l&apos;arnaque. 3 minutes.
+            Vous pouvez aussi partager un signalement avec Anti-Pépins. Ce n’est pas un dépôt de plainte.
           </p>
           <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <LinkButton href="/report" variant="primary" size="lg">
+            <LinkButton href="/report" variant="inverse" size="lg">
               Faire un signalement
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </LinkButton>

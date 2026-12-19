@@ -20,11 +20,11 @@ const mockedUseLocalSearchParams = useLocalSearchParams as jest.Mock;
 
 describe('WebViewScreen', () => {
   it('loads the URL passed as a route param', async () => {
-    mockedUseLocalSearchParams.mockReturnValue({ url: 'https://anti-pepins.biscuits-ia.com/phishing' });
+    mockedUseLocalSearchParams.mockReturnValue({ url: 'https://anti-pepins.vercel.app/phishing' });
 
     await render(<WebViewScreen />);
 
-    expect(screen.getByText('https://anti-pepins.biscuits-ia.com/phishing')).toBeTruthy();
+    expect(screen.getByText('https://anti-pepins.vercel.app/phishing')).toBeTruthy();
   });
 
   it('falls back to the Apprendre hub when no url param is given', async () => {

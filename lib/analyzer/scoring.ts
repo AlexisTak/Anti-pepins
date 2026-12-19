@@ -1,3 +1,4 @@
+import { effectiveOllamaAssessment } from "./verification-harness";
 /**
  * @file src/lib/analyzer/scoring.ts
  *
@@ -192,6 +193,9 @@ const TRIGGER_TO_SCAM: Readonly<Record<string, ScamType>> = {
   "brand-domain-mismatch":    "phishing",
   "brand-shortened-link":     "phishing",
   "brand-in-domain":          "phishing",
+  "health-sender-link-mismatch": "impersonation",
+  "health-portal-lookalike":     "impersonation",
+  "brand-sender-prize-mismatch": "impersonation",
   "conflicting-brands":       "impersonation",
   "blacklisted-entity":       "phishing",
   "suspicious-embedded-url":  "phishing",
@@ -523,22 +527,16 @@ function buildAiVerdict(
   // Le repli heuristique n'est pas une IA : l'annoncer comme « Verdict IA »
   // trompe l'utilisateur sur la nature — et donc sur la fiabilité — de l'analyse
   // qu'il lit.
-  if (aiResult.source === "heuristic") return undefined;
+  if (aiResult.source === "heuristic" || (aiResult.source === "ollama" && aiResult.score < 30)) return undefined;
 
   if (aiResult.type !== "unknown" && aiResult.score >= 20) {
     const scamDesc = SCAM_TYPE_DESCRIPTIONS[aiResult.type] ?? "type inconnu";
-    const confidenceLevel = 
-      aiResult.confidence >= 80 ? "TRÈS FORTE" :
-      aiResult.confidence >= 60 ? "FORTE" :
-      aiResult.confidence >= 40 ? "MODÉRÉE" :
-      "FAIBLE";
-    
     return {
       isScam:     true,
       scamType:   aiResult.type,
       confidence: aiResult.confidence,
       text:
-        `🚨 Verdict IA: ${confidenceLevel} probabilité d'Escroquerie (${aiResult.confidence}%). ` +
+        "Avis IA : des indices méritent une vérification. " +
         `Type détecté: ${aiResult.type.toUpperCase()}. ` +
         `${scamDesc.substring(0, 150)}...`,
     } satisfies AnalysisResult["aiVerdict"];
@@ -550,8 +548,8 @@ function buildAiVerdict(
       scamType:   "unknown",
       confidence: aiResult.confidence,
       text:
-        `✅ Verdict IA: Aucune Escroquerie détectée (confiance: ${aiResult.confidence}%). ` +
-        `Ce contenu semble légitime.`,
+        "Avis IA : aucun indice supplémentaire. Ce n’est pas une garantie. " +
+        `Vérifiez toute demande d’argent par un autre moyen.`,
     } satisfies AnalysisResult["aiVerdict"];
   }
 
@@ -591,21 +589,30 @@ export function calculateFinalScore(
     regexScoreAdjusted = Math.min(100, regexResult.score * 1.3);
   }
 
-  const rawScore = computeRawScore(
-    regexScoreAdjusted,
-    aiResult,
-    structuralScore,
-    hasFactualEvidence(regexResult),
-  );
-  const finalScore = Math.round(Math.max(0, Math.min(100, rawScore)));
+  const factual = hasFactualEvidence(regexResult);
+  const assessment = aiResult?.source === "ollama" ? effectiveOllamaAssessment(aiResult) : aiResult;
+  const rawScore = assessment?.source === "ollama"
+    ? Math.max(computeRawScore(regexScoreAdjusted, null, structuralScore, factual), assessment.score)
+    : computeRawScore(regexScoreAdjusted, assessment, structuralScore, factual);
+  // A concrete sensitive-action cue warrants a warning even with a reassuring model.
+  const sensitiveAction = regexResult.triggers.some(({ type }) =>
+    type === "secret-sharing-request" || type === "login-approval-request" || type === "prepaid-payment-request");
+  const finalScore = Math.round(Math.max(sensitiveAction ? 30 : 0, Math.min(100, rawScore)));
 
-  const risk      = scoreToRisk(finalScore);
-  const scamTypes = mergeScamTypes(regexResult.triggers, aiResult, extraScamTypes);
-  const triggers  = buildTriggersList(regexResult.triggers, aiResult, regexResult.score);
+  // Une analyse partielle ne peut rassurer ni effacer une alerte locale.
+  const unreliable = aiResult && (
+    aiResult.source === "heuristic" ||
+    aiResult.confidence < AI_LOW_CONFIDENCE_THRESHOLD ||
+    aiResult.risk !== scoreToRisk(aiResult.score)
+  );
+  const risk = unreliable && finalScore < 30 ? "uncertain" : scoreToRisk(finalScore);
+  const advisory = assessment?.source === "ollama" && assessment.score < 30 ? null : assessment;
+  const scamTypes = mergeScamTypes(regexResult.triggers, advisory, extraScamTypes);
+  const triggers  = buildTriggersList(regexResult.triggers, advisory, regexResult.score);
 
   const { text: recommendation, actions } = RECOMMENDATIONS[risk];
 
-  const aiVerdict = buildAiVerdict(aiResult);
+  const aiVerdict = unreliable ? undefined : buildAiVerdict(advisory);
 
   return {
     inputType,
@@ -613,7 +620,7 @@ export function calculateFinalScore(
     score:      finalScore,
     risk,
     regex:      regexResult,
-    ai:         aiResult,
+    ai:         unreliable ? null : advisory,
     triggers,
     scamTypes,
     timestamp:  new Date().toISOString(),
@@ -623,6 +630,13 @@ export function calculateFinalScore(
     actions,
     aiVerdict,
   };
+}
+
+/** Conserve les alertes établies quand une vérification manque. */
+export function incompleteAnalysis(result: AnalysisResult): AnalysisResult {
+  if (result.score >= 30) return result;
+  const { text, actions } = RECOMMENDATIONS.uncertain;
+  return { ...result, risk: "uncertain", recommendation: text, actions, ai: null, aiVerdict: undefined };
 }
 
 // ─── Exports utilitaires ──────────────────────────────────────────────────────

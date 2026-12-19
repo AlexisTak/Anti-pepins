@@ -1,12 +1,10 @@
 import type { NextConfig } from "next";
 import { withBotId } from "botid/next/config";
 
-function buildContentSecurityPolicy(): string {
-  const supabaseOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const supabaseConnectSources = supabaseOrigin
-    ? [supabaseOrigin, supabaseOrigin.replace(/^https/i, "wss")]
-    : ["https://*.supabase.co", "wss://*.supabase.co"];
-
+function buildContentSecurityPolicy(
+  development: boolean,
+  observeInlineScripts = false,
+): string {
   return [
     "default-src 'self'",
     "base-uri 'self'",
@@ -15,28 +13,26 @@ function buildContentSecurityPolicy(): string {
     "form-action 'self'",
     [
       "script-src 'self'",
-      "'unsafe-inline'",
-      "'unsafe-eval'",
-      "https://challenges.cloudflare.com",
+      // Next embeds bootstrapping scripts in statically generated HTML.
+      // Measure a stricter script policy before changing how pages render.
+      ...(observeInlineScripts ? [] : ["'unsafe-inline'"]),
+      ...(development ? ["'unsafe-eval'"] : []),
       "https://va.vercel-scripts.com",
     ].join(" "),
+    "script-src-attr 'none'",
     ["style-src 'self'", "'unsafe-inline'"].join(" "),
     ["img-src 'self'", "data:", "blob:", "https:"].join(" "),
     ["font-src 'self'", "data:", "https://fonts.gstatic.com"].join(" "),
     [
       "connect-src 'self'",
-      "https://challenges.cloudflare.com",
       "https://vitals.vercel-insights.com",
-      ...supabaseConnectSources,
     ].join(" "),
-    ["frame-src 'self'", "https://challenges.cloudflare.com"].join(" "),
+    "frame-src 'self'",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
     "upgrade-insecure-requests",
   ].join("; ");
 }
-
-const contentSecurityPolicy = buildContentSecurityPolicy();
 
 const nextConfig: NextConfig = {
   //output: 'export',
@@ -62,8 +58,21 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
+    const development = process.env.NODE_ENV === "development";
+    const observeInlineScripts = process.env.NODE_ENV === "production"
+      && process.env.CSP_STRICT_REPORT_ONLY === "1";
+    const policyHeaders = [
+      {
+        key: "Content-Security-Policy",
+        value: buildContentSecurityPolicy(development),
+      },
+      // Browser diagnostics only: no reporting endpoint or payload collection.
+      ...(observeInlineScripts ? [{
+        key: "Content-Security-Policy-Report-Only",
+        value: buildContentSecurityPolicy(false, true),
+      }] : []),
+    ];
     const securityHeaders = [
-      { key: "Content-Security-Policy", value: contentSecurityPolicy },
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "X-XSS-Protection", value: "1; mode=block" },
@@ -81,15 +90,9 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: [
+          ...policyHeaders,
           ...securityHeaders,
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
-        ],
-      },
-      {
-        source: "/admin/:path*",
-        headers: [
-          ...securityHeaders,
-          { key: "X-Frame-Options", value: "DENY" },
         ],
       },
     ];

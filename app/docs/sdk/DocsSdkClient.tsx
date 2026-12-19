@@ -35,7 +35,7 @@ function buildCdnSnippet(manifest: SdkManifest | null): string {
     return `# Bundle CDN pas encore généré — lancez d'abord :
 # npm run build:cdn --workspace=@anti-pepins/sdk
 <script
-  src="https://anti-pepins.biscuits-ia.com/sdk/v{VERSION}.js"
+  src="https://anti-pepins.vercel.app/sdk/v{VERSION}.js"
   integrity="sha384-{HASH_GENERE_AUTOMATIQUEMENT}"
   crossorigin="anonymous"></script>`;
   }
@@ -134,7 +134,7 @@ function SideNav() {
           className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-bold text-white bg-brand-700 hover:bg-brand-800 rounded-lg transition-colors justify-center"
         >
           <Key className="h-4 w-4" aria-hidden="true" />
-          Demander une clé API
+          Conditions d’accès à l’API
         </a>
       </div>
     </nav>
@@ -243,7 +243,7 @@ export default function DocsSdkClient({
                 className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-700 text-white font-bold rounded-lg hover:bg-brand-800 transition-colors"
               >
                 <Key className="h-4 w-4" />
-                Demander une clé API
+                Conditions d’accès à l’API
               </a>
             </div>
           </div>
@@ -276,7 +276,7 @@ export default function DocsSdkClient({
                     <strong>Analyse via API</strong> — envoie la requête à notre
                     backend pour une analyse complète incluant l&apos;IA et le
                     threat intelligence (Safe Browsing, âge de domaine, etc.).
-                    Nécessite une clé API.
+                    Nécessite une instance configurée par son exploitant et une clé côté serveur.
                   </li>
                 </ul>
                 <div className="bg-brand-50 border border-brand-200 rounded-xl p-4 mt-4">
@@ -353,12 +353,12 @@ const result = await analyzeSMS('0612345678', 'Votre colis FR456789 est bloqué'
                   Analyse via API (avec IA)
                 </p>
                 <p className="text-sm text-slate-500">
-                  Nécessite une clé API.{" "}
+                  Nécessite une instance configurée par son exploitant et une clé côté serveur.{" "}
                   <a
                     href="/api-sdk/demande"
                     className="text-brand-700 hover:text-brand-800 hover:underline"
                   >
-                    Demandez-en une gratuitement
+                    Voir les conditions d’accès
                   </a>
                   .
                 </p>
@@ -367,8 +367,8 @@ const result = await analyzeSMS('0612345678', 'Votre colis FR456789 est bloqué'
                   code={`import { analyze } from '@anti-pepins/sdk';
 
 const result = await analyze('https://site-suspect.com', {
-  apiKey: 'ap_sk_...',
-  apiEndpoint: 'https://anti-pepins.biscuits-ia.com/api/sdk/v1/analyze',
+  apiKey: process.env.ANTIPEPINS_API_KEY, // serveur uniquement
+  apiEndpoint: 'https://anti-pepins.vercel.app/api/sdk/v1/analyze',
   timeout: 10000,
 });
 
@@ -476,7 +476,6 @@ console.log(result.actions);        // Liste d'actions conseillées`}
                 <CodeBlock
                   lang="html"
                   code={`<anti-pepins-widget
-  api-key="ap_sk_..."
   theme="light"
   language="fr"
   compact>
@@ -494,7 +493,6 @@ console.log(result.actions);        // Liste d'actions conseillées`}
                 <CodeBlock
                   lang="html"
                   code={`<anti-pepins-widget
-  api-key="ap_sk_..."
   theme="dark"
   primary-color="#FF6B35"
   border-radius="16px"
@@ -539,7 +537,7 @@ console.log(result.actions);        // Liste d'actions conseillées`}
                 </p>
                 <CodeBlock
                   lang="bash"
-                  code={`curl -X POST https://anti-pepins.biscuits-ia.com/api/sdk/v1/analyze \\
+                  code={`curl -X POST https://anti-pepins.vercel.app/api/sdk/v1/analyze \\
   -H "Authorization: Bearer ap_sk_..." \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -572,7 +570,7 @@ console.log(result.actions);        // Liste d'actions conseillées`}
                 </p>
                 <CodeBlock
                   lang="bash"
-                  code="curl https://anti-pepins.biscuits-ia.com/api/sdk/v1/config"
+                  code="curl https://anti-pepins.vercel.app/api/sdk/v1/config"
                 />
 
                 <p className="font-semibold text-slate-900 mt-6">
@@ -597,15 +595,10 @@ console.log(result.actions);        // Liste d'actions conseillées`}
 
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mt-4">
                   <p className="text-sm text-amber-900">
-                    <strong>Clé API exposée côté client :</strong> si vous
-                    appelez l&apos;API directement depuis le navigateur (widget,
-                    fetch client), restreignez toujours la clé à vos domaines
-                    autorisés depuis{" "}
-                    <a href="/api-sdk/demande" className="underline">
-                      votre demande de clé
-                    </a>{" "}
-                    — une clé sans restriction de domaine visible dans le code
-                    source peut être réutilisée par un tiers.
+                    <strong>Gardez la clé côté serveur.</strong> Le widget navigateur
+                    doit utiliser le mode local sans clé. Le service distant est désactivé
+                    par défaut et nécessite une configuration opérateur et une limite globale
+                    à la passerelle. Les quotas applicatifs sont locaux à chaque instance.
                   </p>
                 </div>
               </Section>
@@ -625,13 +618,13 @@ function MyComponent() {
   }, []);
 
   const handleAnalyze = async (url: string) => {
-    const r = await analyzeURL(url, { apiKey: 'ap_sk_...' });
+    const r = await analyzeURL(url);
     setResult(r);
   };
 
   return (
     <div>
-      <anti-pepins-widget api-key="ap_sk_..." />
+      <anti-pepins-widget />
       {result && <ResultDisplay result={result} />}
     </div>
   );
@@ -643,7 +636,7 @@ function MyComponent() {
                   lang="vue"
                   code={`<template>
   <div>
-    <anti-pepins-widget api-key="ap_sk_..." />
+    <anti-pepins-widget />
     <div v-if="result" class="result">
       <p>Score: {{ result.score }}/100</p>
       <p>Risque: {{ result.risk }}</p>
@@ -709,7 +702,7 @@ onMounted(() => {
                 <CodeBlock
                   lang="php"
                   code={`${buildCdnSnippet(manifest)}
-<anti-pepins-widget api-key="ap_sk_..." theme="light"></anti-pepins-widget>
+<anti-pepins-widget theme="light"></anti-pepins-widget>
 
 <script>
   document.addEventListener('DOMContentLoaded', function() {
@@ -767,8 +760,7 @@ onMounted(() => {
                   Besoin d&apos;aide ?
                 </h3>
                 <p className="text-slate-600 mb-4">
-                  Consultez le code source, ouvrez une issue, ou contactez-nous
-                  directement.
+                  Consultez le code source et les discussions techniques du projet.
                 </p>
                 <div className="flex flex-wrap justify-center gap-3">
                   <a
@@ -779,12 +771,6 @@ onMounted(() => {
                   >
                     Issues GitHub
                     <ExternalLink className="h-4 w-4" />
-                  </a>
-                  <a
-                    href="/contact"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-white border-2 border-slate-200 text-slate-700 font-bold rounded-lg hover:bg-slate-50 transition-colors"
-                  >
-                    Nous contacter
                   </a>
                 </div>
               </div>

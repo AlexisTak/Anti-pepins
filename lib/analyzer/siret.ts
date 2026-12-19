@@ -476,6 +476,7 @@ export async function verifyWithInsee(
     url.searchParams.set("per_page", "1");
 
     const response = await fetch(url.toString(), {
+      cache: "no-store",
       headers: { Accept: "application/json" },
       signal: controller.signal,
     });
@@ -488,7 +489,7 @@ export async function verifyWithInsee(
     const isAbort =
       error instanceof DOMException && error.name === "AbortError";
 
-    console.error("[siret] Erreur vérification INSEE :", error);
+    console.error("[siret] INSEE_UNAVAILABLE");
 
     const timeoutMessage =
       `Délai dépassé (${INSEE_TIMEOUT_MS / 1_000}s) — service INSEE temporairement indisponible`;
@@ -496,10 +497,8 @@ export async function verifyWithInsee(
     let errorMessage: string;
     if (isAbort) {
       errorMessage = timeoutMessage;
-    } else if (error instanceof Error) {
-      errorMessage = error.message;
     } else {
-      errorMessage = "Erreur inconnue lors de la vérification INSEE";
+      errorMessage = "Le registre INSEE est temporairement indisponible.";
     }
 
     return {

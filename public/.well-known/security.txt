@@ -1,8 +1,8 @@
 # Politique de divulgation responsable — Anti-Pépins (association Biscuits IA)
-# https://anti-pepins.biscuits-ia.com/securite
+# https://anti-pepins.vercel.app/securite
 
 Contact: mailto:contact@biscuits-ia.com
 Expires: 2027-07-27T00:00:00.000Z
 Preferred-Languages: fr, en
-Canonical: https://anti-pepins.biscuits-ia.com/.well-known/security.txt
-Policy: https://anti-pepins.biscuits-ia.com/securite
+Canonical: https://anti-pepins.vercel.app/.well-known/security.txt
+Policy: https://anti-pepins.vercel.app/securite

@@ -2,6 +2,7 @@
 // Guide pour les non-technophiles.
 // Vocabulaire simple, phrases courtes, peur d'être perdu adressée frontalement.
 
+import { SITE_URL } from '@/lib/seo/site-url';
 import type { Metadata } from 'next';
 import {
   AlertTriangle,
@@ -27,7 +28,6 @@ import { MainLayout, SectionHeader } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
 import { InfoBox, ExampleCard } from '@/components/AccessibilityInfo';
 
-const SITE_URL = 'https://anti-pepins.biscuits-ia.com';
 const PAGE_URL = `${SITE_URL}/beginners`;
 
 export const metadata: Metadata = {
@@ -124,7 +124,7 @@ interface QuickQuestion {
 }
 
 const QUICK_QUESTIONS: readonly QuickQuestion[] = [
-  { q: 'Vous allez vous servir de mes infos ?',   a: 'Non. Vos données ne sont pas revendues. Seule notre équipe de modération y accède lorsque cela est nécessaire au traitement d\'un signalement, conformément à notre politique de confidentialité.' },
+  { q: 'Vous allez vous servir de mes infos ?',   a: 'Le site ne conserve pas vos analyses dans un historique. Certains contrôles peuvent faire intervenir des prestataires, selon la configuration. Notre politique de confidentialité détaille ces traitements.' },
   { q: 'Est-ce qu\'on peut me tracer ?',          a: 'Nous ne géolocalisons pas les utilisateurs. Votre adresse IP est conservée temporairement (12 mois) uniquement pour limiter les abus automatisés.' },
   { q: 'Je peux signaler un SMS par SMS ?',      a: 'Pour les SMS malveillants, envoyez le message au 33700 (gratuit, depuis votre téléphone). Sinon, utilisez le formulaire sur ce site.' },
   { q: 'Ça coûte combien ?',                     a: 'C\'est gratuit. Toujours. On n\'a pas besoin d\'argent pour vous aider.' },

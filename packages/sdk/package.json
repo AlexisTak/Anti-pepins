@@ -37,7 +37,7 @@
     "security",
     "typescript"
   ],
-  "author": "Anti-Pépins <contact@anti-pepins.biscuits-ia.com>",
+  "author": "Anti-Pépins",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -47,7 +47,7 @@
   "bugs": {
     "url": "https://github.com/AlexisTak/anti-pepins/issues"
   },
-  "homepage": "https://anti-pepins.biscuits-ia.com/docs/sdk",
+  "homepage": "https://anti-pepins.vercel.app/docs/sdk",
   "devDependencies": {
     "typescript": "^5.8.3",
     "vite": "^6.0.0",

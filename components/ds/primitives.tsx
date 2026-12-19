@@ -636,7 +636,7 @@ export function CardFooter({ children, className = "" }: { children: React.React
 // RISK INDICATOR — jauge + icône + label
 // ─────────────────────────────────────────────────────────────────────────
 
-export type RiskLevel = "safe" | "low" | "suspicious" | "dangerous" | "critical";
+export type RiskLevel = "uncertain" | "safe" | "low" | "suspicious" | "dangerous" | "critical";
 
 export interface RiskConfig {
   label: string;
@@ -652,14 +652,23 @@ export interface RiskConfig {
 }
 
 export const RISK_CONFIG: Record<RiskLevel, RiskConfig> = {
+  uncertain: {
+    label: "Impossible de conclure",
+    shortLabel: "Analyse incomplète",
+    icon: ShieldAlert,
+    fg: "#854D0E",
+    bg: "#FEFCE8",
+    border: "#FDE68A",
+    range: [0, 100],
+  },
   safe: {
-    label: "Semble sûr",
-    shortLabel: "Sûr",
+    label: "Aucun signal détecté",
+    shortLabel: "Aucun signal",
     icon: ShieldCheck,
     fg: "#065F46",
     bg: "#ECFDF5",
     border: "#A7F3D0",
-    range: [0, 20],
+    range: [0, 15],
   },
   low: {
     label: "Risque faible",
@@ -668,7 +677,7 @@ export const RISK_CONFIG: Record<RiskLevel, RiskConfig> = {
     fg: "#854D0E",
     bg: "#FEFCE8",
     border: "#FDE68A",
-    range: [20, 40],
+    range: [16, 29],
   },
   suspicious: {
     label: "Suspect — soyez prudent",
@@ -677,7 +686,7 @@ export const RISK_CONFIG: Record<RiskLevel, RiskConfig> = {
     fg: "#9A3412",
     bg: "#FFF7ED",
     border: "#FDBA74",
-    range: [40, 70],
+    range: [30, 50],
   },
   dangerous: {
     label: "Dangereux — ne cliquez pas",
@@ -686,7 +695,7 @@ export const RISK_CONFIG: Record<RiskLevel, RiskConfig> = {
     fg: "#991B1B",
     bg: "#FEF2F2",
     border: "#FCA5A5",
-    range: [70, 90],
+    range: [51, 75],
   },
   // Même convention que les autres niveaux : `fg` est une encre foncée, `bg` une
   // teinte claire. Le rendu « bandeau plein rouge » du critical est produit par
@@ -699,16 +708,16 @@ export const RISK_CONFIG: Record<RiskLevel, RiskConfig> = {
     fg: "#7F1D1D",
     bg: "#FEF2F2",
     border: "#991B1B",
-    range: [90, 100],
+    range: [76, 100],
   },
 };
 
 /** Détermine le niveau de risque à partir d'un score 0-100. */
 export function scoreToRisk(score: number): RiskLevel {
-  if (score >= 90) return "critical";
-  if (score >= 70) return "dangerous";
-  if (score >= 40) return "suspicious";
-  if (score >= 20) return "low";
+  if (score >= 76) return "critical";
+  if (score >= 51) return "dangerous";
+  if (score >= 30) return "suspicious";
+  if (score >= 16) return "low";
   return "safe";
 }
 

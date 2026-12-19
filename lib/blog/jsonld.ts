@@ -1,7 +1,7 @@
+import { SITE_URL as BASE_URL } from '@/lib/seo/site-url';
 import type { Post, Author } from './types';
 
-export const BASE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://anti-pepins.biscuits-ia.com';
+export { BASE_URL };
 
 export type JsonLdNode = Record<string, unknown>;
 

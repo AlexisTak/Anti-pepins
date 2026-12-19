@@ -24,13 +24,14 @@ describe('robots', () => {
     const wildcardRule = rules.find((rule) => rule.userAgent === '*');
 
     expect(wildcardRule?.disallow).toEqual(
-      expect.arrayContaining(['/api/', '/studio/', '/_next/', '/admin/'])
+      expect.arrayContaining(['/api/', '/studio/', '/admin/'])
     );
+    expect(wildcardRule?.disallow).not.toContain('/_next/');
   });
 
   it('still references the sitemap and host', () => {
     const result = robots();
-    expect(result.sitemap).toBe('https://anti-pepins.biscuits-ia.com/sitemap.xml');
-    expect(result.host).toBe('https://anti-pepins.biscuits-ia.com');
+    expect(result.sitemap).toBe('https://anti-pepins.vercel.app/sitemap.xml');
+    expect(result.host).toBe('https://anti-pepins.vercel.app');
   });
 });

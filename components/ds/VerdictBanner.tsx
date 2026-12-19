@@ -35,7 +35,6 @@ export function VerdictBanner({
   return (
     <div
       role={level === "critical" || level === "dangerous" ? "alert" : "status"}
-      aria-live={level === "critical" ? "assertive" : "polite"}
       className={[
         "flex flex-col gap-4 rounded-2xl border-2 p-6 sm:flex-row sm:items-center sm:gap-6 sm:p-8",
         isInverted
@@ -66,14 +65,13 @@ export function VerdictBanner({
       {/* Texte */}
       <div className="flex-1 min-w-0">
         <p
-          className="text-xs font-bold uppercase tracking-wider opacity-80"
-          aria-hidden="true"
+          className="text-sm font-bold uppercase tracking-wider"
         >
-          {config.shortLabel} — Score {score}/100
+          {config.shortLabel}{level !== "uncertain" && ` — Score ${score}/100`}
         </p>
-        <h2 className="mt-1 text-2xl font-bold leading-tight sm:text-3xl">
+        <h4 className="mt-1 text-2xl font-bold leading-tight sm:text-3xl">
           {imperative}
-        </h2>
+        </h4>
         {subline ? (
           <p className="mt-2 text-base opacity-90">{subline}</p>
         ) : null}

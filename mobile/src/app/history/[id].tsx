@@ -1,5 +1,6 @@
-import { HistoryDetailScreen } from '@/features/history/HistoryDetailScreen';
+import { Redirect } from 'expo-router';
 
-export default function HistoryDetail() {
-  return <HistoryDetailScreen />;
+/** Old history links remain safe after removal of on-device history. */
+export default function HistoryRemovedRoute() {
+  return <Redirect href="/" />;
 }

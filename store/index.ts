@@ -100,39 +100,19 @@ interface ReportFormSlice {
   isValid: boolean;
 }
 
-interface ContactFormSlice {
-  values: Partial<{
-    name: string;
-    email: string;
-    subject: string;
-    message: string;
-    acceptTerms: boolean;
-  }>;
-  errors: Record<string, string>;
-  isSubmitting: boolean;
-  isValid: boolean;
-}
-
 interface FormStoreState {
   reportForm: ReportFormSlice;
-  contactForm: ContactFormSlice;
   setReportFormValues: (v: Partial<ReportFormSlice["values"]>) => void;
   setReportFormErrors: (e: Record<string, string>) => void;
   setReportFormSubmitting: (b: boolean) => void;
   setReportFormValid: (b: boolean) => void;
   resetReportForm: () => void;
-  setContactFormValues: (v: Partial<ContactFormSlice["values"]>) => void;
-  setContactFormErrors: (e: Record<string, string>) => void;
-  setContactFormSubmitting: (b: boolean) => void;
-  setContactFormValid: (b: boolean) => void;
-  resetContactForm: () => void;
 }
 
 const EMPTY_FORM = { values: {}, errors: {}, isSubmitting: false, isValid: false } as const;
 
 export const useFormStore = create<FormStoreState>((set) => ({
   reportForm: { ...EMPTY_FORM },
-  contactForm: { ...EMPTY_FORM },
 
   setReportFormValues: (v) =>
     set((s) => ({ reportForm: { ...s.reportForm, values: { ...s.reportForm.values, ...v } } })),
@@ -144,18 +124,6 @@ export const useFormStore = create<FormStoreState>((set) => ({
     set((s) => ({ reportForm: { ...s.reportForm, isValid } })),
   resetReportForm: () =>
     set({ reportForm: { ...EMPTY_FORM } }),
-
-  setContactFormValues: (v) =>
-    set((s) => ({ contactForm: { ...s.contactForm, values: { ...s.contactForm.values, ...v } } })),
-  setContactFormErrors: (errors) =>
-    set((s) => ({ contactForm: { ...s.contactForm, errors } })),
-  setContactFormSubmitting: (isSubmitting) =>
-    set((s) => ({ contactForm: { ...s.contactForm, isSubmitting } })),
-  setContactFormValid: (isValid) =>
-    set((s) => ({ contactForm: { ...s.contactForm, isValid } })),
-  resetContactForm: () =>
-    set({ contactForm: { ...EMPTY_FORM } }),
 }));
 
 export const selectReportForm  = (s: FormStoreState) => s.reportForm;
-export const selectContactForm = (s: FormStoreState) => s.contactForm;

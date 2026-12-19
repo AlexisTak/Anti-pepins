@@ -16,9 +16,10 @@ import { analyzeURL } from "./url";
 import { analyzeEmail } from "./email";
 import { analyzeMessage } from "./message";
 import { analyzePhone } from "./phone";
-import { analyzeWithAI, isAIConfigured } from "./ai";
-import { calculateFinalScore } from "./scoring";
-import { isInBlacklist, isInWhitelist } from "./database";
+import { analyzeWithAI, isAIConfigured, isOllamaSelected } from "./ai";
+import { mergeAnalysisEvidence } from "./evidence";
+import { calculateFinalScore, incompleteAnalysis } from "./scoring";
+import { isInBlacklist } from "./static-lists";
 import { analyzeSiret } from "./siret";
 import { analyzeRna } from "./rna";
 import { extractEntities } from "./extract";
@@ -121,7 +122,6 @@ function analyzeMessageWithEntities(value: string, context?: string): Specialize
       });
       continue;
     }
-    if (isInWhitelist(url)) continue;
 
     // Même contrôle que pour une URL soumise seule : le domaine s'approprie-t-il
     // une marque qui ne lui appartient pas ?
@@ -152,7 +152,6 @@ function analyzeMessageWithEntities(value: string, context?: string): Specialize
       scamTypes.add("impersonation");
       continue;
     }
-    if (isInWhitelist(email)) continue;
 
     const r = analyzeEmail(email);
     if (r.score > entityScore) entityScore = r.score;
@@ -253,79 +252,7 @@ function resolveType(value: string, type: AnalyzableType): AnalyzableType {
   return type;
 }
 
-// ─── Domaines officiels ───────────────────────────────────────────────────────
-
-const OFFICIAL_DOMAINS = ["biscuits-ia.com", "anti-pepins.biscuits-ia.com"] as const;
-
-/**
- * Vrai uniquement si l'HÔTE de la valeur est un domaine officiel (ou l'un de ses
- * sous-domaines).
- *
- * Un `includes()` naïf répondait vrai pour n'importe quel contenu *mentionnant*
- * la chaîne — y compris `biscuits-ia.com.attaquant.tk`, ou un message d'escroc
- * se réclamant du site pour paraître crédible.
- */
-function isOfficialDomain(value: string): boolean {
-  const host = value
-    .toLowerCase()
-    .trim()
-    .replace(/^https?:\/\//, "")
-    .replace(/^www\./, "")
-    .split(/[/?#]/)[0]
-    ?.replace(/:\d+$/, "") ?? "";
-
-  return OFFICIAL_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`));
-}
-
-// ─── Construction d'un résultat instantané (whitelist / blacklist) ────────────
-
-function buildInstantResultData(
-  value: string,
-  listName: "whitelist" | "blacklist",
-): Pick<AnalysisResult, "score" | "risk" | "triggers" | "scamTypes" | "recommendation" | "actions"> {
-  if (listName === "whitelist") {
-    if (isOfficialDomain(value)) {
-      return {
-        score: 0,
-        risk: "safe",
-        triggers: ["✅ Domaine officiel Anti-Pépins"],
-        scamTypes: [],
-        recommendation:
-          "✅ DOMAINE OFFICIEL ANTI-PÉPINS\n\n" +
-          "🔒 Ce domaine (biscuits-ia.com / anti-pepins.biscuits-ia.com) est bien l'un de nos domaines officiels. " +
-          "Nous ne vous demanderons jamais votre mot de passe, vos coordonnées bancaires ni un paiement par message.\n\n" +
-          "⚠️ Attention : vérifiez que l'adresse dans votre barre de navigation correspond exactement. " +
-          "Les escrocs imitent couramment les noms de domaine (caractères remplacés, tirets ajoutés, extension différente).\n\n" +
-          "📊 Score d'arnaque : 0/100",
-        actions: [
-          "✅ Vérifiez que l'adresse affichée dans votre navigateur est exactement la nôtre",
-          "💬 Signalez-nous toute escroquerie que vous rencontrez via notre formulaire",
-          "📚 Consultez nos guides pour apprendre à reconnaître les arnaques",
-          "🛡️ Partagez Anti-Pépins avec vos proches pour les protéger",
-        ],
-      };
-    }
-    return {
-      score: 0,
-      risk: "safe",
-      triggers: ["✅ Présent dans notre liste blanche de sources connues"],
-      scamTypes: [],
-      recommendation:
-        "✅ SOURCE CONNUE ET RÉPERTORIÉE\n\n" +
-        "🔍 Ce domaine figure dans notre liste blanche d'organismes légitimes : il s'agit bien du domaine " +
-        "authentique de cet organisme, et non d'une imitation.\n\n" +
-        "⚠️ Cela ne garantit pas que le contenu reçu soit sûr : une adresse email peut être usurpée, " +
-        "un compte peut être piraté, et un site légitime peut héberger une page compromise. " +
-        "Un organisme légitime ne vous demandera jamais votre mot de passe ni vos codes bancaires.",
-      actions: [
-        "✅ Le domaine est authentique — aucune imitation détectée",
-        "⚠️ Restez vigilant : le contenu, lui, n'est pas garanti",
-        "🔒 Ne communiquez jamais mot de passe ou code bancaire, même à un organisme connu",
-        "📞 En cas de doute, contactez l'organisme via ses coordonnées officielles",
-      ],
-    };
-  }
-
+function blacklistData(): Pick<AnalysisResult, "score" | "risk" | "triggers" | "scamTypes" | "recommendation" | "actions"> {
   return {
     score: 100,
     risk: "critical",
@@ -353,16 +280,15 @@ function buildInstantResultData(
 function buildInstantResult(
   value: string,
   type: AnalyzableType,
-  listName: "whitelist" | "blacklist",
 ): AnalysisResult {
-  const data = buildInstantResultData(value, listName);
-  const analysisId = `${listName}_${Date.now().toString(36)}`;
+  const data = blacklistData();
+  const analysisId = crypto.randomUUID();
 
   const result: AnalysisResult = {
     inputType: type,
     inputValue: value,
     ...data,
-    regex: { score: data.score, triggers: [], details: { [listName]: true } },
+    regex: { score: data.score, triggers: [], details: { blacklist: true } },
     ai: null,
     timestamp: new Date().toISOString(),
     analysisId,
@@ -379,7 +305,9 @@ function buildInstantResult(
  * @throws {SanitizationError} si la valeur est invalide.
  */
 export async function analyze(request: AnalyzeRequest): Promise<AnalysisResult> {
-  const { context } = request;
+  const context = [request.context, request.contextFields?.subject,
+    request.contextFields?.senderName, request.contextFields?.senderEmail]
+    .filter(Boolean).join("\n");
 
   // Résolu AVANT la sanitisation : c'est elle qui applique la limite de
   // longueur, et celle du type « email » (320 caractères) amputerait le corps
@@ -393,11 +321,12 @@ export async function analyze(request: AnalyzeRequest): Promise<AnalysisResult> 
     throw new SanitizationError("Valeur contenant des répétitions pathologiques.", "value");
   }
 
-  if (isInWhitelist(value)) return buildInstantResult(value, type, "whitelist");
-  if (isInBlacklist(value)) return buildInstantResult(value, type, "blacklist");
+  if (isInBlacklist(value)) return buildInstantResult(value, type);
 
   const specialized = runSpecializedAnalysis(value, type, safeContext);
   const { specializedScamTypes } = specialized;
+  const baseline = calculateFinalScore(specialized.regexResult, null, type, value, specializedScamTypes);
+  const eligibleForOllama = (type === "text" || type === "message" || !!safeContext) && baseline.score < 51;
 
   // IA et threat intelligence sont indépendantes : les enchaîner doublerait
   // l'attente de l'utilisateur pour rien.
@@ -406,28 +335,51 @@ export async function analyze(request: AnalyzeRequest): Promise<AnalysisResult> 
   // aucun signal fiable à apporter sur une simple suite de chiffres et ne fait
   // qu'introduire du bruit dans le score.
   const [aiResult, intel] = await Promise.all([
-    type === "siret" || type === "rna" ? Promise.resolve(null) : runAI(value, safeContext),
+    request.skipAI || type === "siret" || type === "rna" || (isOllamaSelected() && !eligibleForOllama)
+      ? Promise.resolve(null)
+      : runAI(value, safeContext, (type === "text" || type === "message") && !safeContext),
     runThreatIntel(value, type),
   ]);
 
   const regexResult = applyThreatIntel(specialized.regexResult, intel);
 
-  const result = calculateFinalScore(regexResult, aiResult, type, value, specializedScamTypes);
+  let result = calculateFinalScore(regexResult, aiResult, type, value, specializedScamTypes);
+  if (safeContext) {
+    // Une URL ou une adresse connue ne garantit rien sur la demande associée.
+    const extra = analyzeMessageWithEntities(safeContext);
+    result = mergeAnalysisEvidence(result, [
+      calculateFinalScore(extra.regexResult, null, "message", "", extra.specializedScamTypes),
+    ]);
+  }
+  const registry = type === "siret" || type === "rna";
+  const truncated = context.length > 2000 || value.length + (safeContext ? safeContext.length + 2 : 0) > 8000;
+  if (isOllamaSelected()) {
+    result = mergeAnalysisEvidence(result, [calculateFinalScore(regexResult, null, type, value, specializedScamTypes)]);
+  }
+  // Un avis plafonné ou peu fiable ne doit pas produire un verdict rassurant.
+  const verified = aiResult?.source === "ollama";
+  if (!registry && (!verified || truncated || result.risk === "uncertain" || aiResult.score >= 29)) {
+    result = incompleteAnalysis(result);
+  }
 
   return {
     ...result,
+    reviewMethod: verified ? "ollama" : aiResult ? "fallback" : "local",
     contextFields: request.contextFields,
+    // Keep corroborating evidence separate from the score, including for uncertain results.
+    ...(aiResult?.clefSolicitation === true ? { clefSolicitation: true as const } : {}),
   };
 }
 
-async function runAI(value: string, context: string | undefined) {
+async function runAI(value: string, context: string | undefined, includeClef: boolean) {
   if (!isAIConfigured()) return null;
 
   try {
     const aiInput = context ? `${value}\n\n${context}` : value;
-    return await analyzeWithAI(aiInput.substring(0, 8000));
-  } catch (err) {
-    console.error("[analyze] Erreur analyse IA :", err);
+    // La réponse peut reprendre des extraits de l’entrée personnelle, même sans OCR.
+    return await analyzeWithAI(aiInput.substring(0, 8000), { includeClef: includeClef && aiInput.length <= 8000 });
+  } catch {
+    console.error("[analyze] AI_ANALYSIS_FAILED");
     return null;
   }
 }
@@ -457,8 +409,8 @@ async function runThreatIntel(
 
   try {
     return await enrichURL(target);
-  } catch (err) {
-    console.error("[analyze] Threat intelligence indisponible :", err);
+  } catch {
+    console.error("[analyze] THREAT_INTELLIGENCE_UNAVAILABLE");
     return null;
   }
 }
@@ -499,13 +451,12 @@ export function analyzeQuick(value: string, type?: AnalyzableType): AnalysisResu
   } catch {
     sanitized = value.trim().substring(0, 500);
   }
-  if (isInWhitelist(sanitized)) return buildInstantResult(sanitized, detectedType, "whitelist");
-  if (isInBlacklist(sanitized)) return buildInstantResult(sanitized, detectedType, "blacklist");
+  if (isInBlacklist(sanitized)) return buildInstantResult(sanitized, detectedType);
 
   const { regexResult, specializedScamTypes } = runSpecializedAnalysis(
     sanitized, detectedType, undefined,
   );
-  return calculateFinalScore(regexResult, null, detectedType, sanitized, specializedScamTypes);
+  return incompleteAnalysis(calculateFinalScore(regexResult, null, detectedType, sanitized, specializedScamTypes));
 }
 
 // ─── Détection automatique du type ────────────────────────────────────────────
@@ -516,7 +467,7 @@ const URL_DETECT_RE = /^(?:https?:\/\/\S+|(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?::\d
 // SIRET: exactement 14 chiffres (9 chiffres SIREN + 5 chiffres NIC)
 // Le format complet est 14 chiffres, ou avec séparateurs entre chaque groupe
 // On n'accepte pas 9 chiffres seuls car ce serait un SIREN, pas un SIRET
-const SIRET_DETECT_RE = /^(\d{14}|\d[.\-\s]\d{13})$/;
+const SIRET_DETECT_RE = /^(?:\d{3}[.\s-]?){3}\d{5}$/;
 // RNA (Répertoire National des Associations) : la lettre W suivie de 9 chiffres,
 // avec ou sans l'espace qu'un utilisateur tape naturellement après le W.
 const RNA_DETECT_RE = /^W\s?\d{9}$/i;
@@ -579,44 +530,9 @@ export { analyzeMessage, analyzeConversation, detectLanguage } from "./message";
 export type { MessageAnalysisDetails } from "./message";
 export { analyzePhone, isEmergencyNumber, isPremiumRateNumber, identifyCountry } from "./phone";
 export type { PhoneAnalysisDetails } from "./phone";
-export { analyzeWithAI, isAIConfigured, clearAICache, getAICacheStats, analyzeImageWithAI, resetAICredentialState } from "./ai";
+export { analyzeWithAI, isAIConfigured, isAIVisionConfigured, analyzeImageWithAI, resetAICredentialState } from "./ai";
 export { calculateFinalScore, getScamTypeDescription, getRecommendations, calculateConfidence } from "./scoring";
-export {
-  isInBlacklist,
-  isInWhitelist,
-  addToBlacklist,
-  removeFromBlacklist,
-  addToWhitelist,
-  removeFromWhitelist,
-  getBlacklist,
-  getWhitelist,
-  addToHistory,
-  getHistory,
-  getHistoryEntry,
-  getHistoryById,
-  markAsReported,
-  clearHistory,
-  addReportedScam,
-  getReportedScams,
-  getDatabaseStats,
-  exportDatabase,
-  importDatabase,
-  resetDatabase,
-  loadListsFromSupabase,
-  resetLoadFlag,
-  recordSiretMisuseAlert,
-  getSiretMisuseAlerts,
-  saveSiretAlertContactSearch,
-  updateSiretAlertStatus,
-} from "./database";
-export type {
-  ReportedScam,
-  SiretMisuseAlert,
-  SiretMisuseAlertInput,
-  ContactSearchUpdate,
-} from "./database";
-export { findCompanyContact, isContactSearchConfigured } from "./company-contact";
-export type { CompanyContactResult } from "./company-contact";
+export { isInBlacklist, isInWhitelist } from "./static-lists";
 
 export { extractEntities } from "./extract";
 export type { ExtractedEntities } from "./extract";
@@ -628,12 +544,6 @@ export {
   isThreatIntelEnabled,
 } from "./threat-intel";
 export type { ThreatIntelResult } from "./threat-intel";
-export {
-  promoteReportToBlacklist,
-  recordReportEntities,
-  extractReportableEntities,
-} from "./feedback";
-export type { PromotedEntity } from "./feedback";
 export { skeleton, levenshtein, matchBrand } from "./homoglyph";
 export type { BrandMatch } from "./homoglyph";
 

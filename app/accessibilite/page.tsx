@@ -2,90 +2,50 @@ import type { Metadata } from "next";
 import { MainLayout } from "@/components/layout";
 
 export const metadata: Metadata = {
-  title: "Déclaration d'accessibilité",
-  description: "Déclaration d'accessibilité RGAA 4.1 du site Anti-Pépins : état de conformité, points conformes, non-conformités connues et voies de recours possibles.",
+  title: "Accessibilité d’Anti-Pépins",
+  description: "État de l’évaluation de l’accessibilité d’Anti-Pépins et moyens de signaler un obstacle.",
   alternates: { canonical: "/accessibilite" },
 };
+
+const linkClass = "font-medium text-emerald-800 underline underline-offset-2 hover:text-emerald-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
 
 export default function AccessibilitePage(): React.JSX.Element {
   return (
     <MainLayout>
-      <main className="max-w-3xl mx-auto px-4 py-16">
-        <h1 className="text-3xl font-bold text-slate-900 mb-2">Déclaration d&rsquo;accessibilité</h1>
-        <p className="text-slate-500 text-sm mb-10">Établie le 5 avril 2026</p>
+      <article className="mx-auto max-w-3xl px-4 py-16">
+        <h1 className="mb-8 text-3xl font-bold text-slate-900">Accessibilité d’Anti-Pépins</h1>
 
-        <section className="mb-10">
-          <h2 className="text-xl font-semibold text-slate-800 mb-4">État de conformité</h2>
-          <p className="text-slate-600 leading-relaxed">
-            L&rsquo;association <strong>Biscuits IA</strong>, éditrice d&rsquo;Anti-Pépins
-            (<a href="https://anti-pepins.biscuits-ia.com" className="text-emerald-600 hover:underline">anti-pepins.biscuits-ia.com</a>),
-            s&rsquo;engage à rendre son site accessible conformément à l&rsquo;article 47 de la loi n°2005-102 du 11 février 2005.
+        <section className="mb-10" aria-labelledby="etat-accessibilite">
+          <h2 id="etat-accessibilite" className="mb-4 text-xl font-semibold text-slate-800">
+            État de l’évaluation
+          </h2>
+          <p className="leading-relaxed text-slate-700">
+            L’association Biscuits IA, éditrice d’Anti-Pépins, souhaite rendre ses contenus et ses services accessibles.
           </p>
-          <p className="mt-4 text-slate-600 leading-relaxed">
-            À ce jour, le site est en conformité partielle avec le référentiel
-            général d&rsquo;amélioration de l&rsquo;accessibilité (RGAA 4.1).
-          </p>
-        </section>
-
-        <section className="mb-10">
-          <h2 className="text-xl font-semibold text-slate-800 mb-4">Points de conformité</h2>
-          <ul className="list-disc pl-6 text-slate-600 space-y-2">
-            <li>Hiérarchie des titres (h1/h2/h3) respectée sur toutes les pages</li>
-            <li>Attributs <code className="bg-slate-100 px-1 rounded text-xs font-mono">aria-label</code>, <code className="bg-slate-100 px-1 rounded text-xs font-mono">aria-hidden</code> et landmarks sémantiques utilisés</li>
-            <li>Langue de la page déclarée (<code className="bg-slate-100 px-1 rounded text-xs font-mono">lang=&quot;fr&quot;</code>)</li>
-            <li>Navigation clavier fonctionnelle sur les formulaires</li>
-          </ul>
-        </section>
-
-        <section className="mb-10">
-          <h2 className="text-xl font-semibold text-slate-800 mb-4">Non-conformités en cours</h2>
-          <ul className="list-disc pl-6 text-slate-600 space-y-2">
-            <li>Audit RGAA complet des pages interactives (analyse, FAQ) non encore réalisé</li>
-            <li>Widget d&apos;orientation vers les associations non audité</li>
-          </ul>
-        </section>
-
-
-        <section className="mb-10">
-          <h2 className="text-xl font-semibold text-slate-800 mb-4">Sécurité et protection</h2>
-          <p className="text-slate-600 leading-relaxed">
-            Le site Anti-Pépins utilise <strong>Cloudflare</strong> pour assurer la protection contre les attaques DDoS,
-            les menaces en ligne et pour améliorer la sécurité globale du service. Cette protection permet de&nbsp;:
-          </p>
-          <ul className="list-disc pl-6 text-slate-600 space-y-2 mt-4">
-            <li>Filtrer le trafic malveillant avant qu&rsquo;il n&rsquo;atteigne nos serveurs</li>
-            <li>Protéger les données des utilisateurs contre les intrusions</li>
-            <li>Maintenir la disponibilité du service même en cas d&rsquo;attaques</li>
-            <li>Améliorer les performances grâce à un réseau de distribution de contenu (CDN)</li>
-          </ul>
-          <p className="mt-4 text-slate-600 leading-relaxed">
-            Cette protection s&rsquo;applique à l&rsquo;ensemble du site, y compris cette page de déclaration d&rsquo;accessibilité.
+          <p className="mt-4 leading-relaxed text-slate-700">
+            Aucun résultat d’audit RGAA en cours de validité n’est disponible. Le site ne revendique aucun niveau
+            de conformité et ne publie pas de taux de conformité. Les vérifications locales de certains parcours ne
+            remplacent pas un audit complet.
           </p>
         </section>
 
-        <section className="mb-10">
-          <h2 className="text-xl font-semibold text-slate-800 mb-4">Voies de recours</h2>
-          <p className="text-slate-600 leading-relaxed">
-            Si vous n&rsquo;arrivez pas à accéder à un contenu, contactez-nous :{" "}
-            <a href="mailto:contact@biscuits-ia.com" className="text-emerald-600 hover:underline">
-              contact@biscuits-ia.com
-            </a>
-          </p>
-          <p className="mt-4 text-slate-600 leading-relaxed">
-            En l&rsquo;absence de réponse, vous pouvez saisir le{" "}
-            <strong>Défenseur des droits</strong> :{" "}
-            <a
-              href="https://formulaire.defenseurdesdroits.fr"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-emerald-600 hover:underline"
-            >
-              formulaire.defenseurdesdroits.fr
-            </a>
+        <section className="mb-10" aria-labelledby="signalement-accessibilite">
+          <h2 id="signalement-accessibilite" className="mb-4 text-xl font-semibold text-slate-800">
+            Signaler un problème d’accessibilité
+          </h2>
+          <p className="leading-relaxed text-slate-700">
+            Pour demander une autre manière d’accéder à un contenu, utilisez l’adresse de l’éditeur indiquée dans les mentions légales. Précisez la page et décrivez l’obstacle sans transmettre de données personnelles inutiles.
           </p>
         </section>
 
-      </main>
+        <section aria-labelledby="recours-accessibilite">
+          <h2 id="recours-accessibilite" className="mb-4 text-xl font-semibold text-slate-800">Voies de recours</h2>
+          <p className="leading-relaxed text-slate-700">
+            Si notre réponse ne vous permet pas d’accéder au contenu ou si vous n’obtenez pas de réponse,
+            vous pouvez <a href="https://formulaire.defenseurdesdroits.fr" className={linkClass}>saisir le Défenseur des droits</a>.
+          </p>
+        </section>
+      </article>
     </MainLayout>
   );
 }

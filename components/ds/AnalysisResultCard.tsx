@@ -1,14 +1,9 @@
-// components/ds/AnalysisResultCard.tsx
-// Carte de résultat d'analyse V2.
-// Refactor de l'ancien `AnalysisResultCard` monolithique (app/analyze/AnalyzeClient.tsx)
-// qui consommait des emojis et des couleurs hardcodées.
-//
-// Architecture : VerdictBanner (verdict haut) + RiskGauge (jauge) + 2 colonnes :
-// gauche = signaux (rule + ai), droite = métadonnées + recommandation.
+// Résultat : observations et actions prioritaires, détails techniques sur demande.
 
 import * as React from 'react';
+import Link from 'next/link';
 import {
-  Activity,
+  ArrowRight,
   Bot,
   ChevronDown,
   Clipboard,
@@ -19,7 +14,6 @@ import {
   Mail,
   type LucideIcon,
   Phone,
-  Sparkles,
   User,
   Users,
 } from 'lucide-react';
@@ -27,10 +21,9 @@ import {
 // réexporte ce fichier, et la boucle qui en résulte fait tourner Turbopack
 // indéfiniment sur toute page qui monte ce composant.
 import { RiskGauge } from '@/components/ds/RiskGauge';
-import { VerdictBanner } from '@/components/ds/VerdictBanner';
 import { SignalTimeline, type Signal } from '@/components/ds/SignalTimeline';
 import { ActionPlan, type ActionStep } from '@/components/ds/ActionPlan';
-import { Alert, Badge, Card, CardBody, CardHeader } from '@/components/ds/primitives';
+import { Alert, Badge, CardBody } from '@/components/ds/primitives';
 import type { AnalysisContextFields } from '@/lib/analyzer/types';
 import type { NameMatchResult } from '@/lib/analyzer/siret';
 
@@ -63,7 +56,9 @@ export interface ImageAnalysisLike {
 }
 
 export interface AnalysisResultLike {
-  risk: 'safe' | 'low' | 'suspicious' | 'dangerous' | 'critical';
+  readonly reviewMethod?: "local" | "ollama" | "fallback";
+  readonly clefSolicitation?: true;
+  risk: 'uncertain' | 'safe' | 'low' | 'suspicious' | 'dangerous' | 'critical';
   score: number;
   recommendation: string;
   actions: readonly string[];
@@ -81,12 +76,28 @@ export interface AnalysisResultLike {
 }
 
 const RISK_BADGE_TONE: Record<AnalysisResultLike['risk'], 'success' | 'neutral' | 'warning' | 'danger'> = {
+  uncertain: 'warning',
   safe: 'success',
   low: 'neutral',
   suspicious: 'warning',
   dangerous: 'danger',
   critical: 'danger',
 };
+
+const ATTACHMENT_RISK_LABEL: Record<AnalysisResultLike['risk'], string> = {
+  uncertain: 'Impossible de conclure',
+  safe: 'Aucun signal détecté',
+  low: 'Risque faible',
+  suspicious: 'Suspect',
+  dangerous: 'Dangereux',
+  critical: 'Risque critique',
+};
+
+function attachmentRisk(risk: string): AnalysisResultLike['risk'] {
+  return Object.prototype.hasOwnProperty.call(ATTACHMENT_RISK_LABEL, risk)
+    ? risk as AnalysisResultLike['risk']
+    : 'uncertain';
+}
 
 // Mappe un trigger de règle en Signal pour SignalTimeline.
 function ruleTriggerToSignal(trigger: RegexTrigger): Signal {
@@ -104,35 +115,38 @@ function ruleTriggerToSignal(trigger: RegexTrigger): Signal {
   };
 }
 
-function indicatorToSignal(indicator: string): Signal {
-  return {
-    label: indicator,
-    kind: 'ai',
-    severity: 'warn',
-  };
-}
-
-function imperativeForRisk(risk: AnalysisResultLike['risk']): string {
-  switch (risk) {
-    case 'safe':
-      return 'Aucun signe d\'arnaque détecté';
-    case 'low':
-      return 'Faible risque — restez vigilant';
-    case 'suspicious':
-      return 'Suspicion d\'arnaque — vérifiez avant d\'agir';
-    case 'dangerous':
-      return 'Arnaque probable — ne cliquez pas';
-    case 'critical':
-      return 'Danger immédiat — ne cliquez pas, ne répondez pas';
+const RESULT_NOTICE: Record<AnalysisResultLike['risk'], { title: string; description: string; tone: string }> = {
+  "uncertain": {
+    "title": "Impossible de conclure",
+    "description": "Les indices disponibles ne suffisent pas pour évaluer ce contenu. Vérifiez la demande par un autre moyen avant de payer ou de communiquer un code.",
+    "tone": "border-amber-200 bg-amber-50 text-amber-950"
+  },
+  "safe": {
+    "title": "Aucun signe d’arnaque détecté",
+    "description": "Ce résultat ne garantit pas la fiabilité du contenu. Vérifiez toute demande d’argent ou de données par un autre moyen.",
+    "tone": "border-brand-200 bg-brand-50 text-brand-950"
+  },
+  "low": {
+    "title": "Quelques signes à vérifier",
+    "description": "Si la demande concerne un paiement, un mot de passe ou un code, vérifiez directement auprès de l’organisme.",
+    "tone": "border-amber-200 bg-amber-50 text-amber-950"
+  },
+  "suspicious": {
+    "title": "Contenu suspect",
+    "description": "Plusieurs signes justifient une vérification indépendante avant d’agir.",
+    "tone": "border-amber-300 bg-amber-50 text-amber-950"
+  },
+  "dangerous": {
+    "title": "Arnaque probable",
+    "description": "Ne cliquez pas sur les liens et ne suivez pas les instructions reçues.",
+    "tone": "border-red-300 bg-red-50 text-red-950"
+  },
+  "critical": {
+    "title": "Risque élevé d’arnaque",
+    "description": "Ne cliquez pas, ne répondez pas et n’effectuez aucun paiement.",
+    "tone": "border-red-300 bg-red-50 text-red-950"
   }
-}
-
-function sublineForResult(result: AnalysisResultLike): string | undefined {
-  if (result.scamTypes.length > 0) {
-    return `Type : ${result.scamTypes[0]}`;
-  }
-  return undefined;
-}
+};
 
 const INPUT_TYPE_LABEL: Record<AnalysisResultLike['inputType'], string> = {
   url: 'URL',
@@ -166,26 +180,12 @@ function inferActionCTA(text: string): {
   if (/(33700|signal).*sms|sms.*signal|transf[eé]rez/i.test(lower)) {
     return { label: 'Transférer au 33700', href: 'sms:33700', icon: Phone };
   }
-  if (/17|police|plainte/.test(lower)) {
-    return { label: 'Appeler le 17', href: 'tel:17', icon: Phone };
-  }
-  if (/banque|opposition/.test(lower)) {
-    return { label: 'Appeler ma banque', href: 'tel:3933', icon: Phone };
-  }
   if (/signal|signaler|d[eé]poser/.test(lower)) {
     return {
-      label: 'Faire un signalement',
-      href: '/report',
-      external: false,
-      icon: Flag,
-    };
-  }
-  if (/blog|article|en savoir plus/.test(lower)) {
-    return {
-      label: 'En savoir plus',
-      href: 'https://biscuits-ia.com/blog',
+      label: 'Faire un signalement sur PHAROS',
+      href: 'https://www.internet-signalement.gouv.fr/PharosS1/',
       external: true,
-      icon: Sparkles,
+      icon: Flag,
     };
   }
   return null;
@@ -535,158 +535,90 @@ export function AnalysisResultCard({
 }: AnalysisResultCardProps): React.JSX.Element {
   const signals: Signal[] = [
     ...(result.regex.triggers ?? []).map(ruleTriggerToSignal),
-    ...(result.ai?.indicators ?? []).map(indicatorToSignal),
   ];
-
-  const ai = result.ai ?? undefined;
+  if (result.clefSolicitation === true) {
+    signals.push({ kind: "ai", severity: "warn", label: "Clef 2 : possible demande de paiement, de code ou d’identifiants. À vérifier manuellement." });
+  }
   const steps = actionsToSteps(result.recommendation, result.actions);
+  const titleId = React.useId();
+  const urgent = result.risk === 'dangerous' || result.risk === 'critical';
+  const notice = RESULT_NOTICE[result.risk];
+  const firstObservation = result.regex.triggers?.find((trigger) => trigger.description?.trim())
+    ?.description?.trim().slice(0, 240);
 
   return (
-    <Card className="overflow-hidden">
-      {/* Header sticky avec actions */}
-      <CardHeader className="flex flex-col gap-4 bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-3">
-          <h3 className="text-xl text-white font-bold">Résultat de l&apos;analyse</h3>
-          {ai ? (
-            <Badge tone="signal" className="border-signal-400/50 bg-signal-500/20 text-signal-100">
-              <Bot className="mr-1 inline h-3 w-3" aria-hidden="true" />
-              IA active
-            </Badge>
-          ) : null}
-        </div>
-        <button
-          type="button"
-          onClick={onCopy}
-          className="inline-flex h-10 items-center gap-2 rounded-md border border-slate-600 bg-slate-800 px-3 text-sm font-semibold text-slate-200 transition-colors hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
-        >
-          <Clipboard className="h-4 w-4" aria-hidden="true" />
-          {copied ? 'Copié !' : 'Copier'}
-        </button>
-      </CardHeader>
-
-      <CardBody className="space-y-6 p-6">
-        {/* Verdict principal — pleine largeur */}
-        <VerdictBanner
-          level={result.risk}
-          score={result.score}
-          imperative={imperativeForRisk(result.risk)}
-          subline={sublineForResult(result)}
-        />
-
-        {/* Réponse directe : bon, appartient bien à l'entreprise citée, ou vol */}
-        {result.inputType === 'siret' ? (
-          <>
-            <SiretVerdictAlert details={result.regex.details} />
-            <SiretCompanyInfoPanel details={result.regex.details} />
-          </>
-        ) : null}
-        {result.inputType === 'rna' ? (
-          <>
-            <RnaVerdictAlert details={result.regex.details} />
-            <RnaCompanyInfoPanel details={result.regex.details} />
-          </>
-        ) : null}
-
-        {/* Grille métriques : jauge + métadonnées */}
-        <div className="grid gap-6 lg:grid-cols-3">
-          <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-6">
-            <RiskGauge score={result.score} />
-            {ai ? (
-              <div className="mt-4 flex w-full items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs">
-                <Sparkles
-                  className="h-3.5 w-3.5 text-signal-600"
-                  aria-hidden="true"
-                />
-                <span className="font-semibold text-slate-700">
-                  Confiance IA&nbsp;:
-                </span>
-                {/* Barre en div plutôt qu'un <progress> : l'élément natif ignore
-                    les classes utilitaires et retombe sur le rendu vert/gris de
-                    l'OS, hors palette. */}
-                <div
-                  role="progressbar"
-                  aria-valuenow={ai.confidence}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-label={`Confiance de l'IA : ${ai.confidence}%`}
-                  className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200"
-                >
-                  <div
-                    className="h-full w-full origin-left rounded-full bg-signal-500 transition-transform duration-700 ease-out"
-                    style={{ transform: `scaleX(${Math.max(0, Math.min(100, ai.confidence)) / 100})` }}
-                  />
-                </div>
-                <span className="font-bold tabular-nums text-slate-900">
-                  {ai.confidence}%
-                </span>
-              </div>
-            ) : null}
-          </div>
-
-          <div className="space-y-4 lg:col-span-2">
-            <MetadataPanel result={result} />
-
-            {result.scamTypes.length > 0 ? (
-              <div>
-                <p className="mb-2 text-sm font-semibold text-slate-700">
-                  Catégories identifiées
-                </p>
-                <ul className="flex flex-wrap gap-2">
-                  {result.scamTypes.map((t) => (
-                    <li key={t}>
-                      <Badge tone="danger">{t}</Badge>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-          </div>
-        </div>
-
-        {/* Signaux détectés */}
-        {signals.length > 0 ? (
-          <section aria-labelledby="signals-heading">
-            <h4
-              id="signals-heading"
-              className="mb-3 flex items-center gap-2 text-lg font-bold text-slate-900"
-            >
-              <Activity className="h-5 w-5 text-brand-600" aria-hidden="true" />
-              Signaux détectés ({signals.length})
-            </h4>
-            <SignalTimeline signals={signals} />
-          </section>
-        ) : null}
-
-        {/* Pièces jointes analysées : liens et image */}
-        <AttachmentsPanel result={result} />
-
-        {/* Explication IA */}
-        {ai ? (
-          <section
-            aria-labelledby="ai-heading"
-            className="rounded-xl border border-slate-200 bg-slate-50 p-5"
-          >
-            <h4
-              id="ai-heading"
-              className="mb-2 flex items-center gap-2 text-lg font-bold text-slate-900"
-            >
-              <Bot className="h-5 w-5 text-signal-600" aria-hidden="true" />
-              Analyse IA
-            </h4>
-            <p className="text-base leading-relaxed text-slate-700">
-              {ai.explanation}
+    <section className="overflow-hidden rounded-3xl border border-slate-200 bg-[#fffdf8]" aria-labelledby={titleId}>
+      <CardBody className="space-y-5 p-4 sm:p-7">
+        <section role={urgent ? 'alert' : 'status'} className={`rounded-2xl border p-4 sm:p-5 ${notice.tone}`}>
+          <p className="mb-1 text-sm font-semibold">Ce que nous avons repéré</p>
+          <h3 id={titleId} className="text-xl font-bold leading-tight text-inherit sm:text-2xl">
+            {result.risk === "uncertain" && result.reviewMethod === "local" && result.score < 30
+              ? "Analyse locale sans alerte majeure" : notice.title}
+          </h3>
+          <p className="mt-2 text-base">{notice.description}</p>
+          {result.reviewMethod && (
+            <p className="mt-2 text-sm">
+              {result.reviewMethod === "ollama" ? "Texte examiné par les règles locales et l’IA."
+                : result.reviewMethod === "fallback" ? "Réponse de l’IA indisponible. Seules les règles locales ont été utilisées pour le texte."
+                : "Contenu vérifié par les règles locales."}
             </p>
-          </section>
-        ) : null}
+          )}
+          {firstObservation ? <p className="mt-2 break-words text-base"><strong>Indice relevé :</strong> {firstObservation}</p> : null}
+          {signals.length ? <p className="mt-2 text-sm font-semibold">{signals.length} {signals.length === 1 ? 'signal dans les détails' : 'signaux dans les détails'}</p> : null}
+        </section>
 
-        {/* Plan d'action */}
-        <ActionPlan steps={steps} title="Que faire maintenant" />
+        {result.inputType === 'siret' ? <SiretVerdictAlert details={result.regex.details} /> : null}
+        {result.inputType === 'rna' ? <RnaVerdictAlert details={result.regex.details} /> : null}
+        <ActionPlan steps={steps} title="Que faire maintenant" className="border-brand-100 bg-white" />
+        <Link href="/deja-clique" className="inline-flex min-h-11 items-center gap-2 rounded text-sm font-semibold text-brand-800 underline underline-offset-4 hover:text-brand-950">
+          J’ai déjà cliqué ou payé <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
 
-        {/* Métadonnées techniques */}
-        <MetadataFooter result={result} />
+        <details className="group rounded-xl border border-slate-200 bg-white">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-xl px-4 font-semibold text-slate-900">
+            <ChevronDown className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" /> Voir les détails
+          </summary>
+          <div className="space-y-4 border-t border-slate-200 p-4 sm:p-5">
+            <MetadataPanel result={result} />
+            {result.risk !== 'uncertain' ? (
+              <div className="flex flex-col items-center rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <RiskGauge score={result.score} level={result.risk} />
+                <p className="mt-2 text-sm text-slate-700">Indice de risque, pas une probabilité d’arnaque ni une preuve de fiabilité.</p>
+              </div>
+            ) : null}
+            {result.scamTypes.length ? (
+              <ul aria-label="Catégories identifiées" className="flex flex-wrap gap-2">
+                {result.scamTypes.map((category) => <li key={category}><Badge tone="neutral">{category}</Badge></li>)}
+              </ul>
+            ) : null}
+            {signals.length ? (
+              <section>
+                <h4 className="mb-2 text-base font-semibold">Signaux détectés</h4>
+                <SignalTimeline signals={signals} />
+              </section>
+            ) : null}
+            <AttachmentsPanel result={result} />
+            {result.inputType === 'siret' ? <SiretCompanyInfoPanel details={result.regex.details} /> : null}
+            {result.inputType === 'rna' ? <RnaCompanyInfoPanel details={result.regex.details} /> : null}
+            {result.ai ? (
+              <section className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <h4 className="mb-2 flex items-center gap-2 text-base font-semibold">
+                  <Bot className="size-4" aria-hidden="true" /> Contribution de l’IA
+                </h4>
+                <p className="text-base text-slate-700">L’IA a contribué à l’analyse. Suivez les consignes vérifiables du plan d’action ci-dessus.</p>
+              </section>
+            ) : null}
+            <MetadataFooter result={result} />
+            <button type="button" onClick={onCopy}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-900 hover:bg-slate-50">
+              <Clipboard className="size-4" aria-hidden="true" /> {copied ? 'Copié !' : 'Copier le résultat'}
+            </button>
+          </div>
+        </details>
       </CardBody>
-    </Card>
+    </section>
   );
+
 }
 
 // ─── Sous-composants ────────────────────────────────────────────────────────
@@ -722,34 +654,34 @@ function AttachmentsPanel({
         {links.map((l) => (
           <div
             key={l.url}
-            className="flex items-start gap-3 rounded-lg border border-slate-100 bg-slate-50 p-3"
+            className="flex flex-wrap items-start gap-3 rounded-lg border border-slate-100 bg-slate-50 p-3"
           >
             <Link2 className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
             <div className="min-w-0 flex-1">
-              <p className="truncate font-mono text-xs text-slate-700">{l.url}</p>
-              <p className="mt-1 text-xs text-slate-500">{l.recommendation}</p>
+              <p className="break-all font-mono text-sm text-slate-800">{l.url}</p>
+              <p className="mt-1 text-base text-slate-700">{l.recommendation}</p>
             </div>
-            <Badge tone={RISK_BADGE_TONE[l.risk as AnalysisResultLike['risk']] ?? 'neutral'}>
-              {l.risk}
+            <Badge tone={RISK_BADGE_TONE[attachmentRisk(l.risk)]}>
+              {ATTACHMENT_RISK_LABEL[attachmentRisk(l.risk)]}
             </Badge>
           </div>
         ))}
 
         {image ? (
-          <div className="flex items-start gap-3 rounded-lg border border-slate-100 bg-slate-50 p-3">
+          <div className="flex flex-wrap items-start gap-3 rounded-lg border border-slate-100 bg-slate-50 p-3">
             <ImageIcon className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-slate-700">Image jointe</p>
+              <p className="text-base font-semibold text-slate-800">Image jointe</p>
               {image.extractedText ? (
-                <p className="mt-1 line-clamp-3 text-xs text-slate-500">
+                <p className="mt-1 break-words text-base text-slate-700">
                   Texte détecté : « {image.extractedText} »
                 </p>
               ) : (
-                <p className="mt-1 text-xs text-slate-500">Aucun texte détecté dans l&apos;image.</p>
+                <p className="mt-1 text-base text-slate-700">Aucun texte détecté dans l&apos;image.</p>
               )}
             </div>
-            <Badge tone={RISK_BADGE_TONE[image.risk as AnalysisResultLike['risk']] ?? 'neutral'}>
-              {image.risk}
+            <Badge tone={RISK_BADGE_TONE[attachmentRisk(image.risk)]}>
+              {ATTACHMENT_RISK_LABEL[attachmentRisk(image.risk)]}
             </Badge>
           </div>
         ) : null}

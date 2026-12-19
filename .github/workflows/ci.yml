@@ -1,4 +1,4 @@
-name: CI — Lint, Type-check, Tests
+name: CI - Build, Quality and Security
 
 on:
   push:
@@ -7,8 +7,16 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+# A new update on the same ref makes the previous CI run obsolete.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
-  NODE_VERSION: 20
+  NODE_VERSION: '24'
 
 jobs:
   lint:
@@ -17,6 +25,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -36,6 +46,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -52,6 +64,9 @@ jobs:
       - name: Run tests
         run: npm run test
 
+      - name: Test release environment preflight
+        run: node --test scripts/check-release-env.test.mjs
+
   sdk-test:
     name: SDK type-check + tests
     runs-on: ubuntu-latest
@@ -61,6 +76,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -70,7 +87,7 @@ jobs:
           cache-dependency-path: packages/sdk/package-lock.json
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Run tests
         run: npm test
@@ -84,6 +101,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -103,3 +122,95 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+  web-build:
+    name: Web production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            packages/sdk/package-lock.json
+
+      - name: Restore Next.js build cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .next/cache
+          key: >-
+            ${{ runner.os }}-${{ runner.arch }}-next-${{ env.NODE_VERSION }}-${{ hashFiles('package-lock.json', 'packages/sdk/package-lock.json') }}-${{ hashFiles('app/**', 'components/**', 'content/**', 'hooks/**', 'lib/**', 'packages/sdk/src/**', 'next.config.ts', 'proxy.ts', 'postcss.config.*', 'tsconfig.json') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-next-${{ env.NODE_VERSION }}-${{ hashFiles('package-lock.json', 'packages/sdk/package-lock.json') }}-
+
+      - name: Install locked web and SDK dependencies
+        run: |
+          npm ci --no-audit
+          npm ci --prefix packages/sdk --include=dev --no-audit
+
+      - name: Build CDN assets and Next.js
+        run: |
+          npm run build:cdn --prefix packages/sdk
+          npm exec --no -- next build
+
+  dependency-audit:
+    name: Dependency audit (${{ matrix.directory }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        directory: ['.', 'packages/sdk', 'mobile']
+    defaults:
+      run:
+        working-directory: ${{ matrix.directory }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Block high or critical production advisories
+        run: npm audit --package-lock-only --omit=dev --audit-level=high
+
+  secret-scan:
+    name: Secret scan (redacted)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Scan changes without printing secret values
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks@sha256:b109bc5f8f76a38196a3e413704fc5b9e3c32360bce4e4b603bd6f45b3721dbb
+        run: |
+          set -euo pipefail
+          scan=(docker run --rm --network none --read-only
+                --user "$(id -u):$(id -g)"
+                --volume "$GITHUB_WORKSPACE:/repo:ro"
+                "$GITLEAKS_IMAGE")
+          if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
+            # A manual run or newly created ref has no comparison base.
+            "${scan[@]}" dir --redact=100 --no-banner --ignore-gitleaks-allow /repo
+          else
+            [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+            git cat-file -e "${BASE_SHA}^{commit}"
+            "${scan[@]}" git --redact=100 --no-banner --ignore-gitleaks-allow \
+              --log-opts="${BASE_SHA}..HEAD" /repo
+          fi

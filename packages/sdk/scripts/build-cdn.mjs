@@ -47,7 +47,7 @@ copyFileSync(bundlePath, path.join(publicSdkDir, 'latest.js'));
 const manifest = {
   version,
   fileName: versionedFileName,
-  url: `https://anti-pepins.biscuits-ia.com/sdk/${versionedFileName}`,
+  url: `https://anti-pepins.vercel.app/sdk/${versionedFileName}`,
   integrity,
   generatedAt: new Date().toISOString(),
 };

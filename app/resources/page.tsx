@@ -2,6 +2,7 @@
 // Bibliothèque de guides V2. Catégorise les arnaques les plus courantes
 // avec un parcours d'urgence en tête.
 
+import { SITE_URL } from '@/lib/seo/site-url';
 import type { Metadata } from 'next';
 import * as React from 'react';
 import Link from 'next/link';
@@ -27,7 +28,6 @@ import { MainLayout } from '@/components/layout';
 import { LinkButton } from '@/components/ui';
 import { HelpBox } from '@/components/FormComponents';
 
-const SITE_URL = 'https://anti-pepins.biscuits-ia.com';
 const PAGE_URL = `${SITE_URL}/resources`;
 
 export const metadata: Metadata = {
@@ -409,11 +409,10 @@ export default function ResourcesPage(): React.JSX.Element {
             Vous ne trouvez pas votre réponse&nbsp;?
           </h2>
           <p className="mb-6 text-slate-700">
-            Écrivez-nous, ou consultez les associations spécialisées qui
-            accompagnent les victimes.
+            Consultez les associations et services qui accompagnent les victimes.
           </p>
-          <LinkButton href="/contact" variant="primary" size="lg">
-            Nous contacter
+          <LinkButton href="/deja-clique" variant="primary" size="lg">
+            Trouver de l’aide
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </LinkButton>
         </section>

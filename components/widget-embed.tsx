@@ -6,10 +6,10 @@
 // il passe donc un vrai backlink SEO et n'ajoute aucune surface de sécurité côté
 // site hôte. Les UTM permettent de mesurer la portée (Phase 8 analytics).
 
+import { SITE_URL } from '@/lib/seo/site-url';
 import React, { useCallback, useState } from "react";
 import { Check, Copy, ShieldCheck } from "lucide-react";
 
-const SITE_URL = "https://anti-pepins.biscuits-ia.com";
 
 interface BadgeVariant {
   id: string;

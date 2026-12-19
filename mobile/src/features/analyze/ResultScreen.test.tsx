@@ -1,17 +1,19 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Linking } from 'react-native';
 
 import { ResultScreen } from './ResultScreen';
+import { stageAnalysis } from './pending-analysis';
 import { useAnalyzeMutation } from '@/api/use-analyze';
+import { toApiError } from '@/api/errors';
+import { ANALYZE_WEB_URL } from '@/domain/learn-links';
 import type { AnalysisResult, RiskLevel } from '@/domain/types';
 
+let mockAnalysisId: string | undefined;
+
 jest.mock('expo-router', () => ({
-  useLocalSearchParams: () => ({ value: 'texte suspect' }),
-  useRouter: () => ({ push: jest.fn() }),
+  useLocalSearchParams: () => ({ id: mockAnalysisId }),
+  useRouter: () => ({ push: jest.fn(), replace: jest.fn() }),
 }));
-
-jest.mock('expo-sqlite', () => ({ useSQLiteContext: () => ({}) }));
-
-jest.mock('@/db/history-repository', () => ({ insertHistoryEntry: jest.fn(() => Promise.resolve()) }));
 
 jest.mock('@/api/use-analyze');
 
@@ -32,6 +34,8 @@ function resultFor(risk: RiskLevel): AnalysisResult {
 }
 
 describe('ResultScreen', () => {
+  beforeEach(() => { mockAnalysisId = stageAnalysis('texte suspect'); });
+
   afterEach(() => {
     jest.clearAllMocks();
   });
@@ -64,7 +68,18 @@ describe('ResultScreen', () => {
     expect(screen.getByLabelText('Réessayer')).toBeTruthy();
   });
 
-  const levels: RiskLevel[] = ['safe', 'low', 'suspicious', 'dangerous', 'critical'];
+  it('does not re-run a result whose temporary request is no longer available', async () => {
+    mockAnalysisId = undefined;
+    const mutate = jest.fn();
+    mockedUseAnalyzeMutation.mockReturnValue({ mutate, isPending: false, isError: false, isSuccess: false });
+
+    await render(<ResultScreen />);
+
+    expect(mutate).not.toHaveBeenCalled();
+    expect(screen.getByText('Aucune analyse en cours.')).toBeTruthy();
+  });
+
+  const levels: RiskLevel[] = ['uncertain', 'safe', 'low', 'suspicious', 'dangerous', 'critical'];
 
   it.each(levels)('renders the %s risk level with its label and the transfer action', async (risk) => {
     mockedUseAnalyzeMutation.mockReturnValue({
@@ -77,9 +92,31 @@ describe('ResultScreen', () => {
 
     await render(<ResultScreen />);
 
-    expect(screen.getByText('Score : 50 / 100')).toBeTruthy();
+    if (risk === 'uncertain') {
+      expect(screen.getByText('Impossible de conclure')).toBeTruthy();
+      expect(screen.queryByText(/Score :/)).toBeNull();
+    } else {
+      expect(screen.getByText('Score : 50 / 100')).toBeTruthy();
+    }
     expect(screen.getByLabelText('Transférer au 33700')).toBeTruthy();
     expect(screen.getByLabelText('Signaler')).toBeTruthy();
+  });
+
+  it('offers the official website on a 503 without transferring the selected text', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    try {
+      mockedUseAnalyzeMutation.mockReturnValue({
+        mutate: jest.fn(), isPending: false, isError: true, isSuccess: false, error: toApiError(503),
+      });
+
+      await render(<ResultScreen />);
+      expect(screen.getByText('texte suspect').props.selectable).toBe(true);
+      await fireEvent.press(screen.getByText('Vérifier sur le site'));
+      expect(open).toHaveBeenCalledWith(ANALYZE_WEB_URL);
+      expect(new URL(ANALYZE_WEB_URL).search).toBe('');
+    } finally {
+      open.mockRestore();
+    }
   });
 
   it('never renders "sûr" for a safe verdict', async () => {

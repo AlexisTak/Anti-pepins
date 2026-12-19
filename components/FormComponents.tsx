@@ -6,7 +6,7 @@
 // car un composant n'est pas sérialisable (« Functions cannot be passed
 // directly to Client Components »).
 //
-// Sans la directive, les consommateurs clients (ContactClient, FAQClient…)
+// Sans la directive, les consommateurs clients (FAQClient…)
 // l'embarquent dans leur bundle, et /about le rend côté serveur. Les seuls
 // composants à prendre des callbacks (FormWizard, SuccessMessage) ne sont
 // appelés que depuis des Client Components — ne pas les utiliser depuis un
@@ -19,6 +19,7 @@ interface FormWizardProps {
   readonly totalSteps: number;
   readonly stepTitle: string;
   readonly stepDescription?: string;
+  readonly headingRef?: React.Ref<HTMLHeadingElement>;
   readonly children: ReactNode;
   readonly onPrevious?: () => void;
   readonly onNext?: () => void;
@@ -34,6 +35,7 @@ export function FormWizard({
   totalSteps,
   stepTitle,
   stepDescription,
+  headingRef,
   children,
   onPrevious,
   onNext,
@@ -57,6 +59,7 @@ export function FormWizard({
             className="h-full w-full origin-left bg-emerald-500 transition-transform duration-300"
             style={{ transform: `scaleX(${progress / 100})` }}
             role="progressbar"
+            aria-label="Progression du formulaire"
             aria-valuenow={currentStep}
             aria-valuemin={1}
             aria-valuemax={totalSteps}
@@ -66,7 +69,7 @@ export function FormWizard({
 
       {/* Contenu étape */}
       <div className="space-y-2">
-        <h3 className="text-2xl font-bold text-slate-900">{stepTitle}</h3>
+        <h3 ref={headingRef} tabIndex={-1} className="text-2xl font-bold text-slate-900">{stepTitle}</h3>
         {stepDescription && (
           <p className="text-base text-slate-600">{stepDescription}</p>
         )}
@@ -80,6 +83,7 @@ export function FormWizard({
       {/* Boutons navigation */}
       <div className="flex justify-between items-center pt-6 border-t-2 border-slate-200">
         <button
+          type="button"
           onClick={onPrevious}
           disabled={currentStep === 1}
           className="px-6 py-3 text-base font-bold rounded-xl border-2 border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
@@ -100,13 +104,14 @@ export function FormWizard({
             />
           ))}
         </div>
-        <button
+        {onNext && <button
+          type="button"
           onClick={onNext}
           disabled={nextDisabled}
           className="px-6 py-3 text-base font-bold rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
         >
           {isLastStep ? 'Terminer' : 'Suivant'} →
-        </button>
+        </button>}
       </div>
     </div>
   );
@@ -114,6 +119,7 @@ export function FormWizard({
 
 interface FieldGroupProps {
   readonly label: string;
+  readonly htmlFor?: string;
   readonly hint?: string;
   readonly required?: boolean;
   readonly icon?: LucideIcon;
@@ -125,6 +131,7 @@ interface FieldGroupProps {
  */
 export function FieldGroup({
   label,
+  htmlFor,
   hint,
   required,
   icon: Icon,
@@ -134,12 +141,12 @@ export function FieldGroup({
     <div className="space-y-3">
       <div className="flex items-center gap-2">
         {Icon ? <Icon className="h-5 w-5 shrink-0 text-slate-700" aria-hidden="true" /> : null}
-        <label className="text-lg font-bold text-slate-900">
+        <label htmlFor={htmlFor} className="text-lg font-bold text-slate-900">
           {label}
           {required ? <span className="ml-1 text-red-600">*</span> : null}
         </label>
       </div>
-      {hint ? <p className="ml-7 text-sm text-slate-600">{hint}</p> : null}
+      {hint ? <p id={htmlFor ? `${htmlFor}-hint` : undefined} className="ml-7 text-sm text-slate-600">{hint}</p> : null}
       <div className="ml-7">{children}</div>
     </div>
   );

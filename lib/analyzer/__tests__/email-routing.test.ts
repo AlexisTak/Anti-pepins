@@ -6,11 +6,11 @@
  * moteur, cela désignait une ADRESSE : un corps d'email collé en entier était
  * tronqué à 320 caractères et confronté aux seuls motifs d'adresse.
  *
- * L'IA est volontairement hors-jeu ici (pas de MISTRAL_API_KEY) : c'est
+ * L'IA est volontairement hors-jeu ici (pas de OLLAMA_API_KEY) : c'est
  * précisément quand elle est indisponible que le défaut devenait visible.
  */
 
-const ORIGINAL_KEY = process.env.MISTRAL_API_KEY;
+const ORIGINAL_KEY = process.env.OLLAMA_API_KEY;
 
 const FAUX_CADEAU =
   "Félicitations ! Vous avez été sélectionné par Intermarché. " +
@@ -20,11 +20,11 @@ const FAUX_CADEAU =
 
 describe("type « email » soumis avec un corps de message", () => {
   beforeAll(() => {
-    delete process.env.MISTRAL_API_KEY;
+    delete process.env.OLLAMA_API_KEY;
   });
 
   afterAll(() => {
-    if (ORIGINAL_KEY !== undefined) process.env.MISTRAL_API_KEY = ORIGINAL_KEY;
+    if (ORIGINAL_KEY !== undefined) process.env.OLLAMA_API_KEY = ORIGINAL_KEY;
   });
 
   it("analyse le contenu, pas l'adresse", async () => {

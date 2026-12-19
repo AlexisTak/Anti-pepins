@@ -5,7 +5,7 @@ import { MainLayout } from "@/components/layout";
 export default function PolitiqueCookiesClient(): React.JSX.Element {
   return (
     <MainLayout>
-      <main className="max-w-3xl mx-auto px-4 py-16">
+      <div className="max-w-3xl mx-auto px-4 py-16">
         <h1 className="text-3xl font-bold text-slate-900 mb-2">Politique de cookies</h1>
         <p className="text-slate-500 text-sm mb-10">Dernière mise à jour : 15 avril 2026</p>
 
@@ -34,13 +34,13 @@ export default function PolitiqueCookiesClient(): React.JSX.Element {
                   <td className="px-4 py-3 font-mono text-xs">cookie-consent</td>
                   <td className="px-4 py-3">Nécessaire</td>
                   <td className="px-4 py-3">Mémorise votre choix de consentement aux cookies</td>
-                  <td className="px-4 py-3">13 mois</td>
+                  <td className="px-4 py-3">1 an (durée configurée)</td>
                 </tr>
                 <tr className="border-t border-slate-100">
-                  <td className="px-4 py-3 font-mono text-xs">Vercel Analytics</td>
-                  <td className="px-4 py-3">Analytique (sans cookie)</td>
-                  <td className="px-4 py-3">Mesure d&rsquo;audience anonymisée — aucune donnée personnelle</td>
-                  <td className="px-4 py-3">Aucun cookie déposé</td>
+                  <td className="px-4 py-3 font-mono text-xs">Vercel Analytics et Speed Insights</td>
+                  <td className="px-4 py-3">Analytique, avec accord</td>
+                  <td className="px-4 py-3">Mesure d&rsquo;audience et de performance</td>
+                  <td className="px-4 py-3">Voir la politique de confidentialité</td>
                 </tr>
               </tbody>
             </table>
@@ -51,26 +51,26 @@ export default function PolitiqueCookiesClient(): React.JSX.Element {
           <h2 className="text-xl font-semibold text-slate-800 mb-4">3. Cookies strictement nécessaires</h2>
           <p className="text-slate-600 leading-relaxed">
             Le cookie <code className="bg-slate-100 px-1 rounded text-xs font-mono">cookie-consent</code> est
-            strictement nécessaire. Il est exempté de consentement (CNIL délibération n°2020-091).
+            sert à mémoriser le choix exprimé et à éviter de réafficher la bannière à chaque page.
           </p>
         </section>
 
         <section className="mb-10">
           <h2 className="text-xl font-semibold text-slate-800 mb-4">4. Vercel Analytics</h2>
           <p className="text-slate-600 leading-relaxed">
-            Vercel Analytics ne dépose <strong>aucun cookie</strong> et ne collecte aucune donnée personnelle identifiable.
-            Exempté de consentement (CNIL).
+            Les scripts de mesure d&rsquo;audience et de performance ne sont activés qu&rsquo;après votre accord.
+            Pour en savoir plus sur les traitements associés, consultez la politique de confidentialité.
           </p>
         </section>
 
         <section className="mb-10">
           <h2 className="text-xl font-semibold text-slate-800 mb-4">5. Gérer vos préférences</h2>
           <p className="text-slate-600 leading-relaxed mb-4">
-            Réinitialisez vos préférences cookies pour que la bannière réapparaisse lors de votre prochaine visite.
+            Vous pouvez retirer votre accord ici. La page se recharge sans les scripts de mesure, puis la bannière vous propose un nouveau choix.
           </p>
           <button
             type="button"
-            onClick={() => { localStorage.removeItem("cookie-consent"); globalThis.location.reload(); }}
+            onClick={() => { document.cookie = "cookie-consent=; Max-Age=0; Path=/; SameSite=Lax"; globalThis.location.reload(); }}
             className="px-4 py-2 bg-emerald-600 text-white text-sm rounded-lg hover:bg-emerald-700 transition-colors"
           >
             Réinitialiser mes préférences
@@ -81,12 +81,10 @@ export default function PolitiqueCookiesClient(): React.JSX.Element {
           <h2 className="text-xl font-semibold text-slate-800 mb-4">6. Contact</h2>
           <p className="text-slate-600 leading-relaxed">
             Pour toute question :{" "}
-            <a href="mailto:contact@biscuits-ia.com" className="text-emerald-600 hover:underline">
-              contact@biscuits-ia.com
-            </a>
+            <strong>contact@biscuits-ia.com</strong>
           </p>
         </section>
-      </main>
+      </div>
     </MainLayout>
   );
 }

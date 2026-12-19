@@ -256,6 +256,7 @@ export async function verifyRnaWithGov(
     url.searchParams.set("per_page", "1");
 
     const response = await fetch(url.toString(), {
+      cache: "no-store",
       headers: { Accept: "application/json" },
       signal: controller.signal,
     });
@@ -267,7 +268,7 @@ export async function verifyRnaWithGov(
 
     const isAbort = error instanceof DOMException && error.name === "AbortError";
 
-    console.error("[rna] Erreur vérification RNA :", error);
+    console.error("[rna] RNA_UNAVAILABLE");
 
     const timeoutMessage =
       `Délai dépassé (${GOV_TIMEOUT_MS / 1_000}s) — service indisponible`;
@@ -275,10 +276,8 @@ export async function verifyRnaWithGov(
     let errorMessage: string;
     if (isAbort) {
       errorMessage = timeoutMessage;
-    } else if (error instanceof Error) {
-      errorMessage = error.message;
     } else {
-      errorMessage = "Erreur inconnue lors de la vérification RNA";
+      errorMessage = "Le registre des associations est temporairement indisponible.";
     }
 
     return { exists: false, isActive: false, error: errorMessage };

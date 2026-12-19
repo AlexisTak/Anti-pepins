@@ -6,13 +6,13 @@ drop index if exists "public"."idx_admin_audit_log_session_id";
 
 drop index if exists "public"."idx_chat_messages_deleted_at";
 
-alter table "public"."admin_audit_log" drop column "admin_id";
+alter table "public"."admin_audit_log" drop column if exists "admin_id";
 
-alter table "public"."admin_audit_log" drop column "message_id";
+alter table "public"."admin_audit_log" drop column if exists "message_id";
 
-alter table "public"."admin_audit_log" drop column "session_id";
+alter table "public"."admin_audit_log" drop column if exists "session_id";
 
-alter table "public"."admin_audit_log" drop column "user_agent";
+alter table "public"."admin_audit_log" drop column if exists "user_agent";
 
 alter table "public"."chat_messages" drop column "deleted_at";
 

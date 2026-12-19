@@ -19,7 +19,7 @@ export function JsonLdScript({
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(merged) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(merged).replace(/</g, '\\u003c') }}
     />
   );
 }

@@ -98,7 +98,7 @@ describe.each(COCON_PAGES.map((page) => [page.slug, page] as const))(
     it('produit une metadata canonique absolue', () => {
       const metadata = buildCoconMetadata(page);
       expect(metadata.alternates?.canonical).toBe(
-        `https://anti-pepins.biscuits-ia.com/${page.slug}`,
+        `https://anti-pepins.vercel.app/${page.slug}`,
       );
     });
 
@@ -111,7 +111,7 @@ describe.each(COCON_PAGES.map((page) => [page.slug, page] as const))(
 
       const webPage = graph['@graph'][0];
       expect(webPage.isPartOf).toEqual({
-        '@id': 'https://anti-pepins.biscuits-ia.com#website',
+        '@id': 'https://anti-pepins.vercel.app#website',
       });
 
       const faq = graph['@graph'][2] as { mainEntity: unknown[] };

@@ -6,6 +6,7 @@
 // mailto:) + navigator.share. Boucles de croissance alignées sur la mission :
 // « prévenez un proche » (alerte générique) et partage de l'outil / du score.
 
+import { SITE_URL } from '@/lib/seo/site-url';
 import React, { useCallback, useState } from "react";
 import {
   Check,
@@ -18,7 +19,6 @@ import {
   Users,
 } from "lucide-react";
 
-const SITE_URL = "https://anti-pepins.biscuits-ia.com";
 
 // Niveaux de risque qui justifient d'alerter un proche.
 const RISKY = new Set(["suspicious", "dangerous", "critical"]);

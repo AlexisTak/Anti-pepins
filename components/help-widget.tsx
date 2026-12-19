@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   Banknote,
@@ -41,7 +41,7 @@ interface HelpResource {
 const HELP_RESOURCES: readonly HelpResource[] = [
   {
     name: 'Opposition bancaire',
-    detail: '0 892 705 705 — serveur interbancaire, 24h/24 (appel payant)',
+    detail: 'Contactez d’abord votre banque. À défaut : 0 892 705 705, 24h/24 (appel payant)',
     href: 'tel:0892705705',
     icon: Banknote,
     urgent: true,
@@ -75,7 +75,7 @@ const HELP_RESOURCES: readonly HelpResource[] = [
   },
   {
     name: 'Signal Spam',
-    detail: 'Signaler un spam ou un phishing aux autorités',
+    detail: 'Signaler un spam ou un e-mail frauduleux',
     href: 'https://www.signal-spam.fr',
     icon: Mail,
   },
@@ -85,14 +85,19 @@ export function HelpWidget(): React.JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
+  const titleId = useId();
 
   // Échap ferme le panneau, et le focus revient au bouton : une personne au
   // clavier ne doit pas se retrouver piégée dans le panneau.
   useEffect(() => {
     if (!isOpen) return;
+    closeRef.current?.focus();
 
     const onKeyDown = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && (panelRef.current?.contains(document.activeElement) || document.activeElement === buttonRef.current)) {
+        e.preventDefault();
         setIsOpen(false);
         buttonRef.current?.focus();
       }
@@ -125,37 +130,38 @@ export function HelpWidget(): React.JSX.Element {
       {isOpen && (
         <div
           ref={panelRef}
+          id={panelId}
           role="dialog"
           aria-modal="false"
-          aria-labelledby="help-widget-title"
+          aria-labelledby={titleId}
           // Hors du flux : le panneau se déploie vers le haut en recouvrant la
           // page, sans repousser le bouton « Signaler » qui le surplombe.
-          className="absolute bottom-full right-0 mb-3 w-[min(22rem,calc(100vw-2.5rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+          className="absolute bottom-full right-0 mb-3 max-h-[calc(100dvh-6rem)] w-[min(22rem,calc(100vw-2.5rem))] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white shadow-2xl"
         >
           <div className="flex items-start justify-between gap-3 border-b border-slate-100 bg-slate-50 px-5 py-4">
             <div>
-              <h2 id="help-widget-title" className="font-bold text-slate-900">
+              <h2 id={titleId} className="font-bold text-slate-900">
                 Besoin d&apos;aide ?
               </h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                Nous ne traitons pas les dossiers individuels. Ces services, oui — ils sont
-                gratuits et tenus au secret professionnel.
+              <p className="mt-1 text-sm leading-relaxed text-slate-700">
+                Anti-Pépins vous oriente vers les services d’aide. Certains appels sont payants.
               </p>
             </div>
             <button
+              ref={closeRef}
               type="button"
               onClick={() => {
                 setIsOpen(false);
                 buttonRef.current?.focus();
               }}
-              aria-label="Fermer"
-              className="shrink-0 rounded-full p-1 text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-700"
+              aria-label="Fermer l’aide"
+              className="grid size-11 shrink-0 place-items-center rounded-full text-slate-700 transition-colors hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"
             >
               <X className="h-[18px] w-[18px]" aria-hidden="true" />
             </button>
           </div>
 
-          <ul className="max-h-[22rem] divide-y divide-slate-100 overflow-y-auto">
+          <ul className="divide-y divide-slate-100">
             {HELP_RESOURCES.map((resource) => {
               const isExternal = resource.href.startsWith('http');
               const Icon = resource.icon;
@@ -167,7 +173,7 @@ export function HelpWidget(): React.JSX.Element {
                     {...(isExternal
                       ? { target: '_blank', rel: 'noopener noreferrer' }
                       : {})}
-                    className={`flex items-start gap-3 px-5 py-3.5 transition-colors hover:bg-slate-50 ${
+                    className={`flex items-start gap-3 px-5 py-3.5 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-700 ${
                       resource.urgent ? 'bg-red-50/60' : ''
                     }`}
                   >
@@ -203,8 +209,8 @@ export function HelpWidget(): React.JSX.Element {
             >
               Voir toutes les aides
             </Link>
-            <p className="mt-2.5 text-center text-xs text-slate-500">
-              Danger immédiat : composez le <strong className="text-slate-700">17</strong>
+            <p className="mt-2.5 text-center text-sm text-slate-700">
+              Intervention urgente de la police&nbsp;: <a href="tel:17" className="font-bold underline">17</a>
             </p>
           </div>
         </div>
@@ -215,8 +221,9 @@ export function HelpWidget(): React.JSX.Element {
         type="button"
         onClick={() => setIsOpen((open) => !open)}
         aria-expanded={isOpen}
+        aria-controls={isOpen ? panelId : undefined}
         aria-haspopup="dialog"
-        className="flex items-center gap-2 rounded-full bg-slate-900 px-5 py-3.5 text-sm font-semibold text-white shadow-xl transition-transform transition-colors hover:scale-105 hover:bg-slate-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-400"
+        className="flex items-center gap-2 rounded-full bg-slate-900 px-5 py-3.5 text-sm font-semibold text-white shadow-xl transition-transform transition-colors motion-safe:hover:scale-105 hover:bg-slate-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-400"
       >
         <LifeBuoy className="h-[18px] w-[18px]" aria-hidden="true" />
         Besoin d&apos;aide ?

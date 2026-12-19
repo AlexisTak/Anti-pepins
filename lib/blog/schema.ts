@@ -12,10 +12,22 @@ export const PostFrontmatter = z.object({
   tags: z.array(z.string().min(1)).max(8).default([]),
   cover: z
     .object({
-      src: z.string().min(1),
+      src: z.string().min(1).refine((src) => {
+        if (src.startsWith("/") && !src.startsWith("//")) return !/[\\\s\u0000-\u001f]/.test(src);
+        try {
+          const url = new URL(src);
+          return /^https:\/\//i.test(src) && url.protocol === "https:" && !url.username && !url.password;
+        } catch {
+          return false;
+        }
+      }, "Une couverture doit utiliser une ressource locale ou une URL HTTPS sans identifiants."),
       alt: z.string().min(1),
       credit: z.string().optional(),
+      width: z.number().int().positive().max(16384).optional(),
+      height: z.number().int().positive().max(16384).optional(),
     })
+    .refine((cover) => Boolean(cover.width) === Boolean(cover.height), "Indiquer la largeur et la hauteur ensemble.")
+    .refine((cover) => cover.src.startsWith("/") || Boolean(cover.width && cover.height), "Une couverture distante doit indiquer ses dimensions intrinsèques.")
     .optional(),
   draft: z.boolean().default(false),
   aiSummary: z.object({

@@ -8,5 +8,5 @@ export function useResolvedColorScheme(): 'light' | 'dark' {
   const themeMode = usePreferencesStore((state) => state.themeMode);
 
   if (themeMode !== 'system') return themeMode;
-  return systemScheme === 'unspecified' ? 'light' : systemScheme;
+  return systemScheme === 'dark' ? 'dark' : 'light';
 }
