@@ -188,10 +188,10 @@ export default function SupportPage(): React.JSX.Element {
                   className="absolute inset-0 rounded-full bg-amber-200 opacity-30 blur-2xl"
                 />
                 <Image
-                  src="/logo.webp"
+                  src="/brand-wordmark.webp"
                   alt="Anti-Pépins — logo"
                   width={220}
-                  height={220}
+                  height={98}
                   className="relative object-contain"
                   priority={false}
                 />

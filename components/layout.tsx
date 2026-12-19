@@ -4,9 +4,10 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { ArrowRight, ShieldCheck, Menu, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 
 // Chargé en lazy : purement interactif, inutile au premier rendu.
 const HelpWidget = dynamic(
@@ -119,10 +120,11 @@ function SiteHeader({ logoText, pathname }: SiteHeaderProps): React.JSX.Element 
           className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg text-slate-950"
           aria-label={logoText + " : accueil"}
         >
-          <span className="grid size-9 place-items-center rounded-xl bg-brand-50 text-brand-800 ring-1 ring-brand-100 sm:size-10">
-            <ShieldCheck className="size-5 sm:size-6" aria-hidden="true" />
-          </span>
-          <span className="font-heading text-base font-semibold leading-none sm:text-lg">{logoText}</span>
+          {logoText === "Anti-Pépins" ? (
+            <Image src="/brand-wordmark.webp" alt="" width={480} height={214} unoptimized loading="eager" className="h-auto w-24 sm:w-28 lg:w-32" />
+          ) : (
+            <span className="font-heading text-base font-semibold leading-none sm:text-lg">{logoText}</span>
+          )}
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigation principale">
@@ -207,15 +209,11 @@ export function Footer({
         <div className="grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
           {/* Brand */}
           <div className="space-y-4 lg:col-span-1">
-            <div className="flex items-center gap-2">
-              <ShieldCheck
-                className="h-7 w-7 text-brand-600"
-                aria-hidden="true"
-              />
-              <span className="text-lg font-bold text-slate-900">
-                {logoText}
-              </span>
-            </div>
+            {logoText === "Anti-Pépins" ? (
+              <Image src="/brand-wordmark.webp" alt={logoText} width={480} height={214} unoptimized className="h-auto w-32 rounded-md" />
+            ) : (
+              <span className="text-lg font-bold text-slate-900">{logoText}</span>
+            )}
             <p className="text-sm leading-relaxed text-slate-700">
               Des repères pour vérifier un contenu et savoir quoi faire en cas de doute.
               Une initiative de l&apos;association <strong>Biscuits IA</strong>.

@@ -1,9 +1,7 @@
 import { ImageResponse } from 'next/og';
 import { SITE_URL } from '@/lib/seo/site-url';
 import { NextRequest } from 'next/server';
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import sharp from 'sharp';
+import { brandIconDataUrl } from '@/lib/seo/brand-image';
 
 import { getPostBySlug, getAuthor } from '@/lib/blog/loader';
 
@@ -47,9 +45,7 @@ export async function GET(
   const title = fm.seo.title ?? fm.title;
   const category = fm.categories[0] ?? 'Anti-arnaque';
 
-  const logoData = await readFile(join(process.cwd(), 'public', 'logo.webp'));
-  const logoPng = await sharp(logoData).png().toBuffer();
-  const logoSrc = `data:image/png;base64,${logoPng.toString('base64')}`;
+  const logoSrc = await brandIconDataUrl();
 
   const titleLines = splitTitle(title);
 

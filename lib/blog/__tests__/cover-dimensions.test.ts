@@ -4,8 +4,8 @@ import { PostFrontmatter } from "../schema";
 const coverSchema = PostFrontmatter.shape.cover;
 
 test("measures the real local asset instead of trusting or inventing a ratio", async () => {
-  const input = coverSchema.parse({ src: "/logo.webp", alt: "Illustration de test", width: 100, height: 100 })!;
-  expect(await resolveCoverDimensions(input)).toEqual({ width: 329, height: 491 });
+  const input = coverSchema.parse({ src: "/brand-wordmark.webp", alt: "Illustration de test", width: 100, height: 100 })!;
+  expect(await resolveCoverDimensions(input)).toEqual({ width: 480, height: 214 });
 });
 
 test("supports a configured remote cover without a network request", async () => {
@@ -14,8 +14,8 @@ test("supports a configured remote cover without a network request", async () =>
 });
 
 test("requires valid dimensions in pairs and always for a remote cover", () => {
-  expect(coverSchema.safeParse({ src: "/logo.webp", alt: "Illustration", width: 329 }).success).toBe(false);
-  expect(coverSchema.safeParse({ src: "/logo.webp", alt: "Illustration", width: 0, height: 1 }).success).toBe(false);
+  expect(coverSchema.safeParse({ src: "/brand-wordmark.webp", alt: "Illustration", width: 329 }).success).toBe(false);
+  expect(coverSchema.safeParse({ src: "/brand-wordmark.webp", alt: "Illustration", width: 0, height: 1 }).success).toBe(false);
   expect(coverSchema.safeParse({ src: "https://example.org/cover.webp", alt: "Illustration" }).success).toBe(false);
 });
 

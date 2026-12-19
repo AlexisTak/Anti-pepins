@@ -54,3 +54,9 @@ it("retire les liens de contact général du menu et du pied de page", () => {
   expect(element.querySelector('a[href="/contact"], a[href^="mailto:"]')).toBeNull();
   expect(element.querySelector('a[href="/report"]')).not.toBeNull();
 });
+
+it("uses the supplied wordmark in both global navigation areas", () => {
+  act(() => root.render(React.createElement(React.Fragment, null, React.createElement(Header), React.createElement(Footer))));
+  expect(element.querySelector('header a[aria-label="Anti-Pépins : accueil"] img')?.getAttribute("src")).toBe("/brand-wordmark.webp");
+  expect(element.querySelector('footer img[alt="Anti-Pépins"]')?.getAttribute("src")).toBe("/brand-wordmark.webp");
+});
